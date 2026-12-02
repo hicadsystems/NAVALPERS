@@ -72,7 +72,7 @@ The files (adjust names if the code suggests better ones):
 |---|---|
 | `README.md` | How Navpers is built, how to trace a page, backup versus code, cross-cutting faults, the file list |
 | `officers.md` | Personal Records: the officer's data model (old tables and columns, `Employee` and `EmployeePersonalInfo`), New Officers, Batch Upload, Current Officers List, RTD Officers, Update My Details, View Document, View Confidential Doc; the personnel number (its format and where it is made) |
-| `appointment.md` | Appointment: List Of Officers Due, Movement Of Officers, Update New Appointment, Provisional Appointment, Excel Upload, Batch/Signal Content, Report (`appointings`), and the manning requirement (kept), the Appointment static table, the switched-off manning requirement and Special Drafting |
+| `appointment.md` | Appointment: List Of Officers Due, Movement Of Officers, Update New Appointment, Provisional Appointment, Excel Upload, Batch/Signal Content, Report (`appointings`), the Appointment static table, the switched-off manning requirement (kept) and Special Drafting |
 | `promotion.md` | Promotion: List Of Officers Due, Update of List, Report For Board, Update New Promotions, Excel Upload (`Promotion`, `PromotionHistory`); the officers' promotion rules by rank (time in rank, seniority, board) |
 | `career-advancement.md` | Career & Advancement: Appraisal input, Appraisal Review (`AppraisalHistory`), the switched-off Appraisal Report and Appraisal Period Setup |
 | `disciplinary.md` | Disciplinary Action (`Decipline`, and `Disciplinary` if live) |
