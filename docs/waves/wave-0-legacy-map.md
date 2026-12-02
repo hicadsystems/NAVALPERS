@@ -50,7 +50,9 @@ ratings). Documents only: no app code.
 Replace every file in `docs/legacy/` (delete the ratings files that have no officers' counterpart). One file per
 module of the Navpers menu, each with:
 
-- the live menu items, and the switched-off ones with what they did;
+- the live menu items, and the switched-off ones with what they did. Scope (owner, 02/12/2026; `docs/PLAN.md`
+  section 4b): Training and Update Manning Requirement are left out, so they get no module file; say in
+  `differences.md` what NAVALPERS removes with them;
 - per page: controller action, view, the API calls its script makes, the services, repositories, entity sets and
   procedure or view imports it reaches (`HRProjectDAL/Core/*.edmx`), the fields and columns it shows, its role
   check;
@@ -74,7 +76,6 @@ The files (adjust names if the code suggests better ones):
 | `career-advancement.md` | Career & Advancement: Appraisal input, Appraisal Review (`AppraisalHistory`), the switched-off Appraisal Report and Appraisal Period Setup |
 | `disciplinary.md` | Disciplinary Action (`Decipline`, and `Disciplinary` if live) |
 | `exit-retirement.md` | Exit / Retirement: List Of Officers Due, Data Processing, Discharge list, Discharge Report, Excel Upload; the switched-off Print Service Details and Verification Forms; the officers' retirement rule |
-| `training.md` | Training: Excel Upload (live) and the switched-off process pages (`TrainingDraft`, `TrainingHistory`) |
 | `personnel-numbers.md` | The switched-off Personnel Numbers menu (Proposed Number Input, `LookUpTables`): what it did and what tables it used |
 | `static-tables.md` | The 22 live static tables, each with its controller, table, columns and links; which are new to NAVALPERS (Appointment, Commands, Blood Group, Genotype, Country, Qualification) and Rank (the `Title` controller) |
 | `reports.md` | All Personel, Disposition Report, Ten Appointments Report, and the inventory of every Crystal report and which page loads it |
@@ -82,7 +83,7 @@ The files (adjust names if the code suggests better ones):
 | `import-map.md` | The old officers' tables and columns against NAVALPERS's tables, for the later import |
 | `sql/tables.md`, `sql/procedure-names.md` | Tables and columns (definitions only); every procedure or function import with its callers, page and module file |
 | `terminology.md` | The full terminology map, CIRERMS word to NAVALPERS word, as the Navpers screens and printouts use them (confirming or correcting `docs/PLAN.md` section 4a): labels, menu names, ranks and their order and codes, the personnel number, RTD, appointment words |
-| `differences.md` | **The list the plan waits for**: per module, what NAVALPERS **keeps** as it is, **renames** only, **changes** (fields, rules, steps, printouts) or **adds** (pages, tables, printouts), each item one line with its evidence and a size (S, M, L); then the switched-off pages CIRERMS has built (`docs/OPEN-QUESTIONS.md` O1) with what each did in Navpers; then the questions only the owner or Hicad can answer |
+| `differences.md` | **The list the plan waits for**: per module, what NAVALPERS **keeps** as it is, **renames** only, **changes** (fields, rules, steps, printouts) or **adds** (pages, tables, printouts), each item one line with its evidence and a size (S, M, L); then the switched-off pages and what the owner decided for each (`docs/PLAN.md` section 4b), with what each did in Navpers; then the questions only the owner or Hicad can answer |
 
 ## Check
 
