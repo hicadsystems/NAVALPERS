@@ -70,14 +70,13 @@ The files (adjust names if the code suggests better ones):
 
 | File | Content |
 |---|---|
-| `README.md` | How Navpers is built, how to trace a page, backup versus code, cross-cutting faults, the file list |
+| `README.md` | How Navpers is built, how to trace a page, backup versus code, cross-cutting faults, the switched-off Personnel Numbers item (an unfinished general lookup page, left out), the file list |
 | `officers.md` | Personal Records: the officer's data model (old tables and columns, `Employee` and `EmployeePersonalInfo`), New Officers, Batch Upload, Current Officers List, RTD Officers, Update My Details, View Document, View Confidential Doc; the personnel number (its format and where it is made) |
 | `appointment.md` | Appointment: List Of Officers Due, Movement Of Officers, Update New Appointment, Provisional Appointment, Excel Upload, Batch/Signal Content, Report (`appointings`), the Appointment static table, the switched-off manning requirement (kept) and Special Drafting |
 | `promotion.md` | Promotion: List Of Officers Due, Update of List, Report For Board, Update New Promotions, Excel Upload (`Promotion`, `PromotionHistory`); the officers' promotion rules by rank (time in rank, seniority, board) |
 | `career-advancement.md` | Career & Advancement: Appraisal input, Appraisal Review (`AppraisalHistory`), the switched-off Appraisal Report and Appraisal Period Setup |
 | `disciplinary.md` | Disciplinary Action (`Decipline`, and `Disciplinary` if live) |
 | `exit-retirement.md` | Exit / Retirement: List Of Officers Due, Data Processing, Discharge list, Discharge Report, Excel Upload; the switched-off Print Service Details and Verification Forms; the officers' retirement rule |
-| `personnel-numbers.md` | The switched-off Personnel Numbers menu (Proposed Number Input, `LookUpTables`): what it did and what tables it used |
 | `static-tables.md` | The 22 live static tables, each with its controller, table, columns and links; which are new to NAVALPERS (Appointment, Commands, Blood Group, Genotype, Country, Qualification) and Rank (the `Title` controller) |
 | `reports.md` | All Personel, Disposition Report, Ten Appointments Report, and the inventory of every Crystal report and which page loads it |
 | `system-admin.md` | Manage Users, Manage Roles, Manage Priviledges, Manage Password, Audit Trail; the role names the menu checks |
