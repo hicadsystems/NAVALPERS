@@ -163,7 +163,7 @@ Dashboard, Personal Records, Appointment, Promotion, Career & Advancement, Disci
 Static Tables, Report, System Administration. Appointment's pages are List Of Officers Due, Movement Of Officers,
 Update New Appointment, Provisional Appointment, Excel Upload, Batch/Signal Content and Report.
 
-Of the pages switched off in Navpers that CIRERMS has built:
+Of the pages switched off in Navpers (the first five built in CIRERMS):
 
 | Page (CIRERMS name)                                            | Decision                                                                                                                         |
 | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
@@ -172,9 +172,9 @@ Of the pages switched off in Navpers that CIRERMS has built:
 | Print Service Details                                          | **Kept** as CIRERMS built it, renamed, under Exit / Retirement (owner)                                                           |
 | Verification Forms                                             | **Kept** as CIRERMS built them, renamed, under Exit / Retirement (owner)                                                         |
 | Training Drafting (every page, Excel Upload included)          | **Left out** (owner: "leave out anything training"; the live menu has no Training). The officer's record keeps its Training entries, and the Training and Institution static tables stay (both are in the live Static Tables) |
-| Update Manning Requirement                                     | **Left out** (not in the live Appointment menu). With it go the over/under-strength warning in Movement Of Officers and the Manning State report, which read the requirements |
+| Update Manning Requirement                                     | **Kept** as CIRERMS built it, renamed, under Appointment (owner, 02/12/2026, on the administrator's advice), with the two things that read it: the over/under-strength advice in Movement Of Officers and the Manning State report. Advice only; it never blocks an appointment |
 | Special Drafting as its own menu                               | **Left out** as a menu: its proposal is Provisional Appointment under Appointment; WP0 says whether its report and upload survive in Appointment's Report and Excel Upload |
-| Personnel Numbers (Proposed Number Input)                      | Not built in CIRERMS and not in the live menu: **left out**, unless the owner asks for it after reading WP0's account of it         |
+| Personnel Numbers (Proposed Number Input)                      | **Left out** (owner, 02/12/2026). Its only item opened an unfinished general lookup page (Name, Description, Active; `LookUpTables`), never about personnel numbers, so there is nothing to carry over |
 
 ## 5. Packages
 
@@ -239,7 +239,8 @@ The administrator checks the branch (`docs/ADMIN.md` section 4) before telling t
 and the demo drafted from it. Rename everything, code included (section 4a). Every document is about NAVALPERS and
 Navpers only: CIRERMS's content is replaced, not kept beside. The live officers' schema script is not available
 yet; it will be requested later (do not ask again). The scope is the live menu plus four switched-off pages kept
-(section 4b); Training and the manning requirement are left out.
+(section 4b): Training and Personnel Numbers are left out; the manning requirement is kept with its advice and
+the Manning State report.
 
 **Inherited from CIRERMS** (decided there between 18/11 and 27/11/2026, recorded in `hicadsystems/cirerms`
 `docs/PLAN.md` sections 9 to 9e; they hold for NAVALPERS until WP0 shows the officers' system differs, and the
