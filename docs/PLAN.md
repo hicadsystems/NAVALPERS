@@ -32,8 +32,8 @@ deployment, as for CIRERMS.
   (`HRProjectDAL`), SQL Server, Crystal Reports. Attach it read only with `add_repo` and clone it outside the
   working copy (`/home/user/navpers`).
 - Its menu is `hpproject/Views/Shared/_menu.cshtml`. Items inside `@* *@` are switched off. On CIRERMS the
-  switched-off items were out of scope; here several of them are features CIRERMS already has (section 4), so what
-  happens to each is asked of the owner after WP0 (`docs/OPEN-QUESTIONS.md` O1).
+  switched-off items were out of scope. Here the owner decided item by item (02/12/2026, section 4b): the live menu
+  (as the owner's screenshots of the live system show it) is the scope, plus four switched-off pages kept.
 - It is the same family of code as CIRERMS's old system (`hicadsystems/cirems`, 2022), two years older, with
   officers' controllers beside the ratings ones: `appointings` (the officers' drafting), `Promotion`,
   `AppraisalHistory`, `Appointment`, `Commands`, `Qualification`, `BloodGroups`, `Genotypes`, `Countries`.
@@ -117,15 +117,10 @@ The Navpers menu, live items, against what NAVALPERS has from CIRERMS today. WP0
 | Career & Advancement: Appraisal input, Appraisal Review                                                                                                                                                              | AppraisalHistory              | Naval Character Assessment                              | Rename; officers' appraisal fields                                                                        |
 | Disciplinary Action: Initiate Incidence, Pending Cases, Concluded Cases, Disciplinary Report                                                                                                                         | Decipline                     | Disciplinary Action                                     | Rename                                                                                                    |
 | Exit / Retirement: List Of Officers Due, Data Processing, Discharge list, Discharge Report, Excel Upload                                                                                                             | Discharge                     | Discharge Administration                                | Rename; officers' retirement rule                                                                         |
-| Training: Excel Upload (the process pages are switched off)                                                                                                                                                          | TrainingDraft                 | Training Drafting                                       | Owner's question O1                                                                                       |
+| Training: not in the live menu (owner's screenshot); only Excel Upload is in the code, under a role                                                                                                                                                                       | TrainingDraft                 | Training Drafting                                       | **Left out** (section 4b)                                                                                 |
 | Static Tables (22): Appointment, Rank, Ships/Establishments, Branch, Commands, Staff Branch, Specialisation, Blood Group, Genotype, Country, States, Local Government, Institution, Training, Exit Type, Entry Mode, Disciplinary Offence, Disciplinary Sanction, Languages, Relationship, Appraisal Ratings, Qualification | various                       | Static Tables (16)                                      | Rename Title to Rank; add Appointment, Commands, Blood Group, Genotype, Country, Qualification as tables |
 | Report: All Personel, Disposition Report, Ten Appointments Report                                                                                                                                                    | Report                        | Reports                                                 | Ten Appointments Report replaces Ship History (to confirm)                                                |
 | System Administration: Manage Users, Manage Roles, Manage Priviledges, Manage Password, Audit Trail                                                                                                                  | Security, RoleManagement, Account | System Administration                               | Rename; Manage Priviledges is covered by Manage Roles' grid (to confirm)                                  |
-
-Switched off in Navpers but built in CIRERMS: Update Manning Requirement, Special Drafting (its own menu), Personnel
-Numbers (Proposed Number Input), Appraisal Report, Appraisal Period Setup, the Training process pages (Propose
-Training, Training Review, Update Training History, Reports), Print Service Details and Verification Forms. Whether
-NAVALPERS keeps them is `docs/OPEN-QUESTIONS.md` O1.
 
 ### 4a. Terminology and renaming
 
@@ -161,6 +156,26 @@ uses exactly these words):
 | Title (static table)                      | Rank                                                   |
 | CIRERMS                                   | NAVALPERS                                              |
 
+### 4b. Scope: the live menu, and the switched-off pages kept
+
+**Decision (owner, 02/12/2026, with screenshots of the live Navpers menu):** NAVALPERS's modules are the live menu's:
+Dashboard, Personal Records, Appointment, Promotion, Career & Advancement, Disciplinary Action, Exit / Retirement,
+Static Tables, Report, System Administration. Appointment's pages are List Of Officers Due, Movement Of Officers,
+Update New Appointment, Provisional Appointment, Excel Upload, Batch/Signal Content and Report.
+
+Of the pages switched off in Navpers (the first five built in CIRERMS):
+
+| Page (CIRERMS name)                                            | Decision                                                                                                                         |
+| -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Appraisal Report (Report on Appraisal)                         | **Kept**, under Career & Advancement (owner)                                                                                     |
+| Appraisal Period Setup (Appraisal Periods)                     | **Kept**, under Career & Advancement (owner)                                                                                     |
+| Print Service Details                                          | **Kept** as CIRERMS built it, renamed, under Exit / Retirement (owner)                                                           |
+| Verification Forms                                             | **Kept** as CIRERMS built them, renamed, under Exit / Retirement (owner)                                                         |
+| Training Drafting (every page, Excel Upload included)          | **Left out** (owner: "leave out anything training"; the live menu has no Training). The officer's record keeps its Training entries, and the Training and Institution static tables stay (both are in the live Static Tables) |
+| Update Manning Requirement                                     | **Kept** as CIRERMS built it, renamed, under Appointment (owner, 02/12/2026, on the administrator's advice), with the two things that read it: the over/under-strength advice in Movement Of Officers and the Manning State report. Advice only; it never blocks an appointment |
+| Special Drafting as its own menu                               | **Left out** as a menu: its proposal is Provisional Appointment under Appointment; WP0 says whether its report and upload survive in Appointment's Report and Excel Upload |
+| Personnel Numbers (Proposed Number Input)                      | **Left out** (owner, 02/12/2026). Its only item opened an unfinished general lookup page (Name, Description, Active; `LookUpTables`), never about personnel numbers, so there is nothing to carry over |
+
 ## 5. Packages
 
 Size: S (a day of session work), M, L. Model and effort per package spend tokens where the thinking is. Migration
@@ -170,7 +185,7 @@ blocks: `src/db/migrations/20261202_WW####_name.sql`, `WW` from the package's ro
 | --- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- | ------------------ | ---- | --------------- |
 | WP0 | `legacy-map`     | `docs/legacy/` replaced with the map of Navpers, one file per module: menu items, controller actions, views, tables and columns, procedures and rules read from the C#, Excel upload layouts, printouts, the old pages' faults; every terminology and behaviour difference from CIRERMS; and the keep / rename / change / add list (`docs/waves/wave-0-legacy-map.md`) | Sonnet 5.5 · high | This plan          | M    | none            |
 
-After WP0, planned once the owner has read the map and answered `docs/OPEN-QUESTIONS.md` O1 (each with a brief in
+After WP0, planned once the owner has read the map (each with a brief in
 `docs/waves/`):
 
 - **R1 `officers-rename`**: the renaming of section 4a through the whole repository (code, database, routes,
@@ -223,7 +238,9 @@ The administrator checks the branch (`docs/ADMIN.md` section 4) before telling t
 **Owner, 02/12/2026:** NAVALPERS is CIRERMS made for officers, by surgical changes after the old system is mapped
 and the demo drafted from it. Rename everything, code included (section 4a). Every document is about NAVALPERS and
 Navpers only: CIRERMS's content is replaced, not kept beside. The live officers' schema script is not available
-yet; it will be requested later.
+yet; it will be requested later (do not ask again). The scope is the live menu plus four switched-off pages kept
+(section 4b): Training and Personnel Numbers are left out; the manning requirement is kept with its advice and
+the Manning State report.
 
 **Inherited from CIRERMS** (decided there between 18/11 and 27/11/2026, recorded in `hicadsystems/cirerms`
 `docs/PLAN.md` sections 9 to 9e; they hold for NAVALPERS until WP0 shows the officers' system differs, and the
