@@ -216,7 +216,7 @@ The administrator checks the branch (`docs/ADMIN.md` section 4) before telling t
 | -------------- | ------------------------------------------------------------------------- | -------------- | ----------- |
 | Import         | Merged: `main` is CIRERMS master at 19a4f9d, one commit                   | `main`         | 02/12/2026  |
 | `project-plan` | This plan, `docs/ADMIN.md`, `docs/OPEN-QUESTIONS.md`, the WP0 brief; CIRERMS's wave briefs and report notes removed | `project-plan` | 02/12/2026  |
-| WP0            | Brief ready; starts once the owner says go                                | `legacy-map`   |             |
+| WP0            | Running from 02/12/2026 (Sonnet 5.5 · high), session `session_01G8Rfvj98mVRdvRLdV94Pd8` | `legacy-map`   |             |
 
 ## 9. Decisions
 
