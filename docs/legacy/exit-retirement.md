@@ -1,273 +1,146 @@
 # Legacy map: Exit / Retirement (5 live menu items on 4 distinct pages, plus 2 kept switched-off pages)
 
-Source tree: `/home/user/navpers` (Navpers, the old officers' system). Paths are relative to it. Controllers and views are in `hpproject/`; the Entity Framework layer is `HRProjectDAL/` (model `HRProjectDAL/Core/HicadHRProjectModel.edmx`).
-Procedure and view bodies are not in the repository (`hpproject/App_Data/updatedscript.sql` has no discharge content; the 2017 backup was not opened), so everything about `migratefromDischarge`, `migratefrompersontodischargeproposal`, `UploadExcelTodischarge` and the views `dischargeproposal`, `dischargeReview`, `dischargereport`, `PropsalForDischargeRate` is read from the C# that calls them and marked UNCONFIRMED.
+Source tree: `/home/user/navpers` (Navpers). Paths relative to it; controllers and views in `hpproject/`; Entity Framework layer `HRProjectDAL/` (model `HRProjectDAL/Core/HicadHRProjectModel.edmx`). Procedure and view bodies are not in the repository (`hpproject/App_Data/updatedscript.sql` has no discharge content; the 2017 backup was not opened), so `migratefromDischarge`, `migratefrompersontodischargeproposal`, `UploadExcelTodischarge` and the views `dischargeproposal`, `dischargeReview`, `dischargereport`, `PropsalForDischargeRate` are described from the C# that calls them and marked UNCONFIRMED.
 
 ## 0. Overview
 
 ### 0.1 Menu
-
-Menu block `hpproject/Views/Shared/_menu.cshtml:168-184`, inside `User.IsInRole("Discharge")` (line 168), group label "Exit / Retirement". The controller is still called `Discharge`; the screens use the words Retirement and Discharge side by side.
+Block `hpproject/Views/Shared/_menu.cshtml:168-184`, inside `User.IsInRole("Discharge")` (line 168), group "Exit / Retirement". The controller is still `Discharge`; screens mix Retirement and Discharge.
 
 | Menu label | URL | Role | MVC action (`hpproject/Controllers/DischargeController.cs`) | View |
 |---|---|---|---|---|
 | List Of Officers Due (`_menu.cshtml:173`) | `/Discharge/dischargereview` | `Discharge` | `dischargereview` (`:79`) | `Views/Discharge/dischargereview.cshtml` (heading "Retirement Review List") |
-| Data Processing (`:174`) | `/Discharge/dischargereview` | `Discharge` | same action | same view |
+| Data Processing (`:174`) | `/Discharge/dischargereview` | `Discharge` | same | same |
 | Discharge list (`:175`) | `/Discharge/dischargelistfilte` | `Discharge` | `dischargelistfilte(SEntrymodeId, offno, page)` (`:96`) | none: with no query string it redirects to `dischargereview` (`:145`) |
-| Discharge Report (`:179`) | `/Discharge/dischargereport` | `Discharge` | `dischargereport` (`:74`) | `Views/Discharge/dischargereport.cshtml` |
-| Excel Upload (`:180`) | `/Discharge/ExcelUpload` | `Discharge` | `ExcelUpload` (`:706`), `UploadExcel` (POST `:711`), `Download` (`:700`) | `Views/Discharge/ExcelUpload.cshtml` (heading "Upload RTD Officers") |
-| Print Service Details (`:177`, inside `@* *@`) | `/Discharge/ServiceDetails` | `Discharge` | `ServiceDetails(SearchCriteria, svcno)` (`:551`) | `Views/Discharge/ServiceDetails.cshtml` |
-| Verification Forms (`:178`, inside `@* *@`) | `/Discharge/Reports` | `Discharge` | `Reports(SearchCriteria, svcno)` (`:567`) | `Views/Discharge/Reports.cshtml` |
+| Discharge Report (`:179`) | `/Discharge/dischargereport` | `Discharge` | `dischargereport` (`:74`) | `dischargereport.cshtml` |
+| Excel Upload (`:180`) | `/Discharge/ExcelUpload` | `Discharge` | `ExcelUpload` (`:706`), `UploadExcel` (POST `:711`), `Download` (`:700`) | `ExcelUpload.cshtml` (heading "Upload RTD Officers") |
+| Print Service Details (`:177`, in `@* *@`) | `/Discharge/ServiceDetails` | `Discharge` | `ServiceDetails` (`:551`) | `ServiceDetails.cshtml` |
+| Verification Forms (`:178`, in `@* *@`) | `/Discharge/Reports` | `Discharge` | `Reports` (`:567`) | `Reports.cshtml` |
 
-- "List Of Officers Due" and "Data Processing" are the same page (same URL, action and view).
-- "Discharge list" is not a third page: its action (`:96-146`) runs only when `SEntrymodeId` or `offno` is given, and then always ends with `RedirectToAction("dischargereview")`. Clicked from the menu with no parameters, it simply redirects. So three menu items open one page, the Retirement Review List (section 1). The view `Views/Discharge/dischargelistfilte.cshtml` (674 lines, titled "Retirement Proposals") is never rendered.
-- Print Service Details and Verification Forms are switched off in the menu but KEPT by the owner (`docs/PLAN.md` section 4b): they are mapped fully in sections 5 and 6 as pages.
-- The proposal page `dischargeproposal` (section 2) has no menu item; it opens from the button "Add Personel to Retirement" on the Review page.
-- Pages not reachable from anywhere: `summaryreport` (`:65`, no view in the csproj), `personelexecute` (`:584`, POST; its `ipersonService` and `nextofKinService` are never created, so it would throw), `dischargeexecute` (`:228`, used only by a commented block).
+- List Of Officers Due and Data Processing are one page. "Discharge list" is not a third page: its action runs only with `SEntrymodeId` or `offno` and then always ends `RedirectToAction("dischargereview")`; from the menu it just redirects. Three menu items open the Retirement Review List (section 1). The view `dischargelistfilte.cshtml` (674 lines, "Retirement Proposals") is never rendered.
+- Print Service Details and Verification Forms are switched off but KEPT by the owner (`docs/PLAN.md` 4b): mapped fully in sections 5 and 6.
+- The proposal page `dischargeproposal` (section 2) has no menu item; it opens from the button "Add Personel to Retirement".
+- Unreachable: `summaryreport` (`:65`), `personelexecute` (`:584`, its `ipersonService` and `nextofKinService` are never created), `dischargeexecute` (`:228`, only a commented button).
 
 ### 0.2 Role check
+Global `AuthorizeAttribute` (`Global.asax.cs:22`, sign-in only). No role check in `DischargeController`; every `DischargeAPIController` action is `[AllowAnonymous]` (`hpproject/APIController/DischargeAPIController.cs:32,75,118,175,222,270,315`). `IsInRole("Discharge")` appears only at `_menu.cshtml:168`. The API works without signing in.
 
-`Global.asax.cs:22` adds a global `AuthorizeAttribute` (signed-in only). `DischargeController`, `DischargeAPIController` (every action `[AllowAnonymous]`: `hpproject/APIController/DischargeAPIController.cs:32,75,118,175,222,270,315`) carry no role check. Role `Discharge` is checked only in the menu (grep: `IsInRole("Discharge")` appears only in `_menu.cshtml:168`). The API is callable without signing in.
-
-### 0.3 Code that is live and dead
-
-`hpproject/HPProject.csproj` compiles `APIController\DischargeAPIController.cs` (288), `APIServices\IServiceImplementation\IDischargePrepServiceImplementation.cs` (296), `APIServices\IServices\IDischargePrepService.cs` (311), `Controllers\DischargeController.cs` (342), `Models\DischargeViewModel.cs` (429). `HRProjectDAL/HRProjectDAL.csproj` compiles `APIImplementationRepository\IDischargeRepoImplementation.cs` (63), `APIIRepository\IDischargeRepo.cs` (77), `APIModel\dischargeUpdateModel.cs` (92), and the entities `discharge`, `dischargeproposal`, `dischargereport`, `dischargeReview`, `PropsalForDischargeRate`, `tbl_uploadexceltodischarge`, `tbl_uploadexceltodischarge_dump` (lines 203-579). Views `dischargelistfilte`, `dischargeproposal`, `dischargereport`, `dischargereview`, `Reports`, `ServiceDetails` (csproj 2271-2276) and `ExcelUpload` (2486) are content.
-
+### 0.3 Live and dead
+Compiled (csproj): `APIController\DischargeAPIController.cs` (288), `IDischargePrepServiceImplementation.cs` (296), `IDischargePrepService.cs` (311), `DischargeController.cs` (342), `DischargeViewModel.cs` (429); `HRProjectDAL`: `IDischargeRepoImplementation.cs`, `IDischargeRepo.cs`, `dischargeUpdateModel.cs`, entities `discharge`, `dischargeproposal`, `dischargereport`, `dischargeReview`, `PropsalForDischargeRate`, `tbl_uploadexceltodischarge` (+ `_dump`).
 | Item | State |
 |---|---|
-| `dischargereview`, `dischargeproposal`, `dischargereport`, `ExcelUpload` views and their actions | LIVE |
-| `dischargelistfilte` action | LIVE as a redirect (and a bulk proposal when it gets a batch, section 1.4); its view is DEAD |
-| `ServiceDetails`, `Reports` actions and views | compiled and working but switched off in the menu: KEPT |
-| `dischargeexecute` and its report `CrystalReportForReengagementF.rpt` use | DEAD (only a commented-out button) |
-| `getListofDischargePagedSearchLTD` (API) and `PropsalForDischargeRate` view | called only by the dead view `dischargelistfilte.cshtml:169,274,348` |
-| `personelexecute`, `summaryreport` | DEAD |
-| enum `DischargeType` (`HRProjectDAL/APIModel/Helper.cs:24-33`: VOLUNTARY, COMPULSORY, MENTALLY, PHYSICALLY, MISCONDUCT, TRANSFER, SNLR) | DEAD: no code reads it. The only discharge type is `Exittype.id` |
+| `dischargereview`, `dischargeproposal`, `dischargereport`, `ExcelUpload` | LIVE |
+| `dischargelistfilte` action | LIVE as a redirect (bulk proposal when given a batch, 1.4); its view DEAD |
+| `ServiceDetails`, `Reports` | working, switched off in the menu: KEPT |
+| `dischargeexecute`, `personelexecute`, `summaryreport` | DEAD |
+| API `getListofDischargePagedSearchLTD`, view `PropsalForDischargeRate` | used only by the dead view (`dischargelistfilte.cshtml:169,274,348`) |
+| enum `DischargeType` (`HRProjectDAL/APIModel/Helper.cs:24-33`) | DEAD; the only discharge type is `Exittype.id` |
 
-### 0.4 The lifecycle in one table
-
-| Step | Where | What is written |
+### 0.4 Lifecycle
+| Step | Where | Writes |
 |---|---|---|
-| 1. Propose | the proposal page (tick officers, "Process Retirement"), or the Batch drop-down on the Review page | new `discharge` rows with `status` 0 (Pending). Done inside procedure `migratefromDischarge(servicenolist, bypersonid)` or `migratefrompersontodischargeproposal(entrymodeID, svcno, bypersonid)`; bodies UNCONFIRMED |
-| 2. Process | Review page: Process button, then Save | the `discharge` row; and, when `status` is Closed, the officer's `Person` row (section 1.3) |
-| 2b. Remove | Review page: Remove button | the `discharge` row is hard-deleted (the effect on `Person` of a Closed row is not undone) |
-| 3. Report | Discharge Report | reads view `dischargereport` (rows with `status` 1) |
-| 4. Forms | Verification Forms (kept) | reads `discharge` rows of one officer; prints three forms |
-
-Statuses: `enum DischargeStatus { Pending = 0, Closed = 1 }` (`HRProjectDAL/APIModel/Helper.cs:35-39`), shown by `ISelectServiceImplementation.GetDischargeStatus` (`hpproject/APIServices/IServiceImplementation/ISelectServiceImplementation.cs:21-34`) through `api/DropDownAPI/dischargestatus` (`hpproject/APIController/DropDownAPIController.cs:156-160`).
+| 1 Propose | proposal page ("Process Retirement"), or the Batch drop-down on the Review page | new `discharge` rows, `status` 0, via `migratefromDischarge(servicenolist, bypersonid)` or `migratefrompersontodischargeproposal(entrymodeID, svcno, bypersonid)` (UNCONFIRMED) |
+| 2 Process | Review page: Process, Save | the `discharge` row; if Closed, the `Person` row (1.3) |
+| 2b Remove | Review page | `discharge` row hard-deleted (a Closed row's effect on `Person` is not undone) |
+| 3 Report | Discharge Report | view `dischargereport` (status 1) |
+| 4 Forms | Verification Forms (kept) | three printouts from one officer's `discharge` rows |
+Statuses: `enum DischargeStatus { Pending = 0, Closed = 1 }` (`Helper.cs:35-39`), shown through `GetDischargeStatus` (`ISelectServiceImplementation.cs:21-34`) and `api/DropDownAPI/dischargestatus` (`DropDownAPIController.cs:156-160`).
 
 ### 0.5 Vocabulary
-
-| Screen word | Meaning | Trap |
-|---|---|---|
-| Retirement Review List (`dischargereview.cshtml:22`), Retirement Proposals (`dischargeproposal.cshtml:11`), "Process Retirement" (`:53`), "Add Personel to Retirement" (`dischargereview.cshtml:92`) | the officers' words | the same page's table says "Discharge Type" (`dischargereview.cshtml:297`) and the code says discharge everywhere |
-| Discharge Report (`dischargereport.cshtml:12`), "Official No", "Rate" column (`dischargereport.cshtml:73,78`) | ratings' words left in | NAVALPERS-side wording: Service Number, Rank |
-| Rank (`dischargereview.cshtml:126`, `dischargeproposal.cshtml:60`) | `discharge.rate` / `Rate` | the code column is `rate` and `rateid` |
-| Upload RTD Officers (`ExcelUpload.cshtml:10`) | the Excel upload | RTD = retired, used as "former officers" (`_menu.cshtml:64`) |
-| Batch (`dischargereview.cshtml:62`) | the drop-down is the table `entrymode` (officer's entry mode), first items "--Select Batch" and "ALL" both with id 0 | not a batch of anything |
-| Exit Type | `Exittype` row; the discharge type is `Exittype.id` | static table owned by another writer |
-| LOS | length of service in years (`personelserviceyears`) | |
-| RTD Officers | the former officers list (`FormerEmployeeList`) | Personal Records writer |
-
-### 0.6 The tables and procedures reached
-
-| Name | Kind | Where |
-|---|---|---|
-| `discharge` | table, `HRProjectDAL/Core/discharge.cs`; columns: `dischargeid` (bigint identity), `svcno`, `lengthserviceyr`, `personelage`, `created`, `modified` (both required), `postedby`, `dischargetype`, `rate`, `dischargereason` (nvarchar 100), `status` (int required), `updatedby`, `dischargedate`, `comment`, `deathcert`, `condolenceletter`, `evidence`, `swornafidavit`, `reengagement`, `reengaementdate` (sic), `reengagementperiod`, `approvedby`, `pid` (FK to `Person`), `enterymodeid`, `personelserviceyears`, `dateleft` | the module. Context set `discharges`; repository `UnitOfWork().DischargeRepo` |
-| `dischargeproposal` | view (entity `HRProjectDAL/Core/dischargeproposal.cs`): `PersonID`, `SVC_NO`, `personelage`, `personelserviceyears`, `BirthDate`, `commissiondate`, `reengagementdate`, `FirstName`, `MiddleName`, `LastName`, `dateleft` | who is due (section 2.2). Body UNCONFIRMED |
-| `dischargeReview` | view (`dischargeReview.cs`): `dischargeid`, `svcno`, `dischargetype`, `postedby`, `postedbyname`, `dischargereason`, `status`, `dischargedate`, `comment`, `personelage`, `personelserviceyears`, names, `rate` (text), `deathcert`, `evidence`, `condolenceletter`, `swornafidavit`, `exittype_discharge` (exit type text), `exittypeid`, `dateleft`, `reengagementdate`, `rateid`, `rengagementdateP`, `dateemployed`, `lenghtofservicebylastR` | the pending list and the forms |
-| `dischargereport` | view (`dischargereport.cs`): the columns of `dischargeReview` plus `lengthserviceyr`, `page`, `updatedby`, `reengagement` | the report |
-| `PropsalForDischargeRate` | view | only the dead view uses it |
-| `Person` | table | written: `ExitTypeid`, `dateleft`, `LiveStatus`, `reengagementdate`; read: `BirthDate`, `commissiondate`, `dateemployed`, `senioritydate`, `entrymodeid` (`HRProjectDAL/Core/Person.cs:43,62,95,105-119`) |
-| `Exittype` | table `id`, `Name` (the code), `Description` | drop-down and tests (section 7) |
-| `entrymode` | table `id`, `entrymode1`, `entryname`, `entrycode` | the Batch drop-down |
-| `migratefromDischarge(servicenolist varchar(max), bypersonid varchar(max))` | procedure import (edmx 3868) | UNCONFIRMED: probably splits the comma list and inserts one Pending `discharge` row per officer, with the user as `postedby`, and copies age, years and rank from `Person` |
-| `migratefrompersontodischargeproposal(entrymodeID int, svcno varchar, bypersonid varchar(max))` | procedure import (edmx 3888; generated call `HicadHRProjectModel.Context.cs:791`) | UNCONFIRMED: probably proposes the officers of an entry mode who are due. See the argument swap in section 1.4 |
-| `UploadExcelTodischarge(name, title, sex, svcno, presentship, DOJ, authority, exittype, comment, entrymode, exitdate, rengagementdate, approvedby, User)` | procedure import (edmx 4002) | the upload; UNCONFIRMED what it writes |
-| `tbl_uploadexceltodischarge` (+ `_dump`) | tables, `dischargeid`, `name`, `title`, `sex`, `svcno`, `presentship`, `DOJ`, `authority`, `exittype`, `comment`, `entrymode`, `WEF`, `approvedby`, `User` | staging of the upload, and the LinqToExcel row model |
-| `Tbl_AuditTrail` | table | `SaveNewDischarge`, `UpdateNewDischarge`, `RemoveDischarge` |
-
-## 1. List Of Officers Due, Data Processing and Discharge list (the Retirement Review List)
-
-| Item | Value |
+| Screen word | Meaning / trap |
 |---|---|
-| Menu | three items (section 0.1) |
-| URL | `GET /Discharge/dischargereview` |
-| Action | `DischargeController.dischargereview` (`:79-92`): loads `ViewData["EntryModeDropDown"]` = `GetEntryModeS` (`ISelectServiceImplementation.cs:527-540`: the `entrymode` rows as `"{id}_{entryname}"`, preceded by "--Select Batch" and "ALL", both id 0) and `ViewBag.UserUpdating` = `new AccountController().getLoggedinInfo().AspNetuserID` (errors swallowed) |
-| View | `Views/Discharge/dischargereview.cshtml` (733 lines; model `PersonelAllRecordModelView`, unused) |
-| Role | `Discharge` (menu only) |
-| Service / repository | `IDischargePrepServiceImplementation` (`hpproject/APIServices/IServiceImplementation/IDischargePrepServiceImplementation.cs`), `IDischargeRepoImplementation` (`HRProjectDAL/APIImplementationRepository/IDischargeRepoImplementation.cs`), `IPersonReportImplementation` |
+| Retirement Review List (`dischargereview.cshtml:22`), Retirement Proposals (`dischargeproposal.cshtml:11`), "Process Retirement" (`:53`), "Add Personel to Retirement" (`dischargereview.cshtml:92`) | officers' words; the table says "Discharge Type" (`dischargereview.cshtml:297`) and the code says discharge |
+| Discharge Report (`dischargereport.cshtml:12`), "Official No", "Rate" (`:73,78`) | ratings' words left in |
+| Rank (`dischargereview.cshtml:126`, `dischargeproposal.cshtml:60`) | column `rate` / `rateid` |
+| Upload RTD Officers (`ExcelUpload.cshtml:10`) | RTD = retired / former officers (`_menu.cshtml:64`) |
+| Batch (`dischargereview.cshtml:62`) | table `entrymode`; "--Select Batch" and "ALL" both id 0 |
+| LOS | years of service (`personelserviceyears`) |
 
-Despite the menu names, this page does not list officers who are due. It lists the `discharge` rows already proposed and still Pending (`status == 0`). The list of officers who are due is the proposal page (section 2).
+### 0.6 Tables and procedures reached
+| Name | Detail |
+|---|---|
+| `discharge` | table (`HRProjectDAL/Core/discharge.cs`): `dischargeid` (bigint), `svcno`, `lengthserviceyr`, `personelage`, `created`, `modified`, `postedby`, `dischargetype`, `rate`, `dischargereason` (100), `status`, `updatedby`, `dischargedate`, `comment`, `deathcert`, `condolenceletter`, `evidence`, `swornafidavit`, `reengagement`, `reengaementdate` (sic), `reengagementperiod`, `approvedby`, `pid` (FK `Person`), `enterymodeid`, `personelserviceyears`, `dateleft` |
+| `dischargeproposal` | view: `PersonID`, `SVC_NO`, `personelage`, `personelserviceyears`, `BirthDate`, `commissiondate`, `reengagementdate`, `FirstName`, `MiddleName`, `LastName`, `dateleft`. Who is due. Body UNCONFIRMED |
+| `dischargeReview` | view: `dischargeid`, `svcno`, `dischargetype`, `postedby`, `postedbyname`, `dischargereason`, `status`, `dischargedate`, `comment`, `personelage`, `personelserviceyears`, names, `rate` (text), four document flags, `exittype_discharge`, `exittypeid`, `dateleft`, `reengagementdate`, `rateid`, `rengagementdateP`, `dateemployed`, `lenghtofservicebylastR` |
+| `dischargereport` | view: those plus `lengthserviceyr`, `page`, `updatedby`, `reengagement` |
+| `Person` | written: `ExitTypeid`, `dateleft`, `LiveStatus`, `reengagementdate`; read: `BirthDate`, `commissiondate`, `dateemployed`, `senioritydate`, `entrymodeid` (`Person.cs:43,62,95,105-119`) |
+| `Exittype`, `entrymode` | static tables (`id`, `Name`, `Description`; `entryname`, `entrycode`) |
+| `migratefromDischarge(servicenolist, bypersonid)` | edmx 3868. UNCONFIRMED: inserts one Pending `discharge` row per service number |
+| `migratefrompersontodischargeproposal(entrymodeID int, svcno, bypersonid)` | edmx 3888; generated `HicadHRProjectModel.Context.cs:791`. UNCONFIRMED: proposes the officers of an entry mode |
+| `UploadExcelTodischarge(name, title, sex, svcno, presentship, DOJ, authority, exittype, comment, entrymode, exitdate, rengagementdate, approvedby, User)` | edmx 4002; returns an int; writes UNCONFIRMED |
+| `tbl_uploadexceltodischarge` (+ `_dump`) | staging and the LinqToExcel row model |
+| `Tbl_AuditTrail` | `SaveNewDischarge`, `UpdateNewDischarge`, `RemoveDischarge` |
 
-### 1.1 Layout and fields
+## 1. List Of Officers Due, Data Processing, Discharge list (the Retirement Review List)
+URL `GET /Discharge/dischargereview`; action (`:79-92`) loads `EntryModeDropDown` (`GetEntryModeS`, `ISelectServiceImplementation.cs:527-540`: `"{id}_{entryname}"`, preceded by "--Select Batch" and "ALL") and `ViewBag.UserUpdating` (the user's id); view `dischargereview.cshtml` (733 lines); service `IDischargePrepServiceImplementation`; repository `IDischargeRepoImplementation`, `IPersonReportImplementation`; role: menu only.
 
-| Label | Control (id) | Required | Options and source | Notes |
-|---|---|---|---|---|
-| (Search button, first) | `#processBTN` | | | no handler on this page; dead (the Official No boxes above it are commented out, `:43-51`) |
-| Batch | `SEntrymodeId` in a POST form to `Discharge/dischargelistfilte` | `required` | `entrymode` rows | submit "Search" (a second button with the same id) |
-| Add Personel to Retirement | link `#newdischargebtn` | | to `Discharge/dischargeproposal` | |
-| Table `#table6`: SN, Service Number, Full Name, LOS, Age, Discharge Type, Reason, Comment, Posted By, Action | DataTables, server side | | AJAX 1.2 | LOS and Age coloured (1.5) |
-| Row buttons | Process (`loadeditDischarge(id)`), Remove (`loaddeleteDischarge(id)`) | | | |
+This page does not list officers who are due. It lists the `discharge` rows already proposed and Pending (`status == 0`). The due list is the proposal page (section 2).
 
-Edit panel (opens with Process; hidden form `CreateDraftingID`, hidden field `#dischargeidIDD`):
-
-| Label | Control | Required | Source | Notes |
-|---|---|---|---|---|
-| Service Number, Full Name, Rank, Length of Service, Age | read-only text boxes (`#svcnoidValue`, `#nameidValue`, `#rateidValue`, `#losidValue`, `#ageidValue`) | | filled from the row | LOS and Age are posted back and trusted |
-| Exit Type | select `#exittypeid` | `required` attribute only | `GET api/DropDownAPI/exittype` = `Exittype` rows (text `Description`, value `id`) | |
-| Status | select `#dischargestatusid` | `required` attribute only | `GET api/DropDownAPI/dischargestatus`: Pending (0), Closed (1) | the script drops an item named "Still In Service" (`:393`), which never exists |
-| Exit Date | text `#ExitDateDischarge`, datepicker `dd-mm-yyyy`, placeholder "Exit Date (dd/mm/yyy)" | not validated | | shown when the exit type text is "Death" or "Retired", or when Status is Closed and the type is not "Re-Engagement" |
-| ReEngagement Date, Period | `#ReEngagementDateDischarge`, `#reengagementperiodvalue` (months) | not validated | | shown when the exit type text is "Re-Engagement", or when Status is not Closed |
-| Approved By | `#approvebyvalue` | no | free text | always shown |
-| Comment | textarea `#commentidValue` | no | | |
-| Exit Reason | textarea `#exitreasonidValue` | no | | column max 100 characters, no limit on the screen |
-| Documents Available: Death Certificate, Condolence Letter, Evidence of Payment Of Dependent Fund, Sworn Affidavit as Next Of Kin in case of Dead | four checkboxes | no | | block shown only when the exit type text is "Death"; flags only stored, never required |
-| Save | `#SaveIDDischarge` | | AJAX 1.2 | |
+### 1.1 Fields
+Page: Batch drop-down (`SEntrymodeId`, `required`, POST form to `Discharge/dischargelistfilte`) with a Search button; a first Search button `#processBTN` with no handler (its Official No boxes are commented out, `:43-51`); link "Add Personel to Retirement"; table `#table6`: SN, Service Number, Full Name, LOS, Age, Discharge Type, Reason, Comment, Posted By, Action (Process, Remove).
+Edit panel (opened by Process; hidden `#dischargeidIDD`): Service Number, Full Name, Rank, Length of Service, Age (read-only, LOS and Age posted back and trusted); Exit Type (`#exittypeid`, `api/DropDownAPI/exittype`: `Exittype` rows, text `Description`, value `id`); Status (`#dischargestatusid`: Pending 0, Closed 1; the script drops "Still In Service", `:393`); Exit Date (`dd-mm-yyyy`, shown for exit type text "Death" or "Retired", or Closed and not "Re-Engagement"); ReEngagement Date and Period in months (shown for text "Re-Engagement", or any status but Closed, `:357-366`); Approved By; Comment; Exit Reason (column 100, no screen limit); four checkboxes Death Certificate, Condolence Letter, Evidence of Payment Of Dependent Fund, Sworn Affidavit as Next Of Kin in case of Dead (shown only for text "Death", never enforced). No field validation beyond `required` on the selects.
 
 ### 1.2 API calls the script makes
+| Trigger | Call | Effect |
+|---|---|---|
+| load (`loadReviewTable`, `dischargereview.cshtml:456`) | `GET api/DischargeAPI/reviewListofDischargePagedSearch?personage=0&rateid=0&svcno=0&los=0&dischargeid=0` + DataTables paging | `getdischargeListforReview` (`IDischargeRepoImplementation.cs:71-78`): view `dischargeReviews`, `status == 0`, filters each "0 = ignore", ordered by `dischargeid` |
+| Process | same with `dischargeid=N` | fills the panel (`svcno`, names, `rate`, `personelserviceyears`, `personelage`, `exittypeid`, flags, `status`, `dateleft`, `comment`, `dischargereason`) |
+| Save | `POST api/DischargeAPI/updateDischargeRecord` (`:270`) with `swornaffidavitidValue`, `evidenceofdependentidValue`, `condolenceletteridValue`, `dealthcertidValue`, `exitreasonidValue`, `commentidValue`, `ExitDateDischarge`, `dischargestatusid`, `exittypeid`, `dischargeidIDD`, `reengagementdatevalue`, `reengagmentperiodvalue`, `approvebyvalue`, `ReEngagementDateDischarge`, `los`, `age`, `updatedby`, `svcno` | model `dischargeUpdateModel`; `errorcode "200"` reloads |
+| Remove (after confirm) | `POST api/DischargeAPI/deleteDischarge` (`:315`) | audit `RemoveDischarge` first, then hard delete (`:177-184`) |
+| load | `GET api/DropDownAPI/exittype`, `.../dischargestatus` | selects |
+| Batch form | `POST Discharge/dischargelistfilte` | 1.4 |
 
-| # | Trigger | Call | Payload | Effect |
-|---|---|---|---|---|
-| 1 | page load (`loadReviewTable`, `dischargereview.cshtml:456`) | `GET api/DischargeAPI/reviewListofDischargePagedSearch?personage=0&rateid=0&svcno=0&los=0&dischargeid=0` plus DataTables `sEcho`, `iDisplayStart`, `iDisplayLength` | | fills `#table6`; JSON `GenericList<dischargeReview>` |
-| 2 | click Process | same URL with `dischargeid=N` | | fills the edit panel from the first row |
-| 3 | click Save | `POST api/DischargeAPI/updateDischargeRecord` (`DischargeAPIController.cs:270`) | `swornaffidavitidValue`, `evidenceofdependentidValue`, `condolenceletteridValue`, `dealthcertidValue`, `exitreasonidValue`, `commentidValue`, `ExitDateDischarge`, `dischargestatusid`, `exittypeid`, `dischargeidIDD`, `reengagementdatevalue`, `reengagmentperiodvalue`, `approvebyvalue`, `ReEngagementDateDischarge`, `los`, `age`, `updatedby` (the user's id), `svcno` | model `dischargeUpdateModel`; reply `errorcode "200"` shows "Updated Successfully" and reloads |
-| 4 | click Remove (after a JS confirm) | `POST api/DischargeAPI/deleteDischarge` (`:315`) | `dischargeidIDD`, `svcno` | audit `RemoveDischarge` is written first, then the row is deleted (`IDischargeRepoImplementation.deleteSIngleDischarge`, `:177-184`) |
-| 5 | page load | `GET api/DropDownAPI/exittype`, `GET api/DropDownAPI/dischargestatus` | | the selects |
-| 6 | Batch form | `POST Discharge/dischargelistfilte` | `SEntrymodeId` = `"{id}_{name}"` | section 1.4 |
-
-The list is `getdischargeListforReview` (`IDischargeRepoImplementation.cs:71-78`): view `dischargeReviews` where `status == 0`, with filters `svcno`, `rateid`, `personelage`, `dischargeid`, `personelserviceyears` (each "0 = ignore"; the page always sends 0), ordered by `dischargeid`, paged. Result columns the page reads: `dischargeid`, `svcno`, `FirstName`, `MiddleName`, `LastName`, `personelserviceyears`, `personelage`, `exittype_discharge`, `dischargereason`, `comment`, `postedbyname`, and for the panel `rate`, `exittypeid`, `deathcert`, `condolenceletter`, `evidence`, `swornafidavit`, `status`, `dateleft`.
-
-### 1.3 What Save writes (exact)
-
-`updatedischargerecord` (`IDischargePrepServiceImplementation.cs:212-230`) chooses a branch only by whether the form field `ReEngagementDateDischarge` is filled, not by the exit type.
-
-Branch A, a normal exit (re-engagement date empty): `IDischargeRepoImplementation.updateSIngleDischarge` (`:129-149`), then, only when `dischargestatusid` is Closed, `IPersonReportImplementation.updateExit` (`HRProjectDAL/APIImplementationRepository/IPersonReportImplementation.cs:598-606`).
-
-| Target | Column | Value | Condition |
+### 1.3 What Save writes
+`updatedischargerecord` (`IDischargePrepServiceImplementation.cs:212-230`) picks the branch ONLY by whether `ReEngagementDateDischarge` is filled.
+Branch A, normal exit: `updateSIngleDischarge` (`:129-149`) then, only if Closed, `IPersonReportImplementation.updateExit` (`:598-606`).
+| Target | Column | Value | When |
 |---|---|---|---|
-| `discharge` | `comment`, `status`, `dischargereason` | form Comment, Status (0 or 1), Exit Reason | always |
-| `discharge` | `deathcert`, `condolenceletter`, `evidence`, `swornafidavit` | the four checkboxes | always (see fault: `.val()`) |
-| `discharge` | `dischargedate` | `DateTime.Now` (the time of processing, not the exit date) | always |
-| `discharge` | `updatedby` | the user's id (`ViewBag.UserUpdating`) | always |
-| `discharge` | `lengthserviceyr`, `personelage` | the posted LOS and Age | always |
-| `discharge` | `dischargetype` | `Int32.Parse(exittypeid)` = `Exittype.id` | always |
-| `Person` | `dateleft` | `Convert.ToDateTime(ExitDateDischarge)` | only if Closed |
-| `Person` | `ExitTypeid` | `Convert.ToInt32(exittypeid)` | only if Closed |
-| `Person` | `LiveStatus` | `true` | only if Closed |
-
-Branch B, a re-engagement (re-engagement date filled): `updateSIngleDischargeRE` (`:151-175`), then `IPersonReportImplementation.updateReengagement` (`:584-596`).
-
-| Target | Column | Value | Condition |
+| `discharge` | `comment`, `status`, `dischargereason` | form values | always |
+| `discharge` | four document flags | the checkboxes | always |
+| `discharge` | `dischargedate` | `DateTime.Now` (processing time, not exit date) | always |
+| `discharge` | `updatedby`, `lengthserviceyr`, `personelage`, `dischargetype` (= `Exittype.id`) | form values | always |
+| `Person` | `dateleft` = `Convert.ToDateTime(ExitDateDischarge)`; `ExitTypeid`; `LiveStatus` = true | | only if Closed |
+Branch B, re-engagement: `updateSIngleDischargeRE` (`:151-175`) then `updateReengagement` (`:584-596`).
+| Target | Column | Value | When |
 |---|---|---|---|
-| `discharge` | `comment`, `status`, `dischargereason`, `dischargedate` (now), `updatedby`, `lengthserviceyr`, `personelage`, `dischargetype` | as branch A | always |
-| `discharge` | the four document flags | forced `false` | always |
-| `discharge` | `reengaementdate` (sic), `reengagementperiod`, `approvedby` | form re-engagement date, Period, Approved By | always |
-| `discharge` | `reengagement` | `true` | always |
-| `Person` | `ExitTypeid` | the chosen exit type | ALWAYS, even when the status is still Pending |
-| `Person` | `reengagementdate` | re-engagement date plus Period months (`AddMonths`) | only if Closed |
+| `discharge` | as A, flags forced false, plus `reengaementdate`, `reengagementperiod`, `approvedby`, `reengagement = true` | | always |
+| `Person` | `ExitTypeid` | chosen type | ALWAYS, even Pending |
+| `Person` | `reengagementdate` | date + Period months | only if Closed |
+Not touched: `Person.IsActive`, `ExitReason`, `LeavingDate`, rank, open posting, user login, `discharge.dateleft`, `pid`, `enterymodeid`, `personelserviceyears`. Approved By is stored only on a re-engagement. A Closed row leaves this page and shows on the report. Re-saving a Closed row is not blocked.
 
-Not touched: `Person.IsActive`, `Person.ExitReason`, `Person.LeavingDate`, rank, the open posting, the user login, `discharge.dateleft` (never written by the C#), `discharge.pid`, `enterymodeid`, `personelserviceyears`. Approved By is stored only on a re-engagement. A Pending save in branch A changes nothing on `Person`. A Closed row leaves the Review page (the list is `status == 0`) and appears on Discharge Report. Re-saving a Closed row is not blocked by the API.
+### 1.4 Batch drop-down and "Discharge list"
+`dischargelistfilte` (`:96-146`): when `SEntrymodeId` or `offno` is given, it reads the id before the underscore (`:109`), calls `returnListofProposedDischargeLimited` (`IDischargePrepServiceImplementation.cs:99-114`), which FIRST runs `context.migratefrompersontodischargeproposal(entrymode, postedby, svcno)` (`IDischargeRepoImplementation.cs:65-68`) then reads `dischargeReviews`; the result is discarded and it always redirects to `dischargereview`. So the Batch search is a bulk "propose this entry mode" action with a side effect. The import is declared `(entrymodeID, svcno, bypersonid)` but called `(entrymode, postedby, svcno)`: the user id goes to `svcno` and the service number (or "0") to `bypersonid`; whether the procedure compensates is UNCONFIRMED. "ALL" and "--Select Batch" both pass 0. With `offno` and no `SEntrymodeId`, line 109 throws. The rule choosing which officers are proposed is inside the procedure: UNCONFIRMED.
 
-### 1.4 The Batch drop-down and "Discharge list"
-
-`dischargelistfilte(SEntrymodeId, offno, page)` (`DischargeController.cs:96-146`): when `SEntrymodeId` or `offno` is given it reads the number before the underscore (`:109`), builds `dischargesearch { Sentrymode, svcno = offno, entrymode }`, calls `IDischargePrepService.returnListofProposedDischargeLimited` (`IDischargePrepServiceImplementation.cs:99-114`), which FIRST runs `context.migratefrompersontodischargeproposal(entrymode, postedby, svcno)` (`IDischargeRepoImplementation.cs:65-68`) and then reads `dischargeReviews`; the result is thrown away and the action always returns `RedirectToAction("dischargereview")`. So the Batch search is a bulk "propose this entry mode for retirement" action with a side effect, then the Pending list.
-
-Argument order: the procedure import is declared `(entrymodeID, svcno, bypersonid)` (`HicadHRProjectModel.Context.cs:791`) but the repository passes `(entrymode, postedby, svcno)`, so the user's id goes into the `svcno` argument and the service number (or "0") into `bypersonid`. UNCONFIRMED whether the procedure compensates. Because "--Select Batch" and "ALL" both have id 0, either choice runs the procedure with entry mode 0. With `offno` given and `SEntrymodeId` empty, line 109 throws (null).
-
-Parameters passed (all of them): `entrymodeID` (from the drop-down), `svcno` and `bypersonid` as above. The rule that decides which officers are proposed is inside the procedure: UNCONFIRMED.
-
-### 1.5 Colour bands (hard-coded in the views)
-
-In `dischargereview.cshtml` and again in `dischargeproposal.cshtml` (the same code twice):
-
+### 1.5 Colour bands (hard-coded, duplicated in two views)
 | Column | Green | Yellow | Red | Blue | Lines |
 |---|---|---|---|---|---|
-| LOS (years of service) | 20 to 29 | more than 30 and up to 34 | more than 35 | any other non-null value (so exactly 30 and 35 are blue) | `dischargereview.cshtml:497-509`, `dischargeproposal.cshtml:212-228` |
-| Age | 50 to 54 | 55 to 59 | 60 and over | none (under 50 shows empty) | `dischargereview.cshtml:520-530`, `dischargeproposal.cshtml:194-206` |
+| LOS (years) | 20-29 | over 30 to 34 | over 35 | any other non-null (so 30 and 35 are blue) | `dischargereview.cshtml:497-509`, `dischargeproposal.cshtml:212-228` |
+| Age | 50-54 | 55-59 | 60 and over | none | `dischargereview.cshtml:520-530`, `dischargeproposal.cshtml:194-206` |
+These are the only retirement ages and years written anywhere in the C#, views, scripts or config (grep for retire, RTD, age, years). They are colour hints, not the rule; there is no rank-dependent number anywhere.
 
-These are the only retirement ages and years written anywhere in the C#, views or scripts (grep over `.cs`, `.cshtml`, `.js`, `.config`, `.sql` for retire, RTD, age and years): age 50 and years of service 20 are the first thresholds, 55, 60 and 30, 35 the next. They are colour hints only. They do not decide who is due and are the same numbers the ratings' system uses. There is no rank-dependent rule anywhere in the code.
+### Faults not to copy
+Three menu names for one page, which is not the due list; Search by service number has no handler; the Batch action writes data and discards the result, "ALL" = "--Select Batch" = 0, argument order looks swapped; checkboxes post `.val()` (`:657-660`) so the flags may never store true (UNCONFIRMED); branch by the re-engagement date field, not by exit type; status handler shows the re-engagement panel for any non-Closed status; `Person.ExitTypeid` set while Pending on a re-engagement; `Convert.ToDateTime` throws on blank or `dd-mm-yyyy`; no exit date checks; `IsActive` and `ExitReason` not updated; LOS, Age, `updatedby` trusted from the browser; Remove deletes any id, audit before delete; anonymous API; the panel script sets the title "Edit Drafting of" (`:634`); unused model `PersonelAllRecordModelView`.
 
-### Faults not to copy (page 1)
-
-- Three menu names for one page; the page is not a list of officers due (that is the proposal page).
-- The "Search" by service number has no handler; the grid cannot be filtered (`:43-51` commented, `#processBTN` has no script).
-- The Batch search is a GET-like action (a POST form, but a redirect) that writes data and discards the result; "ALL" and "--Select Batch" both mean 0; the argument order of `migratefrompersontodischargeproposal` looks swapped.
-- The checkboxes post `$('#...').val()` (the checkbox's value attribute, "on"), not whether it is ticked (`dischargereview.cshtml:657-660`), and the model binds `bool`. UNCONFIRMED whether the document flags are ever stored as true.
-- The branch is chosen by the re-engagement date field, not by the exit type, so Death with a re-engagement date entered goes down the re-engagement path.
-- Choosing any status other than Closed shows the re-engagement panel (`dischargereview.cshtml:357-366`).
-- `Person.ExitTypeid` is set on a re-engagement even while Pending; `Convert.ToDateTime` on a blank or `dd-mm-yyyy` date throws; no check that the exit date is present, in the future, or after enlistment; `IsActive` and `ExitReason` are not updated; `dischargedate` holds the processing time.
-- LOS, Age and `updatedby` are trusted from the browser; Remove deletes any id, including a Closed one; the audit is written before the delete; every API action is anonymous.
-- The edit panel script sets the title "Edit Drafting of" (copied from Drafting, `dischargereview.cshtml:634`); the view is `PersonelAllRecordModelView` with no use of it; the status script drops an item that never exists.
-- Heading and column mixes: "Retirement" on the heading, "Discharge Type" in the table.
-
-## 2. The proposal page (opened from the Review page; not in the menu)
-
-| Item | Value |
-|---|---|
-| URL | `GET /Discharge/dischargeproposal` |
-| Action | `DischargeController.dischargeproposal` (`:52-63`): sets `ViewBag.getUserLoggedin` to the user's id (errors swallowed) |
-| View | `Views/Discharge/dischargeproposal.cshtml` (heading "Retirement Proposals", breadcrumb wrongly "Retirement  Report") |
-| Role | `Discharge` (button on the Review page) |
+## 2. The proposal page (from the Review page; not in the menu)
+`GET /Discharge/dischargeproposal`; action (`:52-63`) sets `ViewBag.getUserLoggedin`; view `dischargeproposal.cshtml` (heading "Retirement Proposals", breadcrumb wrongly "Retirement  Report"); role: menu only.
 
 ### 2.1 Fields and calls
-
-| Control | Detail |
-|---|---|
-| Service Number box and Search | `#officialno`, `#processBTN`: reloads the grid with `svcno=<value>` (exact match) |
-| Grid `#table1` | `GET api/DischargeAPI/getListofDischargePagedSearch?personage=0&los=0&svcno=0` (`DischargeAPIController.cs:32-73`): `getListdueforDischarge` and `getListdueforDischargeCount` over the view `dischargeproposals` |
-| Columns (headers vs data) | checkbox; Service Number (`SVC_NO`); header "Rank" shows `MiddleName`; "OtherName" shows `FirstName`; "Surname" shows `LastName`; Age (`personelage`, coloured); Length of Service (`personelserviceyears`, coloured) |
-| Select all, row click | tick boxes; `rows_selected` holds the service numbers |
-| Process Retirement `#processDischarge` | `POST api/DischargeAPI/submitSelectedDischarge` with `svcno` = the logged-in user's id (misnamed) and `valueu` = a JSON array of the ticked service numbers (`dischargeproposal.cshtml:374-390`); on `errorcode "200"` goes to the Review page |
-| hidden Add `#processAddBTN` | the markup is an HTML comment; the script exists and adds a typed service number |
+Service Number box + Search (exact match, reloads with `svcno`); grid `#table1` from `GET api/DischargeAPI/getListofDischargePagedSearch?personage=0&los=0&svcno=0` (`:32-73`, `getListdueforDischarge` and `...Count` over view `dischargeproposals`). Headers vs data: checkbox; Service Number (`SVC_NO`); header "Rank" shows `MiddleName`; "OtherName" shows `FirstName`; "Surname" shows `LastName`; Age (`personelage`, coloured); Length of Service (`personelserviceyears`, coloured). "Process Retirement" posts `POST api/DischargeAPI/submitSelectedDischarge` with `svcno` = the user's id (misnamed) and `valueu` = JSON array of ticked service numbers (`dischargeproposal.cshtml:375-390`); on `errorcode "200"` it goes to the Review page. A hidden Add button (`#processAddBTN`) exists only in script.
 
 ### 2.2 Who is due: the retirement rule
-
-Filter code (`IDischargeRepoImplementation.getListdueforDischarge`, `:42-50`): rows of the view `dischargeproposals` where (`svcno == "0"` or `SVC_NO == svcno`) and (`personage == 0` or `personelage == personage`) and (`los == 0` or `personelserviceyears == los`), ordered by `PersonID`, skipped and taken by the DataTables paging. The page sends `personage=0&los=0` and a service number. So the C# applies no age or service rule: it shows whatever the view returns.
-
-Who is in the view `dischargeproposal` is decided by its body (not available), UNCONFIRMED. What the C# reads from it: `PersonID`, `SVC_NO`, `personelage`, `personelserviceyears`, `BirthDate`, `commissiondate`, `reengagementdate`, `FirstName`, `MiddleName`, `LastName`, `dateleft` (`HRProjectDAL/Core/dischargeproposal.cs`). The presence of `commissiondate`, `reengagementdate` and `dateleft` suggests the view uses the commission date for years of service and excludes officers already left or re-engaged; that is a guess.
-
-Parameters the C# passes to anything that decides "due": none about rank, age limit or years limit. The only hard-coded numbers are the colour bands in section 1.5 (age 50, 55, 60; years 20, 30, 35). No Navpers file states a retirement age or years of service per rank. The rank-dependent rule (if one exists) is in the database view, or is not enforced by the program at all. This is the main thing to ask the owner.
+`getListdueforDischarge` (`IDischargeRepoImplementation.cs:42-50`): rows of view `dischargeproposals` where (`svcno == "0"` or `SVC_NO == svcno`) and (`personage == 0` or `personelage == personage`) and (`los == 0` or `personelserviceyears == los`), ordered by `PersonID`, paged. The page sends `personage=0&los=0`. The C# applies no age, years or rank rule; it shows whatever the view returns. Who is in the view is UNCONFIRMED (body not available). Result columns the C# reads: `PersonID`, `SVC_NO`, `personelage`, `personelserviceyears`, `BirthDate`, `commissiondate`, `reengagementdate`, `FirstName`, `MiddleName`, `LastName`, `dateleft` (the commission date, re-engagement date and date left suggest the view uses the commission date for years and excludes those already left or re-engaged: a guess). Parameters the C# passes to anything deciding "due": age and years (0 or typed) and a service number; nothing about rank. This is the key question for the owner.
 
 ### 2.3 Submit
+`submitSelected` (`DischargeAPIController.cs:118-173`) calls `performsubmitfordischarge` (`IDischargePrepServiceImplementation.cs:187-210`): deserialises `valueu`, joins with commas, `context.migratefromDischarge(servicenolist, bypersonid = user id)`. Then audit `SaveNewDischarge` whose `UserIdAffected` looks up the USER ID as a service number: the lookup fails and the page may say "Adding Record Failed" although rows were inserted. What the procedure writes is UNCONFIRMED (implied: one Pending `discharge` row per service number, `postedby` = user id).
 
-`submitSelected` (`DischargeAPIController.cs:118-173`) calls `idischargeService.performsubmitfordischarge(newdeptU)` (`IDischargePrepServiceImplementation.cs:187-210`): deserialises `valueu`, joins the service numbers with commas, and calls `context.migratefromDischarge(servicenolist, bypersonid)` where `bypersonid` is `newdeptU.svcno` (the user id). Then an audit row `SaveNewDischarge` is written whose `UserIdAffected` looks up the USER ID as a service number (`ipersonService.getEmployeeFullInfo(newdeptU.svcno).svcno`), which finds nobody; the lookup throws, so the page can say "Adding Record Failed" although the rows were inserted. UNCONFIRMED what the procedure writes: implied one Pending `discharge` row per service number, with `postedby` = the user id.
-
-### Faults not to copy (page 2)
-
-- The "Rank" header sits over the middle name column; "OtherName" over the first name; the page is titled Proposals but the breadcrumb says Report.
-- Who is due is hidden in a database view; the program cannot show the rule.
-- The audit looks up the user id as a service number, so the audit row fails.
-- Search is exact match only; no filter by rank, branch, entry mode or age.
-- A dead hidden button and its script.
-- The same colour bands are copied into two views and use `> 30` and `> 35` boundaries that skip 30 and 35.
+### Faults not to copy
+"Rank" header over the middle name column; breadcrumb says Report; who is due hidden in a view; the audit lookup is wrong; exact-match search only, no rank, branch or entry mode filter; dead hidden button; colour code copied into two views.
 
 ## 3. Discharge Report
-
-| Item | Value |
-|---|---|
-| Menu | Discharge Report (`_menu.cshtml:179`) |
-| URL | `GET /Discharge/dischargereport` |
-| Action | `dischargereport()` (`:74-77`), returns the view only |
-| View | `Views/Discharge/dischargereport.cshtml` (model `IndexViewModel`, unused) |
-| Role | `Discharge` (menu only) |
-
-### 3.1 The grid
-
-`GET api/DischargeAPI/reportListofDischargePagedSearch?&personage=0&svcno=0&los=0&dischargeid=0&renengagemnet=0&rateid=0&dischargetype=0` (`DischargeAPIController.cs:222-268`) then `getdischargeListforReport` (`IDischargeRepoImplementation.cs:99-107`): rows of the view `dischargereports` where `status == 1` (Closed) and (`svcno == "0"` or `svcno ==`) and (`rate == 0` or `rateid ==`) and (`dischargetype == 0` or `dischargetype ==`) and (`rengagement == 2` or `reengagement == rengagementVal`) and `personelage`, `dischargeid`, `personelserviceyears` ("0 = ignore"), ordered by `dischargeid`, paged. `IDischargePrepServiceImplementation.getdischargeListforReport` (`:131-148`) maps `rengagement` 0 to `false`, 1 to `true` and 2 to no filter. The page always sends `renengagemnet=0`, so only rows with `reengagement` equal to `false` are listed. Rows where `reengagement` is null (never set on a normal exit) are excluded by the equality in SQL. UNCONFIRMED whether the view returns false instead of null. Re-engaged rows can never be listed.
-
-Columns: SN (`#`), Official No, Full Name, LOS (`personelserviceyears`), Age, Discharge Type (`exittype_discharge`), Rate (`rate`), Reason, Comment, Posted By (`postedbyname`). Exit date is not shown.
-
-### 3.2 Controls
-
-| Control | Effect |
-|---|---|
-| Official No box and "Process" | `#processBTN` runs `search()`, copied from the Drafting report: it reads `#signalcodeid`, `#batchnoid`, `#departmentid` and others that do not exist (JavaScript error) and would call `api/DraftingAPI/getDraftingReportbyBatch`. No working filter |
-| Print Report | POST (empty form) to `Discharge/dischargerateexecute` (`DischargeController.cs:148-226`), section 3.3 |
-| hidden form | to `dischargeexecuteR` with hidden `svcno`: nothing submits it |
-
-### 3.3 Printout: Discharge Report
-
-`dischargerateexecute(dischargesearch apiSearch)`: `getdischargeListforReportCR` (all Closed rows, same filters, defaults 0) then builds `DischargeReportView` rows with `FirstName` (first name only), `svcno`, `rate`, `lengthserviceyr` (`Convert.ToInt32`, throws on null), `dateemployed` (string of the date) (`:192-209`). Loads `~//Report//CrystalReportForDischargeRats.rpt` (`hpproject/Report/CrystalReportForDischargeRats.rpt`, compiled class `Report/CrystalReportForDischargeRats.cs`, csproj 569), `SetDataSource` of that list, exports PDF, no file name. Not printed: exit type, reason, exit date, comment, surname. The rpt layout is a compressed binary: UNCONFIRMED. The fields passed are those of `HRProjectDAL/APIModel/DischargeReportView.cs`.
+`GET /Discharge/dischargereport`; action returns the view (`:74-77`); view `dischargereport.cshtml` (unused model `IndexViewModel`); role: menu only.
+Grid: `GET api/DischargeAPI/reportListofDischargePagedSearch?&personage=0&svcno=0&los=0&dischargeid=0&renengagemnet=0&rateid=0&dischargetype=0` (`:222-268`; the page script line is `dischargereport.cshtml:129`) then `getdischargeListforReport` (`IDischargeRepoImplementation.cs:99-107`): view `dischargereports` where `status == 1` and (`svcno == "0"` or equal) and (`rate == 0` or `rateid`) and (`dischargetype == 0` or equal) and (`rengagement == 2` or `reengagement == rengagementVal`) and age, id, years "0 = ignore", ordered by `dischargeid`, paged; the service maps `rengagement` 0 to false, 1 to true, 2 to no filter (`IDischargePrepServiceImplementation.cs:131-148`). The page always sends 0, so only `reengagement == false` rows list; rows with null `reengagement` are excluded by the equality (UNCONFIRMED), and re-engaged rows can never be listed. Columns: SN, Official No, Full Name, LOS, Age, Discharge Type (`exittype_discharge`), Rate, Reason, Comment, Posted By. Exit date is not shown.
+Controls: Official No box + "Process" runs `search()` copied from the Drafting report (reads `#signalcodeid`, `#batchnoid`, ... that do not exist; would call `api/DraftingAPI/getDraftingReportbyBatch`): no working filter. "Print Report" posts to `Discharge/dischargerateexecute` (`:148-226`): `getdischargeListforReportCR` (all Closed, defaults) into `DischargeReportView` rows with `FirstName`, `svcno`, `rate`, `lengthserviceyr` (`Convert.ToInt32`, throws on null), `dateemployed` (string) (`:192-209`); loads `~//Report//CrystalReportForDischargeRats.rpt` (`hpproject/Report/`, class `.cs`, csproj 569), exports a PDF with no file name. Not printed: exit type, reason, exit date, comment, surname. Layout UNCONFIRMED (compressed). A hidden form to `dischargeexecuteR` is never submitted.
+Faults: no working filters; re-engaged discharges never listed; thin printout; null crash on `lengthserviceyr`; `if (apiSearch == null) { apiSearch.svcno = ... }` guaranteed null reference (`:150-162`); ratings' words (Official No, Rate).
 
 ### Faults not to copy (page 3)
 
@@ -278,34 +151,16 @@ Columns: SN (`#`), Official No, Full Name, LOS (`personelserviceyears`), Age, Di
 - Ratings' words: Official No, Rate.
 
 ## 4. Excel Upload (Upload RTD Officers)
-
-| Item | Value |
-|---|---|
-| Menu | Excel Upload (`_menu.cshtml:180`) |
-| URL | `GET /Discharge/ExcelUpload`; `POST /Discharge/UploadExcel` (field `FileUpload`); `GET Discharge/Download` |
-| Actions | `ExcelUpload` (`DischargeController.cs:706`), `UploadExcel` (`:711-849`), `PostExcelData` (`:851-856`), `Download` (`:700-705`) |
-| View | `Views/Discharge/ExcelUpload.cshtml`: heading "Upload RTD Officers"; notes "Duplicate record will not be Uploaded" and "All dates must be in a correct date format"; Download Sample File link; file input; "Upload File" (the script refuses an empty file) |
-| Template | `hpproject/App_Data/UploadFormat/DischargeSample.xlsx` (csproj 1743); `Download` always serves that file (`:703`) |
-| Role | `Discharge` (menu only) |
-| Library | LinqToExcel (`ExcelQueryFactory`, `:729`) |
-
-Template layout (headers only, from `<scratchpad>/work/uploads.md`): sheet `Sheet1` (the code reads exactly that name, `:727`), 13 columns:
-
-`dischargeid, name, title, sex, svcno, presentship, DOJ, authority, exittype, comment, entrymode, WEF, approvedby`
-
-The code reads by column NAME through the row class `tbl_uploadexceltodischarge` (`HRProjectDAL/Core/tbl_uploadexceltodischarge.cs`: `dischargeid`, `name`, `title`, `sex`, `svcno`, `presentship`, `DOJ`, `authority`, `exittype`, `comment`, `entrymode`, `WEF`, `approvedby`, `User`). `dischargeid` is read only to label error lines. The headers are the ratings' ones: `presentship`, `title` (rate).
-
-Steps (`UploadExcel`):
-
+URL `GET /Discharge/ExcelUpload`, `POST /Discharge/UploadExcel` (field `FileUpload`), `GET Discharge/Download` (always serves `App_Data/UploadFormat/DischargeSample.xlsx`, `:703`); view notes "Duplicate record will not be Uploaded", "All dates must be in a correct date format", a Download Sample File link; library LinqToExcel; role: menu only.
+Template (headers only), sheet `Sheet1` (the code reads that name, `:727`), 13 columns: `dischargeid, name, title, sex, svcno, presentship, DOJ, authority, exittype, comment, entrymode, WEF, approvedby`. Read by column NAME through `tbl_uploadexceltodischarge` (also maps `User`); `dischargeid` only labels error lines. Ratings-era headers (`presentship`, `title`).
 | # | Step | Detail |
 |---|---|---|
-| 1 | File checks | not null (else "Please choose Excel file"); content type `application/vnd.ms-excel` or the OOXML type (else "Only Excel file format is allowed"); name ends `.xlsx` (else "This file is not valid format") |
-| 2 | Save | `FileUpload.SaveAs(App_Data/UploadFormat/ + the client's file name)`: overwrites any file of that name, even the template |
-| 3 | Pass 1: check every row with a non-null `svcno` | `Person.SVC_NO` exists ("Line {dischargeid}{svcno} ) Service Number is not Valid"); `Departments.Description == presentship` ("... Present Ship does not Exist"); `Exittypes.Description == exittype` ("... Status Name does not Exist"); `TitleTypes.Name == title` ("... Rank does not Exist"); `entrymodes.entryname == entrymode` ("... Entry Mode Name does not Exist") (`:736-776`). The first failure stops the whole upload. The line label uses the sheet's own `dischargeid` cell, not the row number |
-| 4 | Pass 2: write, row by row, no transaction | `Convert.ToDateTime(WEF)` and `Convert.ToDateTime(DOJ)` (a blank date throws); `db.UploadExcelTodischarge(name, title, sex, svcno, presentship, DOJ, authority, exittype, comment, entrymode, exitdate = WEF, rengagementdate = DateTime.Now, approvedby, user = User.Identity.Name)` (`:791-793,853`). A result of 0 or less shows "Hello User, Found some duplicate Service Number" and the row is skipped; a result above 0 sets "N Rows was added" where N counts ALL rows of `tbl_uploadexceltodischarge` and "Successful upload records" (the last row wins) |
-| 5 | A row with a blank `svcno` | after earlier rows were already written, stops with "<svcno>Some fields are null, Please check your excel sheet" (`:811-816`); blank trailing rows trigger it |
-
-What the procedure writes is UNCONFIRMED. By its parameters and the staging table it inserts the row with `User`. Whether it also creates a Closed `discharge` row and updates `Person` (exit type from the description, `dateleft` from WEF, re-engagement date) is not visible. Parameters passed: `name`, `title`, `sex`, `svcno`, `presentship`, `DOJ`, `authority`, `exittype`, `comment`, `entrymode`, `exitdate` (WEF), `rengagementdate` (always now), `approvedby`, `User`. Result read: an integer.
+| 1 | File checks | not null ("Please choose Excel file"); type `application/vnd.ms-excel` or OOXML ("Only Excel file format is allowed"); `.xlsx` ("This file is not valid format") |
+| 2 | Save | `SaveAs(App_Data/UploadFormat/ + client file name)`: overwrites any file, templates included |
+| 3 | Pass 1 (rows with `svcno`) | `Person.SVC_NO` exists ("Line {dischargeid}{svcno} ) Service Number is not Valid"); `Departments.Description == presentship` ("Present Ship does not Exist"); `Exittypes.Description == exittype` ("Status Name does not Exist"); `TitleTypes.Name == title` ("Rank does not Exist"); `entrymodes.entryname == entrymode` ("Entry Mode Name does not Exist") (`:736-776`); first failure stops everything; the line label is the sheet's `dischargeid` cell |
+| 4 | Pass 2 (row by row, no transaction) | `Convert.ToDateTime(WEF)` and `(DOJ)` (blank throws); `UploadExcelTodischarge(name, title, sex, svcno, presentship, DOJ, authority, exittype, comment, entrymode, exitdate = WEF, rengagementdate = now, approvedby, user)` (`:791-793,853`); result <= 0: "Hello User, Found some duplicate Service Number", row skipped; > 0: "N Rows was added" where N counts ALL rows of the staging table, "Successful upload records" |
+| 5 | Blank `svcno` row | stops with "<svcno>Some fields are null, Please check your excel sheet" after earlier rows were written (`:811-816`) |
+What the procedure writes is UNCONFIRMED (at least the staging row with `User`; whether it also closes a `discharge` row and updates `Person` is not visible). Faults: client file name saved into `App_Data/UploadFormat`; no transaction; staging never emptied; wrong error line; blank dates throw; re-engagement date is always the upload time; exit types matched by description, ship by Department, rank by TitleType; the `dischargeid` column is meaningless.
 
 ### Faults not to copy (page 4)
 
@@ -317,22 +172,10 @@ What the procedure writes is UNCONFIRMED. By its parameters and the staging tabl
 - The template column `dischargeid` is a number nobody should have to type.
 
 ## 5. Print Service Details (switched off, KEPT)
-
-| Item | Value |
-|---|---|
-| Menu | switched off (`_menu.cshtml:177`, inside `@* *@`); label "Print Service Details" |
-| URL | `GET /Discharge/ServiceDetails?svcno=` |
-| Action | `DischargeController.ServiceDetails(SearchCriteria, svcno)` (`:551-566`) |
-| View | `Views/Discharge/ServiceDetails.cshtml` (heading "Print Service Details", model `DischargeViewModel`) |
-| Role | `Discharge` (the menu group; no check in the action) |
-| Entities | `Person`, `Exittype`; the print also reads `promotionshist`, `Rate` |
-| Procedures | none |
-
-Search: one text box "Search Using Service Number" (`svcno`, GET form, button Search). When `svcno` is not empty: `Person` rows where `Exittype.Name` is one of X, T, R, M, D, A, S (hard-coded, `:557`) and (`SVC_NO == svcno` or `LastName == svcno`); otherwise the list is empty. Exact match only.
-
-Grid: Official No, "FileName" (first name), MiddleName, LastName, Action. One button per row, "Print Service Details", in a POST form with hidden `pid` = `PersonID`, posting to `Employee/EmployeeMaster` (`Views/Discharge/ServiceDetails.cshtml:66-71`). The other three buttons (re-engagement, retirement routine, engagement form) are commented out here and live on Verification Forms (section 6).
-
-Printout (`hpproject/Controllers/EmployeeController.cs:2354-2416`, NOT in the Discharge controller): `EmployeeMaster(int? pid)` reads `Person` (`SVC_NO`, `LastName`, `FirstName`, `MiddleName`, `BirthDate`, `GSMNumber`) and the person's `promotionshist` rows (each as `fromdate`, `rate` = `Rate.Description`, `todate`, an open row's `todate` set to now), loads `~/Report/EmployeeMaster.rpt` (`hpproject/Report/EmployeeMaster.rpt`, class `Report/EmployeeMaster.cs`, csproj 664), feeds tables `Person` and `AdvanceMent` of the report with those lists, and returns a PDF with no file name (`:2404-2414`). The education table is commented out. So the "service details" sheet is a short master sheet: name, service number, date of birth, phone, and the rank history with dates. Nothing about postings, ships, qualifications, discharge or next of kin. The layout of the `.rpt` is UNCONFIRMED (compressed). A second `EmployeeMaster(int id)` exists in `Controllers/ReportController.cs:735` (a different, mostly commented method using `CrystalReportMainMasterReport.rpt`); it is not what this page calls.
+URL `GET /Discharge/ServiceDetails?svcno=`; action `ServiceDetails` (`:551-566`); view `ServiceDetails.cshtml` (heading "Print Service Details", model `DischargeViewModel`); menu `_menu.cshtml:177` in `@* *@`; role: menu group only; entities `Person`, `Exittype`, `promotionshist`, `Rate`; no procedures.
+Search: "Search Using Service Number" (`svcno`, GET). When not empty: `Person` where `Exittype.Name` is one of X, T, R, M, D, A, S (hard-coded, `:557`) and (`SVC_NO == svcno` or `LastName == svcno`); exact match. Grid: Official No, "FileName" (first name), MiddleName, LastName, button "Print Service Details" (POST form, hidden `pid` = `PersonID`, to `Employee/EmployeeMaster`, `ServiceDetails.cshtml:66-71`). Three further buttons (re-engagement, retirement routine, engagement form) are commented out here (they live on Verification Forms).
+Printout: `EmployeeController.EmployeeMaster(int? pid)` (`hpproject/Controllers/EmployeeController.cs:2354-2416`, not in Discharge): `Person` (`SVC_NO`, `LastName`, `FirstName`, `MiddleName`, `BirthDate`, `GSMNumber`) and the person's `promotionshist` rows (`fromdate`, `rate` = `Rate.Description`, `todate`, an open row's end set to now); loads `~/Report/EmployeeMaster.rpt` (`hpproject/Report/`, class `.cs`, csproj 664), feeds tables `Person` and `AdvanceMent`, PDF with no name (`:2404-2414`). Education is commented out. So it prints name, number, date of birth, phone and the rank history with dates; nothing on postings, ships, qualifications, next of kin or discharge. Layout UNCONFIRMED. A second `EmployeeMaster(int id)` in `ReportController.cs:735` (using `CrystalReportMainMasterReport.rpt`) is not what this page calls.
+Faults: first name headed FileName; menu says Service Details but it prints the Employee master sheet; hard-coded exit-type letters; empty search = empty list; crashes if a promotion row has no rank; report code in another controller.
 
 ### Faults not to copy (page 5)
 
@@ -342,27 +185,15 @@ Printout (`hpproject/Controllers/EmployeeController.cs:2354-2416`, NOT in the Di
 - The print reads rank text through `getS.Rate.Description` and crashes if a promotion row has no rank.
 
 ## 6. Verification Forms (switched off, KEPT)
-
-| Item | Value |
-|---|---|
-| Menu | switched off (`_menu.cshtml:178`); label "Verification Forms" |
-| URL | `GET /Discharge/Reports?svcno=` |
-| Action | `DischargeController.Reports(SearchCriteria, svcno)` (`:567-582`) |
-| View | `Views/Discharge/Reports.cshtml`, heading "Print Re - engagement Verification/Retirement Routine/ Engagement Forms" (no `@model` line) |
-| Role | `Discharge` (menu group only) |
-| Entities | `discharge` (`GenericRepository<discharge>`), view `dischargeReview` for the print |
-
-Search: "Search Using Service Number" (`svcno`, GET). When not empty: `discharge` rows where `svcno == svcno` (`:573`), any status. Grid: the headers are Official No, FileName, MiddleName, LastName, Action (wrong; the body is the service number and three buttons). Buttons, each a POST form with hidden `svcno`:
-
-| Button | Action | Report file (`ReportDocument.Load`) | PDF |
-|---|---|---|---|
-| Re-engagement Verifiation Form | `dischargeexecuteR(apiSearch, svcno)` (`DischargeController.cs:307-387`) | `~//RDLCReport//CrystalReportForReengagementF.rpt` (`hpproject/RDLCReport/CrystalReportForReengagementF.rpt`, a content file with no compiled class) | no file name |
-| Print Retirement Routine | `dischargeexecuteRT` (`:389-467`) | `~//RDLCReport//CrystalReportForReleaseRoutine.rpt` | no file name |
-| Print Engagement Form | `dischargeexecuteEn` (`:468-548`) | `~//RDLCReport//CrystalReportForServiceDetails.rpt` (the report called "ServiceDetails" is really the Engagement Form) | no file name |
-
-Data for all three: `idischargeService.getdischargeListforReviewCR(apiSearch, svcno)` (`IDischargeRepoImplementation.cs:79-87`): rows of view `dischargeReviews` where `status == 0` (Pending ONLY) and `svcno == apiSearch.svcno` (the method's `svcno` argument is ignored; the model binder fills `apiSearch.svcno` from the same posted field), ordered by `svcno`. Each row becomes a `DischargeReportView` with ONLY `FirstName`, `svcno`, `rate` set (the other assignments are commented out: `lengthserviceyr`, `rengagementdateP`, `lenghtofservicebylastR`, `dateemployed`). Datasets (the schemas of the forms): `hpproject/RDLCReport/DataSetForEngagementForm.xsd` (table `DataTableForEngagement`; generated class `DataSetForEngagementForm.Designer.cs`, csproj 511) and `RDLCReport/DischargeDataSet.xsd` (table `DischargeDate`; csproj 526), both with the same seven columns: `svcno`, `FirstName`, `rate`, `lengthserviceyr`, `rengagementdateP`, `lenghtofservicebylastR`, `dateemployed`. The `.rpt` files are compressed binaries (16 KB, 16 KB, 32 KB): which of these fields each form prints, and its wording and parameters, are UNCONFIRMED. Since only the first three fields are filled, the forms can show at most the first name, service number and rank; years of service and dates cannot appear.
-
-What the three forms are for (from their names and the page heading): the Re-engagement Verification Form (verifies an officer re-engaged for a period), the Retirement Routine (a release or retirement routine sheet, `CrystalReportForReleaseRoutine`), and the Engagement Form. The forms also appear as hidden buttons on the Review page, tied to the exit type text "Re-Engagement" (`reengagementDocdiv`), "Retired" (`retirementDocdiv`) and "Death" (`deathDocdiv`, a Print Service Details button), all commented out (`dischargereview.cshtml:256-285`).
+URL `GET /Discharge/Reports?svcno=`; action `Reports` (`:567-582`); view `Reports.cshtml` (heading "Print Re - engagement Verification/Retirement Routine/ Engagement Forms"); menu `_menu.cshtml:178` in `@* *@`; entities `discharge`, view `dischargeReview`.
+Search "Search Using Service Number": `discharge` rows where `svcno == svcno`, any status (`:573`). Grid headers (Official No, FileName, MiddleName, LastName, Action) are wrong; the body is the number and three POST buttons (hidden `svcno`):
+| Button | Action | Report (`ReportDocument.Load`) |
+|---|---|---|
+| Re-engagement Verifiation Form | `dischargeexecuteR` (`:307-387`) | `~//RDLCReport//CrystalReportForReengagementF.rpt` (content file, no class) |
+| Print Retirement Routine | `dischargeexecuteRT` (`:389-467`) | `~//RDLCReport//CrystalReportForReleaseRoutine.rpt` |
+| Print Engagement Form | `dischargeexecuteEn` (`:468-548`) | `~//RDLCReport//CrystalReportForServiceDetails.rpt` (named ServiceDetails, really the Engagement Form) |
+Each returns a PDF with no file name. Data for all three: `getdischargeListforReviewCR(apiSearch, svcno)` (`IDischargeRepoImplementation.cs:79-87`): view `dischargeReviews`, `status == 0` (Pending ONLY), `svcno == apiSearch.svcno` (the method's `svcno` argument is ignored), ordered by `svcno`. Each row becomes a `DischargeReportView` with ONLY `FirstName`, `svcno`, `rate` set (the dates and years are commented out). Datasets: `RDLCReport/DataSetForEngagementForm.xsd` (table `DataTableForEngagement`; class csproj 511) and `RDLCReport/DischargeDataSet.xsd` (table `DischargeDate`), the same seven columns: `svcno`, `FirstName`, `rate`, `lengthserviceyr`, `rengagementdateP`, `lenghtofservicebylastR`, `dateemployed`. The `.rpt` files (16 KB, 16 KB, 32 KB) are compressed: which fields each form prints, its wording and parameters are UNCONFIRMED; with only three fields filled the forms can show at most first name, service number and rank. Purpose from the names: Re-engagement Verification (verify a re-engagement), Retirement Routine (release routine sheet), Engagement Form. Hidden buttons for them also sit on the Review page, tied to exit type texts "Re-Engagement", "Retired", "Death" (`dischargereview.cshtml:256-285`).
+Faults: lists rows of any status but prints only Pending, so a Closed discharge prints an empty form; only three fields sent; guaranteed null-reference branch `if (apiSearch == null) {...}` (`:310-322`, repeated); three copied actions; wrong headings and typos; no file names; exact-match search only.
 
 ### Faults not to copy (page 6)
 
@@ -373,89 +204,67 @@ What the three forms are for (from their names and the page heading): the Re-eng
 - No file names on the PDFs; no check that an officer has a discharge row; exact-match search only.
 
 ## 7. Exit types as used here
+Static table `Exittype` (`id`, `Name` code, `Description`), owned by the Static Tables writer. Used as follows: the Review page lists every row (text `Description`, value `id`) and the script compares the visible text to "Re-Engagement", "Death", "Retired" (`dischargereview.cshtml:327-353`); those descriptions must exist in the data (seed rows not in the repository, UNCONFIRMED); `discharge.dischargetype` and `Person.ExitTypeid` both hold `Exittype.id`; code tests: "A", "M", "C" = current (`EmployeePersonalInfoController.cs:594`, `DeciplineController.cs:52`), anything else = former (`:630`), only "A" = active (`:898`, `EmployeeController.cs:1041`), Print Service Details uses X, T, R, M, D, A, S (`DischargeController.cs:557`); letter meanings UNCONFIRMED. An exit therefore means `Person.ExitTypeid` changed to a type not A, M or C, `dateleft` = exit date, `LiveStatus` = true; a re-engagement keeps the officer with `reengagementdate` (current or not depends on that type's code, UNCONFIRMED); the upload matches exit types by `Description`.
 
-Static table `Exittype` (columns `id`, `Name` a short code, `Description`), owned by the Static Tables writer. As used in Exit / Retirement:
-
-- The Review page lists every `Exittype` row (text `Description`, value `id`); the script compares the visible text to "Re-Engagement", "Death" and "Retired" to show the date and document blocks (`dischargereview.cshtml:327-353`). Those descriptions must exist in the data (UNCONFIRMED: seed rows are not in the repository).
-- `discharge.dischargetype` and `Person.ExitTypeid` both hold `Exittype.id`.
-- The code `Name` tests: "A", "M" or "C" = a current officer (Current Officers List, `EmployeePersonalInfoController.cs:594`; discipline, `DeciplineController.cs:52`); anything else is a former officer (`:630`); only "A" means active (`:898`, `EmployeeController.cs:1041`); Print Service Details uses X, T, R, M, D, A, S (`DischargeController.cs:557`). The meaning of the letters is UNCONFIRMED.
-- So an exit is: `Person.ExitTypeid` changed to a type that is not A, M or C, `dateleft` = the exit date, `LiveStatus` = true. A re-engagement type keeps the officer in `Person` with `reengagementdate`; whether the officer then counts as current depends on that type's code (UNCONFIRMED).
-- The Excel upload matches exit types by `Description`.
-
-## 8. The retirement rule, in one place
-
-| Question | Answer from the Navpers code |
+## 8. The retirement rule in one place
+| Question | Answer |
 |---|---|
-| Is there a retirement age or years of service per rank in the C#, views, scripts or configuration? | No. The grep over `.cs`, `.cshtml`, `.js`, `.config` and `.sql` for retire, RTD, age and years finds only the colour bands in section 1.5 and the screen words |
-| Is there a rank test? | No. `dischargeproposal.cshtml` and the API pass no rank; the repository filter has none (`IDischargeRepoImplementation.cs:42-59`); the Review page's `rateid` filter is passed as 0 |
-| What does the program pass to decide "due"? | Only `personage`, `los` and `svcno` (all 0 or a number typed by the user, exact match) to the filter over the view `dischargeproposals` (`DischargeAPIController.cs:34-52`) |
-| Where is the real rule? | In the body of the view `dischargeproposal` (and of `migratefrompersontodischargeproposal` for the batch route). Neither body is in the repository. UNCONFIRMED |
-| What hints exist? | The view returns `BirthDate`, `commissiondate`, `reengagementdate`, `dateleft`, `personelage`, `personelserviceyears`; the screens colour age from 50 and years of service from 20 |
-| Constants in the code | age 50, 55, 60 and service 20, 30, 35 (colours only: `dischargereview.cshtml:497-530`, `dischargeproposal.cshtml:194-228`) |
-
-An officer's rule depends on rank (the owner's brief says "age and years of service, by rank"). The program does not enforce one. This must be obtained from the owner or read from the database views.
+| Retirement age or years per rank in C#, views, scripts or config? | None. Only the colour bands (1.5) and screen words |
+| Rank test? | None (`IDischargeRepoImplementation.cs:42-59`; the Review page's `rateid` is passed as 0) |
+| What does the program pass to decide "due"? | `personage`, `los`, `svcno` (0 or typed, exact match) (`DischargeAPIController.cs:34-52`) |
+| Where is the rule? | Body of view `dischargeproposal` and of `migratefrompersontodischargeproposal`: not available, UNCONFIRMED |
+| Hints | view returns `BirthDate`, `commissiondate`, `reengagementdate`, `dateleft`; screens colour age from 50 and years from 20 |
+| Constants | age 50, 55, 60; years 20, 30, 35 (`dischargereview.cshtml:497-530`, `dischargeproposal.cshtml:194-228`) |
+The brief says the officers' rule is by rank; the program enforces none.
 
 ## Differences from CIRERMS
+NAVALPERS today: `src/modules/discharge/*` (menu "Discharge Administration", `public/js/core/nav.js:174-184`), `src/db/migrations/20261120_050000_create_discharge.sql`, `src/db/seeds/009_discharge.sql`, `docs/manual/discharge.md`, `docs/design/README.md`.
 
-NAVALPERS today: `src/modules/discharge/*` (menu group "Discharge Administration", `public/js/core/nav.js:174-184`), migration `src/db/migrations/20261120_050000_create_discharge.sql`, seed `src/db/seeds/009_discharge.sql`, manual `docs/manual/discharge.md`, design notes `docs/design/README.md` (Discharge section). The CIRERMS map copy `discharge.md` was read for comparison; every Navpers claim above was re-read in the Navpers code.
-
-### Terminology
-
-| Point | Navpers evidence | NAVALPERS evidence | Verdict |
+**Terminology**
+| Point | Navpers | NAVALPERS | Verdict |
 |---|---|---|---|
-| Menu group | "Exit / Retirement" (`_menu.cshtml:171`) | "Discharge Administration" (`nav.js:175`, `discharge.module.js:5`) | RENAME |
-| First two items | "List Of Officers Due", "Data Processing" (both to `dischargereview`) (`_menu.cshtml:173-174`) | one page "Process Discharge" with the tabs Due for Discharge and Proposals (`nav.js:180`) | CHANGE: either two menu entries to the two tabs, or one page named after the owner's words |
-| "Discharge list" | `_menu.cshtml:175`; redirects to the Review page (`DischargeController.cs:145`) | none | drop; same page as Data Processing |
-| Upload | "Excel Upload" (`_menu.cshtml:180`), heading "Upload RTD Officers" (`ExcelUpload.cshtml:10`) | "Upload Discharge" (`nav.js:184`) | RENAME |
-| Identifier | "Service Number" on the Review and proposal pages (`dischargereview.cshtml:94`), "Official No" on the Report, Reports and ServiceDetails pages (`dischargereport.cshtml:73`) | "Official No" everywhere (`discharge.service.js:390`) | RENAME to Service Number (the Navpers word on the main pages) |
-| Rank | "Rank" (`dischargereview.cshtml:126`, `dischargeproposal.cshtml:60`); "Rate" on the Report (`dischargereport.cshtml:78`); column `rate` | "Rate" (`discharge.service.js:69`) | RENAME to Rank |
-| "Batch" drop-down | entry modes with first items "--Select Batch", "ALL" (`ISelectServiceImplementation.cs:527-540`) | "Entry Mode" filter (`discharge.service.js:65`) | RENAME to Entry Mode; the Navpers word is misleading |
-| Verb words | "Add Personel to Retirement", "Process Retirement", "Retirement Review List", "Retirement Proposals" | "Make a proposal", "Create Proposal" | RENAME: decide Retirement or Discharge once; the Navpers screens use both |
-| Form buttons | "Re-engagement Verifiation Form", "Print Retirement Routine", "Print Engagement Form" (`Reports.cshtml:187,196,205`) | "Re-engagement Verification", "Retirement Routine", "Engagement Form" (`discharge.documents.js:42`) | KEEP; fix the typo |
-| Excel headers | `dischargeid, name, title, sex, svcno, presentship, DOJ, authority, exittype, comment, entrymode, WEF, approvedby` | `Official No, Exit Type, Exit Date, Authority, Approved By, Comment` (`discharge.upload.js:13-20`) | CHANGE, below |
-| Status | Pending, Closed | pending, closed, scheduled (`migration:25`) | KEEP |
+| Menu group | "Exit / Retirement" (`_menu.cshtml:171`) | "Discharge Administration" (`nav.js:175`) | RENAME |
+| First two items | "List Of Officers Due", "Data Processing" (`:173-174`) | one "Process Discharge" with tabs Due for Discharge and Proposals (`nav.js:180`) | CHANGE (S): two entries or one, owner's words |
+| "Discharge list" | `_menu.cshtml:175`, redirects (`DischargeController.cs:145`) | none | drop |
+| Upload | "Excel Upload", "Upload RTD Officers" | "Upload Discharge" (`nav.js:184`) | RENAME |
+| Identifier | "Service Number" (`dischargereview.cshtml:94`) and "Official No" (`dischargereport.cshtml:73`) | "Official No" (`discharge.service.js:390`) | RENAME to Service Number |
+| Rank | "Rank" (`dischargereview.cshtml:126`), "Rate" on the report (`:78`) | "Rate" (`discharge.service.js:69`) | RENAME to Rank |
+| "Batch" | entry modes (`ISelectServiceImplementation.cs:527-540`) | "Entry Mode" (`discharge.service.js:65`) | RENAME |
+| Verbs | "Add Personel to Retirement", "Process Retirement" | "Make a proposal", "Create Proposal" | RENAME: choose Retirement or Discharge |
+| Form buttons | "Re-engagement Verifiation Form", "Print Retirement Routine", "Print Engagement Form" (`Reports.cshtml:187,196,205`) | "Re-engagement Verification", "Retirement Routine", "Engagement Form" (`discharge.documents.js:42`) | KEEP; fix typo |
+| Status | Pending, Closed | pending, closed, scheduled (migration line 32) | KEEP |
 
-### Behaviour
-
-| Point | Navpers evidence | NAVALPERS evidence | Verdict |
+**Behaviour**
+| Point | Navpers | NAVALPERS | Verdict |
 |---|---|---|---|
-| Who is due | rule hidden in database view `dischargeproposal` (not available), the C# passes only age, years, service number; no rank rule | settings `discharge.age_due` and `discharge.service_due` (placeholders 50 and 20) with "age OR years", excluding those re-engaged until later or already closed or scheduled (`discharge.repo.js:48-54`; seed `009_discharge.sql:10-11`) | CHANGE (M): rank-dependent rule for officers, once the owner supplies it (settings are not per rank today) |
-| Age and years basis | years of service from the view (`commissiondate`, `dateemployed`, `senioritydate` exist on `Person`) | `date_of_birth`, `date_employed` (`discharge.repo.js:48`) | CHANGE (S): decide the officer's start date (commission date) |
-| Colour bands | hard-coded in two views (`dischargereview.cshtml:497-530`) | settings `discharge.age_band_1..3`, `service_band_1..3`, boundaries correct (`discharge.service.js:45-58`) | KEEP |
-| Review list vs proposal | the Review page lists proposed Pending rows; the due list is a separate unlinked page (`dischargeproposal`) | one page: Due for Discharge and Proposals (`docs/manual/discharge.md`) | KEEP |
-| Create proposal | `migratefromDischarge` with a list of service numbers, no proposal number; batch route by entry mode through a GET-like action | numbered proposals `DIS-YYYY-NNNN`, one transaction, audit per row (`discharge.service.js:107-134`) | KEEP |
-| Process: Closed | `Person.dateleft`, `ExitTypeid`, `LiveStatus = true` (`IPersonReportImplementation.cs:598-606`) | rating `status = former`, exit type, exit date, exit reason; ends the open posting; deactivates the user account; cancels later scheduled changes (`discharge.service.js:231-252`) | KEEP (NAVALPERS does more); CHANGE (S): the officer's posting is an appointment |
-| Exit date later than today | written at once | scheduled and applied on the date (`discharge.service.js:300-310`) | KEEP |
-| `LiveStatus` | set true by discharge, false by profile saves (`EmployeePersonalInfoController.cs:906`) | none | open question |
-| Re-engagement | branch chosen by whether a date is typed; sets `Person.ExitTypeid` even when Pending; `reengagementdate` = date + months (`IPersonReportImplementation.cs:584-596`) | a separate action with date, period 1 to 120 months, approver required; stores `until_date`; the rating stays current; the discharge row is removed (`discharge.service.js:317-347`) | KEEP |
-| Exit date check | none | not before date enlisted; required to close (`discharge.service.js:272-280`) | KEEP |
-| Exit type | any `Exittype`; text compared to "Re-Engagement", "Death", "Retired" | only types that take the officer out (`keeps_current` = 0), `is_death` flag drives the documents (`discharge.service.js:223-224,282`) | KEEP; CHANGE (S): flag the officers' exit types (Static Tables writer) |
-| Death documents | four flags posted from checkboxes `.val()`, not reliably stored | four flags, only for a death type, never enforced (`discharge.service.js:222-224`) | KEEP |
-| Approved By | stored only on a re-engagement | stored on every row (`discharge.service.js:263`) | KEEP |
-| Remove | hard delete of any row, even Closed | only Pending rows (`discharge.service.js:354`) | KEEP |
-| Pending discipline | none | a pending-case flag on the due list and the proposal (`discharge.repo.js:39`) | KEEP; CHANGE (S): decide whether it also applies to officers |
-| Role check | menu only; API anonymous | privileges per screen and action on every route (`discharge.routes.js`) | KEEP |
-| Audit | `SaveNewDischarge` fails on a user-id lookup; delete audited before the delete | every write audited in the transaction | KEEP |
-| Discharge Report filters | none work; re-engaged rows never listed (`dischargereport.cshtml:157`) | exit date range, exit type (or re-engagement), rate, branch; summary; Print PDF and Excel (`discharge.service.js:361-387`) | KEEP |
-| Discharge Report printout | Crystal: first name, number, rank, years, date employed only (`DischargeController.cs:195-206`) | PDF with exit date, type, reason, approved by (`design/README.md` printouts table) | KEEP |
+| Who is due | hidden in view `dischargeproposal`; C# passes age, years, service number; no rank rule | settings `discharge.age_due`, `service_due` (placeholders 50, 20, "age OR years"), excluding re-engaged and closed or scheduled (`discharge.repo.js:48-54`; seed `009_discharge.sql:10-11`) | CHANGE (M): rank-dependent rule when supplied |
+| Years basis | view uses `commissiondate`, `dateemployed`, `senioritydate` (on `Person`) | `date_of_birth`, `date_employed` (`discharge.repo.js:48`) | CHANGE (S): officer's start date |
+| Colour bands | hard-coded twice (`dischargereview.cshtml:497-530`) | settings, correct boundaries (`discharge.service.js:45-58`) | KEEP |
+| Create proposal | `migratefromDischarge` list; batch route by entry mode | numbered `DIS-YYYY-NNNN`, one transaction, audit (`discharge.service.js:107-134`) | KEEP |
+| Closed | `Person.dateleft`, `ExitTypeid`, `LiveStatus` (`IPersonReportImplementation.cs:598-606`) | `status = former`, exit type, date, reason; ends open posting; deactivates the account; cancels later changes (`discharge.service.js:231-252`) | KEEP; CHANGE (S): posting becomes appointment |
+| Later exit date | written at once | scheduled (`discharge.service.js:300-310`) | KEEP |
+| `LiveStatus` | true on discharge, false on profile saves (`EmployeePersonalInfoController.cs:906`) | none | owner question |
+| Re-engagement | branch by typed date; sets `ExitTypeid` while Pending; `reengagementdate` = date + months (`:584-596`) | separate action, period 1-120, approver required, `until_date`, rating stays current (`discharge.service.js:317-347`) | KEEP |
+| Exit date checks | none | required to close, not before enlistment (`:272-280`) | KEEP |
+| Exit types | any type; texts "Re-Engagement", "Death", "Retired" | only types with `keeps_current = 0`; `is_death` drives documents (`:223-224,282`) | KEEP; CHANGE (S): flag officers' exit types |
+| Death documents | four checkbox flags, unreliable | four flags only for a death type (`:222-224`) | KEEP |
+| Approved By | only on re-engagement | every row (`:263`) | KEEP |
+| Remove | hard delete of any row | Pending only (`:354`) | KEEP |
+| Pending discipline | not considered | flag on due list and proposal (`discharge.repo.js:39`) | KEEP; CHANGE (S): decide for officers |
+| Role check, audit | menu only, anonymous API, broken audit | privilege per route, audit in transaction (`discharge.routes.js`) | KEEP |
+| Report filters | none work; re-engaged never listed (`dischargereport.cshtml:129`) | exit date, exit type or re-engagement, rate, branch, summary, PDF and Excel (`discharge.service.js:361-387`) | KEEP |
+| Report printout | Crystal: first name, number, rank, years, date employed (`DischargeController.cs:195-206`) | PDF with exit date, type, reason, approver (`design/README.md`) | KEEP |
 
-### Pages Navpers has and NAVALPERS lacks
-
-| Point | Navpers evidence | NAVALPERS evidence | Verdict |
+**Pages Navpers has and NAVALPERS lacks / differs**
+| Point | Navpers | NAVALPERS | Verdict |
 |---|---|---|---|
-| Per-officer retirement rule by rank | (not in the program) | none | ADD (L): needs the rule from the owner |
-| Upload: 13 Navpers headers | `DischargeSample.xlsx`: `dischargeid, name, title, sex, svcno, presentship, DOJ, authority, exittype, comment, entrymode, WEF, approvedby` (`DischargeController.cs:730`) | 6 headers (`discharge.upload.js:13-20`); NAVALPERS reads headers by name and ignores extra columns, so the old file only needs `Official No`, `Exit Type`, `Exit Date` renamed | CHANGE (S): accept the Navpers header names as aliases (`svcno`, `exittype`, `WEF`, `approvedby`) |
-| Upload checks | person, ship, exit type description, rank, entry mode exist (`:736-776`), first failure stops | per row: on the roll, current, not already in a proposal, exit type by code or name, real date, not before enlistment; errors and skips listed, one transaction (`discharge.upload.js:69-103,106-149`) | KEEP |
-| Upload writes | `UploadExcelTodischarge` (unknown); re-engagement date = upload time | a proposal per file, each row closed or scheduled, audit per row | KEEP |
-| Entry mode as a batch route | `dischargelistfilte` bulk proposal | the Entry Mode filter then Create Proposal | KEEP |
-| Print Service Details | `EmployeeMaster.rpt`: number, name, date of birth, phone, rank history (`EmployeeController.cs:2354-2416`) | Personnel Details PDF: the same facts plus a Rate History (`discharge.documents.js:10-35`) | KEEP, RENAME Rate History to Rank History; already built, so the Navpers page is kept (owner) |
-| Verification Forms | three Crystal forms with first name, number, rank only; Pending rows only (`DischargeController.cs:307-548`) | three PDFs with number, name, rate, date employed, length of service, age and the discharge or re-engagement details (`discharge.documents.js:38-136`) | KEEP (the layouts of the Navpers forms are unreadable: confirm wording with the owner) |
-| `dischargeproposal` | the proposal page | the Due for Discharge tab | KEEP |
+| Rank-dependent retirement rule | none in the program | none | ADD (L): needs the rule from the owner |
+| Upload headers | 13 Navpers headers (`DischargeController.cs:730`) | 6: `Official No, Exit Type, Exit Date, Authority, Approved By, Comment` (`discharge.upload.js:13-20`); extra columns ignored | CHANGE (S): accept `svcno`, `exittype`, `WEF`, `approvedby` as aliases |
+| Upload checks | person, ship, exit type, rank, entry mode; first failure stops (`:736-776`) | per row: on the roll, current, not in a proposal, exit type by code or name, real date, not before enlistment; errors and skips listed; one transaction (`discharge.upload.js:69-149`) | KEEP |
+| Print Service Details | `EmployeeMaster.rpt`: number, name, birth date, phone, rank history | Personnel Details PDF with the same facts and a Rate History (`discharge.documents.js:10-35`) | KEEP; RENAME Rate History to Rank History |
+| Verification Forms | three Crystal forms, first name, number, rank, Pending rows only (`DischargeController.cs:307-548`) | three PDFs with number, name, rate, date employed, years, age and discharge details (`discharge.documents.js:38-136`) | KEEP; confirm wording with the owner |
+| `dischargeproposal` | proposal page | Due for Discharge tab | KEEP |
 
-### Pages NAVALPERS has and Navpers lacks
+**Pages NAVALPERS has and Navpers lacks**
+Retirement Forecast report (`nav.js:352`, `reports.service.js:433`); record header "Leaves dd/mm/yyyy" and "Re-engaged to" (`discharge.routes.js:66-71`); scheduled discharges and the upload history table (`create_discharge.sql:66-81`, `discharge.service.js:418-444`).
 
-| Point | NAVALPERS evidence | Verdict |
-|---|---|---|
-| Retirement Forecast report (who becomes due in 6, 12, 24 months) | `public/js/core/nav.js:352`, `src/modules/reports/reports.service.js:433` | keep if the owner wants it; Navpers has no such page |
-| Record header "Leaves dd/mm/yyyy" and "Re-engaged to" | `discharge.routes.js:56-62` | keep |
-| Scheduled discharges, Discharge Upload history table | `20261120_050000_create_discharge.sql:70-86`, `discharge.service.js:418-444` | keep |
