@@ -1,194 +1,189 @@
-# Legacy map: Disciplinary Action (4 menu items, 3 distinct pages)
+# Legacy map: Disciplinary Action (4 menu items, 3 distinct live pages)
 
-Source root: `/home/user/cirems/hpproject` (EF model `HRProjectDAL/Core/HicadHRProjectModel.edmx`). Paths are relative to `hpproject` unless they start with `HRProjectDAL`.
-"UNCONFIRMED" = inferred (procedure bodies are not available).
+Source tree: `/home/user/navpers` (Navpers, the old officers' system). Paths are relative to it. Controllers and views are in `hpproject/`; the Entity Framework layer is `HRProjectDAL/` (model `HRProjectDAL/Core/HicadHRProjectModel.edmx`). Procedure bodies are not in the repository, so anything about `updateDisci` and `deleteDisci` is UNCONFIRMED.
 
 ## 0. Overview
 
-Menu group "Disciplinary Action" in `Views/Shared/_menu.cshtml` (block at lines ~160-170), guarded by `User.IsInRole("DisciplinaryActions")`. Item links are at lines 165-168.
+### 0.1 Menu
+Block `hpproject/Views/Shared/_menu.cshtml:155-166`, inside `User.IsInRole("DisciplinaryActions")` (line 155), group "Disciplinary Action". All four items are live; nothing is switched off.
 
-| Menu label | Route | Controller action | View |
-|---|---|---|---|
-| Initiate Incidence | `/Decipline/index` | `DeciplineController.Index(SearchCriteria, svcno)` | `Views/Decipline/Index.cshtml` + partial `_LayoutDesciplineForP` |
-| Pending Cases | `/Decipline/List` | `List(int? id)` | `List.cshtml` + partial `_LayoutDesciplineComment` |
-| Concluded Cases | `/Decipline/DesciplineHistoryList` | `DesciplineHistoryList(int? id)` | `DesciplineHistoryList.cshtml` + partial `_LayoutAllDescipline` |
-| Disciplinary Report | `/Decipline/DesciplineHistoryList` (identical link) | same | same |
+| Menu label | URL | Role | MVC action | View |
+|---|---|---|---|---|
+| Initiate Incidence (`_menu.cshtml:160`) | `/Decipline/index` | `DisciplinaryActions` | `DeciplineController.Index(SearchCriteria, svcno)` (`hpproject/Controllers/DeciplineController.cs:45`) | `Views/Decipline/Index.cshtml` + partial `Views/Shared/_LayoutDesciplineForP.cshtml` |
+| Pending Cases (`:161`) | `/Decipline/List` | same | `List(int? id)` (`:60`) | `Views/Decipline/List.cshtml` |
+| Concluded Cases (`:162`) | `/Decipline/DesciplineHistoryList` | same | `DesciplineHistoryList(int? id)` (`:215`) | `Views/Decipline/DesciplineHistoryList.cshtml` |
+| Disciplinary Report (`:163`) | `/Decipline/DesciplineHistoryList` | same | same action | same view |
 
-- Concluded Cases and Disciplinary Report are THE SAME PAGE (same URL, same action, same view, same filter). The page header says "Concluded Cases". The "report" is only the Export button on that page (PDF). See section 4.
-- No `[Authorize]`/role attribute on `DeciplineController` (grep); role is enforced only by the menu. Sitewide auth (forms) is UNCONFIRMED.
-- Spelling in route and code is `Decipline`/`Descipline`, fields `Decission`, `WhatHappen`. Do not copy.
-- Pages reached by links only (not menu): `CreateNewIncident` (GET/POST), `incidents` (confirmation), `Edit` (GET/POST; sanction and decision), `Delete` (GET/POST; no link to it anywhere).
-- Lookups (separate static pages, role `StaticTables`, lines ~205-217): "Disciplinary Offence Setup" = `Office/Index` (table `offences`: id, Name nvarchar(50)); "Disciplinary Sanction Setup" = `Sanction/Index` (table `sanctions`: id, Name nvarchar(50)). Each is a plain create/edit/delete list (`Controllers/OfficeController.cs`, `SanctionController.cs`; EF entities `offence`, `sanction`). They are used only to fill drop-downs here.
+Concluded Cases and Disciplinary Report are the same page: same URL, action, view and query (`Decission != ""` and `dactive == true`). Heading and breadcrumb both say "Concluded Cases" (`DesciplineHistoryList.cshtml:138,143`). Nothing differs. The only "report" is the Export button (a PDF, section 4).
 
-### Data model
+Pages reached only by links or by URL: Create incident `Decipline/CreateNewIncident/{PersonID}` (GET `:114`, POST `:124`, from the "Create Incident" link); "Are you sure" `Decipline/incidents/{id}` (`:67,91`, after a create); Edit `Decipline/Edit/{id}` (`:167,182`, from "Saction And Comment" and "Review"); Delete `Decipline/Delete/{id}` (`:304,323`, no link anywhere); a second unlinked controller `/Disciplinary/Index` (`hpproject/Controllers/DisciplinaryController.cs:22`, section 6).
 
-Table `Discipline` (edmx line ~522; EF class `HRProjectDAL/Core/Discipline.cs`):
+### 0.2 Role check
+Global filter `hpproject/Global.asax.cs:22` (`AuthorizeAttribute`) only requires sign-in. No role attribute on `DeciplineController`, `DisciplinaryController`, `OfficeController`, `SanctionController`. Role `DisciplinaryActions` appears only at `_menu.cshtml:155`. So any signed-in user who types the URL can create, edit and delete cases, and one role initiates, concludes and reviews.
 
+### 0.3 Live and dead
+`hpproject/HPProject.csproj` compiles `DeciplineController` (line 340), `DisciplinaryController` (343), `Models\DeciplineViewModel.cs` (427), `DisciplinaryRepository.cs` (430), `IDisciplinaryRepo.cs` (441); views `Decipline/*` (2261-2267), `Disciplinary/Index.cshtml` (2492), partials `_LayoutAllDescipline`, `_LayoutDescipline`, `_LayoutDesciplineComment`, `_LayoutDesciplineForP` (2432-2436).
+
+| Item | State |
+|---|---|
+| `DeciplineController` and its 7 views, partial `_LayoutDesciplineForP` (used by `Index.cshtml:34`) | LIVE |
+| partials `_LayoutAllDescipline`, `_LayoutDesciplineComment`, `_LayoutDescipline` | DEAD (no `Html.Partial` calls them; `List` and `DesciplineHistoryList` carry their own table) |
+| `DisciplinaryController`, `DisciplinaryRepository`, `IDisciplinaryRepo`, `Views/Disciplinary/Index.cshtml` | compiled but not linked: unfinished rewrite, treat as dead (section 6) |
+| `Create(FormCollection)` (`:273`), `Insert(Discipline, model)` (`:287`), `GetPerson()` (`:300`), `incidents` POST (`:91`) | do nothing useful |
+| `DeciplineViewModel.Validate` (`Models/DeciplineViewModel.cs:36`) | never runs: the class does not implement `IValidatableObject` (the class `datevalid` at `:47` does, unused) |
+
+### 0.4 Entities and procedures
+| Name | Kind / where |
+|---|---|
+| `Discipline` | table; EF class `HRProjectDAL/Core/Discipline.cs:15`; edmx entity `HicadHRProjectModel.edmx:420`; context set `Disciplines` (`edmx:9134`) |
+| `offences` (EF `offence`) | `id`, `Name` nvarchar(50) (`edmx:840`); Offence drop-down |
+| `sanctions` (EF `sanction`) | `id`, `Name` nvarchar(50) (`edmx:1218`); Sanction drop-down |
+| `Person` | FK `FK_Discipline_Person` (edmx 2887) |
+| `updateDisci(id int, user nvarchar)` | procedure import (`edmx:3974`), called after an Edit save (`DeciplineController.cs:192`). UNCONFIRMED: stamps `modifiedby`, `modifieddate`, probably `dactive` |
+| `deleteDisci(nokid int)` | procedure import (`edmx:3776`), called by Delete POST (`:331`); parameter name copied from next-of-kin. UNCONFIRMED: probably a soft delete |
+| `Tbl_AuditTrail` | hand-written audit rows `CreateDiscipline`, `EditDiscipline`, `DeleteDiscipline` (`hpproject/Helper/AuditAction.cs:48-50`) |
+
+No other controller, report or page reads `Disciplines`: the officer's record, Exit / Retirement, Promotion and Appointment do not look at discipline.
+
+### 0.5 Table `Discipline` (edmx 420-436)
 | Column | Type | Null | Notes |
 |---|---|---|---|
-| id | int identity | no | PK |
-| PersonID | int | no | FK `FK_Discipline_DisciplinePerson` to `Person` |
-| IncidentDate | date | no | |
-| WhatHappen | nvarchar(250) | no | description of incident |
-| ReportedBy | nvarchar(150) | no | free text |
-| Decission | nvarchar(250) | no | `""` = case is PENDING; any other text = CONCLUDED |
-| DecissionDate | date | no | on create it is the default `0001-01-01` (field is not on the create form) |
-| Authority | nvarchar(150) | no | `""` on create |
-| sanctionid | int | yes | FK to `sanctions` |
-| offenceid | int | yes | FK to `offences` |
-| modifiedby | nvarchar(150) | yes | set by proc `updateDisci` (UNCONFIRMED) |
-| modifieddate | datetime | yes | same |
-| dactive | bit | yes | soft-delete/active flag; both lists filter `dactive == true` |
+| `id` | int identity | no | key |
+| `PersonID` | int | no | FK to `Person` |
+| `IncidentDate` | date | no | |
+| `WhatHappen` | nvarchar(max) | no | label "What Happen" |
+| `ReportedBy` | nvarchar(150) | no | free text |
+| `Decission` | nvarchar(max) | no | "" = pending; any text = concluded |
+| `DecissionDate` | date | no | 01/01/0001 on create (view model default) |
+| `Authority` | nvarchar(150) | no | "" on create |
+| `sanctionid`, `offenceid` | int | yes | FKs to `sanctions`, `offences` |
+| `modifiedby`, `modifieddate` | nvarchar(150), datetime | yes | set by `updateDisci` (UNCONFIRMED) |
+| `dactive` | bit | yes | both lists filter `dactive == true` |
 
-Procs: `updateDisci(id int, user nvarchar)` called after a successful Edit save (UNCONFIRMED: stamps modifiedby/modifieddate and probably dactive); `deleteDisci(nokid int)` (parameter name is copy-pasted from next-of-kin; UNCONFIRMED: probably sets `dactive = 0`).
+State is derived, not stored: Pending = `Decission == ""` and `dactive == true` (`:62`); Concluded = `Decission != ""` and `dactive == true` (`:217`); Deleted = `dactive` not true (UNCONFIRMED how); Cancelled does not exist.
 
-Case state is derived from `Decission`, not stored as a status:
+### 0.6 Workflow
+| Step | Page | Who | Writes |
+|---|---|---|---|
+| 1 Initiate | Initiate Incidence, Create Incident | `DisciplinaryActions` | one `Discipline` row: `PersonID`, `IncidentDate`, `offenceid`, `WhatHappen`, `ReportedBy`, `Decission=""`, `DecissionDate`=01/01/0001, `Authority=""`, `dactive=true` (`:130-142`); audit `CreateDiscipline` |
+| 2 Pending | Pending Cases | same | nothing |
+| 3 Conclude | "Saction And Comment" opens Edit | same | the same row: `DecissionDate`, `sanctionid`, `Decission`, `Authority` (and every column from the form); then `updateDisci` |
+| 4 Concluded | Concluded Cases (= Report) | same | nothing; "Review" re-opens Edit |
+| 5 Delete | URL only | nobody | `deleteDisci(id)` |
 
-| State | Rule | Where |
-|---|---|---|
-| Pending | `Decission == "" && dactive == true` | `DeciplineController.List` |
-| Concluded | `Decission != "" && dactive == true` | `DesciplineHistoryList` |
-| Deleted | `dactive` not true (UNCONFIRMED how it is set) | `Delete POST` |
+A concluded case is NOT final: Review opens the same Edit form and saving rewrites the row with no reason and no before-and-after. A case is concluded the moment `Decission` is not empty; there is no conclude action, no concluded-by or date column, no cancel.
 
-Audit rows (`Tbl_AuditTrail`) are written by hand in Create, Edit and Delete via `AuditServiceImpl.LogAudit` using `AuditAction.CreateDiscipline`, `EditDiscipline`, `DeleteDiscipline` (`Helper/AuditAction.cs`).
-
-Workflow: Initiate (search a rating, create incident, `Decission=""`) -> Pending Cases list -> "Saction And Comment" (Edit: add DecissionDate, Sanction, Decission, Authority) -> case moves to Concluded. Review from Concluded re-opens the same Edit form.
-
----
+### 0.7 Vocabulary
+| Screen word | Meaning / trap |
+|---|---|
+| Initiate Incidence | first step (NAVALPERS word: Incident) |
+| `Decipline`, `Descipline`, "Decission" | spelling; the table is `Discipline`; do not copy |
+| Service Number | `Person.SVC_NO` on List and the Initiate grid (`List.cshtml:69`); the unused partial says "Official No" |
+| "FileName" (Initiate grid) | first name, label wrong |
+| What Happen / What Happened | `WhatHappen`; form vs lists |
+| Saction And Comment | link to Edit, where the case is concluded |
+| Decission | its being empty means "pending" |
+| Authority, Reported By | free text, not lookups |
+| Offence, Sanction | tables owned by Static Tables (`Office/Index`, `Sanction/Index`, `_menu.cshtml:229-230`, role `StaticTables`) |
 
 ## 1. Initiate Incidence
+URL `GET /Decipline/Index?svcno=`; action `Index` (`:45-59`); view `Index.cshtml` (heading "Disciplinary Action") + `_LayoutDesciplineForP.cshtml`; role: menu only; API calls: none; entities `Person`, `Exittype`; no procedures.
 
-| Item | Value |
-|---|---|
-| Menu / URL | Disciplinary Action > Initiate Incidence; `GET /Decipline/Index?svcno=` |
-| Role | `DisciplinaryActions` |
-| Create form | `GET /Decipline/CreateNewIncident/{id}` (id = PersonID), `POST /Decipline/CreateNewIncident` |
-| Ajax | none (plain GET and POST forms) |
+Search ("Search For Offenders Using Service Number or LastName", field `svcno`, GET): `Person` where `Exittype.Name` is "A", "M" or "C" and (`SVC_NO == svcno` or `LastName == svcno`) (`:52`). Exact match; empty box returns nothing (`:50`). A, M, C is the same current-officer test as Current Officers List (`EmployeePersonalInfoController.cs:594`; former = negation `:630`); letter meanings UNCONFIRMED. Grid: Service Number, "FileName" (first name), MiddleName, LastName, link "Create Incident" to `CreateNewIncident/{PersonID}`. No rank or branch shown; no paging.
 
-### Search (Index)
-
-| Label | Name | Type | Required | Rule |
+Create form (`CreateNewIncident.cshtml`; GET `:114-122`, `id.Value` throws without an id):
+| Label | Property | Input | Required | Options |
 |---|---|---|---|---|
-| (heading "Search For Offenders Using Service Number or LastName") | svcno | text | no (but empty returns no rows) | `Person` where `Exittype.Name` in ("A","M","C") AND (`SVC_NO == svcno` OR `LastName == svcno`). EXACT match, not "contains". Same A/M/C filter as the "current officers" search in `EmployeePersonalInfoController` line ~594: only serving ratings can be reported. Meaning of the codes is UNCONFIRMED (exit-type table data). |
-| Search | submit | button | | `Index` returns a list only when `svcno` is non-empty. |
+| Incident Date | `IncidentDate` | datepicker `dd-MMM-yy` (`:108`) | yes in effect (non-nullable date) | future dates and dates before enlistment accepted |
+| Offence | `offenceid` | select "Select Offence" (`:115`) | not enforced | all `offences` rows |
+| What Happen | `WhatHappen` | textarea | NOT NULL in the database, not validated: blank fails with a database error | no limit (nvarchar(max)) |
+| Reported By | `ReportedBy` | text | same | 150 |
+| (hidden) | `id`, `PersonID` | | | PersonID from the URL |
 
-Result grid (`_LayoutDesciplineForP`): Official No (SVC_NO), FileName [sic] (FirstName), MiddleName, LastName, Action = link "Create Incident" to `CreateNewIncident/{PersonID}`. No paging.
+POST (`:124-165`): if `ModelState.IsValid` (only that the date binds) build `Discipline` (see 0.6 step 1, `dactive = true` at `:140`), `DesciplineService.Insert` (`:142`), audit `CreateDiscipline` with the service number looked up by PersonID (`:144-160`), `RedirectToAction("incidents")` (`:161`). The "Are you sure you want to Discipline" page shows Yes (to Pending Cases) and Cancel (link to `CreateNewIncident` with no id, which throws); the case is already saved, so Cancel cancels nothing. An invalid post re-shows the form with an empty Offence drop-down (`GetData()` not re-run, `:164`).
 
-### Create incident form (`Views/Decipline/CreateNewIncident.cshtml`)
-
-| Label | Property | Input | Required | Options / validation |
-|---|---|---|---|---|
-| Incident Date | IncidentDate | text, datepicker, shown `dd-MMM-yy`, maxlength 10 | yes (implicit: non-nullable `DateTime`) | none else; future dates not blocked |
-| Offence | offenceid | select "Select Offence" | NOT enforced (nullable int; blank allowed) | table `offences` (`GetData()` -> id, Name) |
-| What Happen | WhatHappen | textarea | DB says NOT NULL; no `[Required]`, so blank posts as null and the save fails (UNCONFIRMED error path) | max 250 in DB |
-| Reported By | ReportedBy | text | same as above | max 150 in DB; free text, not a lookup |
-| (hidden) | id, PersonID | | | PersonID comes from the URL |
-| Save | submit | button | | |
-
-Commented out (not live): Decission, Decission Date fields.
-View model: `Models/DeciplineViewModel.cs`. It contains a `Validate` method (`DecissionDate < IncidentDate` -> "DecissionDate must be greater than IncidentDate"), but the class does not implement `IValidatableObject`, so that rule NEVER runs.
-
-### POST behaviour (`CreateNewIncident`)
-
-1. If `ModelState.IsValid`: build `Discipline` { PersonID, WhatHappen, IncidentDate, ReportedBy, Decission = "", DecissionDate = model default (0001-01-01), Authority = "", offenceid }. `sanctionid` and `dactive` are NOT set (null).
-2. `DesciplineService.Insert` (generic repository).
-3. Writes an audit row: Action `CreateDiscipline`, UserId = login name, UserIdAffected = the rating's service number (`ipersonService.getEmployeeFullInfo(PersonID).svcno`), IP, browser, URL, Data = serialized model.
-4. Redirects to `incidents` (route values taken from the view model, so `id` = 0), which shows "Are you sure you want to Discipline" with Yes (to Pending Cases) and Cancel (link to `CreateNewIncident` with no id: throws, see faults). The incident is already saved before the "Are you sure" page appears.
-- Invalid model: redisplays the form (but `GetData()` is not re-run, so the drop-down is empty: fault).
-
----
+### Faults not to copy
+No server-side role check; save before confirmation and a Cancel that throws; blank What Happen or Reported By fails in the database; empty drop-down on re-display; exact search, no rank to tell officers apart; no date checks (future, before enlistment); no duplicate check; no rank, ship or command kept with the case; spelling; pasted template header (fake search form and menus) at the top of `CreateNewIncident.cshtml` (lines 29-69) and `Edit.cshtml`.
 
 ## 2. Pending Cases
+URL `GET /Decipline/List`; action `List` (`:60-66`); view `List.cshtml` ("List of Pending Cases"); role: menu only; no API. Query `Disciplines.Where(Decission == "" && dactive == true)`: no paging, search or sort. Grid: Service Number (`Person.SVC_NO`), Incident Date (raw text), Offence (`offence.Name`), What Happened, "Saction And Comment" link (`List.cshtml:69-87`); Export button (section 4). No name, rank or reporter.
 
-| Item | Value |
-|---|---|
-| Menu / URL | Disciplinary Action > Pending Cases; `GET /Decipline/List` |
-| Role | `DisciplinaryActions` |
-| View | `List.cshtml`, partial `_LayoutDesciplineComment` (title "List of Pending Cases") |
-| Query | `db.Disciplines.Where(Decission == "" && dactive == true)`; no paging, no search, no sort |
-| Ajax | none |
+### 2.1 Edit (conclude): `GET/POST /Decipline/Edit/{id}` (`:167-213`, `Edit.cshtml`)
+| Label | Property | Editable | Required | Options |
+|---|---|---|---|---|
+| Incident Date | `IncidentDate` | `readonly` | | |
+| Offence | `offenceid` | `readonly` on a select does not lock it | | `offences` |
+| What Happen, Reported By | | `readonly` | | |
+| Decission Date | `DecissionDate` | yes, datepicker `mm/dd/yyyy` (`:22,295`) | yes in effect | no check against the incident date (the `Validate` rule is dead); its validation message is bound to `ReportedBy` (`:296`) |
+| Sanction | `sanctionid` | yes | not enforced | `sanctions` with a `Name` (`:364`) |
+| Decission | `Decission` | yes | NOT NULL: blank posts null and the save fails | |
+| Authority | `Authority` | yes | NOT NULL | 150 |
 
-Grid: Official No (`Person.SVC_NO`), Incident Date, Offence (`offence.Name`), What Happened, Action = link "Saction And Comment" [sic] to `Edit/{id}`. Below the grid: "Export" button -> `GET /Decipline/ExportPenddingDiscipline` (PDF, section 4).
+POST (`[ValidateAntiForgeryToken]`, `[Bind(Include="id,PersonID,DecissionDate,Decission,IncidentDate,WhatHappen,ReportedBy,Authority,sanctionid,offenceid")]`): if valid, `Entry(...).State = Modified`, `SaveChanges()` (`:190-191`), `updateDisci(id, User.Identity.Name)` (`:192`), redirect to the Concluded list. `modifiedby`, `modifieddate`, `dactive` are not bound, so the save writes them null; the lists need `dactive == true`, so an edited case could vanish unless `updateDisci` restores it (UNCONFIRMED). The audit `EditDiscipline` is written only when the model is invalid (`:195-211`); a successful edit is not audited. Saving a non-empty Decission is the whole "conclude"; no draft. Nobody's role is checked.
 
-### Edit (sanction and decision) - `GET/POST /Decipline/Edit/{id}` (`Views/Decipline/Edit.cshtml`)
+### Faults not to copy
+No search, paging or filter and no name or rank on the list; "conclude" is just typing a decision; the incident facts (`PersonID`, `IncidentDate`, `WhatHappen`, `ReportedBy`, `offenceid`) are bound from the client; three columns overwritten; success unaudited; null `offence` or `sanction` crashes lists (`List.cshtml:84`, `DesciplineHistoryList.cshtml:181`); decision date may precede the incident or be in the future; raw date text.
 
-| Label | Property | Input | Editable | Required | Options |
-|---|---|---|---|---|---|
-| Incident Date | IncidentDate | text | read-only attr | | |
-| Offence | offenceid | select | `readonly` attribute on a select does NOT stop changes (can be edited) | | table `offences` |
-| What Happen | WhatHappen | textarea | `readonly` | | |
-| Reported By | ReportedBy | text | `readonly` | | |
-| Decission Date | DecissionDate | text, datepicker `mm/dd/yyyy`, shown `dd-MMM-yy` | yes | yes (non-nullable date) | none; no `>= IncidentDate` check (the `Validate` rule is dead) |
-| Sanction | sanctionid | select "Select Sanction" | yes | NOT enforced (nullable) | table `sanctions` where `Name != null` |
-| Decission | Decission | textarea | yes | DB NOT NULL, empty posts as null -> save fails | max 250 |
-| Authority | Authority | text | yes | same | max 150 |
-| Update | submit | button | | | |
+## 3. Concluded Cases and Disciplinary Report (one page)
+`GET /Decipline/DesciplineHistoryList`; action `:215-222`; view `DesciplineHistoryList.cshtml`; role: menu only; no API. Query `Decission != "" && dactive == true`, no paging or filters. Columns (`:157-166`): Service Number, Incident Date, Offence, What Happened, Reported By, Decission Date, Sanction, Decission, Authority, "Review" button (trash icon, does not delete) to `Edit/{id}`; Export button. The two menu items do not differ at all.
+Faults: two labels for one page; no filters on an ever-growing list; Review re-opens an editable form; a concluded case without a sanction crashes the list.
 
-POST (`[ValidateAntiForgeryToken]`, `Bind(Include="id,PersonID,DecissionDate,Decission,IncidentDate,WhatHappen,ReportedBy,Authority,sanctionid,offenceid")`):
-1. If valid: `db.Entry(diciplin).State = Modified` then `SaveChanges()` (all columns are written, including `dactive`, `modifiedby`, `modifieddate`, which are NOT in the bind list so they are set to null), then `db.updateDisci(id, User.Identity.Name)`, then redirect to `DesciplineHistoryList`.
-2. `dactive` is not bound, so the save sets it to null. Both lists need `dactive == true`, so a case would vanish from both lists unless `updateDisci` sets it back (UNCONFIRMED; same question for create, which also leaves it null). Resolve with the domain owner/DB owner before designing the lists.
-3. The audit row (`EditDiscipline`) is written ONLY on the invalid-model path (after the `return RedirectToAction` on success), so successful edits are not audited.
-- A case becomes "concluded" simply by saving a non-empty Decission. A blank Decission cannot be saved at all (NOT NULL), so there is no "save draft".
+### Faults not to copy (page 3)
 
----
+- Two menu labels for one page.
+- No filters on a list that grows for ever; no name or rank column.
+- The "Review" button re-opens an editable form; the trash icon is misleading.
+- A concluded case with no sanction crashes the whole list (`f.sanction.Name`).
 
-## 3. Concluded Cases and 4. Disciplinary Report (same page)
+## 4. Printouts (Crystal Reports PDF, folder `hpproject/Report/`)
+| Page | Action | Report | Data | Fields passed |
+|---|---|---|---|---|
+| Pending Cases, Export | `ExportPenddingDiscipline()` (`:249-271`) | `CrystalReportForPenddingDiscipline.rpt` (class `.cs`, csproj 605) | all `Disciplines` with `Decission == ""` (ignores `dactive`) | `id`, `PersonID`, `WhatHappen`, `IncidentDate`, `ReportedBy`, `Decission`, `Official_NO` (= `SVC_NO`) |
+| Concluded / Report, Export | `ExportDiscipline(int? PersonID)` (`:223-247`) | `CrystalReportForDiscipline.rpt` (csproj 575) | all with `Decission != ""` (ignores `dactive`; `PersonID` ignored) | `id`, `PersonID`, `Official_NO`, `WhatHappen`, `IncidentDate`, `ReportedBy`, `DecissionDate`, `Decission`, `Authority` |
 
-| Item | Value |
-|---|---|
-| Menu | "Concluded Cases" and "Disciplinary Report" both link to `GET /Decipline/DesciplineHistoryList` |
-| Role | `DisciplinaryActions` |
-| View | `DesciplineHistoryList.cshtml`, partial `_LayoutAllDescipline`; heading "Concluded Cases", breadcrumb "Concluded Cases" |
-| Query | `db.Disciplines.Where(Decission != "" && dactive == true)`; no paging/search/filter by date, rating or offence |
-| Ajax | none |
+Dataset `Report/DataSetForDiscipline.xsd` (table `Discipline`; class `DataSetForDiscipline1.Designer.cs`, csproj 659): `id`, `PersonID`, `IncidentDate`, `WhatHappen`, `ReportedBy`, `DecissionDate`, `Decission`, `Authority`, `Official_NO`. The `.rpt` layouts are compressed: UNCONFIRMED. Offence, sanction, name, rank and ship are on neither printout; both ignore the screen; the concluded one is named "Disciplines.pdf" (`:245`), the pending one has no name.
 
-Do they differ? NO. There is no second action, view, parameter or filter behind "Disciplinary Report". The menu simply has two labels for one page. The new system should either merge them or build a true report (filters by date range, offence, sanction, rating, with a printout).
+## 5. Delete (URL only)
+`Delete.cshtml` ("Are you sure you want to Delete ?"). POST (`:323-361`) calls `deleteDisci(id)` (`:331`), sets `TempData`, redirects to the Concluded list. The audit `DeleteDiscipline` (`:336-352`) sits after the `return` and runs only when the row is not found (then throws on `query.PersonID`): a delete is never audited. Soft or hard delete UNCONFIRMED.
 
-Grid columns: Official No (`Person.SVC_NO`), Incident Date, Offence (`offence.Name`), What Happened, Reported By, Decission Date, Sanction (`sanction.Name`), Decission, Authority, Action = "Review" button to `Edit/{id}` (the same edit form as section 2; re-saving changes a concluded case). Date cells print raw `DateTime` text (no format).
+## 6. The unlinked `Disciplinary` controller
+`DisciplinaryController` (56 lines, compiled, no menu item): `Index` (`:22`) lists `DisciplinaryRepository.GetALL()` (`Models/DisciplinaryRepository.cs:89-132`) in `Views/Disciplinary/Index.cshtml` (Service Number, Name run together with no spaces, What Happen, Offence, Initiated Date, Reported By, Comment and Delete buttons); the query inner-joins `sanctions` and `offences` (`:30-31`), so pending cases never appear; the buttons go to `Disciplinary/Edit` and `Delete`, which do not exist; `CreateIncident` (`:28-55`) has no view and would fail on NOT NULL columns. An unfinished rewrite: do not carry over.
 
-### Printouts
+## 7. Offence and Sanction tables as used here
+CRUD belongs to Static Tables (`OfficeController.cs`, `SanctionController.cs`, role `StaticTables`). Here: two-column tables (`id`, `Name`); nullable FKs from `Discipline`; Offence drop-down shows all rows, Sanction shows rows with a `Name` (`DeciplineController.cs:364-367`); no active flag, category or suggested sanction; editing a name rewrites history.
 
-| Page | Button | Action | Report file | Loaded how | Data source | Fields |
-|---|---|---|---|---|---|---|
-| Pending Cases | Export | `ExportPenddingDiscipline` | `Report/CrystalReportForPenddingDiscipline.rpt` | `rd.Load(Server.MapPath("~/Report/CrystalReportForPenddingDiscipline.rpt"))` (folder `Report`, NOT `RDLCReport`) | anonymous projection of ALL `Disciplines` where `Decission == ""` (does NOT apply `dactive`) | id, PersonID, WhatHappen, IncidentDate, ReportedBy, Decission, Official_NO (= `Person.SVC_NO`) |
-| Concluded / Report | Export | `ExportDiscipline(int? PersonID)` | `Report/CrystalReportForDiscipline.rpt` | `rd.Load(Server.MapPath("~/Report/CrystalReportForDiscipline.rpt"))` | anonymous projection of ALL `Disciplines` where `Decission != ""` (no `dactive`; the `PersonID` parameter is ignored) | id, PersonID, Official_NO, WhatHappen, IncidentDate, ReportedBy, DecissionDate, Decission, Authority |
+## 8. The officers' offence and sanction fields
+Nothing is specific to officers: no rank or appointment at the time, no ship or command, no court martial or board, no effect on promotion, appointment or retirement. The officer's record has no discipline tab and nothing reads `Discipline`; Exit / Retirement does not look at open cases. Whether officers need other lists (courts martial, boards of inquiry, reprimand levels) is an owner question.
 
-- Both export a PDF stream named "Disciplines.pdf" (`CrystalDecisions.Shared.ExportFormatType.PortableDocFormat`). Dataset schema: `Report/DataSetForDiscipline.xsd` (columns id, PersonID, IncidentDate, WhatHappen, ReportedBy, DecissionDate, Decission, Authority, Official_NO). Layout inside the .rpt (headings, grouping) is UNCONFIRMED (binary). Copies of both .rpt exist in `ReportOLD/` (not loaded).
-- Offence, Sanction, rating name, rate and ship do NOT appear on either printout (only service number).
-- Neither printout is filtered or scoped by the on-screen list.
+## Differences from CIRERMS
+NAVALPERS today: `src/modules/disciplinary/*`, `src/db/migrations/20261120_040000_create_discipline_cases.sql`, `docs/manual/disciplinary.md`; privileges `disciplinary.initiate`, `.pending`, `.concluded`, `.report` (`disciplinary.module.js`).
 
-### Delete (reachable only by typing the URL)
+**Terminology**
+| Point | Navpers | NAVALPERS | Verdict |
+|---|---|---|---|
+| First step | "Initiate Incidence" (`_menu.cshtml:160`) | "Initiate Incident" (`disciplinary.module.js:17`) | RENAME to Incident |
+| Who is reported | an officer, "Service Number" | "rating", "Choose the rating." (`disciplinary.service.js:181`) | RENAME to officer |
+| Description label | "What Happen"/"What Happened" | `what_happened` | KEEP NAVALPERS word |
 
-`GET/POST /Decipline/Delete/{id}` (`Delete.cshtml`: "Are you sure you want to Delete ?"). POST calls `db.deleteDisci(id)`, sets `TempData`, redirects to `DesciplineHistoryList`. The audit code after it is unreachable on success. No page links to it.
+**Behaviour**
+| Point | Navpers | NAVALPERS | Verdict |
+|---|---|---|---|
+| State | none; empty `Decission` = pending (`DeciplineController.cs:62,217`) | `status` pending/concluded/cancelled (migration line 16) | KEEP |
+| Conclude | save Edit with a decision (`:182-213`) | conclude action, all four fields required, date rules, own `approve` right (`disciplinary.service.js:224-256`, `module.js:18`) | KEEP |
+| Cancel | none (hidden Delete `:304`) | Cancel Case with reason (`:258-271`) | KEEP |
+| Edit of a concluded case | free "Review" re-edit (`:167-213`) | Correct with reason, before and after kept (`:278-348`) | KEEP |
+| Checks | none | duplicate, future date, before enlistment (`:188-204`) | KEEP |
+| Rank and ship at the time | not stored | `rate_id`, `ship_id` (migration lines 10-11) | CHANGE (S): officer equivalent |
+| Eligibility | exit type A, M or C (`:52`) | `status = 'current'` (`:108,195`) | KEEP |
+| Lists and search | exact, unpaged | search, 25 a page, filters (`:104-139`) | KEEP |
+| Audit | create only | every write in a transaction (`:191-255`) | KEEP |
+| Lookups | `offences`, `sanctions`, no active flag | `ref_disciplinary_offence`, `ref_disciplinary_sanction` with `is_active` (migration lines 39-40) | KEEP |
+| Role check | menu only | privilege on every route (`disciplinary.routes.js:59-128`) | KEEP |
 
----
-
-## 5. Faults of the old module that must NOT be copied
-
-| # | Fault | Where |
-|---|---|---|
-| 1 | No server-side authorization; only the menu hides the pages. | `DeciplineController` |
-| 2 | Two menu labels, one page ("Concluded Cases" = "Disciplinary Report"). | `_menu.cshtml` lines ~167-168 |
-| 3 | Case state encoded as `Decission == ""` rather than a status column; blank decision is impossible to save. | `List`, `DesciplineHistoryList`, `Edit` |
-| 4 | `dactive` is never set on create and is overwritten with null on edit (not in `Bind`), while lists require `dactive == true`. Likely invisible cases unless a proc or trigger repairs it (UNCONFIRMED). | `CreateNewIncident`, `Edit` |
-| 5 | `DecissionDate` stored as `0001-01-01` for pending cases. Use null in the new schema. | `CreateNewIncident` |
-| 6 | Date rule (decision not before incident) is in a `Validate` method on a class that does not implement `IValidatableObject`. | `Models/DeciplineViewModel.cs` |
-| 7 | Null reference errors: `f.offence.Name` and `f.sanction.Name` when offence/sanction is null (both nullable, "Select ..." option allowed). A concluded case without a sanction crashes the whole Concluded list. | `_LayoutDesciplineComment`, `_LayoutAllDescipline` |
-| 8 | `CreateNewIncident` invalid POST redisplays without re-running `GetData()` (empty drop-down); the Cancel link on the confirmation page calls `CreateNewIncident` without an id (`id.Value` throws). The "Are you sure" page appears AFTER the record is already inserted. | `CreateNewIncident`, `incidents.cshtml` |
-| 9 | `readonly` on a `<select>` (Offence) does not lock it; the edit POST binds `offenceid`, `PersonID`, `IncidentDate`, `WhatHappen`, `ReportedBy` from the client, so the original incident facts can be tampered with. | `Edit.cshtml`, `Edit POST` |
-| 10 | Audit gaps: Edit audits only when invalid; Delete's audit is unreachable; `UserIdAffected` lookup can throw before saving. | `Edit`, `Delete` |
-| 11 | Exports ignore `dactive` (deleted cases print) and ignore the `PersonID` parameter; "Export" on both pages cannot be filtered. | `ExportDiscipline`, `ExportPenddingDiscipline` |
-| 12 | Search is exact match on service number or surname (no partial, no case rules specified) and returns nothing on an empty box. | `Index` |
-| 13 | Reported By is free text; Authority is free text. Offences and sanctions are unversioned lookups: editing a name rewrites history. | views, `offences`, `sanctions` |
-| 14 | Dead/odd code: `Create(FormCollection)`, `Insert(de, model)`, `GetPerson()`, `incidents POST` do nothing useful; typos in labels (Saction, FileName for first name, "Decission"). | `DeciplineController`, partials |
-| 15 | Large pasted template header (fake user/mail menus) in `Edit.cshtml` and `CreateNewIncident.cshtml`. Do not copy. | views |
-
----
-
-## Hand-off notes for design/build
-
-- Read first: the data model and state table in section 0, then the printout table in section 3/4. The whole module is one table (`Discipline`) plus two lookups; the new schema has none of them yet (`src/db/migrations` has no discipline, offence or sanction tables).
-- Suggested new design: `discipline_cases` (service_number FK to `ratings`, incident_date, offence_id, description, reported_by, status enum `pending/concluded/cancelled`, decision_date NULL, sanction_id NULL, decision, authority, created_by, concluded_by, soft-delete) with `ref_offence`, `ref_sanction`. Keep the audit trail on create, edit, conclude and delete.
-- Decisions to confirm with the domain owner: who may conclude a case (separate from who initiates); whether a concluded case may be edited (old "Review" allows it); the meaning of exit-type codes A/M/C for "eligible to be reported"; whether the "Disciplinary Report" should become a real report; what `updateDisci` and `deleteDisci` do.
-- The rating profile or the discharge module may need to show or check open cases; no link from discipline to discharge, drafting or advancement was seen in `DeciplineController` (other controllers not searched: UNCONFIRMED).
-- Risk: the PDF layouts are binary (.rpt) and unread; rebuild from the field lists above.
+**Pages and printouts**
+| Point | Navpers | NAVALPERS | Verdict |
+|---|---|---|---|
+| Concluded Cases = Disciplinary Report | one page | list plus a real report with filters, summary, PDF, Excel (`routes.js:111-125`) | KEEP |
+| Printouts | Crystal pending and concluded, service number only | PDFs with filters, Case Sheet (`service.js:354-384`) | KEEP; confirm layout with owner |
+| Discipline tab on the record | none | `routes.js:128` | KEEP |
+| `Disciplinary` controller | unlinked, unfinished | not needed | nothing to build |

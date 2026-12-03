@@ -1,217 +1,207 @@
-# Legacy map: Report menu and Crystal report inventory
+# Legacy map: Reports (3 live pages) and the Crystal report inventory
 
-Source tree: `/home/user/cirems/hpproject` (paths relative to it unless prefixed `HRProjectDAL/`). Procedure/view bodies are not available; anything about them is inferred and marked UNCONFIRMED. The `.rpt` files are compressed OLE binaries: field names, labels and parameters inside them cannot be read with `strings` (checked). "Fields" in the inventory are therefore taken from (a) the C# list passed to `SetDataSource` and (b) the design-time dataset schemas `RDLCReport/*.xsd`, which are matched to an rpt by name only (UNCONFIRMED).
+Source tree: `/home/user/navpers` (Navpers, last commit 23/11/2020). Paths below are relative to it. Procedure and view bodies are NOT available anywhere, so everything about them is inferred from the C# that calls them and marked UNCONFIRMED. "Match by name UNCONFIRMED" means the dataset field list was read from the `.xsd`, and the `.rpt` binary was not opened.
 
-## 0. Report menu
+## 0. Overview
 
-`Views/Shared/_menu.cshtml`: block `@if (User.IsInRole("SystemAdministration"))`, group "Report". Only these three items are live:
+Menu block `hpproject/Views/Shared/_menu.cshtml:247-261`, group "Report", inside `@if (User.IsInRole("SystemAdministration"))`. The three items are live. Controller `hpproject/Controllers/ReportController.cs` (in `hpproject/HPProject.csproj`, `Compile Include` at line 372; its views at 2384-2391 and 2513).
 
-| Menu label | URL | Role | Action (`Controllers/ReportController.cs`) | View | Output |
-|---|---|---|---|---|---|
-| Ship History Report | `/Report/personellistbybranch` | SystemAdministration | `personellistbybranch` (GET), `personellistbybranch2` (POST) | `personellistbybranch.cshtml` (heading "Officers Report") | Excel download |
-| All Personel | `/Report/personellistfilter` | SystemAdministration | `personellistfilter` (GET), `personellistexecute` (POST) | `personellistfilter.cshtml` (heading "Ratings Report") | on-screen grid + PDF |
-| Disposition Report | `/Report/PersonelReport` | SystemAdministration | `PersonelReport` (GET), `ExporttoDisposition` (POST) | `PersonelReport.cshtml` | PDF |
-
-Orphan pages in `Views/Report` with no live menu link and not counted: `Index`, `IndexAllPersonel` (uses partial `_OfficerReportListAll`, prints profile via `Report/EmployeeMaster`), `IndexBranch`, `IndexCommand`, `IndexReport`, `personellistbrdept`, `personellistfilter1`, `PersonelDisposition` (action only). Role enforcement is menu-only (global login `AuthorizeAttribute`; no role attribute on the controller).
-
-Only "All Personel" uses a Web API (`api/Personel/getListofPersonelPagedSearch2`, `APIController/PersonelController.cs`, `[AllowAnonymous]`). Ship History and Disposition are plain MVC posts.
-
-## 1. Ship History Report  (`/Report/personellistbybranch`)
-
-Real content: a "Ten Drafting History" Excel for one specialisation (labels do not match: menu says Ship History, heading says Officers Report, button says "Download Ten Appt", file is "Ten Drafting History for {year}.xlsx").
-
-| Item | Detail |
-|---|---|
-| Fields | One select "Department" bound to `SpecialisationId`, options `GetSpecilisation` = table `Specializationarea` (`sp_desc`) preceded by "--Select specialization" (id 0) and "All" (id 0); not required |
-| Button | "Download Ten Appt" submits POST `Report/personellistbybranch2` (multipart form) |
-| Server | `ReportController.personellistbybranch2(IndexViewModel model)`: raw `SqlConnection` (`db.Database.Connection.ConnectionString`), Dapper `conn.Query<Get10DraftHistory>("migratefromEmplHistToappt2", {@specid = model.SpecialisationId}, commandType: StoredProcedure, commandTimeout: 4000)`, then EPPlus `ExcelPackage` sheet "Sheet2" via `LoadFromCollection(result, true)` (header row = property names), returned as `File(stream, xlsx, "Ten Drafting History for " + DateTime.Now.Year + ".xlsx")` |
-| Procedure `migratefromEmplHistToappt2(specid int)` | Name suggests "migrate employment history to appointments" (ten most recent drafts per rating for the specialisation). Body UNCONFIRMED. Result columns (complex type `migratefromEmplHistToappt2_Result`, mapped to entity `Get10DraftHistory`): sn, Rate, Initial, Name, Svc_no, Batch, Pre_Ship, Command, DraftAs, draftdate, duration, Draft1..Draft10, senioritydate, Branch, Department, DOB, DateOfJoining, Enlisted_Date, Gender, State, Geozone, PhoneNumber, Qualification, LGA, Expr1 |
-| Excel columns | exactly the `Get10DraftHistory` properties above (all strings except `sn`, `Expr1`) |
-| Commented-out earlier design | grid over `api/Personel/getListofPersonelPagedSearchbranch?specid=` (`returnListofPersonsbranch` calls proc `migratefromEmplHistToappt(specID)` then reads view `GetTenAPPT`, ordered `rankid desc, senioritydate, Svc_no desc, branchid`); columns Rank, Rank Code, Initials, Name, Service No, Course, Present Ship, Command, Present Appt, Appt Date, Duration, Appointment1-10, Seniority Date, Branch, Specialisation, Date of Birth, Date of Cedet Training, Date of Commission, Gender, State, Geo Zone, Phone, Qualification, LGA. OFF |
-| Rules | Which 10 drafts, ordering and the meaning of "All" (id 0) are inside the proc: UNCONFIRMED |
-
-Faults: label mismatch (menu/heading/button/file); no validation (default option value 0 = All could run the proc for everyone with a 4000 s timeout); proc named "migrate" so possible write side effect on a download click, UNCONFIRMED; placeholders "--Select specialization" and "All" share id 0; Dapper bypasses the EF context (own connection, no audit).
-
-## 2. All Personel  (`/Report/personellistfilter`)
-
-### 2.1 Fields (`Views/Report/personellistfilter.cshtml`, model `IndexViewModel`)
-
-| Label | Control | Options source | Grid param | PDF field |
+| Menu label | URL | Role | MVC action | View |
 |---|---|---|---|---|
-| Command | select `CommandId` | table `Command` (Description), "--Select Command"/"All" id 0 | `commandid` | `CommandId` |
-| Ship | select `DepartmentId` | table `Department` (Name) | `departmentid` | `DepartmentId` |
-| Staff Branch | select `StaffBranchDropDown` (bound to an IEnumerable property; posted value arrives as int) | table `staffbranch` (`stfbranch`); placeholder text wrongly "--Select Command" | `staffbranchid` | `StaffBranchDropDown` |
-| Branch | select `BranchId` | table `branch` (`busdesc`) | `branchid` | `BranchId` |
-| Specialisation | select `SpecialisationId` | table `Specializationarea` | `specialisationid` | `SpecialisationId` |
-| Sub-Branch | select `SubspecialisationId` | table `sub_specialisation` (`description`) | `subspecializationid` | NOT sent to PDF |
-| Rank | select `RankDropDown` | table `TitleType` (Name) | `rateid` | `RankDropDown` |
-| AK | select `entrymodeid` | table `entrymode` (`entryname`; AK = batch/entry mode); placeholder wrongly "--Select Rank" | `entrymodeid` | not sent |
-| Status | select `StatusDropDown` | table `Exittype` (Description) | `statusid` | `StatusDropDown` |
-| Geozone | select `GeozoneId` | table `geozone` | `GeozoneId` | not sent |
-| State | select `StateId` | table `State` | `StateId` | not sent |
-| Local Goverment | select `LocalGovernmentareaId` | table `LocalGovernmentArea` (all LGAs; cascade broken) | `LocalGovernmentareaId` | not sent |
-| Sort By | select `SortId` | table `SortList` (Id, Name; rows not in repo), "--Select--" 0 | `sortby` | `SortId` |
-| Radio Rank Range / Course range | `status1` = Rank / Course | | toggles 4 selects | |
-| Rank From / To | `RankDropDown1`, `RankDropDown2` | table `Rate` (Description) | `TitleTypeID1`, `TitleTypeID` -> `rank1`,`rank2` | not sent |
-| Course From / To | `entrymodeid1`, `entrymodeid2` | table `entrymode` | same names | not sent |
+| All Personel | `/Report/personellistfilter` | `SystemAdministration` | `personellistfilter` (GET, `ReportController.cs:625`), `personellistexecute` (POST, :691) | `Views/Report/personellistfilter.cshtml` (heading "Officers Report"): grid and PDF |
+| Disposition Report | `/Report/PersonelReport` | `SystemAdministration` | `PersonelReport` (:515), `ExporttoDisposition` (POST, :553) | `Views/Report/PersonelReport.cshtml`: PDF |
+| Ten Appointments Report | `/Report/personellistbybranch` | `SystemAdministration` | `personellistbybranch` (:668) | `Views/Report/personellistbybranch.cshtml` (heading "Officers Report", breadcrumb "Master Report"): grid only (DataTables copy / excel / pdf / csv buttons) |
 
-All selects optional; 0 = no filter. Buttons: "Process" (type button, reloads grid), "Generate PDF" (submit, POST `Report/personellistexecute`).
+The Ten Appointments Report has no Crystal report and no POST action.
 
-### 2.2 Grid call
+Role enforcement: the role check is on the menu only. `ReportController` has no `[Authorize]` attribute; the only server check is the global login filter (`Global.asax.cs:22`). The grid APIs `getListofPersonelPagedSearch` (`hpproject/APIController/PersonelController.cs:58-117`) and `getListofPersonelPagedSearchbranch` (:119-168) are `[AllowAnonymous]`, so the officer list can be read without signing in. Do not copy.
 
-`GET api/Personel/getListofPersonelPagedSearch2?departmentid&commandid&branchid&specialisationid&staffbranchid&subspecializationid&rateid&entrymodeid&entrymodeid1&entrymodeid2&GeozoneId&LocalGovernmentareaId&StateId&TitleTypeID1&TitleTypeID&statusid&sortby` (+ DataTables `sEcho, iDisplayStart, iDisplayLength`; every int mandatory). `PersonelController.getListofPersonelPagedSearch2` -> `IPersonService.returnFilteredReport` -> `IPersonReportImplementation.returnListofPersonsLimited` (LINQ over `Person`, `Skip/Take`); totals from `returnRecordCount`. Response `GenericList<PersonReportView>`.
+Orphan pages in the controller (no menu link): `Index`, `IndexAllPersonel`, `IndexBranch`, `IndexCommand`, `IndexReport`, `personellistbrdept` (actions at :301, 483, 422, 362, 677), `PersonelDisposition` (:534, no view). Orphan exports: `ExportToDepartment` (:318, `Report/OfficersList.rpt`), `ExportToCommand` (:378, `Report/PersonelByCommand.rpt`), `EmployeeMaster(int)` (:735, `RDLCReport/CrystalReportMainMasterReport.rpt`).
 
-Filters (each 0 = ignore): `Departmentid, Commandid, branchid, SpecialisationAreaId, StateId, geozoneid, LocalGovernmentareaId, sub_specialisationid, staffbranchid, TitleTypeId, entrymodeid, ExitTypeid`. `sortby` (`HRProjectDAL/APIModel/APIModelEmployeeSearch.cs: SortEnum`: ServiceNumber=1, DateOfBirth=2, Branch=3, Ship=4, spec=5, entry=6, Rank=7, state=8, geo=9, localgovt=10):
+### 0.1 Vocabulary traps (screen label against table)
 
-| sortby | Order by | Difference |
-|---|---|---|
-| 1 | `SVC_NO` | rank test `TitleTypeId >= rank` (others `==`) |
-| 2 | `BirthDate` | |
-| 3 | `branchid` | |
-| 4 | `Departmentid` | |
-| 5 | `SpecialisationAreaId` | |
-| 6 | `entrymodeid` | entry filter becomes range `entrymodeid1..entrymodeid2` |
-| 7 | `TitleTypeId` | rank filter becomes `Rateid between rank1 and rank2` (Rate table, not TitleType) |
-| 8/9/10 | `StateId` / `geozoneid` / `LocalGovernmentareaId` | |
-| other | none and no `Skip` (only `Take`) | paging breaks |
-
-No restriction to current ratings: Status 0 returns current AND former.
-
-Row mapping (`IPersonServiceImplementation.returnFilteredReport`): svcno, lastname, `firstname` = `Person.Initials`, middlename, dateofbirth, telephone = `GSMNumber`, department = `Department.Description`, branch = `branch.busdesc`, command = `Command.Description`, staffbranch, specialisation = `sp_desc`, stateName, localgovernmentName, geozoneName, entrymodename, sexname, subspecialisation, rank = `TitleType.Description`, senioritydate, datejoined = `dateemployed`, appointmentdate = `commissiondate`.
-
-Grid columns: Service No, Rank, Surname, Initials, Command, Branch, Staff Branch, Ship, AK, Telephone, Date of Birth, Specialisation, Sub-Branch, Seniority Date, Date Joined, State, LGA, Geo Zone.
-
-### 2.3 PDF
-
-`ReportController.personellistexecute(PersonelReportSearch)` (DepartmentId, CommandId, BranchId, SpecialisationId, SortId, StaffBranchDropDown, RankDropDown, StatusDropDown) -> `ipersonService.returnFiltered` -> `IPersonReportImplementation.returnListofPersons` (no paging; state/geo/LGA/subbranch fields exist in `APIModelEmployeeSearch` but the controller never fills them) -> `~//RDLCReport//RatingsReport.rpt` via `ReportDocument.Load` -> PDF "Personel.pdf". `returnFiltered` mapping differs from the grid: `firstname = FirstName`, `department = Department.Name`, `rank = TitleType.Name`, no state/LGA/geo/entry. Probable dataset `RDLCReport/reportRDLC.xsd` table `Personel`: personid, svcno, firstname, middlename, lastname, command, branch, staffbranch, department, telephone, dateofbirth, senioritydate, specialisation, rank, entrymodename, stateName, localgovernmentName, geozoneName, datejoined, sexname (UNCONFIRMED match).
-
-### 2.4 Other AJAX on the page
-
-Cascades: `POST Report/GetShipNew`, `Report/GetSpecializationArea`, `Report/GetStaffNew` (fill `#DepartmentId`, `#SpecialisationId`, `#StaffBranchDropDown`) and `POST Report/GetLgasNew` (exists: LGAs of the state with "--Select LGA"/"All"). The first three do not exist in `ReportController` (only `GetStaffNew`, in `EmployeeController`), so 404 and "An error occurred."
-
-### 2.5 Faults (do not copy)
-
-| ID | Where | Fault |
-|---|---|---|
-| R1 | grid vs PDF | Two repository methods and two DTO mappings; PDF ignores State, Geozone, LGA, Sub-Branch, Entry mode and both ranges, so the same filter gives different lists |
-| R2 | `IPersonReportImplementation.returnListofPersons*` | Staff branch test is `person.staffbranchid == searchcriteria.branchid` (branch id) in every variant |
-| R3 | same | Rank `>=` for sort 1 but `==` otherwise; sort 7 switches table (Rate vs TitleType) |
-| R4 | `returnRecordCount` | Total ignores state, geozone, LGA, sub-branch, entry mode and has only 3 sort variants; `.ToList().Count` loads everything |
-| R5 | `returnFiltered`, `returnFilteredReport` | `ppV.branch = pp.branch != null ? ... : pp.branch.busdesc` throws NullReference for a rating with no branch (whole report fails) |
-| R6 | grid | "Initials" column shows `firstname` which is `Initials` in one mapping and `FirstName` in the other |
-| R7 | `personellistfilter.cshtml` | `if (("#SortId").val() == 7)` is a JS error (string has no `.val`) inside `$(window).load`, probably stops the grid initialising (UNCONFIRMED) |
-| R8 | cascades | `GetShipNew`, `GetSpecializationArea`, `GetStaffNew` missing on `ReportController` (404) |
-| R9 | labels | "--Select Command" on Staff Branch, "--Select Rank" on AK; "Ship" for `Department`; "AK" for batch |
-| R10 | API | `[AllowAnonymous]`: whole personnel list readable without login |
-| R11 | sort | SortList rows not in repo; default branch unordered with no `Skip` |
-
-## 3. Disposition Report  (`/Report/PersonelReport`)
-
-| Item | Detail |
+| Screen label | What it really is |
 |---|---|
-| Page | heading "Disposition Report"; commented-out table would list Surname, Rate, Sex, SVC NO, Ship, WEF, Remarks |
-| GET `PersonelReport(Specializationareaid, Motherbaseid)` | loads dropdowns, then ALWAYS calls `db.getpersonbydept(Convert.ToInt32(Specializationareaid), Convert.ToInt32(Motherbaseid))` (null = 0,0; exceptions swallowed) and reads all of `PersonDisp` into a model the view does not use |
-| Fields | "Area Office" select `Motherbaseid`: `GetMotherbase` = table `Homebase` (Description), first options "--Select Rate" (sic) and "All", both id 0; "Trade" select `Specializationareaid`: `GetSpecializationArea` = `Specializationarea.sp_desc`, first options "--Select Branch" and "All" id 0. Both `required` but 0 is non-empty so any option submits |
-| Button | "Print Report" submits POST `Report/ExporttoDisposition` |
-| Procedure `getpersonbydept(specid int?, Motherbase int?)` | function import (no result set). Rewrites the shared table `PersonDisp` for the filter; C# then reads that table. Also `FN_getpersonbydept` (returns `PersonDisp`, used by `personellistbrdept`/`personRat`). Body UNCONFIRMED; implied = current ratings of that specialisation/area office with latest ship and effective date |
-| Table `PersonDisp` columns | id, PersonID, SVC_NO, lastname, firstname, middlename, titlename, sp_desc, BirthDate, senioritydate, shipName, effdate, motherbaseid, motherbasename, specid, sex |
-| `ExporttoDisposition` | runs `getpersonbydept` again; loads `~/Report/CrystalReportForDisposition2.rpt` when BOTH ids are 0, else `~/Report/CrystalReportForDispostion.rpt` (sic; both in folder `Report/`, not RDLCReport); `SetDataSource(db.PersonDisps.Select(...))` with SVC_NO, lastname, firstname, `middlename = p.motherbasename`, titlename, sp_desc, shipName, `effdate = (DateTime)p.effdate`, sex; PDF "Disposition Report.pdf" |
-| Faults | `PersonDisp` is one shared table rewritten per request (two users printing at once corrupt each other); `middlename` filled with area office; `(DateTime)effdate` throws on null; required dropdowns never block; "--Select Rate" label on an area-office list; GET runs a data-changing proc on every page load; swallowed exceptions; the 0,0 case prints a different layout (Disposition2); `CrystalReportForDisposition3.rpt` never loaded |
+| Ship | table `Department` (Id, Name, Description, commandid) |
+| Rank | table `TitleType` filtered to `TitleTypeId > 11`, i.e. officer ranks only (`ReportController.cs:195-206`) |
+| Course | table `entrymode` |
+| Status | table `Exittype` |
+| Trade (Disposition) | table `Specializationarea` (sp_desc, branchid) |
+| Area Office | table `Homebase` (motherbase) |
+| Initials | `Person.Initials` in the grid, `FirstName` in the PDF |
+| Employed Date | `dateemployed` (Ten Appointments) or `commissiondate` shown as the appointment date (All Personel) |
 
-## 4. Mapping to the new schema
+## 1. All Personel
 
-`/home/user/cirerms/src/db/migrations`: `ratings` (service_number PK, rate_id, title_id, branch_id, command_id, staff_branch_id, specialisation_id, entry_mode_id, exit_type_id, state_id, local_government_id, geo_political_zone_id, mother_base_id, status), `rating_drafting` (ship_id, start_date, end_date; open row = current ship), `rating_advancement`. No sub_specialisation, Department(ship) or SortList on `ratings`: ship = `rating_drafting.ship_id` -> `ref_ship`; mother base = `ref_mother_base`. Ship History can be a direct query on `rating_drafting` (latest 10 per rating by `start_date` desc); Disposition = current ratings with their open `rating_drafting` row filtered by `specialisation_id` and `mother_base_id`. (Column and table names here were written from a read of the migrations by the mapping pass; check them against the migrations before building.)
+### 1.1 Entry points
+GET `personellistfilter` fills the dropdowns; the grid calls `api/Personel/getListofPersonelPagedSearch`; "Generate PDF" posts to `personellistexecute`.
 
-## 5. Crystal report inventory
+### 1.2 Fields
+Every field is optional; 0 means no filter. Buttons: "Process" (reload the grid) and "Generate PDF".
 
-### 5.1 The 79 files of `hpproject/RDLCReport`
-
-22 `.rpt` + 57 non-rpt files (14 dataset schemas x 4 files + `reportRDLC.cs`).
-
-Search done: `ReportDocument`, `.Load(`, `.rpt`, `RDLCReport`, `ReportClass`, `CrystalReportViewer` over Controllers, APIController, Views, Helper, Infra, APIServices, Models, Filters, App_Start, Report, HRProjectDAL. No `ReportClass`/viewer/.aspx use; no loads in APIController, Helper, Infra, HRProjectDAL. Every load is `ReportDocument.Load(Path.Combine(Server.MapPath(...)))` in a controller. `Controllers/draftingsControllerXX.cs` is NOT in `HPProject.csproj` (only `draftingsController.cs`), so loads there are dead.
-
-In scope = reached from a page with a live (uncommented) menu item in `_menu.cshtml`. "Profile" = Ratings Management profile/edit pages: out of scope.
-
-| # | rpt (RDLCReport) | Loaded by (file:method) | Page / menu item | In scope | Fields / parameters |
-|---|---|---|---|---|---|
-| 1 | `CrystalReport1.rpt` | never loaded | none | unused | unknown |
-| 2 | `CrystalReportAdvancement.rpt` | `Controllers/AdvancementController.cs: advtexecute` | `Advancement/AdvancePersonelReport` (link from "Report on Promoted Rates"); `AdvancementreportByDept.cshtml` has no inbound link | yes (Advancement) | `AdvancementReportView`: batchnumber, advanceid, svcno, LOS, Age, FirstName, MiddleName, LastName, PersonID, branchid, Duration, newrate, DateAdvanced, TitleTypeId, ratename, busdesc, departmentname, Signal, newratename; schema `DataForAdvancement.xsd` (batchnumber, svcno, FirstName, ratename, newratename, DateAdvanced) |
-| 3 | `CrystalReportAdvancementSummary.rpt` | `AdvancementController.cs: Advancelistexecute` | "Report on Promoted Rates" (`summaryreportforadvancement`) | yes (Advancement) | `BatchRecordSummaryCR`: totalforbatch, totalposted, totalnotposted, deptname, rankname, batchrequestname, status, batchnumber, signalCode, initiatedby, totalos/sm/ab/ls/po/wo/mwo/nwo; schema `SummaryForAdvancement.xsd` is empty (UNCONFIRMED) |
-| 4 | `CrystalReportForAdvancement.rpt` | `Controllers/EmployeeController.cs: advancementlistexecute` | Employee profile pages (`Create`, `viewprofile`, `EditPersonel`, `EditPersonelXXXX`) | no (profile) | `advancementlist`; schema `DataForPromotionhis.xsd` (personid, fromdate, todate, rate, svcno, personname) |
-| 5 | `CrystalReportForAdvancementForm.rpt` | `AdvancementController.cs: advtexecuteR` | "Advancement Review" (`advancementreview`) | yes (Advancement) | `AdvancementReportView` (as #2) |
-| 6 | `CrystalReportForDraft.rpt` | `Controllers/draftingsController.cs: draftlistexecuteALL2`, `draftlistexecute`, `draftlistexecuteRSP`, `draftlistexecuteP` (no view calls it) | "Draft Report" (`draftingreportList`); "Rate DOD History" (`draftingreportindividual`); "Batch/Signal Content" -> `draftingreport`; `draftingreportByDept` (from "Draft Approval" and "Close Draft"); "Advance Draft Report" (`specialdraftinglist`) | yes (Drafting, Advance Draft) | `DraftingReportView`: batchnumber, draftingid, svcno, FirstName, MiddleName, LastName, PersonID, branchid, fromdate, commandname, busdesc, staffbranchname, departmentname, newdepartmentName, statename, exittypename, reportdate, DOJ, ratename, request, SexName, Authority, formershipname, lastshipname, recordno; schema `DataForDraft.xsd`; parameters = `draftingSummarysearch` (signalcode, batchno, name, oldship, newship, officialno) |
-| 7 | `CrystalReportForDraftForm.rpt` | `draftingsController.cs: draftlistexecuteR`, `sdraftlistexecuteRs` | "Review/Print Draft" (`draftreview`); "Advance Draft Proposal" (`SpecialDraft`) | yes (Drafting, Advance Draft) | `DraftingReportView`; schema `DataSetForDraftingForm.xsd` (batchnumber, svcno, FirstName, departmentname, newdepartmentName, reportdate, ratename, noofmonths, SexName) |
-| 8 | `CrystalReportForDraftReview.rpt` | never loaded | none | unused | probably `DataEmploymentHist.xsd` table `DraftingReview` (UNCONFIRMED) |
-| 9 | `CrystalReportForDraftingHist.rpt` | `EmployeeController.cs: draftlistexecute` | Employee profile pages | no (profile) | `drafthist`; schema `DataEmploymentHist.xsd` table `DraftingHist` (personid, fromdate, todate, departmentname, svcno, personname) |
-| 10 | `CrystalReportForEducation.rpt` | `EmployeeController.cs: educationlistexecute` | Employee profile pages | no (profile) | `eduhist`; schema `DataSetEducation.xsd` |
-| 11 | `CrystalReportForMasterReport.rpt` | never loaded | none | unused | unknown |
-| 12 | `CrystalReportForReengagementF.rpt` | `Controllers/DischargeController.cs: dischargeexecuteR`; `dischargeexecute` (dead, no UI) | Discharge > Verification Forms | yes (Discharge) | `DischargeReportView`: only FirstName, svcno, rate populated; schema `DataSetForEngagementForm.xsd` (svcno, FirstName, rate, lengthserviceyr, rengagementdateP, lenghtofservicebylastR, dateemployed); parameter svcno |
-| 13 | `CrystalReportForReleaseRoutine.rpt` | `DischargeController.cs: dischargeexecuteRT` | Discharge > Verification Forms (Retirement Routine) | yes (Discharge) | as #12 |
-| 14 | `CrystalReportForServiceDetails.rpt` | `DischargeController.cs: dischargeexecuteEn` | Discharge > Verification Forms (Engagement Form; NOT Print Service Details) | yes (Discharge) | as #12 |
-| 15 | `CrystalReportForTraining.rpt` | `EmployeeController.cs: traininglistexecute` | Employee profile pages | no (profile) | `tranhist`; schema `DataTraining.xsd` |
-| 16 | `CrystalReportMainMasterReport.rpt` | `Controllers/ReportController.cs: EmployeeMaster(int id)`; `EmployeeController.cs: EmployeeMasterXX` (no view calls it) | `Report/IndexAllPersonel` via partial `_OfficerReportListAll` "Print Profile": no live menu link | no (orphan) | table `AdvanceMentHists` from `advancementlist` (svcno, fromdate, rate, todate) |
-| 17 | `CrystalReportMasterReportForAdvancemet.rpt` | never loaded | none | unused | unknown |
-| 18 | `CrystalReportShipRequirement.rpt` | `Controllers/ShipRequirementController.cs: ShipRequirementlistexecute`, `ShipRequirementlistexecutebydept` | "Update Manning Requirement" (`viewrequirement`; role SystemAdministration); `shiprequirementbydept.cshtml` has no link | yes (Drafting) | view `shiprequirementreport` (sn, shipcode, shipname, shipdesc, ratename, rank, specialization, speccode, quantity); schema `DataSetForShipRequriement.xsd` (shipname, ratename, quantity, specialization) |
-| 19 | `CrystalReportforTrainingCourse.rpt` | `Controllers/TrainingDraftController.cs: traininglistexecute` | `TrainingDraft/trainingdraftingreport` (from Training Drafting > Reports) | yes (Training Drafting) | `TrainingReportView` (batchnumber, svcno, firstname, middlename, lastname, prvcoursefromdate, prvcoursetodate, ratename, titlename, prevtrainingname, trainingid, currentTraining, lenghtofservice); schema `TrainingDataSet.xsd` |
-| 20 | `OfficerReport.rpt` | never loaded | none | unused | unknown |
-| 21 | `RatingsReport.rpt` | `ReportController.cs: personellistexecute` | Report > All Personel ("Generate PDF") | yes (Report) | `PersonReportView` list (section 2.3); schema `reportRDLC.xsd`; parameters = the 8 search fields |
-| 22 | `SummaryForDraftReport.rpt` | `Controllers/draftingsControllerXX.cs: summaryreportexecute` (file not compiled) | none | unused (dead code) | schema `SummaryRDL.xsd` (signalCode, deptname, rankname, batchnumber, status, totalforbatch, totalposted, totalnotposted, initiatedby, batchinitiateddate, batchcloseby, batchclosedate, branch) |
-
-The 57 non-rpt files are design-time only; `grep -w` of every dataset name finds no reference in Controllers/APIController/Helper/Infra/APIServices/Models/Report.
-
-| Dataset (4 files: .xsd, .xsc, .xss, .Designer.cs) | Tables | Probable rpt (UNCONFIRMED) |
-|---|---|---|
-| DataEmploymentHist | DraftingHist, DraftingReview | #9, #8 |
-| DataForAdvancement | Advancement | #2 |
-| DataForDraft | Draft | #6 |
-| DataForPromotionhis | AdvancementHists | #4, #16 |
-| DataSetEducation | Education | #10 |
-| DataSetForDraftingForm | DraftAdvanceForm | #7 |
-| DataSetForEngagementForm | DataTableForEngagement | #12-#14 |
-| DataSetForShipRequriement | ShipReqirement | #18 |
-| DataTraining | Training | #15 |
-| DischargeDataSet | DischargeDate | `Report/CrystalReportForDischargeRats.rpt` |
-| SummaryForAdvancement | (empty) | #3 |
-| SummaryRDL | Summaryfordrfting | #22 |
-| TrainingDataSet | TrainingDraft | #19 |
-| reportRDLC (+ reportRDLC.cs) | Personel | #21 |
-
-### 5.2 Reports loaded from OTHER folders (not in the 79)
-
-| rpt (folder `Report/`) | Loaded by (file:method) | Page / menu | In scope | Notes |
+| Label | Control | Source | Grid parameter | Sent to the PDF |
 |---|---|---|---|---|
-| `CrystalReportForDischargeRats.rpt` | `DischargeController.cs: dischargerateexecute` | Discharge Report > Print Report | yes (Discharge) | FirstName, svcno, rate, lengthserviceyr, dateemployed |
-| `EmployeeMaster.rpt` | `EmployeeController.cs: EmployeeMaster(pid)` | Discharge > Print Service Details; Current Ratings List (`Employee/Index`) | yes (Discharge; also ratings list) | `Person` (SVC_NO, LastName, FirstName, MiddleName, BirthDate, GSMNumber), `AdvanceMent` (fromdate, rate, todate) |
-| `CrystalReportForDisposition2.rpt` | `ReportController.cs: ExporttoDisposition` (both ids 0) | Report > Disposition Report | yes (Report) | fields in section 3 |
-| `CrystalReportForDispostion.rpt` | `ExporttoDisposition` (any filter) | same | yes (Report) | same |
-| `CrystalReportForDisposition3.rpt` | never loaded | none | unused | |
-| `OfficersList.rpt` | `ReportController.cs: ExportToDepartment` | `Report/Index*`, no menu link | no (orphan) | SVC_NO, LastName, FirstName, MiddleName, GSMNumber, Departmentid |
-| `PersonelByCommand.rpt` | `ReportController.cs: ExportToCommand` | `Report/IndexCommand`, no menu link | no (orphan) | same with CommandId |
-| `CrystalReportForDiscipline.rpt` | `Controllers/DeciplineController.cs: ExportDiscipline` | Disciplinary Action > Concluded Cases / Disciplinary Report (`_LayoutAllDescipline`) | yes (Disciplinary) | |
-| `CrystalReportForPenddingDiscipline.rpt` | `DeciplineController.cs: ExportPenddingDiscipline` | Pending Cases (`_LayoutDesciplineComment`) | yes (Disciplinary) | |
-| Static Tables exports (12): `CrystalReportBranch`, `CrystalReportEntrymode`, `CrystalReportExitType`, `CrystalReportForInstitution`, `CrystalReportLanguage`, `CrystalReportRelationship`, `CrystalReportSpecialization`, `CrystalReportStaffBranch`, `CrystalReportForShip`, `CrystalReportState`, `CrystalReportTitle`, `CrystalReportTraining` | `ExportBranch`, `ExportBatch`, `ExportExitType`, `ExportIntstitution`, `ExportLanguage`, `ExportRelatioship`, `ExportDepartment`, `ExportStaffBranch`, `ExportShip`, `ExportState`, `ExportTitle`, `ExportTraining` in the matching controllers (Branch, EntryMode, ExitType, Institution, Language, Relationship, SpecializationArea, StaffBranch, Ships, States, Title, Training) | each lookup `List` page (menu Static Tables, role StaticTables) | yes (Static Tables) | plain list PDFs |
-| `CrystalReportLocalGovt.rpt` | `LocalGovernmentAreasController.cs: ExportLocalGovt`; `draftingsController.cs: draftlistexecuteALL` (no view) | Static Tables > Local Government | yes but BROKEN | file exists only in `ReportOLD/`, not `Report/`: the load throws |
+| Command | `CommandId` | table Command | `commandid` | yes |
+| Ship | `DepartmentId` | Department; refilled by command (POST `Report/GetShipNew`) | `departmentid` | yes |
+| Staff Branch | `StaffBranchDropDown` | staffbranch | `staffbranchid` | yes |
+| Branch | `BranchId` | branch | `branchid` | yes |
+| Specialisation | `SpecialisationId` | Specializationarea; refilled by branch (`GetSpecializationArea`) | `specialisationid` | yes |
+| Rank | `RankDropDown` | TitleType > 11 | `rateid` | yes |
+| Course | `entrymodeid` | entrymode | `entrymodeid` | no (placeholder text wrongly reads "--Select Rank") |
+| Status | `StatusDropDown` | Exittype | `statusid` | yes; the "--Select Status" and "All" rows are commented out (`ReportController.cs:114-115`), so Status cannot be left open |
+| Geozone, State, Local Goverment (sic) | dropdowns | geozone, states, LGA; LGA refilled by `GetLgasNew` | `GeozoneId`, `StateId`, `LocalGovernmentareaId` | no |
+| Sort By | `SortId` | table `SortList` (Id, Name, Description, IsActive; the rows are not in the repository) | `sortby` | yes |
+| Rank range From / To | `RankDropDown1/2` | TitleType | `TitleTypeID1`, `TitleTypeID` | no |
+| Course range From / To | `entrymodeid1/2` | entrymode, chosen by radio `status1` | `entrymodeid1/2` | no |
 
-Never loaded by anything: `Report/CrystalReportForDisposition3.rpt`, `Report/PersonelByBranch.rpt`, `Report/PersonelProfile.rpt`, `Report/EmployeeMasterN.rpt`, `Report/employeemasterreport.rpt`, `Report/CrystalReport1.rpt`, and all of `ReportOLD/`.
+All four cascade actions exist in `ReportController` (:142, 100, 150, 257).
 
-### 5.3 Which Crystal reports do the in-scope pages still load
+Grid columns: Service No, Rank, Surname, Initials, Command, Branch, Staff Branch, Ship, Telephone, Date of Birth, Specialisation, Seniority Date, State, LGA, Geo Zone.
 
-- Discharge Administration: `CrystalReportForReengagementF` (Re-engagement Verification), `CrystalReportForReleaseRoutine` (Retirement Routine), `CrystalReportForServiceDetails` (Engagement Form), `Report/CrystalReportForDischargeRats` (Discharge Report), `Report/EmployeeMaster` (Print Service Details).
-- Report menu: `RatingsReport` (All Personel PDF), `Report/CrystalReportForDisposition2` and `Report/CrystalReportForDispostion` (Disposition). Ship History is Excel, no rpt.
-- Drafting and Advance Draft: `CrystalReportForDraft`, `CrystalReportForDraftForm`, `CrystalReportShipRequirement`.
-- Advancement Processing: `CrystalReportAdvancement`, `CrystalReportAdvancementSummary`, `CrystalReportForAdvancementForm`.
-- Training Drafting: `CrystalReportforTrainingCourse`.
-- Disciplinary Action: `Report/CrystalReportForDiscipline`, `Report/CrystalReportForPenddingDiscipline`.
-- Static Tables: 12 `Report/` list exports; Local Government's is missing.
-- Out of scope (profile): `CrystalReportForDraftingHist`, `CrystalReportForAdvancement`, `CrystalReportForEducation`, `CrystalReportForTraining`.
-- Unused/orphan in RDLCReport: `CrystalReport1`, `CrystalReportForDraftReview`, `CrystalReportForMasterReport`, `CrystalReportMasterReportForAdvancemet`, `OfficerReport`, `SummaryForDraftReport`; `CrystalReportMainMasterReport` only from orphan pages.
+### 1.3 The chain
+`getListofPersonelPagedSearch(sEcho, iDisplayStart, iDisplayLength, departmentid, specialisationid, commandid, branchid, staffbranchid, rateid, entrymodeid, entrymodeid1, entrymodeid2, statusid, StateId, GeozoneId, LocalGovernmentareaId, TitleTypeID1, TitleTypeID, sortby)` calls `IPersonServiceImplementation.returnFilteredReport` (`hpproject/APIServices/IServiceImplementation/IPersonServiceImplementation.cs:77`), then `IPersonReportImplementation.returnListofPersonsLimited` (`HRProjectDAL/APIImplementationRepository/IPersonReportImplementation.cs:196`, LINQ over `Person` with Skip/Take). The total comes from `returnRecordCount` (:528). The reply is `GenericList<PersonReportView>`, status "1" for ok and "0" for error.
 
-Net: of the 22 rpt in RDLCReport, 11 are loaded by live in-scope pages (rows 2, 3, 5, 6, 7, 12, 13, 14, 18, 19, 21), 4 only by profile pages, 1 only by orphan pages (16), 6 never loaded by live code.
+Sort codes (`HRProjectDAL/APIModel/APIModelEmployeeSearch.cs:46-60`): 1 ServiceNumber (also switches the rank test to `>=`), 2 DateOfBirth, 3 Branch, 4 Ship (Departmentid), 5 specialisation, 6 entry mode (course range), 7 Rank (a range over `TitleTypeId`), 8 state, 9 geozone, 10 local government. Any other value means no order and no paging.
 
-## 6. Hand-off notes for design/build
+### 1.4 The printout
+`personellistexecute` copies only 8 fields (Department, Command, Branch, Specialisation, StaffBranch, Rank, Sort, Status) into `returnFiltered` (:28), then `returnListofPersons` (:34, no paging), then `RDLCReport/RatingsReport.rpt` (`ReportController.cs:716-717`), streamed as `application/pdf`. It ignores State, Geozone, LGA, Course and the ranges. Dataset `RDLCReport/reportRDLC.xsd`, table `Personel`, 14 columns: personid, svcno, firstname, middlename, lastname, command, branch, staffbranch, department, telephone, dateofbirth, senioritydate, specialisation, rank (match by name UNCONFIRMED).
 
-1. Read first: section 5 (which rpt still matter) and section 2 (the only real data report).
-2. Crystal rpt layouts cannot be decoded here; redesign each printout from its field list. The `.xsd` schemas are the only readable column definitions.
-3. Rewrite from scratch: `migratefromEmplHistToappt2` (ten drafts per rating), `getpersonbydept` (writes shared table `PersonDisp`), view `shiprequirementreport`; use direct queries on `rating_drafting` and `ratings`.
-4. Risks: grid/PDF filter logic duplicated and inconsistent (unify into one query used by screen, PDF, Excel); define "Status" via `ratings.status`; SortList rows not in repo (code expects 1..10 as in `SortEnum`); the old data API was anonymous.
-5. Keep out: orphan pages (`Report/Index*`, `personellistbrdept`, `personellistfilter1`), the 6 unused rpt, `ReportOLD`, `draftingsControllerXX.cs`.
+### 1.5 Faults not to copy
+- The grid and the PDF apply different filters.
+- Staff Branch is compared with `branchid` in every variant (`IPersonReportImplementation.cs:50` and others).
+- Rank uses `>=`, `==` or a range depending on the sort.
+- `returnRecordCount` ignores State, Geozone, LGA, Specialisation and Course, and loads all rows.
+- Null branch crashes (`pp.branch != null ? ... : pp.branch.busdesc`, `IPersonServiceImplementation.cs:67` and :104).
+- JavaScript error `("#SortId").val()` (`personellistfilter.cshtml:307`).
+- Labels that do not match their fields (Ship, Course, Status).
+- Anonymous grid API; `SortList` rows missing.
+
+## 2. Disposition Report
+
+GET always calls the function import `getpersonbydept(specid int, Motherbase int)` (`HRProjectDAL/Core/HicadHRProjectModel.edmx:3828`; `HicadHRProjectModel.Context.cs:554`; no result set; body UNCONFIRMED), swallows any error, then reads all of table `PersonDisp` (columns id, PersonID, SVC_NO, lastname, firstname, middlename, titlename, sp_desc, BirthDate, senioritydate, shipName, effdate, motherbaseid, motherbasename, specid, sex), which the page does not show.
+
+The only visible field is "Trade" (`Specializationareaid`, from `iSelectService.GetSpecializationArea(1)`). Its "--Select Branch" and "All" rows are commented out (`ISelectServiceImplementation.cs:636-637`) and id 1 is preselected, so there is no "All". "Area Office" (`Motherbaseid`) is commented out in the view (`PersonelReport.cshtml:29-59, 65-71`), so it is posted as null (0).
+
+"Print Report" posts to `ExporttoDisposition` (`ReportController.cs:553`). It calls the function again, loads `Report/CrystalReportForDisposition2.rpt` only if both ids are 0 (normally never, :559), otherwise `Report/CrystalReportForDispostion.rpt` (sic, :567). Both have one group header and footer (`Report/CrystalReportForDispostion.cs`, `...Disposition2.cs`; the grouping field is not readable, UNCONFIRMED). Data: every `PersonDisp` row as SVC_NO, lastname, firstname, middlename (which holds `motherbasename`), titlename, sp_desc, shipName, effdate (cast to DateTime), sex; dataset `Dataset/DataSetForDisposition.xsd`, table `DispositionReport` (csproj:392). Output PDF, no file name.
+
+`FN_getpersonbydept` (`Context.cs:1446`) only feeds the orphan page `personellistbrdept` (`Models/PersonGReport.cs:48`).
+
+Faults not to copy:
+- A shared table, `PersonDisp`, is rewritten on every request, so two users at once clash.
+- A data-changing function runs on a GET.
+- `middlename` carries the area office.
+- `(DateTime)effdate` crashes on a null.
+- No "All" specialisation.
+- The Area Office control is dropped but still read.
+- `CrystalReportForDisposition3.rpt` is never loaded.
+
+## 3. Ten Appointments Report
+
+GET loads only the Branch dropdown ("--Select Branch" and "All", both id 0). The grid calls `api/Personel/getListofPersonelPagedSearchbranch?branchid=`, then `returnFilteredReportbranch` (`IPersonServiceImplementation.cs:124`), then `returnListofPersonsbranch` (`IPersonReportImplementation.cs:27-33`). That calls the function import `migratefromEmplHistToappt(branchID int)` (`Context.cs:736`; `edmx:3872`; no result set; body UNCONFIRMED; the name suggests it migrates employment history into appointments, so it may write on every grid request; its parameter is the BRANCH). It then reads the view entity `GetTenAPPTs` whole (`.ToList()`) and pages in memory. The count `returnRecordCountbranch` (:519) is the whole view, whatever the branch.
+
+Entity `GetTenAPPT` (`edmx:2254`; view defining query `edmx:4636`; `HRProjectDAL/Core/GetTenAPPT.cs`): Id, personid, Initial, Name, DOB, Svc_no, Course, Phone, senioritydate, dateemployed, duration, Pre_shipName, busdesc, Commandname, specname, Rankname, Satename (sic), lgaName, APPT1 to APPT10.
+
+Grid columns: Service No, Rank, Initials, Name, Command, Branch, Ship (= `Pre_shipName`), Telephone, Date of Birth, Specialisation, Seniority Date, Employed Date, Duration, State, LGA, Apointment1 to Apointment10 (sic). Which ten, their order, what "duration" means and the "All" behaviour are UNCONFIRMED (they sit in the view).
+
+Stale generated files: `migratefromEmplHistToappt_Result.cs` (columns Rank, Pre_ship, Command, Specialisation, EntryMode, Branch, State, LGA, Zone, Qualification, AppointedAs, APPT1 to APPT10) and `migratefromEmplHistToappt2_Result.cs` (no import).
+
+Faults not to copy:
+- Three different names for one page (menu "Ten Appointments Report", heading "Officers Report", breadcrumb "Master Report").
+- A procedure named "migrate" runs on a read.
+- The count ignores the branch.
+- Anonymous API.
+- The form posts to `personellistexecute` although only the grid is used.
+- "Apointment" typos.
+
+## 4. Home dashboard
+
+`HomeController.Index` (`hpproject/Controllers/HomeController.cs:30-71`), view `Views/Home/Index.cshtml` (about 1,150 lines, mostly template filler), no role check; it is the first page after sign-in (`AccountController.cs:89`).
+
+Tiles: Members (total), RTD Officers (former), Current Members, from `returnCuurentPRecordCount` and `returnFormerPRecordCount` (function imports `getCurrentPersonelCount` and `getFormerPersonelCount`, no parameters, bodies UNCONFIRMED). Six branch buttons (EXECUTIVE, NAVAL ENGINEERING, MEDICAL, LOGISTICS, ACCOUNTS & BUDGET, EDUCATION) use six functions `getCurrentPersonelCountbybranch1` to `6` (`IPersonReportImplementation.cs:497-516`); the branch ids 1 to 6 and the names are hard-coded. Each button posts `branchid` to `Home/getpersonbybranch` (:73), keeps it in Session (`personbranchid`), and shows a Current Officers List for that branch (API `getListofCurrentPersonelPbybranch`; print link `Employee/EmployeeMaster`). The rest of the page (graphs, server status, messaging, online users) is filler. There are no tiles for appointments, memos or appraisals.
+
+## 5. Manning State (the kept Update Manning Requirement)
+
+Navpers has a Manning State printout only inside the switched-off "Update Manning Requirement" page (`_menu.cshtml:86-89`, `ShipRequirement/viewrequirement`; kept by the owner, under Appointment). The form (`Views/ShipRequirement/viewrequirement.cshtml:29`) posts to `ShipRequirement/ShipRequirementlistexecute` (`ShipRequirementController.cs:159-198`). It reads the view entity `shiprequirementreports` (sn, shipcode, rank, specialization, quantity, shipname, shipdesc, ratename, speccode, specdesc) through `returnListofCurrentPersonsLimitedShipCR` (`IPersonReportImplementation.cs`, ordered by shipname; "0" or empty means all), list class `ShipRequirementReportView`, and loads `RDLCReport/CrystalReportShipRequirement.rpt` (:201). Dataset `DataSetForShipRequriement.xsd`, table `ShipReqirement` (shipname, ratename, quantity, specialization). It shows the requirement only; whether the view also has an "aboard" count is UNCONFIRMED. It is not in the Report menu. There is no `shiprequirementbydept` view in Navpers. The full page is mapped in `appointment.md`.
+
+## 6. Crystal report inventory
+
+Search used: `ReportDocument`, `.Load(`, `Server.MapPath` over `hpproject` and `HRProjectDAL`. Every load is in a controller; there is no viewer page and no `.aspx`.
+
+Folders:
+- `hpproject/RDLCReport`: 21 `.rpt` and 14 datasets (78 files).
+- `hpproject/Report`: 25 `.rpt` (58 files: 25 rpt, 27 wrapper `.cs`, 2 datasets `DataSetForDiscipline` and `PersonDataset`).
+- `hpproject/Dataset`: `DataSet1.xsd` (Person, Education, Drafting, AdvanceMent), `DataSetForDisposition.xsd`, `DataSetForShip.xsd` (ShipData, Institution, TrainingData, States, LocalGovt, Specialization, Language, Title).
+- `Crystal Reports Backup Files`: not reports. It holds a copy of `HPProject.csproj` (differs from the live one in the IIS port line only) and a copy of `Web.config` that is byte-identical to the live one, so it carries the same stored database and mail settings. Key names only: `DefaultConnection`, `HicadHRProjectEntities`, `InfoUserName`, `InfoPassword`, `emailaddress`, `emailSender`, `emailpass`. No value is recorded here.
+- `hpproject/Report.zip`: a 2019 snapshot of `Report` (46 entries), unused.
+- Not in `HPProject.csproj` (dead): `draftingsController.cs` and `AdvancementController.cs`; their live twins are `AppointingsController` and `PromotionController`. The views folders `draftings` and `Advancement` are leftovers.
+
+### 6.1 RDLCReport (21 files)
+
+| # | Report | Dataset: table and fields (match by name UNCONFIRMED) | Loaded by | Page | Module | Status |
+|---|---|---|---|---|---|---|
+| 1 | CrystalReportAdvancement | DataForAdvancement.Advancement: batchnumber, svcno, FirstName, ratename, newratename, DateAdvanced | `PromotionController.advtexecute` :584 | Update New Promotions (`Views/Promotion/summaryreportforadvancement.cshtml:160`) | Promotion | live |
+| 2 | CrystalReportAdvancementSummary | SummaryForAdvancement.xsd (empty; list `BatchRecordSummaryCR`) | `PromotionController.Advancelistexecute` :501 | Update New Promotions | Promotion | live |
+| 3 | CrystalReportForAdvancement | DataForPromotionhis.AdvancementHists: personid, fromdate, todate, rate, svcno, personname | `EmployeeController.advancementlistexecute` :1866 | officer record pages | Personal Records | live |
+| 4 | CrystalReportForAdvancementForm | AdvancementReportView | `PromotionController.advtexecuteR` :668 | Update of List | Promotion | live |
+| 5 | CrystalReportForDraft | DataForDraft.Draft: batchnumber, svcno, FirstName, departmentname, newdepartmentName, reportdate, SexName, DOJ, ratename, Authority, request, MiddleName | `AppointingsController.cs` :521, :820, :915, :1012 (last has no caller) | Appointment Report, Batch/Signal Content, officer record pages, the Special Draft Report page (no live menu link) | Appointment | live |
+| 6 | CrystalReportForDraftForm | DataSetForDraftingForm.DraftAdvanceForm: batchnumber, svcno, FirstName, departmentname, newdepartmentName, reportdate, ratename, noofmonths, SexName | `AppointingsController.cs` :570, :966 | Provisional Appointment; Movement Of Officers | Appointment | live |
+| 7 | CrystalReportForDraftReview | probably DataEmploymentHist.DraftingReview | none | none | none | unused |
+| 8 | CrystalReportForDraftingHist | DataEmploymentHist.DraftingHist: personid, fromdate, todate, departmentname, svcno, personname | `EmployeeController` :1819 | officer record pages | Personal Records | live |
+| 9 | CrystalReportForEducation | DataSetEducation.Education: Personid, personname, svcno, Institution, StartDate, EndDate, Qualification, SpecializationArea | `EmployeeController` :1913 | officer record pages | Personal Records | live |
+| 10 | CrystalReportForMasterReport | unknown | none | none | none | unused |
+| 11 | CrystalReportForReengagementF | DataSetForEngagementForm.DataTableForEngagement: svcno, FirstName, rate, lengthserviceyr, rengagementdateP, lenghtofservicebylastR, dateemployed | `DischargeController.cs` :294, :374 | Verification Forms (`Discharge/Reports`; menu item off, `_menu.cshtml:178`) and the review page | Exit / Retirement (kept) | live page, menu off |
+| 12 | CrystalReportForReleaseRoutine | as 11 | `DischargeController.dischargeexecuteRT` :454 | Verification Forms | Exit / Retirement (kept) | live page, menu off |
+| 13 | CrystalReportForServiceDetails | as 11 | `DischargeController.dischargeexecuteEn` :535 | Verification Forms (Engagement Form); Service Details | Exit / Retirement (kept) | live page, menu off |
+| 14 | CrystalReportForTraining | DataTraining.Training: Personid, personname, svcno, intstitution, fromdate, todate, training, Qualification | `EmployeeController.traininglistexecute` :1960 | officer record pages | Personal Records (Training entries stay) | live |
+| 15 | CrystalReportMainMasterReport | table AdvanceMentHists | `ReportController.EmployeeMaster` :799 | orphan `Report/IndexAllPersonel` | none | orphan |
+| 16 | CrystalReportMasterReportForAdvancemet | unknown | none | none | none | unused |
+| 17 | CrystalReportShipRequirement | DataSetForShipRequriement.ShipReqirement: shipname, ratename, quantity, specialization | `ShipRequirementController` :201 | Update Manning Requirement (menu off): the Manning State printout | Appointment (kept) | live page, menu off |
+| 18 | CrystalReportforTrainingCourse | TrainingDataSet.TrainingDraft: trainingid, svcno, firstname, currentTraining, lastname, prvcoursefromdate, prvcoursetodate, ratename, titlename, prevtrainingname, batchnumber | `TrainingDraftController.traininglistexecute` :533 | `TrainingDraft/trainingdraftingreport` (menu off) | Training Drafting | left out |
+| 19 | OfficerReport | unknown | none | none | none | unused |
+| 20 | RatingsReport | reportRDLC.Personel (section 1) | `ReportController.cs:717` | All Personel PDF | Reports | live |
+| 21 | SummaryForDraftReport | SummaryRDL.Summaryfordrfting: signalCode, deptname, rankname, batchnumber, status, totalforbatch, totalposted, totalnotposted, initiatedby, batchinitiateddate, batchcloseby, batchclosedate, branch | none | none | none | unused |
+
+`DischargeDataSet.DischargeDate` has no `.rpt` in this folder (probably used by `Report/CrystalReportForDischargeRats`). The 14 dataset schemas are compiled (`csproj:481-546`), but no C# names a dataset class.
+
+### 6.2 Report (25 files)
+
+| Report | Dataset | Loaded by | Page | Status |
+|---|---|---|---|---|
+| CrystalReportForDischargeRats | probably DischargeDataSet | `DischargeController.dischargerateexecute` :214 | Exit / Retirement > Discharge Report | live |
+| EmployeeMaster | DataSet1 tables Person, AdvanceMent | `EmployeeController.EmployeeMaster` :2404 | Current Officers List, RTD Officers (row print), Service Details (menu off) | live |
+| CrystalReportForDisposition2 | DataSetForDisposition | `ReportController` :559 | Disposition (only when both ids are 0) | live, rarely |
+| CrystalReportForDispostion | same | :567 | Disposition (normal case) | live |
+| CrystalReportForDisposition3 | none (no group) | never | none | unused |
+| CrystalReportForDiscipline | DataSetForDiscipline.Discipline: id, PersonID, IncidentDate, WhatHappen, ReportedBy, DecissionDate, Decission, Authority, Official_NO | `DeciplineController.ExportDiscipline` :226 | Concluded Cases / Disciplinary Report | live |
+| CrystalReportForPenddingDiscipline | same | `ExportPenddingDiscipline` :252 | Pending Cases | live |
+| Static Tables printouts (12) | DataSetForShip tables | the Print button of each static table: Branch (`BranchController:171`), Entrymode (`EntryModeController:160`), ExitType (:161), Institution (:163), Language (:168), Relationship (:174), Specialization (:190), StaffBranch (:178), Ships (:185), State (:177), Title (:138), Training (:203) | Static Tables | live |
+| OfficersList (`ReportController` :322), PersonelByCommand (:382) | PersonDataset.Person | orphan pages only | none | orphan |
+| PersonelByBranch (load commented, `ReportController.cs:442`), PersonelProfile, EmployeeMasterN, employeemasterreport | | never | none | unused |
+| CrystalReportLocalGovt | | `LocalGovernmentAreasController.ExportLocalGovt` :182; `AppointingsController.cs:755` (no caller) | Local Government Print | BROKEN: the file does not exist anywhere in the repository, so the Print button throws |
+
+### 6.3 Left-out and special drafting reports
+The Training report (row 18) belongs to Training Drafting, which is left out. The Special Drafting menu (`_menu.cshtml:104-114`, switched off) points to the dead `draftings` controller. The live pages are `appointings/SpecialDraft` (Provisional Appointment; its printout `CrystalReportForDraftForm` survives) and `appointings/specialdraftinglist` (Special Draft Report, `draftlistexecuteRSP`, the same `CrystalReportForDraft` as Appointment's Report, no live menu link). There is no separate special upload: `appointings/ExcelUpload` (`_menu.cshtml:96`) is the single appointment upload, so it survives as Appointment's Excel Upload.
+
+## Differences from CIRERMS
+
+NAVALPERS today has six reports (ship history, all personnel, disposition, nominal roll, manning state, retirement forecast), each as screen, PDF and Excel, with privilege keys `reports.<name>` checked per route (`src/modules/reports/reports.routes.js:53-131`, `reports.service.js:81,110,144,220,361`; `docs/manual/reports.md`).
+
+Terminology
+- The report menu names differ: Navpers "All Personel" (sic), "Disposition Report", "Ten Appointments Report"; the officer words on the screens are Ship, Course, Trade, Initials, Specialisation, Rank, Status, Employed Date (`ReportController.cs:195-206`, `personellistfilter.cshtml`).
+- The rank lists are officer ranks only (`TitleTypeId > 11`, `ReportController.cs:195-206`).
+
+Behaviour
+- Ten Appointments Report replaces nothing: it lists each officer of a Branch with his ten latest appointments (`IPersonReportImplementation.cs:27-33`, entity `GetTenAPPT`), while NAVALPERS's ship history is per ship and date range (`reports.service.js:81`). The plan's first reading, "replaces Ship History", is to be corrected: they are different reports. ADD, size M.
+- All Personel has filters NAVALPERS lacks: Rank range From/To, Course (entry mode) range, LGA, and the SortList sort (`personellistfilter.cshtml`, `APIModelEmployeeSearch.cs:46-60`). NAVALPERS's `personFilters` (`reports.service.js:144`) has rate, branch, command, ship, staff branch, specialisation, entry mode, state, zone, status. CHANGE, size M. In Navpers the PDF ignores half of the screen filters (fault 1.5); NAVALPERS should make them the same.
+- Disposition differs: Navpers filters by one specialisation and prints ship and effective date per officer (`ReportController.cs:553-570`); NAVALPERS's `dispositionFilters` (`reports.service.js:220`) uses command, area and specialisation and prints counts by rank. CHANGE, size M; the owner or Hicad to decide.
+- The home dashboard shows Members, RTD Officers, Current Members and six branch buttons (`HomeController.cs:30-71`); NAVALPERS has `src/modules/dashboard`: check parity. CHANGE, size S.
+- Manning State exists in NAVALPERS (`reports.manning-state`); in Navpers it sits inside the kept Update Manning Requirement page, not in the Report menu (`ShipRequirementController.cs:159-201`). KEEP.
+- The Report menu role is `SystemAdministration` and is not enforced on the server in Navpers; NAVALPERS enforces a privilege per route. KEEP NAVALPERS's way.
+
+Pages Navpers has that NAVALPERS lacks
+- Ten Appointments Report (above).
+- None for the 12 static-table printouts: Navpers prints each with a Crystal report, and NAVALPERS already has a Print List PDF on every static table (`src/modules/tables/tables.routes.js:34`). KEEP (see `static-tables.md`).
+- Service Details and Verification Forms printouts (`CrystalReportForServiceDetails`, `...ReengagementF`, `...ReleaseRoutine`): kept by the owner; see `exit-retirement.md`.
+
+Pages NAVALPERS has that Navpers lacks
+- Ship history, nominal roll and retirement forecast reports have no Navpers counterpart in the Report menu (the nearest are the Current Officers List and the Exit / Retirement lists).
