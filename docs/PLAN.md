@@ -132,29 +132,39 @@ the guide, the handbook, seeds and walkthroughs all take the officers' words.
 existing migrations and seeds in place (a fresh database is built from them) rather than adding rename migrations
 on top. Every package after R1 follows rule 11 as usual.
 
-The terminology map (first reading; WP0 confirms it from the Navpers code and adds what it finds, and every package
-uses exactly these words):
+The terminology map, confirmed by WP0 from the Navpers screens (`docs/legacy/terminology.md` has the evidence and the
+smaller words) and settled by the owner on 03/12/2026. Every package uses exactly these words:
 
-| CIRERMS (ratings)                         | NAVALPERS (officers)                                   |
-| ----------------------------------------- | ------------------------------------------------------ |
-| rating, ratings                           | officer, officers                                      |
-| rate                                      | rank                                                   |
-| official number                           | personnel number (WP0 confirms the word and its format) |
-| Ratings Management                        | Personal Records                                       |
-| Former ratings                            | RTD Officers                                           |
-| Drafting, draft                           | Appointment                                            |
-| Print Draft Proposal (who is due)         | List Of Officers Due                                   |
-| Review/Print Draft                        | Movement Of Officers                                   |
-| Update WEF                                | Update New Appointment                                 |
-| Special Draft Proposal                    | Provisional Appointment                                |
-| Advancement Processing, advancement       | Promotion                                              |
-| Board Returns Update                      | Update New Promotions (to confirm)                     |
-| Naval Character Assessment                | Career & Advancement (appraisal)                       |
-| Discharge Administration                  | Exit / Retirement                                      |
-| Training Drafting                         | Training                                               |
-| Ships                                     | Ships/Establishments                                   |
-| Title (static table)                      | Rank                                                   |
-| CIRERMS                                   | NAVALPERS                                              |
+| CIRERMS (ratings)                                   | NAVALPERS (officers)                                                     |
+| --------------------------------------------------- | ------------------------------------------------------------------------ |
+| rating, ratings                                     | officer, officers                                                        |
+| rate (the `Rates` list) and Title (static table)    | **Rank**: one list, editable under Static Tables (section 9, 03/12/2026) |
+| official number                                     | **Service Number** (owner, 03/12/2026): up to 10 characters, free format |
+| Ratings Management                                  | Personal Records                                                         |
+| Former ratings                                      | RTD Officers                                                             |
+| Drafting, draft                                     | Appointment; batch codes `APPT-` (promotion `APPTP-`)                    |
+| Print Draft Proposal (who is due)                   | List Of Officers Due                                                     |
+| Review/Print Draft                                  | Movement Of Officers                                                     |
+| Update WEF                                          | Update New Appointment                                                   |
+| Special Draft Proposal, Special Drafting            | Provisional Appointment, under Appointment                               |
+| Upload Draft                                        | Excel Upload, under Appointment                                          |
+| Proposed Ship                                       | New Ship; plus **Appointed As** (the Appointment static table)           |
+| Rate DOD History                                    | Appointment History (by officer)                                         |
+| Advancement Processing, advancement                 | Promotion                                                                |
+| Rates Due for Advancement                           | List Of Officers Due                                                     |
+| Advancement Review                                  | Update of List                                                           |
+| Board Returns Update                                | **Report For Board** (its page: Returns From Promotion Board)            |
+| Report on Promoted Rates (summary)                  | **Update New Promotions** (its page: Promotion Summary Report)           |
+| Naval Character Assessment                          | Career & Advancement; the form: Naval Character and Efficiency           |
+| Recommendation and Grading                          | Appraisal input; Appraisal Review                                        |
+| Discharge Administration                            | Exit / Retirement                                                        |
+| Process Discharge                                   | List Of Officers Due, Data Processing                                    |
+| Ships                                               | Ships/Establishments                                                     |
+| CIRERMS, "Ratings HR Platform"                      | NAVALPERS, the Nigerian Navy officers' personnel system                  |
+
+In code, the same words in their code form: `officers`, `rank`/`rank_id`, `service_number`, `appointment`,
+`provisional-appointment`, `promotion`, `career` (appraisal tables may keep `appraisal`), `retirement` for Exit /
+Retirement. R1 picks the exact identifiers once and lists them in `CONVENTIONS.md`.
 
 ### 4b. Scope: the live menu, and the switched-off pages kept
 
@@ -185,17 +195,20 @@ blocks: `src/db/migrations/20261202_WW####_name.sql`, `WW` from the package's ro
 | --- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- | ------------------ | ---- | --------------- |
 | WP0 | `legacy-map`     | `docs/legacy/` replaced with the map of Navpers, one file per module: menu items, controller actions, views, tables and columns, procedures and rules read from the C#, Excel upload layouts, printouts, the old pages' faults; every terminology and behaviour difference from CIRERMS; and the keep / rename / change / add list (`docs/waves/wave-0-legacy-map.md`) | Sonnet 5.5 · high | This plan          | M    | none            |
 
-After WP0, planned once the owner has read the map (each with a brief in
+The renaming, in two packages (`docs/waves/wave-1-rename.md`), one after the other:
+
+| Pkg | Branch            | Scope                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | Model · effort    | Needs merged first | Size | Migration block |
+| --- | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- | ------------------ | ---- | --------------- |
+| R1a | `officers-rename` | The app renamed to officers' words through and through (section 4a): database tables and columns (existing migrations and seeds rewritten in place), modules, files, routes, screen keys, privileges, functions, labels, menus, printouts, the PWA, README, CONVENTIONS, `.env.example`, package name, walkthroughs. Training Drafting removed (section 4b). One Rank list (the Rates list and the Title table merged) seeded with the ten officers' ranks. Special Drafting becomes Provisional Appointment in the Appointment menu. No other behaviour change; every walkthrough passes on a fresh database | Opus 5.5 · high   | WP0                | L    | none (rewrites) |
+| R1b | `officers-docs`   | The same words through the documents: the design demo (`docs/design/`, its Training pages removed, rebuilt), the user guide's text (`docs/manual/`; its pictures are retaken in the finish package), `docs/development/`, `docs/runbooks/`, `docs/examples/`, `docs/README.md`, the printout samples                                                                                                                                                                                                                                                                                       | Sonnet 5.5 · medium | R1a              | M    | none            |
+
+After R1b, from WP0's change and add lists (`docs/legacy/differences.md`, about 120 items; each with a brief in
 `docs/waves/`):
 
-- **R1 `officers-rename`**: the renaming of section 4a through the whole repository (code, database, routes,
-  screen keys, files, labels, the design demo's words, seeds, walkthroughs, README, CONVENTIONS, and the links in them to CIRERMS's wave briefs and report notes, which
-  `project-plan` removed), with every
-  walkthrough passing on a fresh database afterwards. No behaviour change. Probably Opus 5.5 · high, L.
 - **Design packages (D1, D2, ...)**: the demo shows the officers' differences from WP0's list, module by module.
   The owner reviews each.
 - **Build packages (B1, B2, ...)**: the surgical changes per module (fields, rules, pages, printouts), each with its
-  seeds of officer demo data in its own personnel-number range and its walkthrough.
+  seeds of officer demo data in its own service-number range and its walkthrough.
 - **Finish**: officer demo data across every module and one walkthrough of the whole app; the user guide
   (`docs/manual/`) rewritten for officers with its pictures retaken (`npm run guide:shots`); the technical handbook
   (`docs/handbook/`) rebuilt for NAVALPERS.
@@ -231,6 +244,7 @@ The administrator checks the branch (`docs/ADMIN.md` section 4) before telling t
 | -------------- | ------------------------------------------------------------------------- | -------------- | ----------- |
 | Import         | Merged: `main` is CIRERMS master at 19a4f9d, one commit                   | `main`         | 02/12/2026  |
 | `project-plan` | This plan, `docs/ADMIN.md`, `docs/OPEN-QUESTIONS.md`, the WP0 brief; CIRERMS's wave briefs and report notes removed | `project-plan` | 02/12/2026  |
+| R1a            | Brief ready (`docs/waves/wave-1-rename.md`); starts when WP0 is merged | `officers-rename` |             |
 | WP0            | Ready for the owner to merge (Sonnet 5.5 · high). Checked by the administrator 03/12/2026: author and messages clean, only `docs/legacy/` and `docs/reports/WP0.md`, every live menu label mapped, evidence lines spot-checked against Navpers, no password value in any file | `legacy-map`   | 03/12/2026: 4c30cc1; 211 items (keep 59, rename 33, change 79, add 40); the backup is the same 2017 file as CIRERMS's, restored for definitions only and deleted |
 
 ## 9. Decisions
@@ -241,6 +255,34 @@ Navpers only: CIRERMS's content is replaced, not kept beside. The live officers'
 yet; it will be requested later (do not ask again). The scope is the live menu plus four switched-off pages kept
 (section 4b): Training and Personnel Numbers are left out; the manning requirement is kept with its advice and
 the Manning State report.
+
+**Owner, 03/12/2026, after WP0's map:** the officer's number is the **Service Number**, as every Navpers screen
+says, up to 10 characters with no fixed format. **One Rank list** (Navpers's two overlapping lists, `Rate` and
+`TitleType`, and CIRERMS's Rates and Title, become one), seeded with the ten officers' ranks, lowest first: Midshipman
+MID, Sub-Lieutenant SLT, Lieutenant LT, Lieutenant Commander LCDR, Commander CDR, Captain CAPT, Commodore CDRE, Rear
+Admiral RADM, Vice Admiral VADM, Admiral ADM; editable under Static Tables as "Rank". The **Ten Appointments Report**
+is added and **Ship History** kept. The **approval step** for appointments and promotions is kept.
+
+**Administrator, 03/12/2026, from WP0's questions** (`docs/legacy/differences.md` section 6; the owner can change any):
+
+1. **Promotion's menu words stay as the live menu has them, on the pages Navpers opens:** "Report For Board" opens
+   the board's returns (Returns From Promotion Board), "Update New Promotions" the Promotion Summary Report. The
+   users know them; only the page titles say what each does.
+2. **Update My Details stays read-only except the photo** (NAVALPERS today); Navpers let any user edit any record, a
+   fault. Changes go through Personal Records under its privilege and the audit trail.
+3. **Required fields:** NAVALPERS's (3 today) plus what the officers' design shows a rule needs; Navpers's 19
+   required fields are not copied wholesale, so the import loses no officer for a blank field.
+4. **Confidential documents** become a document category seen only with its own privilege (View Confidential Doc),
+   stored in the app like every other document. Moving the files off the old document server belongs to the import.
+5. **Accounts keep the Specialisation limit, and System Administration stays behind its privileges** (Navpers left it
+   open to every signed-in user, a fault).
+6. **Appraisal keeps NAVALPERS's shape** (periods, Character and Efficiency grades from Appraisal Ratings), in officers'
+   words; the Navy's real grade scales are asked of Hicad. Appraisal does not feed promotion (neither system does).
+7. **Static tables:** the Appointment table keeps its commander and deputy columns (for the import); Country,
+   Qualification and Appointment get tables and pages; Commands, Blood Group and Genotype get pages. Old pages that
+   are broken in the code are built by their intent.
+8. **Appointment's own words and fields** (New Ship, Appointed As, Signal Code, the Appointment Letter, `APPT-` codes)
+   come in the design and build packages after R1, not in R1, which renames only.
 
 **Inherited from CIRERMS** (decided there between 18/11 and 27/11/2026, recorded in `hicadsystems/cirerms`
 `docs/PLAN.md` sections 9 to 9e; they hold for NAVALPERS until WP0 shows the officers' system differs, and the

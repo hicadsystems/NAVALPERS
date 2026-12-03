@@ -20,9 +20,33 @@ not asked again. When it comes it is read once in the administrator's container 
   and for retirement (age, years of service, by rank).
 - **Why:** the rules live in the old system's SQL Server procedures and views, whose bodies are not in the old
   repository. The live schema script, when the owner sends it, would answer them.
-- **Meanwhile:** CIRERMS's stand-in numbers, as settings; WP0 records what the C# shows of each rule.
+- **Meanwhile:** CIRERMS's stand-in numbers, as settings. WP0 found every rule inside database views and
+  procedures (`retrievefordrafting`, `V_advance`, `dischargeproposal`), none in the C#; only the colour bands are in
+  the code (`docs/legacy/differences.md` section 2, point 3).
 
 ### H2. The old system's database passwords
 - **Asked:** the old repository's `hpproject/Web.config` may hold database or mail passwords in plain text. If so,
   they should be changed on the live server.
 - **Meanwhile:** never copied; WP0 only notes whether they are there.
+
+### H3. Exit types, ranks and other reference rows
+- **Asked:** the rows (not people) of the live reference tables: exit types (which letters keep an officer serving:
+  A only, or M and C too; which mean death, retirement, discharge), the ranks as the live system has them, appointments,
+  commands, branches, specialisations, entry modes, qualifications, countries, and the role rows.
+- **Why:** the old code tests exit types A, M and C and texts such as "Retired"; the reference rows live only in the
+  database. They decide who is current or RTD, and they are what the import maps.
+- **Meanwhile:** the exit types' own flags in NAVALPERS (stays current, death), set per row; the ten officers' ranks
+  the owner approved on 03/12/2026.
+
+### H4. The Navy's appraisal scales
+- **Asked:** the grade scales officers are appraised on for Character and for Efficiency, how often, who inputs, and
+  what the Appraisal Report must print.
+- **Meanwhile:** NAVALPERS's Appraisal Ratings table and report (PLAN section 9, 03/12/2026, point 6).
+
+### H5. What some old procedures and fields do
+- **Asked:** what the procedures behind Update New Appointment, Provisional Appointment, the promotion board and the
+  retirement lists do (`performreportDateOperation`, `performOperationForSpecialDraft`, `updateconfirmdate`,
+  `migratefromDischarge` and others in `docs/legacy/differences.md` section 6, H3 to H8); whether the deployed build
+  includes the upload controllers missing from the project file; what `LiveStatus`, `IsActive` and the height unit mean.
+- **Meanwhile:** NAVALPERS keeps CIRERMS's behaviour; the import (later) needs these answers.
+
