@@ -84,10 +84,10 @@ Each point has its evidence; the first three change how the later packages start
 | M | Rank: Navpers has two lists on the record ("Rank" = table Rate, optional; "Title" = TitleType rows >= 11, required, error says Rank); the officer needs one rank, to be decided | hpproject/Models/ViewModel.cs:230-231; Views/Employee/Create.cshtml:538,571; APIServices/IServiceImplementation/ISelectListItemImplementation.cs:109-115 | src/db/migrations/20261116_090200_create_ratings.sql:11-12 |
 | S | Officer may edit own first-tab details (Navpers: any user can edit any id); NAVALPERS own record is read-only except photo, printouts, documents; owner decides | hpproject/Controllers/EmployeeController.cs:747,856 | src/modules/ratings/ratings.routes.js:18-24,150 |
 | S | Next of kin: at most 2 and the first must be Main | HRProjectDAL/APIImplementationRepository/INextofKinRepoImplementation.cs:28-47 | src/modules/ratings/ratings.service.js:535-593 |
-| S | Training: the same training twice for one officer is refused (optional) | HRProjectDAL/APIImplementationRepository/ITrainingRepoImplementation.cs (createPersonelTraining) | src/modules/ratings/ratings.service.js (child tab config) |
-| S | Appointment history gets a sequence number per officer (last + 1) | HRProjectDAL/APIImplementationRepository/IDraftingRepoImplementation.cs (createEmploymenHistory) | src/db/migrations/20261116_090300_create_rating_records.sql (rating_drafting) |
+| S | Training: the same training twice for one officer is refused (optional) | HRProjectDAL/APIImplementationRepository/ITrainingRepoImplementation.cs:35 (createPersonelTraining) | src/modules/ratings/ratings.service.js (child tab config) |
+| S | Appointment history gets a sequence number per officer (last + 1) | HRProjectDAL/APIImplementationRepository/IDraftingRepoImplementation.cs:76 (createEmploymenHistory) | src/db/migrations/20261116_090300_create_rating_records.sql (rating_drafting) |
 | L | Documents: Navpers uses an external InfoRouter server, one shared account, folders /Navpers/NN..., /CONFIDENTIAL/NN...; NAVALPERS stores them in the app by category; add a confidential category and privilege; old files exported by hand | hpproject/Controllers/EmployeeController.cs:2457,2720; Controllers/InfoRoutersController.cs:286,338 | src/modules/ratings/ratings.routes.js:213-270 |
-| M | Profile printout: headings "Nigerian Navy Officers Profile", Restricted marking, and the officers' fields (Commission Type, AWARDS, Qual, Age, Year in Service) | hpproject/Views/Employee/PDF.cshtml | src/modules/ratings/ratings.printouts.js |
+| M | Profile printout: headings "Nigerian Navy Officers Profile", Restricted marking, and the officers' fields (Commission Type, AWARDS, Qual, Age, Year in Service) | hpproject/Views/Employee/PDF.cshtml:12 | src/modules/ratings/ratings.printouts.js |
 | S | Import rule for the current ship: Navpers stores it on the person (Departmentid); NAVALPERS makes it the open posting | hpproject/Models/ViewModel.cs:126; edmx Person.Departmentid | src/db/migrations/20261116_090200_create_ratings.sql:48 |
 
 **Adds** (12)
@@ -213,7 +213,7 @@ Each point has its evidence; the first three change how the later packages start
 |---|---|---|---|
 | M | Grades: Character A-F (V, V(*), Good, Fair, Indifferent, Bad) and Efficiency A-D (SUPR, SAT, MOD, INFERIOR) are typed in the views; NAVALPERS reads both from one five-grade Appraisal Ratings table. Seed the officers' two scales | hpproject/Views/AppraisalHistory/CreateAppraisalHistory.cshtml:67-87 | src/db/seeds/004_static_tables.sql:66 |
 | S | Navpers uses only Character, Efficiency, Remark and CO's Name of four writer groups (self, supervisor, director, other); decide which the officers need | hpproject/Controllers/AppraisalHistoryController.cs:71-86 | src/modules/appraisal/appraisal.service.js:11-14 |
-| S | Keep the officer's rank and appointment at the time of the appraisal (Navpers keeps neither) | HRProjectDAL/Core/appraisalhist.cs | src/db/migrations/20261120_120000_create_appraisal.sql |
+| S | Keep the officer's rank and appointment at the time of the appraisal (Navpers keeps neither) | HRProjectDAL/Core/appraisalhist.cs:15 | src/db/migrations/20261120_120000_create_appraisal.sql |
 | S | Appraisal Report: Navpers has no page (the commented item pointed to the Dashboard); NAVALPERS Report on Appraisal is kept and re-worded for officers | hpproject/Views/Shared/_menu.cshtml:141 | src/modules/appraisal/appraisal.routes.js:92-100 |
 
 ### Disciplinary Action (`disciplinary.md`)
@@ -281,7 +281,7 @@ Each point has its evidence; the first three change how the later packages start
 | Size | What | Navpers evidence | NAVALPERS evidence |
 |---|---|---|---|
 | M | Who is due: Navpers decides in a database view (age, years, service number passed; no rank); NAVALPERS uses settings 50 or 20 as placeholders; officers' rule by rank needed | hpproject/HRProjectDAL/APIImplementationRepository/IDischargeRepoImplementation.cs:42 | src/modules/discharge/discharge.repo.js:48 |
-| S | Years of service basis: Navpers view has commission date and seniority date; NAVALPERS uses date employed | hpproject/HRProjectDAL/Core/dischargeproposal.cs | src/modules/discharge/discharge.repo.js:48 |
+| S | Years of service basis: Navpers view has commission date and seniority date; NAVALPERS uses date employed | HRProjectDAL/Core/dischargeproposal.cs:15 | src/modules/discharge/discharge.repo.js:48 |
 | S | Navpers "List Of Officers Due" and "Data Processing" are one page and "Discharge list" redirects to it; NAVALPERS has one page with two tabs: decide the menu entries | hpproject/Views/Shared/_menu.cshtml:173-175 | public/js/core/nav.js:180 |
 | S | Flag the officers' exit types (keeps current, death) in Static Tables; Navpers keys on the texts Re-Engagement, Death, Retired | hpproject/Views/Discharge/dischargereview.cshtml:327 | src/modules/discharge/discharge.service.js:282 |
 | S | Upload accepts the Navpers 13 headers as aliases (svcno, exittype, WEF, approvedby); NAVALPERS has 6 | hpproject/Controllers/DischargeController.cs:730 | src/modules/discharge/discharge.upload.js:13 |
@@ -294,7 +294,7 @@ Each point has its evidence; the first three change how the later packages start
 | Size | What | Navpers evidence | NAVALPERS evidence |
 |---|---|---|---|
 | L | Rank-dependent retirement rule (age and years by rank): none in the Navpers program | hpproject/HRProjectDAL/APIImplementationRepository/IDischargeRepoImplementation.cs:42 | src/modules/discharge/discharge.service.js:28 |
-| S | Import of existing Navpers `discharge` rows (Pending and Closed, re-engagement flags) into proposals, rows and re-engagements | hpproject/HRProjectDAL/Core/discharge.cs | src/db/migrations/20261120_050000_create_discharge.sql:15 |
+| S | Import of existing Navpers `discharge` rows (Pending and Closed, re-engagement flags) into proposals, rows and re-engagements | HRProjectDAL/Core/discharge.cs:15 | src/db/migrations/20261120_050000_create_discharge.sql:15 |
 | S | Retirement Forecast report exists only in NAVALPERS; keep if the owner wants it (Navpers has no such page) | hpproject/Views/Shared/_menu.cshtml:168-184 | public/js/core/nav.js:352 |
 
 ### Static Tables (`static-tables.md`)
@@ -344,7 +344,7 @@ Each point has its evidence; the first three change how the later packages start
 | M | Country table and page (code 3, name 50, capital, continent, phone code, internet code, currency name and code); referenced by officer, education and training records | hpproject/Controllers/CountriesController.cs:50 | none |
 | S | Qualification table and page (code 10, description 50, type code 5, type description 50); referenced by education and training records | hpproject/Controllers/QualificationController.cs:72 | none |
 | S | country_id on State (Navpers column, never set by the page) when Country is built | hpproject/Controllers/StatesController.cs:90 | src/db/migrations/20261120_020000_create_static_tables.sql:58 |
-| S | optional branch_id on Specialisation (Navpers FK, never set by the page) | HRProjectDAL/Core/Specializationarea.cs (edmx FK_Specializationarea_branch) | src/db/migrations/20261120_020000_create_static_tables.sql:45 |
+| S | optional branch_id on Specialisation (Navpers FK, never set by the page) | HRProjectDAL/Core/Specializationarea.cs:15 (edmx:3559 FK_Specializationarea_branch) | src/db/migrations/20261120_020000_create_static_tables.sql:45 |
 
 ### Reports (`reports.md`)
 
@@ -397,8 +397,8 @@ Each point has its evidence; the first three change how the later packages start
 | S | Deactivate and reactivate instead of delete; never the last administrator or yourself (old: hard delete by a link) | hpproject/Controllers/SecurityController.cs:363-383 | src/modules/users/users.service.js:183-195 |
 | M | Audit trail records each saved change with who, when, which record and field-level from and to, in the same transaction; secrets never stored (old: row before the action, posted passwords in Data) | hpproject/Filters/AuditAttribute.cs; hpproject/Controllers/SecurityController.cs:106 | src/db/migrations/20261120_010300_create_audit_trail.sql |
 | S | Audit Trail filters: from and to dates, user, action, table, record (old: user id, official number, yyyyMMdd text) | hpproject/Views/Account/AuditTrail.cshtml:30-48 | src/modules/audit/audit.service.js:27-51 |
-| S | No maintenance banner (Navpers has no maintenance keys or filter); do not build one | hpproject/Web.config (appSettings key names) | src/modules/auth |
-| S | No Memos/Mails (Navpers has none and no tile) | hpproject/Views/Home/Index.cshtml | src/modules/dashboard |
+| S | No maintenance banner (Navpers has no maintenance keys or filter); do not build one | hpproject/Web.config:29-54 (appSettings key names) | src/modules/auth |
+| S | No Memos/Mails (Navpers has none and no tile) | hpproject/Views/Home/Index.cshtml:63 | src/modules/dashboard |
 
 **Renames only** (2)
 
@@ -417,7 +417,7 @@ Each point has its evidence; the first three change how the later packages start
 | S | Manage Priviledges is a separate page that adds names; NAVALPERS builds the list from each module and needs no page (Manage Roles' grid covers it) | hpproject/Controllers/RoleManagementController.cs:39-169; hpproject/Views/Shared/_menu.cshtml:270 | src/modules/access/access.module.js:14 |
 | S | Audit rows must also show the officer affected (old UserIdAffected, set only by manual rows) | hpproject/Filters/AuditAttribute.cs; hpproject/APIController/PersonelController.cs:2148 | src/modules/audit/audit.service.js |
 | S | Do not carry over Delete Audit File (runs DeleteTrainingDraft) or navper_edit_audit() on every audit view; ask what the second one edits | hpproject/Controllers/AccountController.cs:168, 226-232 | src/modules/audit/audit.routes.js |
-| M | Account carries an optional Specialisation in NAVALPERS (Navpers has none): decide whether officers' accounts keep a Specialisation limit | hpproject/Infra/Identity/StoreUser.cs | src/db/migrations/20261120_030000_users_admin.sql |
+| M | Account carries an optional Specialisation in NAVALPERS (Navpers has none): decide whether officers' accounts keep a Specialisation limit | hpproject/Infra/Identity/StoreUser.cs:7 | src/db/migrations/20261120_030000_users_admin.sql |
 | S | Old password hashes (Identity v2 hasher) cannot be checked by NAVALPERS: imported accounts must reset; the seed rows of AspNetRoles, RoleName, AspNetRolesGroup are not in the repository and are rebuilt from the 15 role names | hpproject/Startup.cs (commented seed); hpproject/Controllers/SecurityController.cs:151 | src/modules/auth/auth.service.js:72 |
 
 **Adds** (1)
