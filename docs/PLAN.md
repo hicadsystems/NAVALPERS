@@ -231,7 +231,7 @@ The administrator checks the branch (`docs/ADMIN.md` section 4) before telling t
 | -------------- | ------------------------------------------------------------------------- | -------------- | ----------- |
 | Import         | Merged: `main` is CIRERMS master at 19a4f9d, one commit                   | `main`         | 02/12/2026  |
 | `project-plan` | This plan, `docs/ADMIN.md`, `docs/OPEN-QUESTIONS.md`, the WP0 brief; CIRERMS's wave briefs and report notes removed | `project-plan` | 02/12/2026  |
-| WP0            | Running from 02/12/2026 (Sonnet 5.5 · high), session `session_01G8Rfvj98mVRdvRLdV94Pd8` | `legacy-map`   |             |
+| WP0            | Ready for the owner to merge (Sonnet 5.5 · high). Checked by the administrator 03/12/2026: author and messages clean, only `docs/legacy/` and `docs/reports/WP0.md`, every live menu label mapped, evidence lines spot-checked against Navpers, no password value in any file | `legacy-map`   | 03/12/2026: 4c30cc1; 211 items (keep 59, rename 33, change 79, add 40); the backup is the same 2017 file as CIRERMS's, restored for definitions only and deleted |
 
 ## 9. Decisions
 
