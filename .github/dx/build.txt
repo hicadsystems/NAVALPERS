@@ -1,5 +1,0 @@
-
-> navalpers@1.0.0 demo:build
-> node docs/design/build-demo.js
-
-Wrote docs/design/demo.html (1169 KB)
