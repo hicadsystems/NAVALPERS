@@ -93,8 +93,8 @@ to `059`.
    specialisation) and adds Navpers's **list of officers**: with a Specialisation chosen, a "List officers" view
    shows Service Number, Name, Rank, Specialisation, Ship/Establishment and the date joined, with its own PDF and
    Excel. Every filter may be left open ("All").
-4. **Nominal Roll** and **Retirement Forecast** (NAVALPERS's own, not in Navpers): **kept** as stand-ins, in officers'
-   words, until the owner answers S1 (`docs/OPEN-QUESTIONS.md`, Second administrator). **Ship History** and
+4. **Nominal Roll** and **Retirement Forecast** (NAVALPERS's own, not in Navpers): **kept**, in officers' words (the
+   owner, 12/12/2026: "Keep"). **Ship History** and
    **Manning State**: kept as built (owner).
 5. **The dashboard** (the first page after sign-in): the Members, Current Officers and RTD Officers figures, and **one
    tile per active branch** from the Branch table in its order (Navpers hard-coded six branch ids), each with its

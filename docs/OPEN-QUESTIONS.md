@@ -54,13 +54,9 @@ not asked again. When it comes it is read once in the administrator's container 
 ## Second administrator
 
 Questions raised by the second administrator's plan (12/12/2026, `docs/waves/wave-2s-records.md` and
-`docs/waves/wave-2s-reports-admin.md`). Each runs on its stand-in until answered; none blocks a package. S2 (the
-identity fields) was answered by the owner on 12/12/2026: `docs/waves/wave-2s-records.md`, decision 3.
-
-### S1. Nominal Roll and Retirement Forecast (for the owner)
-- **Asked:** keep NAVALPERS's Nominal Roll and Retirement Forecast reports (the owner added them to CIRERMS; Navpers
-  has neither), or drop them?
-- **Meanwhile:** kept, in officers' words (wave 2s-reports-admin, decision 4).
+`docs/waves/wave-2s-reports-admin.md`). Each runs on its stand-in until answered; none blocks a package. S1 (Nominal
+Roll and Retirement Forecast) and S2 (the identity fields) were answered by the owner on 12/12/2026:
+`docs/waves/wave-2s-reports-admin.md`, decision 4, and `docs/waves/wave-2s-records.md`, decision 3.
 
 ### S3. Commission types, appointments, countries, qualifications, offences and sanctions (for Hicad)
 - **Asked:** the live rows (not people) of `CommissionType`, `Appointment`, `Country`, `Qualification`, `offences` and
