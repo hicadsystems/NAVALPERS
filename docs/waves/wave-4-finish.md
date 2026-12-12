@@ -26,6 +26,9 @@ walkthroughs unless their brief says so, but the administrator looks at the resu
   marks; Training's chapter stays out.
 - Every picture retaken (`npm run guide:shots`), desktop and phone, light and dark, at device scale 2, from F1's demo
   data; `npm run guide:check` passes; the PDF book (Download PDF) rebuilt with the officers' title.
+- The packages' check pictures go (the owner, 12/12/2026): delete every `docs/reports/*-shots/` folder in one commit,
+  once every build package is merged; the earlier commits keep them. The report notes stay, and any line in them that
+  names a picture says it was removed. Nothing in `docs/manual/img/` or the app reads those folders (check first).
 
 ## F3: the technical handbook (`handbook`)
 
