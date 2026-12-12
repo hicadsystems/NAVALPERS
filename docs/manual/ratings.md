@@ -1,94 +1,94 @@
 ---
-title: Ratings Management
-summary: Find a rating, read and update its record, add ratings one by one or in a batch, keep its documents, and read your own details.
+title: Personal Records
+summary: Find an officer, read and update its record, add officers one by one or in a batch, keep its documents, and read your own details.
 order: 20
 module: officers
 ---
 
-Ratings Management holds the service record of every rating. This chapter covers the Current and Former lists, adding a rating, the record and its tabs, Batch Upload, Documents and My Details.
+Personal Records holds the service record of every officer. This chapter covers the Current Officers List and RTD Officers, adding an officer, the record and its tabs, Batch Upload, Documents and My Details.
 
-You see only the pages and buttons your role may use. A Records Clerk, for example, can look up and update records but cannot add new ratings.
+You see only the pages and buttons your role may use. A Records Clerk, for example, can look up and update records but cannot add new officers.
 
-## Current Ratings {#ratings-current screen=officers.list}
+## Current Officers List {#ratings-current screen=officers.list}
 
-**Current** lists the ratings who serve now. It is the first page of **Ratings Management**. On a desktop it is a table. On a phone each rating is a card.
+**Current Officers List** lists the officers who serve now. It is the first page of **Personal Records**. On a desktop it is a table. On a phone each officer is a card.
 
-![The Current Ratings list](shot:ratings-current-list)
+![The Current Officers list](shot:ratings-current-list)
 
-### Find a rating {#ratings-find needs="officers.list view"}
+### Find an officer {#ratings-find needs="officers.list view"}
 
-1. Open [Current Ratings](#officers/current).
-2. Type an Official Number or part of a name in **Search**. The list narrows as you type.
-3. Choose a **Rate** to see one rate only.
+1. Open [Current Officers List](#officers/current).
+2. Type a Service Number or part of a name in **Search**. The list narrows as you type.
+3. Choose a **Rank** to see one rank only.
 4. Choose a **Ship** to see one ship or unit only.
-5. Press the page buttons under the list to move through the pages. Each page has 25 ratings.
+5. Press the page buttons under the list to move through the pages. Each page has 25 officers.
 
-The number under the search box says how many ratings match, for example **119 found**.
+The number under the search box says how many officers match, for example **119 found**.
 
 > **Tip:** Clear the search box and the filters to see everyone again.
 
-### Open a rating {#ratings-open-rating needs="officers.list view"}
+### Open an officer {#ratings-open-rating needs="officers.list view"}
 
 1. Press a row in the list.
-2. On a wide screen the rating opens beside the list, and the first rating is already open when the page loads. On a phone, or a narrow screen, it opens in a dialog or a sheet from the bottom.
-3. Read the quick facts: Official Number, name, rate, ship and branch.
+2. On a wide screen the officer opens beside the list, and the first officer is already open when the page loads. On a phone, or a narrow screen, it opens in a dialog or a sheet from the bottom.
+3. Read the quick facts: Service Number, name, rank, ship and branch.
 4. Press **Open Record** to see the whole record.
-5. {needs="officers.edit view"} Press **Print Report** to print the rating's report.
-6. Press **Documents** to open the rating's documents.
+5. {needs="officers.edit view"} Press **Print Report** to print the officer's report.
+6. Press **Documents** to open the officer's documents.
 
 ### Export the list {#ratings-export needs="officers.list view"}
 
-1. Open [Current Ratings](#officers/current) and set the search and filters you need.
+1. Open [Current Officers List](#officers/current) and set the search and filters you need.
 2. Press **Export** at the top right.
 3. Choose **Copy Rows**, **Excel**, **PDF** or **CSV**.
 4. The file holds the rows that match your filters, not only the page you are on.
 
-## Former Ratings {#ratings-former screen=officers.list}
+## RTD Officers {#ratings-former screen=officers.list}
 
-**Former** lists ratings who have left the service by retirement, discharge or death. It works like Current. Search, filters, a row that opens the rating, and **Export** all behave the same way.
+**RTD Officers** lists officers who have left the service by retirement, discharge or death. It works like Current Officers List. Search, filters, a row that opens the officer, and **Export** all behave the same way.
 
-### Read a former rating {#ratings-read-former needs="officers.list view"}
+### Read a former officer {#ratings-read-former needs="officers.list view"}
 
-1. Open [Former Ratings](#officers/former).
-2. Search by Official Number or name.
+1. Open [RTD Officers](#officers/former).
+2. Search by Service Number or name.
 3. Press a row, then press **Open Record**.
-4. Read the record. **Status** shows **Former**, and **Exit Type**, **Exit Date** and **Exit Reason** say how the rating left.
+4. Read the record. **Status** shows **Former**, and **Exit Type**, **Exit Date** and **Exit Reason** say how the officer left.
 
-> **Important:** A former rating cannot be drafted, advanced, appraised or charged. Disciplinary Action refuses a former rating with a message.
+> **Important:** A former officer cannot be appointed, promoted, appraised or charged. Disciplinary Action refuses a former officer with a message.
 
-## Adding a Rating {#ratings-new-rating screen=officers.new}
+## Adding an Officer {#ratings-new-rating screen=officers.new}
 
-A rating is added in a dialog with four steps: **Basic Details**, **Contact**, **Health** and **Official**. On a phone the dialog is a sheet from the bottom.
+An officer is added in a dialog with four steps: **Basic Details**, **Contact**, **Health** and **Official**. On a phone the dialog is a sheet from the bottom.
 
-![The New Rating dialog](shot:ratings-new-rating-dialog)
+![The New Officer dialog](shot:ratings-new-rating-dialog)
 
-### Add a rating {#ratings-add-rating needs="officers.new add"}
+### Add an officer {#ratings-add-rating needs="officers.new add"}
 
-1. Open [Current Ratings](#officers/current).
-2. Press **New Rating** at the top right. On a phone press the green plus button at the bottom right. The dialog opens at **Basic Details**.
-3. Type the **Official Number**, **Surname** and **First Name**. These three are required.
-4. Fill in the other fields you know, such as **Date of Birth**, **Gender** and **Rate**.
+1. Open [Current Officers List](#officers/current).
+2. Press **New Officer** at the top right. On a phone press the green plus button at the bottom right. The dialog opens at **Basic Details**.
+3. Type the **Service Number**, **Surname** and **First Name**. These three are required.
+4. Fill in the other fields you know, such as **Date of Birth**, **Gender** and **Rank**.
 5. Press **Choose Photo** to add a passport photograph. It can be a JPG, PNG or WebP file up to 5 MB.
 6. Press **Next** to go to **Contact**, then **Health**, then **Official**. What you typed is kept when you move between steps.
 7. At **Official**, choose the branch, command, specialisation, entry mode, ship and the dates.
 8. Press **Save**.
 9. The record opens.
 
-Everything except the Official Number, Surname and First Name can be added later from the record.
+Everything except the Service Number, Surname and First Name can be added later from the record.
 
 | Field | What to enter | Needed |
 |---|---|---|
-| **Official Number** | The rating's number, for example `B0539`. It is also the rating's user name | Yes |
+| **Service Number** | The officer's number, for example `NN/0005`. It is also the officer's user name | Yes |
 | **Surname** | Family name. The system writes it in capitals | Yes |
 | **First Name** | Given name | Yes |
 | **Date of Birth** | dd/mm/yyyy | No |
-| **Rate** | From the list | No |
+| **Rank** | From the list | No |
 
-If the page says the **Official Number already exists in CIRERMS**, a rating with that number is on file. Check the number. Search for the rating in [Current Ratings](#officers/current) and open it instead.
+If the page says the **Service Number already exists in NAVALPERS**, an officer with that number is on file. Check the number. Search for the officer in [Current Officers List](#officers/current) and open it instead.
 
-## The Rating's Record {#ratings-record screen=officers.edit}
+## The Officer's Record {#ratings-record screen=officers.edit}
 
-The record shows everything held about one rating. At the top are the photograph, the name, the labels and a **Record** completeness bar. The bar is red below 50%, amber to 79% and green from 80%.
+The record shows everything held about one officer. At the top are the photograph, the name, the labels and a **Record** completeness bar. The bar is red below 50%, amber to 79% and green from 80%.
 
 Below the bar are ten tabs.
 
@@ -96,34 +96,34 @@ Below the bar are ten tabs.
 |---|---|
 | **Details** | Basic Details, Contact, Health and Official, as four cards |
 | **Next of Kin** | The people to call, with their address and contact details, and a photograph |
-| **Spouse** | The rating's spouse, with the address |
-| **Children** | The rating's children, with the address, sex, date of birth and school |
-| **Advancement** | Every rate the rating has held, with dates, decoration and authority |
-| **Drafting** | The postings, as a timeline with the current one at the top, each with its command, branch and status |
+| **Spouse** | The officer's spouse, with the address |
+| **Children** | The officer's children, with the address, sex, date of birth and school |
+| **Promotion** | Every rank the officer has held, with dates, decoration and authority |
+| **Appointment** | The postings, as a timeline with the current one at the top, each with its command, branch and status |
 | **Training** | Courses attended |
 | **Education** | Schools and qualifications |
 | **Language** | Languages spoken |
 | **Documents** | Scanned papers by category |
 
-![A rating's record](shot:ratings-record)
+![An officer's record](shot:ratings-record)
 
 ### Read a record {#ratings-read-record needs="officers.edit view"}
 
-1. Open a rating from [Current Ratings](#officers/current) with **Open Record**.
-2. Read the top of the page: rate, ship, branch and command.
+1. Open an officer from [Current Officers List](#officers/current) with **Open Record**.
+2. Read the top of the page: rank, ship, branch and command.
 3. Press a tab to read that part of the record. A small number on a tab is how many entries it holds.
 4. Press **Print Dossier** at the top to print the whole record as a PDF. It opens in a preview with **Download** and **Print**.
 
 > **Tip:** A **Discipline** tab shows pending and concluded cases. It is for reading only, and only if your role may see Concluded Cases.
 
-### Change a rating's details {#ratings-edit-details needs="officers.edit edit"}
+### Change an officer's details {#ratings-edit-details needs="officers.edit edit"}
 
 1. Open the record and stay on **Details**.
 2. Press **Edit** on the card you want to change, for example **Basic Details**.
 3. Change the fields.
 4. Press **Save**.
 
-> **Important:** When you change the **Official Number**, the rating's user name changes with it.
+> **Important:** When you change the **Service Number**, the officer's user name changes with it.
 
 ### Add an entry to a tab {#ratings-add-entry needs="officers.edit add"}
 
@@ -136,7 +136,7 @@ Below the bar are ten tabs.
 
 ### Read an entry in full {#ratings-view-details needs="officers.edit view"}
 
-The lists on **Next of Kin**, **Spouse**, **Children** and **Drafting** show only the main facts of each entry. To read all of it:
+The lists on **Next of Kin**, **Spouse**, **Children** and **Appointment** show only the main facts of each entry. To read all of it:
 
 1. Open the record and press the tab.
 2. Press the entry's row or card.
@@ -154,14 +154,14 @@ Fields with a star are required. Dates are dd/mm/yyyy. Names are kept as you typ
 | **Next of Kin** | **First Name** \*, **Last Name** \*, **Next of Kin Type** (**Main** or **Alternate**), **Relationship** \*, **Mobile Number** \*, **Home Number**, **Email Address** \*, **Place of Work**, **Full Address** \* |
 | **Spouse** | **Full Name** \*, **Phone Number**, **Email Address**, **Street**, **Town**, **State**, **Local Government**, **P.O. Box** |
 | **Children** | **Full Name** \*, **Sex**, **Date of Birth**, **Phone Number**, **Email Address**, **Street**, **Town**, **State**, **Local Government**, **P.O. Box**, **School**, **Occupation**, **Office Address** |
-| **Drafting** | **Ship or Unit** \*, **Command**, **Branch**, **Rate at Posting**, **From**, **To**, **Authority**, **Decoration/Award**, **Status**, **Remarks** |
+| **Appointment** | **Ship or Unit** \*, **Command**, **Branch**, **Rank at Posting**, **From**, **To**, **Authority**, **Decoration/Award**, **Status**, **Remarks** |
 
 - **Relationship** is picked from [Static Tables](#tables/relationship).
 - **Local Government** lists only the local governments of the **State** you chose. Choose the **State** first.
 - **Date of Birth** of a child cannot be in the future. The list shows the child's age.
-- On **Drafting**, picking the **Ship or Unit** fills its **Command**. You may change it. **Branch** starts as the rating's branch and **Status** starts as **Active**.
-- **Authority** is the signal that posted the rating, for example `NHQ/NP/DOD/135/2026`.
-- When a draft takes effect, the new posting is made for you with the ship's command, the rating's branch, the batch's authority and the status **Active**.
+- On **Appointment**, picking the **Ship or Unit** fills its **Command**. You may change it. **Branch** starts as the officer's branch and **Status** starts as **Active**.
+- **Authority** is the signal that posted the officer, for example `NHQ/NP/DOD/135/2026`.
+- When an appointment takes effect, the new posting is made for you with the ship's command, the officer's branch, the batch's authority and the status **Active**.
 
 ![Adding a posting](shot:ratings-add-posting)
 
@@ -169,33 +169,33 @@ To change an entry, press its edit icon.
 
 {needs="officers.edit delete"} To remove an entry, press its delete icon and confirm.
 
-### Delete a rating {#ratings-delete-rating needs="officers.edit delete"}
+### Delete an officer {#ratings-delete-rating needs="officers.edit delete"}
 
 1. Open the record.
 2. Press **Delete** at the top.
 3. Read the question. It says the record, its ten tabs and its documents are removed.
-4. Press **Delete Rating** to confirm, or **Cancel** to stop.
+4. Press **Delete Officer** to confirm, or **Cancel** to stop.
 
-> **Important:** Deleting cannot be undone. The Audit Trail keeps a note of who deleted it. A rating who has left the service should stay on file as a former rating, not be deleted.
+> **Important:** Deleting cannot be undone. The Audit Trail keeps a note of who deleted it. An officer who has left the service should stay on file as a former officer, not be deleted.
 
 ## Batch Upload {#ratings-batch-upload screen=officers.upload}
 
-Batch Upload adds many ratings from one Excel workbook. It has three steps: **Download Template**, **Upload Workbook** and **Review and Commit**.
+Batch Upload adds many officers from one Excel workbook. It has three steps: **Download Template**, **Upload Workbook** and **Review and Commit**.
 
 ![The Batch Upload page](shot:ratings-batch-upload)
 
-### Add ratings from a workbook {#ratings-upload-workbook needs="officers.upload add"}
+### Add officers from a workbook {#ratings-upload-workbook needs="officers.upload add"}
 
 1. Open [Batch Upload](#officers/upload).
 2. Press **Download Template**. A workbook opens with every column and its allowed values.
-3. Fill in one row for each rating. Keep the first row as it is.
+3. Fill in one row for each officer. Keep the first row as it is.
 4. Press **Choose an .xlsx workbook** and pick your file.
 5. Press **Check and Commit**.
 6. Read the three counts: **Added**, **Skipped** and **Errors**.
 7. Read **Rows Not Added**. Each row says why it was left out.
-8. Press an Official Number under **Ratings Added** to open that record.
+8. Press a Service Number under **Officers Added** to open that record.
 
-Official Numbers already on file are skipped. Rows with a mistake are left out and named. All the other rows are added together.
+Service Numbers already on file are skipped. Rows with a mistake are left out and named. All the other rows are added together.
 
 If the page says **Choose an .xlsx workbook.**, the file is not an Excel file. Save it as `.xlsx` and try again.
 
@@ -203,22 +203,22 @@ If the page says **Choose an .xlsx workbook.**, the file is not an Excel file. S
 
 ## Documents {#ratings-documents screen=officers.documents}
 
-Documents holds the scanned papers of each rating, sorted by category: Drafting, Certificate, Request Forms, Emolument / Re-engage Forms, General Forms and Other.
+Documents holds the scanned papers of each officer, sorted by category: Appointment, Certificate, Request Forms, Emolument / Re-engage Forms, General Forms and Other.
 
 ![The Documents page](shot:ratings-documents-page)
 
-### Find a rating's documents {#ratings-find-documents needs="officers.documents view"}
+### Find an officer's documents {#ratings-find-documents needs="officers.documents view"}
 
 1. Open [Documents](#officers/documents).
-2. Press **Choose a Rating** and type at least two characters of the Official Number or name.
-3. Press the rating in the list.
+2. Press **Choose an Officer** and type at least two characters of the Service Number or name.
+3. Press the officer in the list.
 4. Press a category chip, for example **Certificate**, to show that category.
 5. Press a file to open it. A PDF opens in the preview.
 6. Press **Download** to save the file.
 
 ### Upload a document {#ratings-upload-document needs="officers.documents add"}
 
-1. Find the rating as in [Find a rating's documents](#ratings-find-documents).
+1. Find the officer as in [Find an officer's documents](#ratings-find-documents).
 2. Press **Upload Document**.
 3. Choose the **Category**.
 4. Choose the **File**. It can be a PDF, an image or a Word document.
@@ -251,7 +251,7 @@ as: admin
 crop: #app-main
 height: 520
 marks:
-  1: searchbox | Type an Official Number or a name
+  1: searchbox | Type a Service Number or a name
   2: button "Export" | Save the list
 ```
 
@@ -281,7 +281,7 @@ marks:
 open: #officers/edit/NN%2F0005
 as: admin
 do:
-  - click: tab "Drafting 3"
+  - click: tab "Appointment 3"
   - click: button "Add Posting"
   - wait: label "Authority"
   - click: heading "Add Posting"
@@ -329,7 +329,7 @@ as: admin
 crop: #app-main
 height: 360
 marks:
-  1: css #app-main input | Find the rating first
+  1: css #app-main input | Find the officer first
 ```
 
 ```shot ratings-my-details-page
@@ -339,5 +339,5 @@ crop: #app-main
 height: 500
 marks:
   1: button "Print Dossier" | Print your record
-  2: tab "Advancement" | Press a tab to read more
+  2: tab "Promotion" | Press a tab to read more
 ```

@@ -4,26 +4,26 @@ summary: Sign in, find your way around, search, lock your screen, print, and use
 order: 0
 ---
 
-CIRERMS is the Nigerian Navy's ratings records system. This chapter is for anyone who has never used it.
+NAVALPERS is the Nigerian Navy's officers records system. This chapter is for anyone who has never used it.
 It shows you how to sign in, find your way around and use this guide.
 
 You see only the screens your role may use. Your screen may show fewer items than the pictures here.
 
 ## Signing In {#getting-started-signing-in}
 
-Your user name is your Official Number. An administrator gives you a password the first time.
+Your user name is your Service Number. An administrator gives you a password the first time.
 
 ![The sign-in page](shot:getting-started-sign-in-page)
 
 ### Sign in {#getting-started-sign-in}
 
-1. Open CIRERMS in your browser. The sign-in page opens.
-2. Type your Official Number in **Username or Official Number**.
+1. Open NAVALPERS in your browser. The sign-in page opens.
+2. Type your Service Number in **Username or Service Number**.
 3. Type your password in **Password**. Press the eye at the right of the box to see what you typed.
 4. Press **Sign In**.
 5. The Dashboard opens, or the first screen your role may use.
 
-> **Tip:** Type your Official Number as it is on your record, for example `B0539`. Capital letters are filled in for you.
+> **Tip:** Type your Service Number as it is on your record, for example `NN/0005`. Capital letters are filled in for you.
 
 > **Important:** Never share your password, and never write it where others can read it. Sign out when you leave your desk.
 
@@ -31,12 +31,12 @@ If the page says the user name or password is wrong, check both and try again. A
 
 ### Forgot your password {#getting-started-forgot-password}
 
-If you cannot remember your password, CIRERMS can e-mail you a code. The code works for 10 minutes and only once.
+If you cannot remember your password, NAVALPERS can e-mail you a code. The code works for 10 minutes and only once.
 
 1. On the sign-in page, press **Forgot password?** above the password box.
-2. Type your Official Number in **Official Number**.
+2. Type your Service Number in **Service Number**.
 3. Press **Send Code**.
-4. Read the message on the page. It says the same for every Official Number, so it does not tell you whether the e-mail was sent. Open your e-mail and find the message from CIRERMS.
+4. Read the message on the page. It says the same for every Service Number, so it does not tell you whether the e-mail was sent. Open your e-mail and find the message from NAVALPERS.
 5. Type the 6 digits of the code in **Code**.
 6. Type your new password in **New Password** and again in **Confirm New Password**. The box shows each rule as you type.
 7. Press **Reset Password**.
@@ -74,10 +74,10 @@ Every screen has the same parts, so once you know them you can find your way any
 
 ### On a desktop {#getting-started-layout-desktop-task}
 
-1. The sidebar is at the left. It lists the modules, such as **Ratings Management** and **Drafting**. Press a name to open it.
+1. The sidebar is at the left. It lists the modules, such as **Personal Records** and **Appointment**. Press a name to open it.
 2. The module tabs are under the top bar. Each tab is one page of the module. Press a tab to open that page.
-3. The search bar is at the top. It finds screens and ratings. See *Searching* below.
-4. The account button is at the bottom of the sidebar. It shows your Official Number and your role.
+3. The search bar is at the top. It finds screens and officers. See *Searching* below.
+4. The account button is at the bottom of the sidebar. It shows your Service Number and your role.
 5. Press the button at the top left, next to the search bar, to fold the sidebar to icons. Press it again to open it.
 
 ![The layout on a desktop](shot:getting-started-layout-desktop)
@@ -86,7 +86,7 @@ Every screen has the same parts, so once you know them you can find your way any
 
 1. The header is at the top. It shows the page title, a magnifier for search and your account.
 2. Under the header, a row of chips lists the pages of the module. Swipe the row to see more.
-3. The bar at the bottom has **Home**, **Ratings**, **Documents**, **My Details** and **More**. You see only the items your role may open.
+3. The bar at the bottom has **Home**, **Officers**, **Documents**, **My Details** and **More**. You see only the items your role may open.
 4. Press **More** to see every module you may use, as tiles. Press a tile to open that module.
 
 ![The layout on a phone](shot:getting-started-layout-phone)
@@ -97,13 +97,13 @@ Every screen has the same parts, so once you know them you can find your way any
 
 ## Searching {#getting-started-search}
 
-The search finds any screen you may open. If you may open the ratings lists, it also finds a rating by Official Number or name.
+The search finds any screen you may open. If you may open the officers lists, it also finds an officer by Service Number or name.
 
-### Search for a screen or a rating {#getting-started-search-find}
+### Search for a screen or an officer {#getting-started-search-find}
 
 1. On a desktop, hold `Ctrl` and press `K`. On a phone, press the magnifier at the top.
 2. Type a few letters of what you want, for example `reports`.
-3. {needs="officers.list view, officers.edit view"} To find a rating, type its Official Number or any part of its name.
+3. {needs="officers.list view, officers.edit view"} To find an officer, type its Service Number or any part of its name.
 4. Press the arrow keys to move down the list, then press `Enter`. You can also press a result.
 5. Press `Esc` to close the search without choosing.
 
@@ -122,7 +122,7 @@ Press the account button to open the menu. It holds everything that belongs to y
 | **Lock Screen** | Hides your work until you type your password. |
 | **Dark Mode** | Changes the colours for dim light. The item then reads **Light Mode**. |
 | **User Guide** | Opens this guide. |
-| **Download App** | Installs CIRERMS on this device. It shows only when your browser offers it, and not once CIRERMS is installed. See [Installing CIRERMS](#getting-started-installing). |
+| **Download App** | Installs NAVALPERS on this device. It shows only when your browser offers it, and not once NAVALPERS is installed. See [Installing NAVALPERS](#getting-started-installing). |
 | **Sign Out** | Ends your session. |
 
 ### Change your password {#getting-started-change-password}
@@ -141,53 +141,53 @@ If the box says **The passwords do not match.**, type the new password again in 
 2. Press **Dark Mode**. The screen changes at once.
 3. To go back, open the account menu and press **Light Mode**.
 
-On a desktop, the moon button at the top right does the same. CIRERMS remembers your choice on this device.
+On a desktop, the moon button at the top right does the same. NAVALPERS remembers your choice on this device.
 
-## Installing CIRERMS {#getting-started-installing}
+## Installing NAVALPERS {#getting-started-installing}
 
-You can install CIRERMS on your computer or phone. It then opens in its own window, with the crest as its icon, from the Start menu, the desktop or the home screen. Installing needs no app store and no installer file. CIRERMS still works through the server, so you need a network connection, and nothing about any rating is kept on your device. You sign in as you always do.
+You can install NAVALPERS on your computer or phone. It then opens in its own window, with the crest as its icon, from the Start menu, the desktop or the home screen. Installing needs no app store and no installer file. NAVALPERS still works through the server, so you need a network connection, and nothing about any officer is kept on your device. You sign in as you always do.
 
-> **Note:** Installing works only when the address of CIRERMS starts with `https://`. Your administrator sets this up. If your browser never offers to install, ask your administrator.
+> **Note:** Installing works only when the address of NAVALPERS starts with `https://`. Your administrator sets this up. If your browser never offers to install, ask your administrator.
 
 ### Install on a computer {#getting-started-install-computer}
 
-1. Open CIRERMS in Chrome or Edge and sign in.
+1. Open NAVALPERS in Chrome or Edge and sign in.
 2. Press the install icon at the right end of the address bar. Or open the account menu and press **Download App**.
 3. Press **Install** in the box the browser shows.
-4. CIRERMS opens in its own window. Next time, open it from the Start menu or the desktop.
+4. NAVALPERS opens in its own window. Next time, open it from the Start menu or the desktop.
 
 ### Install on an Android phone {#getting-started-install-android}
 
-1. Open CIRERMS in Chrome and sign in.
+1. Open NAVALPERS in Chrome and sign in.
 2. Open the account menu at the top right and press **Download App**. Or open the browser menu and press **Install app**.
 3. Press **Install**.
-4. CIRERMS appears on your home screen with the crest. Press it to open.
+4. NAVALPERS appears on your home screen with the crest. Press it to open.
 
 ### Install on an iPhone or iPad {#getting-started-install-iphone}
 
-An iPhone or iPad does not offer **Download App**, so you add CIRERMS yourself. Use Safari.
+An iPhone or iPad does not offer **Download App**, so you add NAVALPERS yourself. Use Safari.
 
-1. Open CIRERMS in Safari and sign in.
+1. Open NAVALPERS in Safari and sign in.
 2. Press **Share**, the square with an arrow.
 3. Scroll down and press **Add to Home Screen**.
 4. Press **Add**.
-5. CIRERMS appears on your home screen with the crest. Press it to open.
+5. NAVALPERS appears on your home screen with the crest. Press it to open.
 
 ### When a new version is ready {#getting-started-install-update}
 
-CIRERMS updates itself with the server. When a new version is ready, a message at the bottom of the screen says **A new version of CIRERMS is ready.**
+NAVALPERS updates itself with the server. When a new version is ready, a message at the bottom of the screen says **A new version of NAVALPERS is ready.**
 
 1. Finish what you are typing, and save it.
 2. Press **Reload**.
-3. CIRERMS reloads and opens the new version.
+3. NAVALPERS reloads and opens the new version.
 
-CIRERMS never reloads by itself, so you never lose what you are typing. If you ignore the message, you carry on with the old version until you press **Reload** or close and open CIRERMS again.
+NAVALPERS never reloads by itself, so you never lose what you are typing. If you ignore the message, you carry on with the old version until you press **Reload** or close and open NAVALPERS again.
 
-> **Tip:** If your network is down, CIRERMS shows **You Are Offline**. Check your network and press **Try Again**.
+> **Tip:** If your network is down, NAVALPERS shows **You Are Offline**. Check your network and press **Try Again**.
 
 ## The Lock Screen {#getting-started-lock-screen}
 
-CIRERMS locks your screen after 15 minutes without use, so nobody reads your work while you are away.
+NAVALPERS locks your screen after 15 minutes without use, so nobody reads your work while you are away.
 The administrator can set a different time. The work you had open is still there when you unlock.
 
 ![The lock screen](shot:getting-started-lock-screen)
@@ -206,7 +206,7 @@ The administrator can set a different time. The work you had open is still there
 
 ## Previewing and Printing {#getting-started-pdf-preview}
 
-Lists and reports open as a PDF in a preview, on the same screen. You never leave CIRERMS to read them.
+Lists and reports open as a PDF in a preview, on the same screen. You never leave NAVALPERS to read them.
 
 ![A PDF in the preview](shot:getting-started-pdf-preview)
 
@@ -254,7 +254,7 @@ On a desktop you can read the guide without leaving the page you are on.
 
 ### Go back to the guide {#getting-started-guide-back}
 
-Some steps name a screen, such as [Current Ratings](#officers/current). Press it to open that screen.
+Some steps name a screen, such as [Current Officers List](#officers/current). Press it to open that screen.
 
 1. Press the name of the screen in the step.
 2. The screen opens. A chip with **Back to Guide** stays at the bottom of the screen.
@@ -274,7 +274,7 @@ open: /
 as: guest
 crop: div:has(> #login-form)
 marks:
-  1: label "Username or Official Number" | Your Official Number
+  1: label "Username or Service Number" | Your Service Number
   2: label "Password" | Your password
   3: button "Sign In" | Press to sign in
   4: button "Forgot password?" | Press if you forgot your password
@@ -285,7 +285,7 @@ open: /
 as: guest
 do:
   - click: button "Forgot password?"
-  - fill: label "Official Number" = NN/0005
+  - fill: label "Service Number" = NN/0005
   - click: button "Send Code"
   - wait: button "Reset Password"
 crop: div:has(> #reset-form)
@@ -324,7 +324,7 @@ do:
   - click: button "More"
 crop: modal
 marks:
-  1: link "Drafting" | A module: press it to open
+  1: link "Appointment" | A module: press it to open
 ```
 
 ```shot getting-started-search
@@ -333,11 +333,11 @@ as: admin
 do:
   - desktop press: Control+k
   - phone click: button "Search"
-  - fill: role combobox "Search ratings and screens" = reports
+  - fill: role combobox "Search officers and screens" = reports
   - wait: css #palette-item-0
 crop: modal
 marks:
-  1: role combobox "Search ratings and screens" | Type here
+  1: role combobox "Search officers and screens" | Type here
   2: css #palette-item-0 | The first result
 ```
 
