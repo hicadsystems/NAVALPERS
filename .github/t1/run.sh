@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# One check of T1 on a fresh database: a walkthrough from tests/e2e, run as its header says, or the screen smoke.
+# Writes .github/t1/out/results/<name>.txt (its output, the server's log and a RESULT line) and, for the smoke,
+# the screenshots to .github/t1/out/shots.
+set -u
+name="$1"
+out=.github/t1/out
+mkdir -p "$out/results"
+log="$out/results/$name.txt"
+if [ "$name" = smoke ]; then file=.github/t1/smoke.js; seed=1; else
+  file="tests/e2e/$name.js"
+  seed=0; head -30 "$file" | grep -q 'npm run seed' && seed=1
+fi
+{
+  npm run migrate:fresh || exit 1
+  if [ "$seed" = 1 ]; then npm run seed || exit 1; fi
+} > "$out/results/$name.setup.txt" 2>&1 || { echo "RESULT $name: FAILED (database setup)" | tee -a "$log"; cat "$out/results/$name.setup.txt"; exit 1; }
+npm start > "$out/results/$name.server.txt" 2>&1 &
+servers=$!
+if [ "$name" = access-walkthrough ]; then
+  PORT=3001 SESSION_IDLE_MINUTES=0.1 SESSION_SERVER_GRACE_SECONDS=20 node src/server.js > "$out/results/$name.idle-server.txt" 2>&1 &
+  servers="$servers $!"
+fi
+for port in 3000 $([ "$name" = access-walkthrough ] && echo 3001); do
+  for i in $(seq 1 60); do curl -sf "http://localhost:$port/index.html" > /dev/null && break; sleep 1; done
+done
+start=$(date +%s)
+if [ "$name" = smoke ]; then
+  NODE_PATH=$(npm root -g) node "$file" "$out/shots" > "$log" 2>&1
+else
+  NODE_PATH=$(npm root -g) node "$file" > "$log" 2>&1
+fi
+code=$?
+secs=$(( $(date +%s) - start ))
+kill $servers 2>/dev/null
+cat "$log"
+if [ "$code" -ne 0 ]; then verdict="FAILED (exit $code)"; elif [ "$secs" -gt 300 ]; then verdict="FAILED (over 5 minutes)"; code=1; else verdict=passed; fi
+echo "RESULT $name: $verdict in $secs s" | tee -a "$log"
+exit $code
