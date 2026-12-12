@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+{{> head orientation="landscape"}}
+<style>
+  .branch { margin: 4mm 0 1mm; padding: 1.2mm 2mm; background: #e6f0f6; color: var(--navy); font-weight: 700; font-size: 8.5pt; border-bottom: 0.5pt solid var(--navy); break-after: avoid; }
+  .officer { padding: 2mm 1mm 2.4mm; border-bottom: 0.5pt solid var(--border); break-inside: avoid; page-break-inside: avoid; }
+  .officer .who { display: flex; flex-wrap: wrap; column-gap: 4mm; font-size: 8.5pt; }
+  .officer .who b { color: var(--ink); }
+  .officer .who b.sn { font-family: var(--font-mono); }
+  .officer .who span { color: var(--muted); }
+  .officer ol { columns: 2; column-gap: 10mm; margin: 1.4mm 0 0; padding: 0; list-style: none; font-size: 8pt; }
+  .officer li { display: flex; gap: 1.5mm; break-inside: avoid; padding: 0.3mm 0; }
+  .officer li .n { width: 5mm; flex: none; text-align: right; color: var(--muted); font-family: var(--font-mono); }
+</style>
+</head>
+<body>
+{{> header}}
+{{> facts items=facts cols=4}}
+{{#each groups}}
+<div class="branch">{{upper branch}} ({{len officers}} {{#if (eq (len officers) 1)}}officer{{else}}officers{{/if}})</div>
+{{#each officers}}
+<div class="officer">
+  <div class="who"><b class="sn">{{sn}}</b><b>{{rank}}</b><b>{{name}}</b>{{#if command}}<span>{{command}}</span>{{/if}}{{#if ship}}<span>{{ship}}</span>{{/if}}{{#if seniority}}<span>Seniority {{date seniority}}</span>{{/if}}{{#if commissioned}}<span>Commissioned {{date commissioned}}</span>{{/if}}{{#if years}}<span>{{years}} yrs</span>{{/if}}{{#if state}}<span>{{state}}{{#if lga}}, {{lga}}{{/if}}</span>{{/if}}{{#if phone}}<span>{{phone}}</span>{{/if}}</div>
+  {{#if appointments}}<ol>{{#each appointments}}<li><span class="n">{{add @index 1}}.</span><span>{{#if as}}{{as}}, {{/if}}{{ship}}{{#if from}}, from {{date from}}{{/if}}</span></li>{{/each}}</ol>{{else}}<div class="who"><span>No appointment on file.</span></div>{{/if}}
+</div>
+{{/each}}
+{{/each}}
+{{#if signatures}}{{> signatures items=signatures}}{{/if}}
+</body>
+</html>

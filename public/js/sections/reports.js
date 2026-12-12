@@ -1,9 +1,11 @@
 /*
- * Reports (WP9): six read-only pages in the Reports module (each page's `view` in core/nav.js).
+ * Reports (WP9, SB4): seven read-only pages in the Reports module (each page's `view` in core/nav.js).
  *
  *   mountShipHistory        Ship History Report: a ship and a period, the officers posted to it; Print PDF and Export Excel
  *   mountAllPersonnel       All Personnel: filters, figures, the list; Print PDF (the Officers Report) and Export Excel
- *   mountDisposition        Disposition Report: where the current officers serve, by ship or unit and rank; Print PDF
+ *   mountDisposition        Disposition Report: where the current officers serve, by ship and rank; with a Specialisation,
+ *                           List Officers names them (SB4); Print PDF and Export Excel
+ *   mountTenAppointments    Ten Appointments Report: each current officer's latest ten appointments, by branch (SB4)
  *   mountNominalRoll        Nominal Roll: the officers serving on a ship or unit, or on every ship of a command
  *   mountManningState       Manning State: every ship's manning requirement against who is aboard
  *   mountRetirementForecast Retirement Forecast: who becomes due for retirement in the next 6, 12 or 24 months
@@ -29,6 +31,8 @@ const failed = (err) => emptyCard(emptyState({ icon: 'circle-alert', title: 'Cou
 const header = (info, actions) => pageHeader({ title: info.title, subtitle: info.subtitle, actions: actions.filter(Boolean) });
 const nameLine = (x) => [x.rankCode, x.name].filter(Boolean).join(' ');
 const dash = (v) => v || '-';
+// a cell held to a width and cut with an ellipsis (a second, muted line under it), so a wide list never scrolls sideways (SB4)
+const clip = (width, a, b) => h('span', { className: cx('block min-w-0', width) }, [h('span', { className: 'block truncate', title: a }, a), b ? h('span', { className: 'block truncate text-xs font-normal text-muted-foreground' }, b) : null]);
 
 let optionCache = null;
 async function loadOptions() {
@@ -202,47 +206,102 @@ export async function mountShipHistory(outlet, { info } = {}) {
 // =====================================================================================================
 // 2. All Personnel
 // =====================================================================================================
+
+/**
+ * A From and To pair over an ordered list (Rank, Course): the message when From comes after To, or ''. The options'
+ * lists come in their tables' order, so a row's place in the list is its order.
+ */
+function rangeError(rows, fromId, toId, label) {
+  const at = (id) => rows.findIndex((r) => r.id === Number(id));
+  if (!fromId || !toId) return '';
+  return at(fromId) > at(toId) ? `${label} From comes after ${label} To. Swap them.` : '';
+}
+
+/** Sets a select's options in one call, keeping its value when it is still there (the select component expects this). */
+function setChoices(sel, placeholder, rows) {
+  const keep = sel.value;
+  sel.replaceChildren(h('option', { value: '', text: placeholder }), ...rows.map((r) => h('option', { value: String(r.id), text: r.name })));
+  if (keep && rows.some((r) => String(r.id) === keep)) sel.value = keep;
+  else if (keep) sel.dispatchEvent(new Event('change', { bubbles: true }));
+}
+
 export async function mountAllPersonnel(outlet, { info } = {}) {
   outlet.replaceChildren(loading());
   let o;
   try { o = await loadOptions(); } catch (err) { outlet.replaceChildren(failed(err)); return; }
   const stats = h('div');
   const count = countLine();
+  const warn = warner();
   const bar = filterBar({
     fields: [
-      { name: 'status', label: 'Status', type: 'select', options: [{ value: 'current', label: 'Current' }, { value: 'former', label: 'Former' }], placeholder: 'All' },
-      select('rankId', 'Rank', o.ranks, 'All Ranks'),
+      { name: 'status', label: 'Status', type: 'select', options: [{ value: 'current', label: 'Current' }, { value: 'former', label: 'RTD' }], placeholder: 'All' },
+      select('exitTypeId', 'Exit Type', o.exitTypes, 'All Exit Types'),
+      select('rankFrom', 'Rank From', o.ranks, 'Lowest'),
+      select('rankTo', 'Rank To', o.ranks, 'Highest'),
       select('branchId', 'Branch', o.branches, 'All Branches'),
       select('commandId', 'Command', o.commands, 'All Commands'),
-      select('shipId', 'Ship or Unit', o.ships, 'All Ships'),
+      select('shipId', 'Ship/Establishment', o.ships, 'All Ships'),
       select('specialisationId', 'Specialisation', o.specialisations, 'All Specialisations'),
+      select('courseFrom', 'Course From', o.entryModes, 'First'),
+      select('courseTo', 'Course To', o.entryModes, 'Last'),
       select('staffBranchId', 'Staff Branch', o.staffBranches, 'All Staff Branches'),
-      select('entryModeId', 'AK (Entry Mode)', o.entryModes, 'All Entry Modes'),
       select('stateId', 'State', o.states, 'All States'),
+      { name: 'lgaId', label: 'Local Government', type: 'select', options: [], placeholder: 'Choose a State first' },
       select('zoneId', 'Geo-Political Zone', o.zones, 'All Zones'),
       { name: 'sort', label: 'Sort By', type: 'select', options: o.sorts.filter((s) => s.value !== 'number'), placeholder: 'Service Number' },
     ],
-    onChange: () => lv.reload({ resetPage: true }),
+    onChange: () => { follow(); lv.reload({ resetPage: true }); },
   });
+  const field = (name) => bar.el.querySelector(`[name="${name}"]`);
+  const wrapOf = (name) => { const el = field(name); return el && el.closest('label, .field, [data-field]') ? el.closest('label, .field, [data-field]') : el && el.parentElement; };
+  // Exit Type shows with RTD only; Local Government lists the chosen State's
+  let lastState = null;
+  function follow() {
+    const v = bar.values();
+    const exit = wrapOf('exitTypeId');
+    if (exit) exit.classList.toggle('hidden', v.status !== 'former');
+    if (v.status !== 'former' && v.exitTypeId) { const s = field('exitTypeId'); s.value = ''; s.dispatchEvent(new Event('change', { bubbles: true })); }
+    if (v.stateId !== lastState) {
+      lastState = v.stateId;
+      const lga = field('lgaId');
+      if (lga) {
+        const rows = v.stateId ? o.lgas.filter((l) => l.stateId === Number(v.stateId) && l.active) : [];
+        setChoices(lga, v.stateId ? 'All Local Governments' : 'Choose a State first', rows);
+        lga.disabled = !v.stateId;
+      }
+    }
+  }
+  const rangeBad = () => {
+    const v = bar.values();
+    return rangeError(o.ranks, v.rankFrom, v.rankTo, 'Rank') || rangeError(o.entryModes, v.courseFrom, v.courseTo, 'Course');
+  };
   const out = outputs({ screen: 'reports.all-personnel', pdfUrl: `${BASE}/personnel/pdf`, excelUrl: `${BASE}/personnel/excel`, pdfTitle: 'Officers Report', pdfName: 'Personel.pdf', excelName: 'Personel.xlsx', query: () => bar.query() });
-  const statusPill = (x) => pill(x.status === 'current' ? 'Current' : 'Former', x.status === 'current' ? 'success' : 'neutral');
+  const statusPill = (x) => pill(x.status === 'current' ? 'Current' : 'RTD', x.status === 'current' ? 'success' : 'neutral');
 
   const lv = list({
     columns: [
       { key: 'serviceNumber', label: 'Service No', render: (x) => x.serviceNumber },
-      { key: 'name', label: 'Name', render: (x) => two(x.name, x.rankCode), className: 'font-normal' },
-      { key: 'ship', label: 'Ship or Unit', render: (x) => dash(x.ship) },
+      { key: 'name', label: 'Name', render: (x) => clip('max-w-64', x.name, x.rank), className: 'font-normal' },
+      { key: 'branch', label: 'Branch', render: (x) => clip('max-w-48', dash(x.branch), x.specialisation), className: 'font-normal' },
+      { key: 'ship', label: 'Ship/Establishment', render: (x) => clip('max-w-56', dash(x.ship)) },
       { key: 'status', label: 'Status', render: statusPill },
     ],
     load: async ({ page }) => {
+      const bad = rangeBad();
+      warn.say(bad);
+      if (bad) {
+        // the range is the wrong way round: nothing to list until it is swapped
+        stats.replaceChildren(figures([['Personnel', 0, 'primary'], ['Current', 0], ['RTD', 0]]));
+        return { data: [], meta: EMPTY_META };
+      }
       const res = await api.get(`${BASE}/personnel?${qs({ ...bar.query(), page })}`);
       const s = res.summary;
-      stats.replaceChildren(figures([['Personnel', s.personnel.toLocaleString(), 'primary'], ['Current', s.current.toLocaleString()], ['Former', s.former.toLocaleString()]]));
+      stats.replaceChildren(figures([['Personnel', s.personnel.toLocaleString(), 'primary'], ['Current', s.current.toLocaleString()], ['RTD', s.former.toLocaleString()]]));
       return res;
     },
     rowKey: (x) => x.serviceNumber,
     onPick: (x) => record(x),
-    onLoaded: ({ meta }) => { count.textContent = plural(meta.total, 'officer'); out.enable(meta.total > 0); },
+    onLoaded: ({ meta }) => { count.textContent = plural(meta.total, 'officer'); out.enable(meta.total > 0 && !rangeBad()); },
     card: { title: (x) => nameLine(x), subtitle: (x) => `${x.serviceNumber} · ${x.branch || '-'}`, aside: statusPill },
     empty: { icon: 'users', title: 'No Officers Match', text: 'Change the filters to see officers.' },
   });
@@ -251,19 +310,45 @@ export async function mountAllPersonnel(outlet, { info } = {}) {
     detailsDialog({
       title: nameLine(x),
       panels: [
-        { title: 'Officer', rows: [['Service No', x.serviceNumber], ['Name', x.name], ['Rank', x.rank], ['Sex', x.sex], ['Status', statusPill(x)], ['Date of Birth', fmt(x.dateOfBirth)], ['Date Joined', fmt(x.dateJoined)], ['Seniority Date', fmt(x.seniorityDate)], x.status === 'former' ? ['Exit Date', fmt(x.exitDate)] : null].filter(Boolean) },
-        { title: 'Service', rows: [['Ship or Unit', x.ship], ['Command', x.command], ['Area Office', x.areaOffice], ['Branch', x.branch], ['Staff Branch', x.staffBranch], ['Specialisation', x.specialisation], ['AK (Entry Mode)', x.entryMode], ['State', x.state], ['Geo-Political Zone', x.zone]] },
+        { title: 'Officer', rows: [['Service No', x.serviceNumber], ['Name', x.name], ['Rank', x.rank], ['Sex', x.sex], ['Status', statusPill(x)], x.status === 'former' ? ['Exit Type', x.exitType] : null, ['Date of Birth', fmt(x.dateOfBirth)], ['Date Joined', fmt(x.dateJoined)], ['Seniority Date', fmt(x.seniorityDate)], x.status === 'former' ? ['Exit Date', fmt(x.exitDate)] : null].filter(Boolean) },
+        { title: 'Service', rows: [['Ship/Establishment', x.ship], ['Command', x.command], ['Area Office', x.areaOffice], ['Branch', x.branch], ['Staff Branch', x.staffBranch], ['Specialisation', x.specialisation], ['Course', x.course], ['State', x.state], ['Local Government', x.lga], ['Geo-Political Zone', x.zone]] },
       ],
       actions: [openRecordButton(x.serviceNumber)],
     });
   }
 
-  outlet.replaceChildren(header(info, [out.printBtn, out.excelBtn]), stats, bar.el, count, lv.el);
+  outlet.replaceChildren(header(info, [out.printBtn, out.excelBtn]), stats, bar.el, warn.el, count, lv.el);
+  follow();
 }
 
 // =====================================================================================================
 // 3. Disposition
 // =====================================================================================================
+
+/** Counts by Ship / List Officers: a two-button switch, the pressed one raised (the demo's segmented control). */
+function viewSwitch(onPick) {
+  let current = 'counts';
+  const make = (value, label, iconName) => h('button', {
+    type: 'button',
+    'aria-pressed': 'false',
+    dataset: { view: value },
+    onClick: () => { if (current !== value) { set(value); onPick(value); } },
+  }, [icon(iconName), label]);
+  const counts = make('counts', 'Counts by Ship', 'chart-column');
+  const listBtn = make('list', 'List Officers', 'list');
+  const el = h('div', { className: 'mb-4 inline-flex gap-1 rounded-card bg-muted p-1 phone:flex', role: 'group', 'aria-label': 'View', dataset: { dispositionView: '' } }, [counts, listBtn]);
+  function set(value) {
+    current = value;
+    [counts, listBtn].forEach((b) => {
+      const on = b.dataset.view === value;
+      b.setAttribute('aria-pressed', String(on));
+      b.className = cx('inline-flex items-center gap-1.5 rounded-ctl px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/15 phone:h-tap phone:flex-1 phone:justify-center', on ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground');
+    });
+  }
+  set('counts');
+  return { el, set, value: () => current };
+}
+
 export async function mountDisposition(outlet, { info } = {}) {
   outlet.replaceChildren(loading());
   let o;
@@ -271,15 +356,21 @@ export async function mountDisposition(outlet, { info } = {}) {
   const stats = h('div');
   const strip = h('div');
   const count = countLine();
+  const asAt = h('div', { className: 'mb-3 text-sm text-muted-foreground', text: `As at ${fmt(o.today)}`, dataset: { asAt: '' } });
   const bar = filterBar({
     fields: [
       select('commandId', 'Command', o.commands, 'All Commands'),
       select('areaId', 'Area Office', o.areas, 'All Area Offices'),
-      select('specialisationId', 'Trade', o.specialisations, 'All Trades'),
+      select('specialisationId', 'Specialisation', o.specialisations, 'All Specialisations'),
     ],
-    onChange: () => lv.reload({ resetPage: true }),
+    onChange: () => { if (!bar.values().specialisationId) views.set('counts'); arrange(); active().reload({ resetPage: true }); },
   });
-  const out = outputs({ screen: 'reports.disposition', pdfUrl: `${BASE}/disposition/pdf`, excelUrl: `${BASE}/disposition/excel`, pdfTitle: 'Disposition Report', pdfName: 'Disposition Report.pdf', excelName: 'Disposition Report.xlsx', query: () => bar.query() });
+  const views = viewSwitch(() => { arrange(); active().reload({ resetPage: true }); });
+  const viewsBox = h('div', {}, views.el); // shown with a Specialisation only (the switch's own display classes stay)
+  const hint = h('div', { className: 'mb-4', dataset: { dispositionHint: '' } }, notice('info', 'info', 'Choose a Specialisation to list its officers by name.'));
+  const listing = () => !!bar.values().specialisationId && views.value() === 'list';
+  const query = () => (listing() ? { ...bar.query(), view: 'list' } : bar.query());
+  const out = outputs({ screen: 'reports.disposition', pdfUrl: `${BASE}/disposition/pdf`, excelUrl: `${BASE}/disposition/excel`, pdfTitle: 'Disposition Report', pdfName: 'Disposition Report.pdf', excelName: 'Disposition Report.xlsx', query });
 
   const share = (s) => {
     const fill = h('div', { className: 'h-2 rounded-full bg-gradient-to-r from-brand-fill to-secondary' });
@@ -290,7 +381,7 @@ export async function mountDisposition(outlet, { info } = {}) {
 
   const lv = list({
     columns: [
-      { key: 'ship', label: 'Ship or Unit', render: (s) => h('b', { className: 'font-medium', text: s.ship }) },
+      { key: 'ship', label: 'Ship/Establishment', render: (s) => h('b', { className: 'font-medium', text: s.ship }) },
       { key: 'total', label: 'Officers', render: (s) => h('b', { text: String(s.total) }), headClassName: 'w-28' },
       { key: 'share', label: 'Share', render: share, headClassName: 'w-1/3' },
     ],
@@ -303,23 +394,141 @@ export async function mountDisposition(outlet, { info } = {}) {
     },
     rowKey: (s) => s.shipId || 0,
     onPick: (s) => record(s),
-    onLoaded: ({ meta }) => { count.textContent = plural(meta.total, 'ship or unit', 'ships and units'); out.enable(meta.total > 0); },
+    onLoaded: ({ meta }) => { if (!listing()) { count.textContent = plural(meta.total, 'ship or unit', 'ships and units'); out.enable(meta.total > 0); } },
     card: { title: (s) => s.ship, subtitle: ranksText, aside: (s) => pill(String(s.total), 'info') },
+    autoLoad: false,
     empty: { icon: 'ship', title: 'No Ships Found', text: 'No current officer matches these filters.' },
   });
+
+  // the List Officers view (SB4): one specialisation's current officers by name, the printout's own rows
+  const people = list({
+    columns: [
+      { key: 'serviceNumber', label: 'Service No', render: (x) => x.serviceNumber },
+      { key: 'name', label: 'Name', render: (x) => clip('max-w-64', x.name, x.rank), className: 'font-normal' },
+      { key: 'specialisation', label: 'Specialisation', render: (x) => clip('max-w-48', dash(x.specialisation)) },
+      { key: 'ship', label: 'Ship/Establishment', render: (x) => clip('max-w-56', dash(x.ship)) },
+      { key: 'dateJoined', label: 'Date Joined', render: (x) => fmt(x.dateJoined) || '-', headClassName: 'w-32' },
+    ],
+    load: async ({ page }) => {
+      const res = await api.get(`${BASE}/disposition?${qs({ ...query(), page })}`);
+      const s = res.summary;
+      stats.replaceChildren(figures([['Officers', s.officers.toLocaleString(), 'primary'], ['Ships and Units', s.ships], ['Specialisation', s.specialisation || '-']]));
+      strip.replaceChildren();
+      return res;
+    },
+    rowKey: (x) => x.serviceNumber,
+    onPick: (x) => person(x),
+    onLoaded: ({ meta }) => { if (listing()) { count.textContent = plural(meta.total, 'officer'); out.enable(meta.total > 0); } },
+    card: { title: (x) => nameLine(x), subtitle: (x) => `${x.serviceNumber} · ${x.specialisation || '-'}`, aside: null },
+    autoLoad: false,
+    empty: { icon: 'users', title: 'No Officers Found', text: 'No current officer has this specialisation under these filters.' },
+  });
+
+  const active = () => (listing() ? people : lv);
+  function arrange() {
+    const spec = !!bar.values().specialisationId;
+    viewsBox.classList.toggle('hidden', !spec);
+    hint.classList.toggle('hidden', spec);
+    lv.el.classList.toggle('hidden', listing());
+    people.el.classList.toggle('hidden', !listing());
+    out.enable(false);
+  }
 
   function record(s) {
     detailsDialog({
       title: s.ship,
       panels: [
-        { title: 'Ship or Unit', rows: [['Ship or Unit', h('b', { text: s.ship })], ['Type', s.type], ['Current Officers', h('b', { text: String(s.total) })]] },
+        { title: 'Ship/Establishment', rows: [['Ship/Establishment', h('b', { text: s.ship })], ['Type', s.type], ['Current Officers', h('b', { text: String(s.total) })]] },
         { title: 'By Rank', rows: [...s.ranks.map((r) => [r.name.replace(/\s*\([^)]*\)\s*$/, ''), String(r.count)]), s.noRank ? ['No rank recorded', String(s.noRank)] : null].filter(Boolean) },
       ],
       actions: [s.shipId ? rowLink('Nominal Roll', 'list', `#reports/nominal-roll?shipId=${s.shipId}`, 'reports.nominal-roll') : null],
     });
   }
 
-  outlet.replaceChildren(header(info, [out.printBtn, out.excelBtn]), stats, strip, bar.el, count, lv.el);
+  function person(x) {
+    detailsDialog({
+      title: nameLine(x),
+      panels: [
+        { title: 'Officer', rows: [['Service No', x.serviceNumber], ['Name', x.name], ['Rank', x.rank], ['Specialisation', x.specialisation]] },
+        { title: 'Where', rows: [['Ship/Establishment', x.ship], ['Date Joined', fmt(x.dateJoined)], ['Command', x.command], ['Area Office', x.areaOffice]] },
+      ],
+      actions: [openRecordButton(x.serviceNumber)],
+    });
+  }
+
+  outlet.replaceChildren(header(info, [out.printBtn, out.excelBtn]), bar.el, asAt, viewsBox, hint, stats, strip, count, lv.el, people.el);
+  arrange();
+  lv.reload({ resetPage: true });
+}
+
+// =====================================================================================================
+// 3b. Ten Appointments Report (SB4, decision 1)
+// =====================================================================================================
+export async function mountTenAppointments(outlet, { info } = {}) {
+  outlet.replaceChildren(loading());
+  let o;
+  try { o = await loadOptions(); } catch (err) { outlet.replaceChildren(failed(err)); return; }
+  const stats = h('div');
+  const count = countLine();
+  const bar = filterBar({
+    fields: [
+      select('branchId', 'Branch', o.branches, 'All Branches'),
+      select('commandId', 'Command', o.commands, 'All Commands'),
+      select('rankId', 'Rank', o.ranks, 'All Ranks'),
+    ],
+    onChange: () => lv.reload({ resetPage: true }),
+  });
+  const out = outputs({ screen: 'reports.ten-appointments', pdfUrl: `${BASE}/ten-appointments/pdf`, excelUrl: `${BASE}/ten-appointments/excel`, pdfTitle: 'Ten Appointments Report', pdfName: 'Ten Appointments Report.pdf', excelName: 'Ten Appointments Report.xlsx', query: () => bar.query() });
+  const onFile = (x) => `${x.onFile} on file`;
+
+  const lv = list({
+    columns: [
+      { key: 'serviceNumber', label: 'Service No', render: (x) => x.serviceNumber, headClassName: 'w-28' },
+      { key: 'rank', label: 'Rank', render: (x) => x.rankCode || '-', headClassName: 'w-20' },
+      { key: 'name', label: 'Name', render: (x) => clip('max-w-48', x.name), className: 'font-normal' },
+      { key: 'branch', label: 'Branch', render: (x) => clip('max-w-32', dash(x.branch)) },
+      { key: 'ship', label: 'Ship/Establishment', render: (x) => clip('max-w-40', dash(x.ship)) },
+      { key: 'latest', label: 'Latest Appointment', render: (x) => clip('max-w-64', x.latest || 'None on file', onFile(x)), className: 'font-normal' },
+    ],
+    load: async ({ page }) => {
+      const res = await api.get(`${BASE}/ten-appointments?${qs({ ...bar.query(), page })}`);
+      const s = res.summary;
+      stats.replaceChildren(figures([['Current Officers', s.officers.toLocaleString(), 'primary'], ['Branches', s.branches], ['Ten or More on File', s.tenPlus.toLocaleString()]]));
+      return res;
+    },
+    rowKey: (x) => x.serviceNumber,
+    onPick: (x) => record(x),
+    onLoaded: ({ meta }) => { count.textContent = plural(meta.total, 'officer'); out.enable(meta.total > 0); },
+    card: { title: (x) => nameLine(x), subtitle: (x) => `${x.serviceNumber} · ${x.branch || '-'}`, aside: (x) => pill(onFile(x), x.onFile >= 10 ? 'info' : 'neutral') },
+    empty: { icon: 'history', title: 'No Officers Found', text: 'No current officer matches these filters.' },
+  });
+
+  function record(x) {
+    const shown = x.appointments.length;
+    const title = x.onFile > shown ? `Latest Ten Appointments (${x.onFile} on file)` : `Appointments (${x.onFile} on file)`;
+    detailsDialog({
+      title: nameLine(x),
+      panels: [
+        { title: 'Officer', rows: [['Service Number', x.serviceNumber], ['Rank', x.rank], ['Initials', x.initials], ['Name', x.name], ['Telephone', x.phone], ['Date of Birth', fmt(x.dateOfBirth)], ['State', x.state], ['LGA', x.lga]] },
+        { title: 'Service', rows: [['Command', x.command], ['Branch', x.branch], ['Ship/Establishment', x.ship], ['Specialisation', x.specialisation], ['Seniority Date', fmt(x.seniorityDate)], ['Commission Date', fmt(x.commissionDate)], ['Years in Service', x.yearsInService]] },
+      ],
+      after: h('section', { className: cx(CARD, 'p-4'), dataset: { appointments: '' } }, [
+        h('div', { className: 'mb-2 flex items-baseline justify-between gap-3' }, [
+          h('h3', { className: 'text-sm font-semibold', text: title }),
+          h('span', { className: 'text-xs text-muted-foreground', text: 'Newest first' }),
+        ]),
+        shown
+          ? h('ol', { className: 'space-y-1.5 text-sm' }, x.appointments.map((a) => h('li', { className: 'flex min-w-0 gap-2' }, [
+              h('span', { className: 'w-6 flex-none text-right text-muted-foreground', text: `${a.no}.` }),
+              h('span', { className: 'min-w-0 break-words', text: a.text }),
+            ])))
+          : h('p', { className: 'text-sm text-muted-foreground', text: 'No appointment on file.' }),
+      ]),
+      actions: [openRecordButton(x.serviceNumber)],
+    });
+  }
+
+  outlet.replaceChildren(header(info, [out.printBtn, out.excelBtn]), stats, bar.el, count, lv.el);
 }
 
 // =====================================================================================================

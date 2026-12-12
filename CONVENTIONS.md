@@ -150,6 +150,10 @@ what the code said before it was renamed; it is listed only so an old name can b
 | Navpers `traininghist.countryid`, `Qualificationid`, the award kept in `country`; `EducationHist.countryid`, `Qualificationid` | `officer_training.country_id`, `qualification_id`, `decoration`; `officer_education.country_id`, `qualification_id`; the old text `qualification` stays for imported entries (SB2) | Country, Qualification, Decoration/Award; Qualification (as recorded) |
 | Navpers `NextOfKin.dateofbirth`, `Spouse.dateofbirth`, `marrieddate` | `officer_next_of_kin.date_of_birth`, `officer_spouse.date_of_birth`, `date_of_marriage` (SB2) | Date of Birth, Date of Marriage |
 | Navpers View Confidential Doc, the confidential document category, a document's description | `officers.confidential` (view, add, delete); `ref_document_category.is_confidential`, the seeded `CONFIDENTIAL` row; `officer_documents.description` (up to 200); audit action `DOWNLOAD` (SB3) | View Confidential Doc, Confidential, Description |
+| Navpers Ten Appointments Report (the Master Report's latest appointments) | `reports.ten-appointments` (view); `GET /api/reports/ten-appointments`, `/pdf`, `/excel`; printout `ten-appointments-report.hbs` (SB4) | Ten Appointments Report |
+| Navpers report Status Former, Exit Type; Rank From / To; Course From / To; LGA | `status=former` (the API also takes `rtd`), `exitTypeId`; `rankFrom`, `rankTo` (by `ref_rank.sort_order`); `courseFrom`, `courseTo` (`ref_entry_mode`, by its order); `lgaId` (SB4) | RTD, Exit Type, Rank From, Rank To, Course From, Course To, Local Government |
+| Navpers Ship/Unit on a report, the Disposition Report's officers by name | the open posting's `ref_ship`; `GET /api/reports/disposition?view=list` (a Specialisation required) (SB4) | Ship/Establishment, List Officers |
+| Members tile, Recently Enlisted | dashboard `members` (kept as the key), `currentByBranch`, `recentlyCommissioned` (SB4) | Officers, Current Officers by Branch, Recently Commissioned |
 
 Kept as they were (not ratings words, or changed later by the design and build packages): the batch flows and codes
 `DOD` (appointment) and `DOA` (promotion) until the `APPT-` codes come; `batches`, `batch_approvals`,
@@ -636,8 +640,8 @@ module.exports = {
   `ref_appraisal_rating` rows; an appraisal keeps the rank and ship at the time. `appraisals.active_slot` (1, or NULL
   once cancelled) under a unique key gives one active appraisal per officer per period. A closed period is read-only for
   periods and appraisals alike. The record's list is `career-record.js`, under the Promotion tab.
-- **Reports** (`src/modules/reports/`, WP9): six read-only screens, each needing only `view`: `reports.ship-history`,
-  `reports.all-personnel`, `reports.disposition`, `reports.nominal-roll`, `reports.manning-state` and
+- **Reports** (`src/modules/reports/`, WP9, SB4): seven read-only screens, each needing only `view`: `reports.ship-history`,
+  `reports.all-personnel`, `reports.disposition`, `reports.ten-appointments` (SB4), `reports.nominal-roll`, `reports.manning-state` and
   `reports.retirement-forecast` (the pages in `js/sections/reports.js`; `reports.service.js`, `reports.repo.js` and
   `reports.documents.js`). One filtered query feeds a page, its PDF and its workbook, and nothing is written, the audit
   trail included. Two parts are borrowed, never copied: **who is aboard** (Manning State reads `appointment.repo.allManning`,
@@ -692,7 +696,7 @@ Appointment is built (WP7a: 6 tabs, `appointment/manning`, `proposal`, `review`,
 Promotion is built (WP8: 7 tabs, `promotion/due`, `review`, `approval`, `close`, `board`, `promoted`, `upload`).
 Provisional Appointment is built (WP11: 3 of Appointment's tabs, `appointment/provisional`, `provisional-report`, `upload`).
 Career & Advancement is built (WP12: 3 tabs, `career/grading`, `report`, `periods`; screens `career.*`).
-Report is built (WP9: 6 tabs, `reports/ship-history`, `all-personnel`, `disposition`, `nominal-roll`, `manning-state`, `retirement-forecast`; screens `reports.*`).
+Report is built (WP9, SB4: 7 tabs in the live order, `reports/all-personnel`, `disposition`, `ten-appointments`, `ship-history`, `nominal-roll`, `manning-state`, `retirement-forecast`; screens `reports.*`).
 
 ## Open items
 

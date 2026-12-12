@@ -121,7 +121,7 @@ async function adminDesktop(browser, theme) {
   console.log(`\nAdministrator, desktop, ${theme}`);
   const { context, page, errors } = await open(browser, { viewport: DESKTOP, theme });
   await signIn(page, BASE, ADMIN);
-  await page.waitForSelector('text=Members');
+  await page.waitForSelector('text=Current Officers by Branch');
   check(page.url().endsWith('#dashboard'), 'lands on the dashboard');
   const railItems = await page.locator('#rail nav a').count();
   check(railItems === 10, 'the rail shows all 10 modules (Soon ones included)', `${railItems}`);

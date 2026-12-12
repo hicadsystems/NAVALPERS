@@ -1,11 +1,11 @@
 ---
 title: Reports
-summary: Read the six reports on ships, personnel, disposition, nominal roll, manning and retirements, and print or export each one.
+summary: Read the seven reports on personnel, disposition, ten appointments, ships, nominal roll, manning and retirements, and print or export each one.
 order: 110
 module: reports
 ---
 
-Reports are read-only pages. They change no record. Each one has filters on the screen, a **Print PDF** button for a printed report and an **Export Excel** button for a workbook. The PDF and the workbook use the same filters as the screen.
+Reports are read-only pages. They change no record. The tabs come in this order: **All Personnel**, **Disposition Report**, **Ten Appointments Report**, **Ship History**, **Nominal Roll**, **Manning State** and **Retirement Forecast**. Each one has filters on the screen, a **Print PDF** button for a printed report and an **Export Excel** button for a workbook. The PDF and the workbook use the same filters as the screen.
 
 ## Printing and Exporting {#reports-printing needs="reports.ship-history view"}
 
@@ -31,27 +31,54 @@ The report shows the officers posted to one ship or unit over a period, with the
 
 ## All Personnel {#reports-all-personnel screen=reports.all-personnel}
 
-The Officers Report lists officers with the filters you choose. It shows the Service Number, the name, the ship or unit and the status.
+The Officers Report lists officers with the filters you choose. It shows the Service Number, the name and rank, the branch and specialisation, the ship or establishment, and the status: **Current**, or **RTD** for an officer who has left the service.
 
 ![The All Personnel report](shot:reports-all-personnel-page)
 
 ### Read the Officers Report {#reports-read-all-personnel needs="reports.all-personnel view"}
 
 1. Open [All Personnel](#reports/all-personnel).
-2. Choose any of **Status**, **Rank**, **Branch**, **Command**, **Ship or Unit**, **Specialisation**, **Staff Branch**, **AK (Entry Mode)**, **State**, **Geo-Political Zone** and **Sort By**.
-3. Read the figures: **Personnel**, **Current** and **Former**.
+2. Choose any of **Status** (Current, RTD or All), **Rank From** and **Rank To**, **Branch**, **Command**, **Ship/Establishment**, **Specialisation**, **Course From** and **Course To**, **Staff Branch**, **State**, **Local Government**, **Geo-Political Zone** and **Sort By**.
+3. Read the figures: **Personnel**, **Current** and **RTD**.
 4. Press a row to see every detail in a dialog.
+
+- **Exit Type** appears when you choose **RTD**. It narrows the list to one way of leaving, for example **RETIRED**.
+- **Rank From** and **Rank To** give a range of ranks, from the lower to the higher. Leave one empty to go to the lowest or the highest rank. Choose the same rank in both for one rank only. If Rank From is above Rank To, the page says so and lists nothing until you swap them.
+- **Course From** and **Course To** work the same way, in the order of the Course table.
+- **Local Government** lists the local governments of the **State** you chose. Choose a State first.
+- **Sort By** puts the officers in order by name, rank (senior first), seniority, date of birth, branch, command, ship or establishment, course or state.
 
 ## Disposition Report {#reports-disposition screen=reports.disposition}
 
-The report shows where the current officers serve: each ship or unit with its count and its share, and the count of each rank.
+The report shows where the current officers serve, as at today: each ship or establishment with its count and its share, and the count of each rank. For one specialisation, it can also list the officers by name.
 
 ### Read the disposition {#reports-read-disposition needs="reports.disposition view"}
 
-1. Open [Disposition](#reports/disposition).
-2. Choose a **Command**, **Area Office** or **Trade** to narrow it.
+1. Open [Disposition Report](#reports/disposition).
+2. Choose a **Command**, **Area Office** or **Specialisation** to narrow it.
 3. Read **Ships and Units**, **Current Officers** and **Largest**.
-4. Press a row to see the count of every rank on that ship or unit.
+4. Press a row to see the count of every rank on that ship or establishment.
+
+### List one specialisation's officers {#reports-disposition-list needs="reports.disposition view"}
+
+1. Open [Disposition Report](#reports/disposition).
+2. Choose the **Specialisation**. **Counts by Ship** and **List Officers** appear above the figures.
+3. Press **List Officers**. The page lists that specialisation's current officers by name, with the ship or establishment and the date joined.
+4. Press **Print PDF** for the Disposition Report of that specialisation, or **Export Excel** for its workbook.
+5. Press **Counts by Ship** to go back to the counts.
+
+## Ten Appointments Report {#reports-ten-appointments screen=reports.ten-appointments}
+
+The report lists the current officers by branch, the highest rank first, then by seniority. For each officer it shows the latest ten appointments, newest first. Each appointment reads: Appointed As, the ship or establishment, and the date it started. When an officer has more than ten on file, the older ones are left out. An officer with fewer than ten shows them all.
+
+### Read the latest ten appointments {#reports-read-ten-appointments needs="reports.ten-appointments view"}
+
+1. Open [Ten Appointments Report](#reports/ten-appointments).
+2. Choose a **Branch**, a **Command** or a **Rank** to narrow it. With no Branch, every branch is listed.
+3. Read **Current Officers**, **Branches** and **Ten or More on File**.
+4. Read **Latest Appointment** and how many appointments each officer has on file.
+5. Press a row to see the officer's details and the latest ten appointments, numbered from the newest.
+6. Press **Print PDF** for the printed report, grouped by branch, or **Export Excel** for a workbook with one row for each officer and a column for each of the ten appointments.
 
 ## Nominal Roll {#reports-nominal-roll screen=reports.nominal-roll}
 

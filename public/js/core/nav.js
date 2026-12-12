@@ -181,10 +181,11 @@ export const AREAS = [
         short: 'Report',
         icon: 'chart-column',
         href: 'reports/all-personnel',
-        // read-only reports (WP9), the live Navpers menu's first
+        // read-only reports (WP9), the live Navpers menu's first; SB4: in the live order, with Ten Appointments Report
         tabs: [
           { route: 'reports/all-personnel', label: 'All Personnel', icon: 'users', screen: 'reports.all-personnel' },
-          { route: 'reports/disposition', label: 'Disposition', icon: 'anchor', screen: 'reports.disposition' },
+          { route: 'reports/disposition', label: 'Disposition Report', icon: 'anchor', screen: 'reports.disposition' },
+          { route: 'reports/ten-appointments', label: 'Ten Appointments Report', icon: 'history', screen: 'reports.ten-appointments' },
           { route: 'reports/ship-history', label: 'Ship History', icon: 'ship', screen: 'reports.ship-history' },
           { route: 'reports/nominal-roll', label: 'Nominal Roll', icon: 'list', screen: 'reports.nominal-roll' },
           { route: 'reports/manning-state', label: 'Manning State', icon: 'clipboard-check', screen: 'reports.manning-state' },
@@ -324,7 +325,8 @@ export const PAGES = [
   // Reports (WP9): read-only, each page needs view
   { pattern: 'reports/ship-history', module: 'reports', tab: 'reports/ship-history', title: 'Ship History Report', subtitle: 'Officers posted to a ship over time', short: 'Ship History', screen: 'reports.ship-history', view: { file: 'reports.js', mount: 'mountShipHistory' } },
   { pattern: 'reports/all-personnel', module: 'reports', tab: 'reports/all-personnel', title: 'All Personnel', subtitle: 'The Officers Report, filtered your way', short: 'All Personnel', screen: 'reports.all-personnel', view: { file: 'reports.js', mount: 'mountAllPersonnel' } },
-  { pattern: 'reports/disposition', module: 'reports', tab: 'reports/disposition', title: 'Disposition Report', subtitle: 'Where officers serve, by ship or unit and rank', short: 'Disposition', screen: 'reports.disposition', view: { file: 'reports.js', mount: 'mountDisposition' } },
+  { pattern: 'reports/disposition', module: 'reports', tab: 'reports/disposition', title: 'Disposition Report', subtitle: 'Where officers serve, by rank; or one specialisation, by name', short: 'Disposition', screen: 'reports.disposition', view: { file: 'reports.js', mount: 'mountDisposition' } },
+  { pattern: 'reports/ten-appointments', module: 'reports', tab: 'reports/ten-appointments', title: 'Ten Appointments Report', subtitle: 'Each current officer\u2019s latest ten appointments, by branch', short: 'Ten Appointments', screen: 'reports.ten-appointments', view: { file: 'reports.js', mount: 'mountTenAppointments' } },
   { pattern: 'reports/nominal-roll', module: 'reports', tab: 'reports/nominal-roll', title: 'Nominal Roll', subtitle: 'The officers serving now on a ship or unit, or on every ship of a command', short: 'Nominal Roll', screen: 'reports.nominal-roll', view: { file: 'reports.js', mount: 'mountNominalRoll' } },
   { pattern: 'reports/manning-state', module: 'reports', tab: 'reports/manning-state', title: 'Manning State', subtitle: 'Every ship\u2019s manning requirement against who is aboard', short: 'Manning State', screen: 'reports.manning-state', view: { file: 'reports.js', mount: 'mountManningState' } },
   { pattern: 'reports/retirement-forecast', module: 'reports', tab: 'reports/retirement-forecast', title: 'Retirement Forecast', subtitle: 'Who becomes due for retirement in the next 6, 12 or 24 months', short: 'Retirement', screen: 'reports.retirement-forecast', view: { file: 'reports.js', mount: 'mountRetirementForecast' } },
