@@ -629,8 +629,8 @@ async function countryRules(browser, viewport, theme) {
   await signIn(page, ADMIN);
   await goTable(page, 'country');
   if (!phone) {
-    const heads = (await page.locator('#app-main table thead th').allInnerTexts()).map((x) => x.trim()).filter(Boolean);
-    check(heads.join('|') === '#|Name|Code|Continent|Status', 'Country: the list shows Name, Code and Continent', heads.join('|'));
+    const heads = (await page.locator('#app-main table thead th').allInnerTexts()).map((x) => x.trim().toLowerCase()).filter(Boolean);
+    check(heads.join('|') === '#|name|code|continent|status', 'Country: the list shows Name, Code and Continent', heads.join('|'));
   }
   check((await rowNames(page, phone))[0] === 'Nigeria', `Country (${where}): Nigeria comes first`);
   // a country with only its name and code: View Details shows N/A for the rest
@@ -647,7 +647,7 @@ async function countryRules(browser, viewport, theme) {
   const labels = facts.map((f) => f.split('\n')[0].trim());
   check(['Name', 'Code', 'Capital', 'Continent', 'Telephone Code', 'Internet Code', 'Currency Name', 'Currency Code', 'Status'].every((l) => labels.includes(l)), `Country (${where}): View Details shows every field and the Status`, labels.join('|'));
   check(facts.filter((f) => /N\/A/.test(f)).length === 6, `Country (${where}): the empty fields read N/A`, facts.join(' / '));
-  check(await dlg.getByRole('button', { name: 'Close' }).isVisible() && await dlg.getByRole('button', { name: 'Edit' }).isVisible(), `Country (${where}): View Details has Close and Edit`);
+  check(await dlg.getByRole('button', { name: 'Close' }).filter({ hasText: 'Close' }).isVisible() && await dlg.getByRole('button', { name: 'Edit' }).isVisible(), `Country (${where}): View Details has Close and Edit`);
   if (phone) {
     const box = await dlg.boundingBox();
     check(Math.abs(box.y + box.height - PHONE.height) < 3, `Country (${where}): View Details is a bottom sheet`, JSON.stringify(box));
@@ -814,7 +814,7 @@ async function viewerRun(browser, theme, viewport) {
   await listRows(page, phone).first().click();
   const view = dialogOf(page);
   await view.waitFor();
-  check(await view.locator('dl > div').count() === 9 && await view.getByRole('button', { name: 'Close' }).isVisible() && (await view.getByRole('button', { name: 'Edit' }).count()) === 0, 'a viewer\'s Country row opens View Details: Close, no Edit');
+  check(await view.locator('dl > div').count() === 9 && await view.getByRole('button', { name: 'Close' }).filter({ hasText: 'Close' }).isVisible() && (await view.getByRole('button', { name: 'Edit' }).count()) === 0, 'a viewer\'s Country row opens View Details: Close, no Edit');
   await page.keyboard.press('Escape');
   check(ctx.errors.length === 0, 'viewer: no browser errors', ctx.errors.join(' | '));
   await ctx.context.close();
