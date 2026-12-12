@@ -203,7 +203,7 @@ Administrator), it is **not on My Details**, and it does **not count towards the
 | Process (row) | A row of Proposals opens the officer with **Process**, **Re-engage**, **Remove** and Open Record | **Process**: Exit Type (Static Tables, Exit Type), Exit Date, Exit Reason (up to 100), Approved By and Comment (both optional), the four death documents **only when the exit type is Deceased** (recorded, never enforced, and posted properly: the old `.val()` on a checkbox always sent "on"), and Status **Pending** or **Closed**. Pending saves; **Closed asks first** and says it is final, and what happens (the officer moves to Former Officers now, or is scheduled). The old code chose between a retirement and a re-engagement by whether a date box was filled, set the exit type even for a pending re-engagement and trusted the client's age and service: here each is its own action and the server works them out |
 | Re-engagement (a branch of Process) | **Re-engage** in the same dialog: Re-engagement Date, Period in months (1 to 120), Approved By, all required | Decision 5: re-engagement is not a retirement. The officer **stays current** and leaves the proposal; it is not due again while the re-engagement runs; its record shows **Re-engaged to dd/mm/yyyy** |
 | (hidden `Remove` button) | **Remove** in the record dialog, with a confirmation | The officer stays current and can be proposed again. The old delete removed any row, even a closed one |
-| Print Service Details (`ServiceDetails`, printing `EmployeeMaster`) | **Print Service Details**: find an officer (current or former, partial match), one match shows the printout button, several are a list whose rows open it; preview **Personnel Details** | The old search was exact (service number or surname). The printout keeps the old fields (Service Number, names, date of birth, telephone) and the rank history (each rank, from and to) |
+| Print Service Details (`ServiceDetails`, printing `EmployeeMaster`) | **Print Service Details**: find an officer (current or former, partial match), one match shows the printout button, several are a list whose rows open it; preview **Personnel Details** (now the **Nigerian Navy Officers Profile**, package SD1) | The old search was exact (service number or surname). The printout keeps the old fields (Service Number, names, date of birth, telephone) and the rank history (each rank, from and to) |
 | Verification Forms (`Reports`, three buttons) | **Verification Forms**: find an officer, then **Re-engagement Verification**, **Retirement Routine** and **Engagement Form**, each a preview | The old page listed an officer's retirement rows of any status, but each form read only **pending** ones, so a closed retirement printed an empty form, and only the first name, number and rank were sent. Here a form is available when its source exists: the Re-engagement Verification needs a re-engagement, the Retirement Routine needs a retirement (pending or closed), the Engagement Form needs nothing; a button that is off says why |
 | Discharge Report (`dischargereport`) | **Discharge Report**: filters (exit From and To, Exit Type, Rank, Branch), three figures (Retirements, Scheduled, Re-engagements), the list, **Print PDF**, **Export Excel** | The old page's filters never worked (the code was copied from the appointment report) and re-engagements could never be listed. Here the filters work, and the report lists closed retirements **and** re-engagements (Exit Type has *Re-engagement* as a choice), with a future exit date marked *Scheduled* |
 | Excel Upload (`ExcelUpload`) | **Excel Upload**: Download Template, Choose File, Review and Import | Decision 8. The template (the old one was missing from the repository) is keyed by Service No, with the fields the old import reads: **Service No, Exit Type, Exit Date, Authority, Approved By, Comment** (the old sheet also repeated the name, title, sex, ship, date joined and entry mode, which the record already has). Every row is read first and each problem row is listed (not on the roll, exit type not in the table, bad date, date before the officer joined, already retired, already in a proposal); an import **closes** each retirement, in one go. The exit type stands as the reason (the old sheet had no reason column) |
@@ -229,7 +229,7 @@ dataset (`docs/legacy/reports.md` section 5), with the names and offences the ol
 | Pending Disciplinary Cases | Pending Cases, *Print List* | case, service no, name, ship, offence, incident date, what happened, reported by |
 | Disciplinary Report | Disciplinary Report, *Print PDF* | the filters, then case, service no, name, ship, offence, incident, decided, sanction, decision, authority |
 | Disciplinary Case Sheet | a case's dialog, *Print Case* | the case facts and decision, with signature lines (new: the old pages had no single-case printout) |
-| Personnel Details | Print Service Details | service no, names, date of birth, telephone, rank history |
+| Personnel Details (now the Nigerian Navy Officers Profile, package SD1) | Print Service Details | the profile of decision 11 (see package SD1) |
 | Re-engagement Verification, Retirement Routine, Engagement Form | Verification Forms (and the Discharge Report's dialog) | service no, name, rank, date employed, length of service, age, then the re-engagement or the exit and a clearance table, or the engagement history; the layouts are indicative |
 | Discharge Report | Discharge Report, *Print PDF* | service no, name, rank, date employed, service, type, exit date, reason, approved by |
 | Officers Report (All Personnel) | Reports, All Personnel, *Print PDF* | the page's filters, then service no, rank, surname, first name, branch, specialisation, ship, command, date of birth, date joined |
@@ -400,6 +400,105 @@ Add Period and Initiate Appraisal = add; Edit Period, Close Period and Edit Appr
 - Nothing in `components.md`: D3 adds no new part (it uses the kit D1 and D2 built).
 
 
+## Personal Records and Static Tables for officers (package SD1)
+
+The officer's record and the static tables after wave 2s's decisions 1 to 13 (`docs/waves/wave-2s-records.md`), built into the same demo:
+new code between `==== SD1 BEGIN` and `==== SD1 END` markers (after D3's wiring, before the session lock, as one `SD1` object), the existing
+screens changed line by line where they gain a field. Fields marked **\*** are required; every other field may stay empty and shows **N/A**
+on screen and in printouts. Commission types, appointments, countries and qualifications are **stand-in rows** until Hicad sends the live
+ones (H3). Demo officers **NN/1500 to NN/1505** carry every new field (NN/1501 has none of the optional ones, NN/1505 has left the service).
+The import-only columns of decision 3 (nickname, PER, passport, bank verification number, fingerprint and the others) show nowhere.
+
+**Behaviour of the demo.** As in D1 to D3: nothing is saved, a reload brings the data back. A record tab's Add and Edit change the list on
+the page; a dialog with a wrong or missing value keeps its place and shows each error under its field. **View Document** and **View
+Confidential Doc** carry a demo-only switch, *Demo: see it without View Confidential Doc*, that shows the pages as a user without that
+privilege sees them; the switch is not part of the design.
+
+### The record (Personal Records, an officer's record and Update My Details)
+
+| Where | What it shows |
+|---|---|
+| **New Officer** (the dialog's four steps) | Basic Details adds **Nationality** (Nigerian until changed); Contact adds **Office Address**; Official adds **Commission Type** (a list), **Commission Date** and **Awards**. **Rank, Service Number, Surname, First Name and Date of Birth** carry \*; the "(Optional)" marks are gone. *Save Officer* checks the five, the Service Number's shape (NN/ and four digits) and that it is not on the roll, the dates (dd/mm/yyyy, none in the future, Commission Date not before the date of birth) and the lengths (Nationality 30, Office Address and Awards 100); the errors show under their fields, the dialog moves to the step of the first one, and each step with an error gets a red ring |
+| **The record's first tab** | Basic Details shows Nationality; Contact shows Office Address; Official shows Commission Type, Commission Date and Awards. Each section's **Edit** opens its dialog with the \* marks and the same checks |
+| **Next of Kin** | Cards as before, with **Main** or **Alternate** and the relationship, the mobile number and the **Date of Birth**. A card opens **View Details** (every field, with the age) with Edit and Delete. **Add Next of Kin** is greyed at two, with "At most two next of kin."; the first is Main and a second Main is refused. The dialog: First Name\*, Last Name\*, Next of Kin Type, Relationship\*, Date of Birth, Mobile Number\*, Home Number, Email Address\*, Place of Work, Full Address\* |
+| **Spouse** | Key columns **Name, Date of Marriage, Phone**; a row opens View Details (Date of Birth with the age, Email, Occupation, Street, Town, State, Local Government, P.O. Box). Neither date may be in the future, and the marriage not before the birth |
+| **Appointment** | The timeline as before, newest first; each posting shows its **No.** (its place by From date, worked out when shown), **Appointed As** as a pill, the Staff Branch and the State, and opens View Details. The dialog: Ship or Unit\*, Appointed As (the Appointment table), Command, Branch, Staff Branch, State, Rank at Posting, Authority (the signal), From\*, To (empty for the current posting), Decoration/Award, Remarks. D2's *Scheduled* item stays on top |
+| **Training** | Key columns **Course, Institution, From, To** (a course abroad shows its country on the phone card); View Details adds **Country, Qualification, Result or Class, Decoration/Award**. Country is Nigeria by default; Decoration/Award has 50 characters; the same course with the same From date twice is refused, under the Course field |
+| **Education** | Key columns **Qualification, Institution, To**. Qualification is a pick from the Qualification table. An entry that has only imported text shows it as **"(as recorded)"**, and its dialog shows **Qualification (as recorded)** read-only above the pick (NN/0005's *National Diploma, Marine Engineering*); a new entry never offers it. Country is Nigeria by default |
+| **Current Officers List** | The officer card adds Commission Type and Nationality; *Print Report* is now **Print Profile** |
+| **RTD Officers** | Columns **Service No, Name, Rank, Exit Date, Exit Type, Exit Reason**; Exit Reason wraps so the table never scrolls sideways. The card shows Exit Type |
+| **Batch Upload** | Step 1 names the five required fields and gains **View Columns**: the template's sheets (Guide, Officers, Lists), the Guide's text, and the 24 columns in order with the new five marked *New*. The review lists a Commission Date error |
+
+### Documents and View Confidential Doc (decision 12)
+
+- **Upload Document** has a **Description** (optional, 200 characters); the list shows it under the file name and the preview under its title.
+- The **Confidential** category shows a lock from the sprite on its chip, its row icon and its pill.
+- **View Confidential Doc** is a page under Personal Records after View Document (desk tabs and the phone's chips): the officer search select, then that officer's confidential documents only, a preview with Download and Delete, and **Upload Confidential Document** (the category fixed, a note that the upload is audited).
+- **Without the privilege**: no confidential row, no confidential count (the record's tab count, the chip counts, the officer card), no Confidential chip, no Confidential category in Upload Document, no View Confidential Doc tab; the page itself, opened by its address, says the privilege is missing and points to View Document.
+- **Audit Trail** shows a confidential download (a new **DOWNLOAD** action) and upload, each with the file name, and an officers UPDATE with Office Address, Nationality and Commission Type.
+
+### Static Tables (decision 13)
+
+The tabs follow the live menu: Appointment, Rank, Ships/Establishments, Branch, Commands, Staff Branch, Specialisation, Blood Group,
+Genotype, Country, States, Local Government, Institution, Training, Exit Type, Entry Mode, Disciplinary Offence, Disciplinary
+Sanction, Languages, Relationship, Appraisal Ratings, Qualification. Optional columns say "(Optional)" in Add and Edit.
+
+| Page | Columns |
+|---|---|
+| **Appointment** (new) | Name, Code, Commander, Deputy (stand-ins: Commanding Officer, Executive Officer, Navigating Officer, Logistics Officer, Staff Officer, Principal Staff Officer, Gunnery Officer, Training Officer) |
+| **Commands** (new page) | Command, Unit Code, Description |
+| **Blood Group**, **Genotype** (new pages) | the name and a Description |
+| **Country** (new) | the list shows **Name, Code, Continent** only; a row opens View Details with Capital, Telephone Code, Internet Code, Currency Name and Currency Code, and Edit. 21 rows, Nigeria first |
+| **Qualification** (new) | Name, Code, Type Code, Type (SSCE, OND, HND, BSc, BEng, PGD, MSc, PhD and five service courses) |
+| **States** | gains Country (Nigeria), optional |
+| **Specialisation** | gains Branch, optional |
+| **Entry Mode** | gains Display Order |
+| **Training** | Course, Code, Institution, Qualification; Weeks is gone |
+| **Disciplinary Offence**, **Disciplinary Sanction** | only the name is required |
+| **Appraisal Ratings** | unchanged (it belongs to Career & Advancement) |
+
+### Printouts
+
+- `personnel-details.hbs` is now the **Nigerian Navy Officers Profile** (decision 11): photo and identity (Service Number, Rank, Surname,
+  Other Names, Initials); 1 Service Details (Ship/Establishment, Branch, Status, Awards, Commission Type, Commission Date, Age, Years in
+  Service, Seniority Date, Nationality, Office Address); 2 Personal Details (Religion, Blood Group, Marital Status, Sex, State, LGA,
+  Geo-Political Zone, Address, E-mail, Telephone); 3 Children, 4 Next of Kin, 5 Education History, 6 Appointment History (No., From, To,
+  Rank, Appointed As, Ship/Establishment, Command, Signal; newest first), 7 Promotion History, 8 Training; signatures. The sample is NN/1500.
+  In the demo it opens from **Print Service Details** and the officer card's **Print Profile** (the preview shows the facts and the
+  appointment history).
+- `personnel-dossier.hbs` keeps its sections; its sample (now NN/1500) adds Nationality (Basic), Office Address (Contact), Commission Type,
+  Commission Date and Awards (Service), the next of kin's Date of Birth, the spouse's Date of Birth and Date of Marriage, the posting's
+  No., Appointed As, Staff Branch and State, and the course's Country and Decoration/Award. The dossier has no document list, so decision
+  12's rule about it has nothing to hide here.
+
+### Choices SD1 made where nothing was decided (the owner can change any)
+
+- **The \* mark replaces "(Optional)"** in New Officer and the record's dialogs, as the live NAVALPERS does; Static Tables keep "(Optional)".
+- **Nationality is free text** (30 characters, Nigerian by default), not a pick from Country, since decision 3 sizes it as text.
+- **Commission Date may be empty** when Commission Type is; neither is required.
+- **Appointment's first column is Name** (the Static Tables engine keys a row on its first column); Code is second.
+- **Country's list shows three key columns** and opens View Details: eight columns would not fit beside the # and Status columns.
+- **The Training static table gains a Code** (decision 13 keeps "code, name, institution and qualification"; the demo had no code).
+- **Seniority Date on the profile** is the date of the last promotion, or the enlistment date when there is none.
+- **Records Officer** gets View Confidential Doc *view* only in the demo's role grid; Administrator gets view, add and delete.
+
+### Privileges the build maps
+
+**View Confidential Doc**: *view* (see, list, count and download confidential documents everywhere), *add* (upload one), *delete*. It has its
+own row in Manage Roles, after Documents. The new static tables each get the engine's privilege per table.
+
+### Shared lines SD1 touched (all in `demo-src.html`; nothing else outside `docs/design/`)
+
+- `OFFICERS_TABS` (the View Confidential Doc tab), `phoneTitle`, the router (`officers/confidential`), `PERM_MODULES` (through the SD1 block).
+- `officerCard` (Commission Type, Nationality, Exit Type, visible document count, *Print Profile*), `viewList` (RTD columns).
+- `viewRecord`: the tab count of Documents, the first tab's sections, and the Next of Kin, Spouse, Appointment, Training and Education
+  bodies (now `SD1.recordTab`); `documentsBlock`, `docPreview`, `viewDocuments` (the demo switch).
+- `newOfficerBody` (named fields, \* marks, the new fields), `viewUpload` (View Columns, the counts and one more issue), `editForm` (one line
+  hands Basic Details, Contact and Official to SD1), the `upload-doc` and `save-new` actions.
+- `TABLES` (States, Specialisation, Training, Entry Mode, Offence, Sanction), `viewTable` (key columns, View Details) and `tableForm`
+  (new lists, "(Optional)"); `auditChanges` (one line for entries that carry their changes).
+- D2's `servicePanel` and `servicePdf` (the Officers Profile replaces Personnel Details).
+
 ## Printouts (package D4)
 
 Every printout is a Handlebars template in `docs/design/printouts/`, turned into a PDF by Chromium. `npm run printouts:render`
@@ -459,7 +558,7 @@ Data shape for the table-style printouts: `title`, `ref`, `subtitle`, `generated
 | `promotion-form.hbs` | Promotion, *Print Promotion Form* | portrait | batch facts; in-rank months, new rank, remarks, not-recommended lines struck; signatures | WP8 |
 | `promotion-batch-summary.hbs` | Promotion batches, *Print List* | portrait | batches; signal code ... promoted, closed; totals | WP8 |
 | `promotion-report.hbs` | a closed promotion batch, *Print Report* | portrait | batch facts; service no, name, old rank, new rank, date promoted; signatures | WP8 |
-| `personnel-details.hbs` | Print Service Details | portrait | service no, names, date of birth, telephone; rank history; signatures | WP5 |
+| `personnel-details.hbs` | Print Service Details; the officer card's *Print Profile* | portrait | the Nigerian Navy Officers Profile (SD1): identity; service and personal details; children, next of kin, education, appointment history, promotion history, training; signatures | WP5 |
 | `re-engagement-verification.hbs` | Verification Forms (and the Discharge Report's dialog) | portrait | particulars, a verified tick per line; three signatures. D2's content until the owner supplies the real form | WP5 |
 | `retirement-routine.hbs` | Verification Forms | portrait | particulars, clearance table (section, tick, cleared by, date); three signatures. D2's content until the real form | WP5 |
 | `engagement-form.hbs` | Verification Forms | portrait | particulars, engagement history; three signatures. D2's content until the real form | WP5 |
