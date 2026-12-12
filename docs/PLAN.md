@@ -225,7 +225,8 @@ its model and effort and a brief: its section of the wave file in `docs/waves/`,
 `send_message` to the administrator session". The session attaches `hicadsystems/navpers` read only when it needs
 the old code. Nobody watches a running session.
 
-**The administrator session is `session_01G8Rfvj5XUdF2PXhW4DjDNW`** (from 02/12/2026). When done, a session sends
+**The lead administrator session is `session_01G8Rfvj5XUdF2PXhW4DjDNW`** (from 02/12/2026); a second administrator on
+another account runs its own modules from 12/12/2026 (`docs/ADMIN.md` section 6), and its sessions report to it. When done, a session sends
 it one message with:
 
 - the branch and its last commit;
@@ -243,9 +244,9 @@ The administrator checks the branch (`docs/ADMIN.md` section 4) before telling t
 | Pkg            | Status                                                                    | Branch         | Last report |
 | -------------- | ------------------------------------------------------------------------- | -------------- | ----------- |
 | Import         | Merged: `main` is CIRERMS master at 19a4f9d, one commit                   | `main`         | 02/12/2026  |
-| `project-plan` | This plan, `docs/ADMIN.md`, `docs/OPEN-QUESTIONS.md`, the WP0 brief; CIRERMS's wave briefs and report notes removed | `project-plan` | 02/12/2026  |
-| R1a            | Brief ready (`docs/waves/wave-1-rename.md`); starts when WP0 is merged | `officers-rename` |             |
-| WP0            | Ready for the owner to merge (Sonnet 5.5 · high). Checked by the administrator 03/12/2026: author and messages clean, only `docs/legacy/` and `docs/reports/WP0.md`, every live menu label mapped, evidence lines spot-checked against Navpers, no password value in any file | `legacy-map`   | 03/12/2026: 4c30cc1; 211 items (keep 59, rename 33, change 79, add 40); the backup is the same 2017 file as CIRERMS's, restored for definitions only and deleted |
+| `project-plan` | Merged 02/12, 03/12 and 12/12/2026 | `project-plan` | 12/12/2026  |
+| R1a            | Running from 12/12/2026 (Opus 5.5 · high), lead administrator | `officers-rename` |             |
+| WP0            | Merged 12/12/2026 (Sonnet 5.5 · high). Checked by the administrator 03/12/2026: author and messages clean, only `docs/legacy/` and `docs/reports/WP0.md`, every live menu label mapped, evidence lines spot-checked against Navpers, no password value in any file | `legacy-map`   | 03/12/2026: 4c30cc1; 211 items (keep 59, rename 33, change 79, add 40); the backup is the same 2017 file as CIRERMS's, restored for definitions only and deleted |
 
 ## 9. Decisions
 

@@ -63,8 +63,8 @@ listed under R1a (Training removed, one Rank list, Provisional Appointment moved
      Number" → "Service Number"** (accept at most 10 characters in forms and uploads; existing seed numbers stay),
      rate → rank, rating → officer, Ratings Management → Personal Records, Former → RTD Officers, and the module and
      page names of section 4a. Menus follow the live Navpers order (section 4b).
-   - `package.json` name and description, the PWA manifest and app title, `.env.example` (database and user names
-     `navalpers`), `docker-compose.yml`, `Dockerfile`, `README.md`, `CONVENTIONS.md`, the sign-in page,
+   - `package.json` name and description, the PWA manifest and app title, `.env.example` and
+     `docker-compose.yml` (the owner set the database and user names to `navpers` on 12/12/2026: keep them), `Dockerfile`, `README.md`, `CONVENTIONS.md`, the sign-in page,
      `tests/e2e/` (file names, data, expected words), `scripts/`.
    - Links to CIRERMS's wave briefs and report notes that `project-plan` removed (in `README.md`, `CONVENTIONS.md`,
      `docs/design/README.md` is R1b's): drop them.
