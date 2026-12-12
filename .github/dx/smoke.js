@@ -15,7 +15,7 @@ const HEADINGS = ['Case', 'Offence', 'Officer', 'Appraisal', 'Appointment', 'Pro
 const OPENERS = {
   'audit-view': '[data-act="audit-view"]', 'user-pick': '[data-act="user-pick"]', 'create-batch': '[data-d1="create-batch"]',
   'create-proposal': '[data-d2="prop-create"]', 'close-batch': '[data-d1="close-batch"]',
-  'table-view': '[data-sd1="table-view"]',
+  'table-view': '[data-sd1="table-view"]', 'pdf-preview': '[data-d1$="-pdf"], [data-d2$="-pdf"]',
 };
 // WCAG 2 contrast of two computed colours; a translucent one is laid over the other
 const rgb = (s) => { const n = (s.match(/[\d.]+/g) || []).map(Number); return { c: n.slice(0, 3), a: n.length > 3 ? n[3] : 1 }; };
@@ -143,6 +143,11 @@ const hex = (s) => '#' + over(rgb(s), { c: [0, 0, 0], a: 1 }).map((v) => Math.ro
           if (openersSeen.has(k)) continue;
           const res2 = await dialog(k, () => click(sel, k === 'close-batch'), k);
           if (res2) openersSeen.add(k);
+          if (res2 && k === 'pdf-preview') {
+            const files = res2.text.match(/\b[A-Z]+_[^\s]*\.pdf\b/g) || [];
+            notes.push(`${tag} printout preview file name: ${[...new Set(files)].join(', ') || 'none'}`);
+            if (!files.length || files.some((f) => !f.startsWith('NAVPERS_'))) problems.push(`${tag}: printout preview file name ${files.join(', ') || 'missing'}`);
+          }
           else if (k === 'user-pick' && await page.evaluate((s) => !!document.querySelector(s), sel)) {
             await click(sel); await wait(150);
             if (await isOpen()) { await check('dialog user-pick', true); await shot('dlg-user-pick'); await closeDialog(); } else { await check(r + ' user card', true); await shot('user-card'); }
