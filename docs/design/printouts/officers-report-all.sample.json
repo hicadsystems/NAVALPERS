@@ -45,10 +45,6 @@
     {
       "label": "Sort By",
       "value": "Service Number"
-    },
-    {
-      "label": "Officers",
-      "value": "85"
     }
   ],
   "table": {

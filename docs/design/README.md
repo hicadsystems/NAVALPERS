@@ -690,8 +690,8 @@ check in Navpers (its menu block was commented out); here it stays with the Admi
   service, State and LGA, and Telephone on one line, then the latest ten appointments numbered in two columns, newest first;
   signatures. The sample is the demo's 47 current officers. Its
   styles sit in the template's own `<style>` block.
-- `officers-report-all.sample.json`: the heading lists all ten filters (Status, Rank, Branch, Command, Course, Staff Branch, State,
-  Local Government, Sort By, Officers); the columns are Service No, Rank, Surname, First Name, Branch, Specialisation,
+- `officers-report-all.sample.json`: the heading lists every filter (Status, Rank, Branch, Command, Course, Staff Branch, State,
+  Local Government, Sort By) under the Officers count; the columns are Service No, Rank, Surname, First Name, Branch, Specialisation,
   Ship/Establishment, Command, Course, State, Date of Birth.
 - `disposition-report.sample.json`: the heading lists Command, Area Office, Specialisation, As At, Current Officers; the columns
   read **Specialisation** (was Trade), **Ship/Establishment** (was Ship or Unit), Area Office, **Date Joined** (was WEF). The
@@ -802,7 +802,7 @@ Data shape for the table-style printouts: `title`, `ref`, `subtitle`, `generated
 | `retirement-routine.hbs` | Verification Forms | portrait | particulars, clearance table (section, tick, cleared by, date); three signatures. D2's content until the real form | WP5 |
 | `engagement-form.hbs` | Verification Forms | portrait | particulars, engagement history; three signatures. D2's content until the real form | WP5 |
 | `retirement-report.hbs` | Discharge Report, *Print PDF* | landscape | filters; service no ... approved by; signatures | WP5 |
-| `officers-report-all.hbs` | Reports, All Personnel, *Print PDF* | landscape | the ten filters, count; service no ... course, state, date of birth (SD2); signatures | WP9 |
+| `officers-report-all.hbs` | Reports, All Personnel, *Print PDF* | landscape | count, the nine filters; service no ... course, state, date of birth (SD2); signatures | WP9 |
 | `disposition-report.hbs` | Reports, Disposition Report, *Print PDF* | landscape | command, area office, specialisation, as at; ships as groups; service no ... specialisation, ship/establishment, area office, date joined (SD2); signatures | WP9 |
 | `ten-appointments-report.hbs` | Reports, Ten Appointments Report, *Print PDF* | landscape | branch, command, rank; a band per branch; each officer's facts on one line and the latest ten appointments numbered beneath (SD2); signatures | SB4 |
 | `appointment-letter.hbs` | Provisional Appointment, *Appointment Letter* | landscape | the provisional appointments on one Signal Code: service no ... appointed to, appointed as, deployment/vice, WEF; signatures (LD1, replaces the two provisional printouts) | WP11 |
