@@ -99,9 +99,9 @@ officers were needed, so NN/1050 to NN/1099 is unused.
     from its row dialog; the Director on the Appraisal Report's signature line is a signatory, not the removed field;
     on a phone, Add Personnel's officer strip widened the dialog (fixed in the demo).
   - Run 2: 8 problems (the phone dialog again, and two checks that only hold at 1440). Fixed in the demo and the script.
-  - Run 3 and run 4: 268 visits, 104 dialogs, **0 problems**. `npm run guide:check` and `npm run printouts:render`
+  - Runs 3, 4 and 5 (last): 268 visits, 104 dialogs, **0 problems**, 94 s, 103 s and 105.9 s. `npm run guide:check` and `npm run printouts:render`
     (25 PDFs) passed in the same runs.
-- **Screenshots** (`docs/reports/LD2-shots/`): looked at the Promotion pages, Settings, Career & Advancement, the
+- **Screenshots** (`docs/reports/LD2-shots/`, 256 JPEGs): looked at the Promotion pages, Settings, Career & Advancement, the
   dialogs and their errors, the upload and the record tab, at 1440 light and dark and 390 light and dark.
 - **PDFs**: read the text of the three LD2 PDFs and the dossier and profile. Fixed: a not-recommended line wrapped
   "NOT RECOMMENDED" into the New Rank column; the Summary Report's dates were printed as yyyy-mm-dd; one service number
