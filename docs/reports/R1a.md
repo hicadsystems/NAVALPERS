@@ -84,7 +84,43 @@
 
 ## Checks
 
-RESULTS
+MySQL 8 in Docker (`mirror.gcr.io/library/mysql:8.0`, database and user `navpers`), `npm ci`, then for **each**
+walkthrough `npm run migrate:fresh`, `npm run seed`, `npm start` (the access walkthrough with its second server on
+:3001, `SESSION_IDLE_MINUTES=0.1 SESSION_SERVER_GRACE_SECONDS=20`). Final run, every walkthrough on its own fresh
+database, all within 5 minutes:
+
+| Walkthrough | Result | Time |
+|---|---|---|
+| access | 177 passed, 0 failed | 76 s (80 s on its re-run after the printout header change) |
+| appointment | 195 passed, 0 failed | 49 s |
+| appointment-reports | 177 passed, 0 failed | 32 s |
+| career | 105 passed, 0 failed | 21 s |
+| demo | 57 passed, 0 failed (68 pages, each at 1440 px light and 390 px dark) | 30 s |
+| disciplinary | 191 passed, 0 failed | 39 s |
+| installable | passed | 27 s |
+| promotion | 243 passed, 0 failed | 43 s |
+| provisional-appointment | 126 passed, 0 failed | 25 s |
+| record-fields | 145 passed, 0 failed | 25 s |
+| reports | 286 passed, 0 failed | 46 s |
+| retirement | 305 passed, 0 failed | 91 s |
+| static-tables | 1481 passed, 0 failed | 75 s |
+| system-admin | 350 passed, 0 failed | 67 s |
+
+Before renaming, the same 15 walkthroughs (Training's included) all passed on `main` as it was, so every failure met
+during the work came from the rename and was put right.
+
+- `npm run guide:check`: passes (12 chapters, 65 sections, 112 tasks; 62 pictures listed as to retake, for the finish
+  package).
+- `npm run css:build`: run; `public/js/core/choices.js` unchanged; no hex, white or palette colour added in `public/`.
+- **Screens looked at** (a Playwright script of my own, on a fresh database, as the Administrator), at 1440 and 390 px,
+  light and dark: the sign-in page, the dashboard, all 66 pages the router knows without a parameter (so every menu
+  group and every page of every module), the officer's record `B0539` with its 11 tabs, the phone's More sheet, and the
+  Personnel Dossier in the PDF preview. In all four layouts: no browser error, nothing scrolls sideways, every page has
+  its title. I looked at the screenshots of the sign-in page, the dashboard, Current Officers List, each module's first
+  page, Rank, Provisional Appointment, the record and the dossier. The only ratings words on any screen are on the User
+  Guide page (the chapters' titles and prose: R1b's). The dossier's header read "Centralised Integrated Officers
+  Electronic Records Management System" (CIRERMS's long name, renamed word by word): it now reads "Nigerian Navy
+  Officers' Personnel System", in the shared header partial and the two book templates.
 
 ## Leftover ratings words (the brief's grep), and why
 
@@ -99,7 +135,13 @@ RESULTS
 
 ## Not verified
 
-NOTVERIFIED
+- The printout samples (`npm run printouts:render`) and the design demo (`npm run demo:build`): not run; they are R1b's
+  and still name the old templates and words.
+- `npm run guide:shots` and `npm run docs:book`: not run (the finish package retakes the pictures and rebuilds the
+  handbook).
+- Each printout other than the dossier was checked only through the walkthroughs (they open every printout in the
+  preview and count its pages); I did not read their text one by one.
+- `docker compose up` (Option A of the README) was not run; MySQL ran in a plain container with the same settings.
 
 ## Files outside the package's own module
 

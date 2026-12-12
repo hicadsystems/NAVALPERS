@@ -185,7 +185,7 @@ function cover(model, info, crest) {
     centre([new ImageRun({ type: 'png', data: crest, transformation: { width: 150, height: 150 } })], 360, 1700),
     centre([new TextRun({ text: 'NIGERIAN NAVY', font: BODY, size: 28, bold: true, color: INK, characterSpacing: 60 })], 120),
     centre([new TextRun({ text: 'NAVALPERS', font: HEAD, size: 84, bold: true, color: NAVY, characterSpacing: 40 })], 60),
-    centre([new TextRun({ text: 'Centralised Integrated Officers Electronic Records Management System', size: 19, color: MUTED })], 360),
+    centre([new TextRun({ text: 'Nigerian Navy Officers\u2019 Personnel System', size: 19, color: MUTED })], 360),
     new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 360 }, border: { bottom: { style: BorderStyle.SINGLE, size: 18, color: TEAL, space: 1 } }, indent: { left: 3400, right: 3400 }, children: [] }),
     centre([new TextRun({ text: 'Technical Handbook', font: HEAD, size: 46, bold: true, color: INK })], 60),
     centre([new TextRun({ text: 'Technical Guide · Runbooks · Worked Example', size: 22, color: MUTED })], 480),
