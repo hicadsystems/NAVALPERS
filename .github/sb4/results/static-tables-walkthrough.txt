@@ -411,461 +411,478 @@ Training: the course and what it awards
 Country: View Details, desktop, light
 
 A officer (no Static Tables grants), desktop, light
-  ok    desktop, light, lane 0: the Static Tables module shows its 22 tabs
-  ok    the list shows Course, Code, Institution and Qualification; no Weeks
+  ok    desktop, light, lane 6: the Static Tables module shows its 22 tabs
   ok    appointment: the page shows not allowed, no buttons
-  ok    appointment (desktop, light): list shows rows (8)
-  ok    appointment (desktop, light): the page does not scroll sideways
+  ok    desktop, light, lane 0: the Static Tables module shows its 22 tabs
   ok    commands: the page shows not allowed, no buttons
-  ok    appointment (desktop, light): the table does not scroll sideways
-  ok    appointment (phone, dark): the list shows rows
-  ok    appointment (phone, dark): the page does not scroll sideways
+  ok    Country: the list shows Name, Code and Continent
   ok    blood-group: the page shows not allowed, no buttons
-  ok    appointment (desktop, light): Add Appointment shows
+  ok    appointment (phone, light): the list shows rows
+  ok    desktop, light, lane 4: the Static Tables module shows its 22 tabs
+  ok    appointment (phone, dark): the list shows rows
+  ok    the list shows Course, Code, Institution and Qualification; no Weeks
+  ok    desktop, light, lane 5: the Static Tables module shows its 22 tabs
+  ok    appointment (phone, light): the page does not scroll sideways
+  ok    appointment (phone, dark): the page does not scroll sideways
+  ok    appointment (phone, light): Add Appointment shows
   ok    appointment (phone, dark): Add Appointment shows
   ok    genotype: the page shows not allowed, no buttons
   ok    country: the page shows not allowed, no buttons
-  ok    qualification: the page shows not allowed, no buttons
-  ok    appointment (desktop, light): search "Comman" finds it
-  ok    desktop, light, lane 4: the Static Tables module shows its 22 tabs
-  ok    appraisal-ratings: the page shows not allowed, no buttons
-  ok    branch: the page shows not allowed, no buttons
-  ok    appointment (desktop, light): a search with no match says so
-  ok    appointment (phone, light): the list shows rows
-  ok    appointment (phone, light): the page does not scroll sideways
-  ok    appointment (phone, light): Add Appointment shows
-  ok    exit-type: the page shows not allowed, no buttons
-  ok    Country: the list shows Name, Code and Continent
-  ok    desktop, light, lane 6: the Static Tables module shows its 22 tabs
-  ok    entry-mode: the page shows not allowed, no buttons
-  ok    offences: the page shows not allowed, no buttons
   ok    appointment (desktop, dark): the list shows rows
   ok    appointment (desktop, dark): the page does not scroll sideways
+  ok    qualification: the page shows not allowed, no buttons
   ok    appointment (desktop, dark): the table does not scroll sideways
-  ok    sanctions: the page shows not allowed, no buttons
   ok    appointment (desktop, dark): Add Appointment shows
-  ok    institution: the page shows not allowed, no buttons
+  ok    appraisal-ratings: the page shows not allowed, no buttons
+  ok    Print List: the API sends a PDF following the search
+  ok    branch: the page shows not allowed, no buttons
+  ok    appointment (desktop, light): list shows rows (8)
+  ok    Print List: appointment prints its Static Table List
   ok    Country (desktop, light): Nigeria comes first
-  ok    local-government: the page shows not allowed, no buttons
+  ok    appointment (desktop, light): the page does not scroll sideways
+  ok    exit-type: the page shows not allowed, no buttons
   ok    Country (desktop, light): a country needs only its name and code
+  ok    genotype (desktop, light): list shows rows (5)
+  ok    genotype (desktop, light): the page does not scroll sideways
+  ok    appointment (desktop, light): the table does not scroll sideways
+  ok    appointment (desktop, light): Add Appointment shows
+  ok    genotype (desktop, light): the table does not scroll sideways
+  ok    entry-mode: the page shows not allowed, no buttons
+  ok    blood-group (desktop, light): list shows rows (8)
+  ok    blood-group (desktop, light): the page does not scroll sideways
+  ok    genotype (desktop, light): Add Genotype shows
+  ok    commands (desktop, light): list shows rows (7)
+  ok    commands (desktop, light): the page does not scroll sideways
+  ok    the dialog has no Weeks, Branch, Specialisation or Ranks
+  ok    blood-group (desktop, light): the table does not scroll sideways
+  ok    offences: the page shows not allowed, no buttons
+  ok    commands (desktop, light): the table does not scroll sideways
+  ok    blood-group (desktop, light): Add Blood Group shows
+  ok    commands (desktop, light): Add Command shows
+  ok    appointment (desktop, light): search "Comman" finds it
+  ok    sanctions: the page shows not allowed, no buttons
+  ok    genotype (desktop, light): search "AA" finds it
+  ok    institution: the page shows not allowed, no buttons
+  ok    Print List: commands prints its Static Table List
+  ok    blood-group (desktop, light): search "A+" finds it
+  ok    appointment (desktop, light): a search with no match says so
+  ok    commands (desktop, light): search "Wester" finds it
+  ok    local-government: the page shows not allowed, no buttons
+  ok    genotype (desktop, light): a search with no match says so
   ok    languages: the page shows not allowed, no buttons
+  ok    blood-group (desktop, light): a search with no match says so
+  ok    commands (desktop, light): a search with no match says so
   ok    relationship: the page shows not allowed, no buttons
   ok    staff-branch: the page shows not allowed, no buttons
   ok    specialisation: the page shows not allowed, no buttons
-  ok    the dialog has no Weeks, Branch, Specialisation or Ranks
-  ok    desktop, light, lane 5: the Static Tables module shows its 22 tabs
+  ok    Print List: blood-group prints its Static Table List
   ok    ships: the page shows not allowed, no buttons
-  ok    genotype (desktop, light): list shows rows (5)
-  ok    genotype (desktop, light): the page does not scroll sideways
-  ok    commands (desktop, light): list shows rows (7)
-  ok    commands (desktop, light): the page does not scroll sideways
   ok    states: the page shows not allowed, no buttons
-  ok    genotype (desktop, light): the table does not scroll sideways
-  ok    commands (desktop, light): the table does not scroll sideways
-  ok    genotype (desktop, light): Add Genotype shows
-  ok    commands (desktop, light): Add Command shows
+  ok    appointment (phone, dark): the dialog marks its optional fields "(Optional)" and nothing else
   ok    rank: the page shows not allowed, no buttons
+  ok    appointment (phone, dark): the dialog shows its 5 fields
+  ok    appointment (phone, dark): the dialog is a bottom sheet
+  ok    appointment (phone, dark): the dialog does not scroll sideways
   ok    training: the page shows not allowed, no buttons
   ok    the rail does not offer Static Tables
-  ok    genotype (desktop, light): search "AA" finds it
   ok    appointment: the API answers 403 to list, meta, row, add, edit and delete
-  ok    commands (desktop, light): search "Wester" finds it
-  ok    Print List: the API sends a PDF following the search
-  ok    blood-group (desktop, light): list shows rows (8)
-  ok    blood-group (desktop, light): the page does not scroll sideways
-  ok    genotype (desktop, light): a search with no match says so
-  ok    blood-group (desktop, light): the table does not scroll sideways
+  ok    Print List: genotype prints its Static Table List
   ok    commands: the API answers 403 to list, meta, row, add, edit and delete
-  ok    blood-group (desktop, light): Add Blood Group shows
-  ok    commands (desktop, light): a search with no match says so
   ok    blood-group: the API answers 403 to list, meta, row, add, edit and delete
-  ok    blood-group (desktop, light): search "A+" finds it
-  ok    Print List: appointment prints its Static Table List
-  ok    blood-group (desktop, light): a search with no match says so
   ok    genotype: the API answers 403 to list, meta, row, add, edit and delete
   ok    country: the API answers 403 to list, meta, row, add, edit and delete
   ok    qualification: the API answers 403 to list, meta, row, add, edit and delete
-  ok    appraisal-ratings: the API answers 403 to list, meta, row, add, edit and delete
-  ok    Print List: commands prints its Static Table List
-  ok    branch: the API answers 403 to list, meta, row, add, edit and delete
-  ok    exit-type: the API answers 403 to list, meta, row, add, edit and delete
-  ok    entry-mode: the API answers 403 to list, meta, row, add, edit and delete
-  ok    Print List: blood-group prints its Static Table List
-  ok    offences: the API answers 403 to list, meta, row, add, edit and delete
-  ok    sanctions: the API answers 403 to list, meta, row, add, edit and delete
-  ok    institution: the API answers 403 to list, meta, row, add, edit and delete
-  ok    Print List: genotype prints its Static Table List
-  ok    local-government: the API answers 403 to list, meta, row, add, edit and delete
-  ok    languages: the API answers 403 to list, meta, row, add, edit and delete
-  ok    a course needs only its name
-  ok    relationship: the API answers 403 to list, meta, row, add, edit and delete
-  ok    staff-branch: the API answers 403 to list, meta, row, add, edit and delete
-  ok    Print List: country prints its Static Table List
-  ok    specialisation: the API answers 403 to list, meta, row, add, edit and delete
-  ok    ships: the API answers 403 to list, meta, row, add, edit and delete
-  ok    states: the API answers 403 to list, meta, row, add, edit and delete
-  ok    Country (desktop, light): the row opens View Details titled with its name
-  ok    appointment (phone, light): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    Country (desktop, light): View Details shows every field and the Status
-  ok    Country (desktop, light): the empty fields read N/A
-  ok    appointment (phone, light): the dialog shows its 5 fields
-  ok    Country (desktop, light): View Details has Close and Edit
-  ok    appointment (phone, light): the dialog is a bottom sheet
-  ok    appointment (phone, light): the dialog does not scroll sideways
-  ok    rank: the API answers 403 to list, meta, row, add, edit and delete
-  ok    Print List: qualification prints its Static Table List
   ok    appointment (desktop, dark): the dialog marks its optional fields "(Optional)" and nothing else
   ok    appointment (desktop, dark): the dialog shows its 5 fields
+  ok    appraisal-ratings: the API answers 403 to list, meta, row, add, edit and delete
   ok    appointment (desktop, dark): the dialog is centred
   ok    appointment (desktop, dark): the dialog does not scroll sideways
-  ok    training: the API answers 403 to list, meta, row, add, edit and delete
-  ok    the dropdown lists stay readable (My Details)
-  ok    appointment (desktop, light): the dialog is centred
-  ok    Ctrl K does not offer the tables
-  ok    officer: no browser errors
-
-A officer (no Static Tables grants), phone, dark
-  ok    appointment (desktop, light): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    commands (phone, light): the list shows rows
-  ok    commands (phone, light): the page does not scroll sideways
-  ok    commands (phone, light): Add Command shows
+  ok    Print List: country prints its Static Table List
+  ok    branch: the API answers 403 to list, meta, row, add, edit and delete
+  ok    commands (phone, dark): the list shows rows
+  ok    commands (phone, dark): the page does not scroll sideways
+  ok    exit-type: the API answers 403 to list, meta, row, add, edit and delete
+  ok    commands (phone, dark): Add Command shows
+  ok    entry-mode: the API answers 403 to list, meta, row, add, edit and delete
+  ok    appointment (phone, light): the dialog marks its optional fields "(Optional)" and nothing else
+  ok    appointment (phone, light): the dialog shows its 5 fields
+  ok    appointment (phone, light): the dialog is a bottom sheet
+  ok    appointment (phone, light): the dialog does not scroll sideways
+  ok    offences: the API answers 403 to list, meta, row, add, edit and delete
+  ok    Print List: qualification prints its Static Table List
+  ok    sanctions: the API answers 403 to list, meta, row, add, edit and delete
+  ok    institution: the API answers 403 to list, meta, row, add, edit and delete
+  ok    local-government: the API answers 403 to list, meta, row, add, edit and delete
   ok    commands (desktop, dark): the list shows rows
   ok    commands (desktop, dark): the page does not scroll sideways
   ok    commands (desktop, dark): the table does not scroll sideways
   ok    commands (desktop, dark): Add Command shows
-  ok    blood-group (desktop, light): the dialog is centred
-  ok    blood-group (desktop, light): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    appointment (phone, dark): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    appointment (phone, dark): the dialog shows its 5 fields
-  ok    appointment (phone, dark): the dialog is a bottom sheet
-  ok    appointment (phone, dark): the dialog does not scroll sideways
-  ok    commands (desktop, light): the dialog is centred
-  ok    commands (desktop, light): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    appointment (desktop, light): Save with nothing filled shows the required errors
+  ok    languages: the API answers 403 to list, meta, row, add, edit and delete
+  ok    relationship: the API answers 403 to list, meta, row, add, edit and delete
+  ok    appointment (desktop, light): the dialog is centred
+  ok    appointment (desktop, light): the dialog marks its optional fields "(Optional)" and nothing else
+  ok    staff-branch: the API answers 403 to list, meta, row, add, edit and delete
+  ok    specialisation: the API answers 403 to list, meta, row, add, edit and delete
+  ok    ships: the API answers 403 to list, meta, row, add, edit and delete
+  ok    commands (phone, light): the list shows rows
+  ok    commands (phone, light): the page does not scroll sideways
+  ok    commands (phone, light): Add Command shows
+  ok    states: the API answers 403 to list, meta, row, add, edit and delete
+  ok    rank: the API answers 403 to list, meta, row, add, edit and delete
+  ok    a course needs only its name
+  ok    training: the API answers 403 to list, meta, row, add, edit and delete
+  ok    the dropdown lists stay readable (My Details)
+  ok    Ctrl K does not offer the tables
+  ok    officer: no browser errors
+
+A officer (no Static Tables grants), phone, dark
+  ok    Country (desktop, light): the row opens View Details titled with its name
+  ok    Country (desktop, light): View Details shows every field and the Status
+  ok    Country (desktop, light): the empty fields read N/A
+  ok    Country (desktop, light): View Details has Close and Edit
   ok    genotype (desktop, light): the dialog is centred
   ok    genotype (desktop, light): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    commands (phone, dark): the list shows rows
-  ok    commands (phone, dark): the page does not scroll sideways
-  ok    commands (phone, dark): Add Command shows
-  ok    blood-group (desktop, light): Save with nothing filled shows the required errors
-  ok    commands (desktop, light): Save with nothing filled shows the required errors
-  ok    commands (phone, light): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    commands (desktop, dark): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    commands (phone, light): the dialog shows its 4 fields
-  ok    commands (desktop, dark): the dialog shows its 4 fields
-  ok    commands (phone, light): the dialog is a bottom sheet
-  ok    commands (desktop, dark): the dialog is centred
-  ok    commands (phone, light): the dialog does not scroll sideways
-  ok    commands (desktop, dark): the dialog does not scroll sideways
-  ok    blood-group (phone, light): the list shows rows
-  ok    blood-group (phone, light): the page does not scroll sideways
-  ok    blood-group (phone, light): Add Blood Group shows
+  ok    appointment (desktop, light): Save with nothing filled shows the required errors
+  ok    commands (desktop, light): the dialog is centred
+  ok    commands (desktop, light): the dialog marks its optional fields "(Optional)" and nothing else
+  ok    commands (phone, dark): the dialog marks its optional fields "(Optional)" and nothing else
+  ok    commands (phone, dark): the dialog shows its 4 fields
+  ok    commands (phone, dark): the dialog is a bottom sheet
+  ok    commands (phone, dark): the dialog does not scroll sideways
   ok    genotype (desktop, light): Save with nothing filled shows the required errors
-  ok    appointment (desktop, light): added
-  ok    appointment (desktop, light): the new row shows in the list
-  ok    appointment (desktop, light): the row is stored and Active
-  ok    appointment (desktop, light): a duplicate name is refused (422)
+  ok    commands (desktop, dark): the dialog marks its optional fields "(Optional)" and nothing else
+  ok    commands (desktop, dark): the dialog shows its 4 fields
+  ok    commands (desktop, dark): the dialog is centred
+  ok    commands (desktop, dark): the dialog does not scroll sideways
+  ok    blood-group (desktop, light): the dialog is centred
+  ok    blood-group (desktop, light): the dialog marks its optional fields "(Optional)" and nothing else
+  ok    blood-group (phone, dark): the list shows rows
+  ok    blood-group (phone, dark): the page does not scroll sideways
+  ok    blood-group (phone, dark): Add Blood Group shows
   ok    blood-group (desktop, dark): the list shows rows
   ok    blood-group (desktop, dark): the page does not scroll sideways
   ok    blood-group (desktop, dark): the table does not scroll sideways
   ok    blood-group (desktop, dark): Add Blood Group shows
+  ok    commands (desktop, light): Save with nothing filled shows the required errors
+  ok    appointment (desktop, light): added
+  ok    appointment (desktop, light): the new row shows in the list
+  ok    appointment (desktop, light): the row is stored and Active
+  ok    appointment (desktop, light): a duplicate name is refused (422)
+  ok    commands (phone, light): the dialog marks its optional fields "(Optional)" and nothing else
+  ok    commands (phone, light): the dialog shows its 4 fields
+  ok    commands (phone, light): the dialog is a bottom sheet
+  ok    commands (phone, light): the dialog does not scroll sideways
+  ok    genotype (desktop, light): added
+  ok    blood-group (desktop, light): Save with nothing filled shows the required errors
+  ok    blood-group (phone, light): the list shows rows
+  ok    blood-group (phone, light): the page does not scroll sideways
+  ok    blood-group (phone, light): Add Blood Group shows
+  ok    genotype (desktop, light): the new row shows in the list
+  ok    genotype (desktop, light): the row is stored and Active
+  ok    genotype (desktop, light): a duplicate name is refused (422)
+  ok    appointment (desktop, light): the row opens its dialog
+  ok    appointment (desktop, light): the dialog holds the row
+  ok    commands (desktop, light): added
   ok    the course keeps its code, qualification and institution
+  ok    blood-group (desktop, dark): the dialog marks its optional fields "(Optional)" and nothing else
+  ok    blood-group (desktop, dark): the dialog shows its 3 fields
+  ok    Print List: the pages are drawn by the app (canvases)
+  ok    Print List: the head shows the page count
+  ok    blood-group (desktop, dark): the dialog is centred
+  ok    commands (desktop, light): the new row shows in the list
+  ok    Print List: the title is in the head
   ok    the list row shows them
+  ok    Print List: no browser PDF viewer in the preview
+  ok    blood-group (desktop, dark): the dialog does not scroll sideways
+  ok    Print List: our own Download PDF and Print buttons
+  ok    commands (desktop, light): the row is stored and Active
+  ok    Print List: no sideways scroll
   ok    the course is deleted
+  ok    commands (desktop, light): a duplicate name is refused (422)
+  ok    Print List: the page has text on it
   ok    an Institution with courses is refused: "in use ... training courses"
   ok    a course without its name is refused (422), and only the name is asked for
   ok    the old fields (weeks, ranks) are no longer stored
   ok    Training: no browser errors
 
 Local Government under State
-  ok    commands (phone, dark): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    commands (phone, dark): the dialog shows its 4 fields
-  ok    commands (phone, dark): the dialog is a bottom sheet
-  ok    commands (phone, dark): the dialog does not scroll sideways
-  ok    blood-group (desktop, light): added
-  ok    blood-group (desktop, light): the new row shows in the list
-  ok    blood-group (desktop, light): the row is stored and Active
-  ok    blood-group (desktop, light): a duplicate name is refused (422)
-  ok    appointment (desktop, light): the row opens its dialog
-  ok    appointment (desktop, light): the dialog holds the row
-  ok    blood-group (phone, dark): the list shows rows
-  ok    blood-group (phone, dark): the page does not scroll sideways
-  ok    blood-group (phone, dark): Add Blood Group shows
-  ok    commands (desktop, light): added
-  ok    commands (desktop, light): the new row shows in the list
-  ok    commands (desktop, light): the row is stored and Active
-  ok    commands (desktop, light): a duplicate name is refused (422)
-  ok    Print List: the pages are drawn by the app (canvases)
-  ok    Print List: the head shows the page count
-  ok    Print List: the title is in the head
-  ok    Print List: no browser PDF viewer in the preview
-  ok    Print List: our own Download PDF and Print buttons
-  ok    Print List: no sideways scroll
-  ok    Print List: the page has text on it
-  ok    blood-group (phone, light): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    blood-group (phone, light): the dialog shows its 3 fields
-  ok    blood-group (phone, light): the dialog is a bottom sheet
-  ok    blood-group (phone, light): the dialog does not scroll sideways
-  ok    blood-group (desktop, light): the row opens its dialog
-  ok    blood-group (desktop, light): the dialog holds the row
-  ok    genotype (desktop, light): added
-  ok    genotype (desktop, light): the new row shows in the list
-  ok    genotype (desktop, light): the row is stored and Active
-  ok    genotype (desktop, light): a duplicate name is refused (422)
-  ok    commands (desktop, light): the row opens its dialog
-  ok    commands (desktop, light): the dialog holds the row
-  ok    genotype (phone, light): the list shows rows
-  ok    genotype (phone, light): the page does not scroll sideways
-  ok    genotype (phone, light): Add Genotype shows
-  ok    Print List: Download PDF saves the file under its name
-  ok    appointment: the page shows not allowed, no buttons
-  ok    commands: the page shows not allowed, no buttons
-  ok    blood-group: the page shows not allowed, no buttons
-  ok    genotype: the page shows not allowed, no buttons
-  ok    country: the page shows not allowed, no buttons
-  ok    blood-group (desktop, dark): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    blood-group (desktop, dark): the dialog shows its 3 fields
-  ok    blood-group (desktop, dark): the dialog is centred
-  ok    blood-group (desktop, dark): the dialog does not scroll sideways
-  ok    qualification: the page shows not allowed, no buttons
-  ok    genotype (desktop, light): the row opens its dialog
-  ok    genotype (desktop, light): the dialog holds the row
-  ok    appraisal-ratings: the page shows not allowed, no buttons
   ok    blood-group (phone, dark): the dialog marks its optional fields "(Optional)" and nothing else
   ok    blood-group (phone, dark): the dialog shows its 3 fields
   ok    blood-group (phone, dark): the dialog is a bottom sheet
   ok    blood-group (phone, dark): the dialog does not scroll sideways
-  ok    branch: the page shows not allowed, no buttons
-  ok    exit-type: the page shows not allowed, no buttons
-  ok    entry-mode: the page shows not allowed, no buttons
-  ok    offences: the page shows not allowed, no buttons
-  ok    appointment (desktop, light): edited
-  ok    sanctions: the page shows not allowed, no buttons
-  ok    institution: the page shows not allowed, no buttons
-  ok    local-government: the page shows not allowed, no buttons
-  ok    appointment (desktop, light): the edited name shows
-  ok    languages: the page shows not allowed, no buttons
-  ok    relationship: the page shows not allowed, no buttons
-  ok    staff-branch: the page shows not allowed, no buttons
   ok    genotype (desktop, dark): the list shows rows
   ok    genotype (desktop, dark): the page does not scroll sideways
   ok    genotype (desktop, dark): the table does not scroll sideways
-  ok    specialisation: the page shows not allowed, no buttons
   ok    genotype (desktop, dark): Add Genotype shows
-  ok    ships: the page shows not allowed, no buttons
-  ok    states: the page shows not allowed, no buttons
-  ok    rank: the page shows not allowed, no buttons
   ok    genotype (phone, dark): the list shows rows
   ok    genotype (phone, dark): the page does not scroll sideways
   ok    genotype (phone, dark): Add Genotype shows
-  ok    training: the page shows not allowed, no buttons
-  ok    the rail does not offer Static Tables
-  ok    appointment: the API answers 403 to list, meta, row, add, edit and delete
-  ok    commands: the API answers 403 to list, meta, row, add, edit and delete
-  ok    blood-group: the API answers 403 to list, meta, row, add, edit and delete
-  ok    Country (desktop, light): edited from View Details
-  ok    genotype: the API answers 403 to list, meta, row, add, edit and delete
-  ok    Country (desktop, light): every field is stored (the currency code upper case)
-  ok    Country (desktop, light): the list shows the continent, not the capital
-  ok    Country: the code "NG" is refused
-  ok    Country: the code "N1G" is refused
-  ok    Country: the code "NGAA" is refused
-  ok    country: the API answers 403 to list, meta, row, add, edit and delete
-  ok    Country: a code already used (NGA) is refused
-  ok    Country: the code is required
-  ok    Country: the continent is one of the six
-  ok    qualification: the API answers 403 to list, meta, row, add, edit and delete
-  ok    Country: Nigeria holds the states, so it cannot be deleted
-  ok    appraisal-ratings: the API answers 403 to list, meta, row, add, edit and delete
-  ok    branch: the API answers 403 to list, meta, row, add, edit and delete
-  ok    exit-type: the API answers 403 to list, meta, row, add, edit and delete
-  ok    blood-group (desktop, light): edited
-  ok    entry-mode: the API answers 403 to list, meta, row, add, edit and delete
-  ok    offences: the API answers 403 to list, meta, row, add, edit and delete
-  ok    genotype (phone, light): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    genotype (phone, light): the dialog shows its 3 fields
-  ok    blood-group (desktop, light): the edited name shows
-  ok    genotype (phone, light): the dialog is a bottom sheet
-  ok    genotype (phone, light): the dialog does not scroll sideways
-  ok    sanctions: the API answers 403 to list, meta, row, add, edit and delete
-  ok    institution: the API answers 403 to list, meta, row, add, edit and delete
-  ok    local-government: the API answers 403 to list, meta, row, add, edit and delete
-  ok    languages: the API answers 403 to list, meta, row, add, edit and delete
-  ok    relationship: the API answers 403 to list, meta, row, add, edit and delete
-  ok    commands (desktop, light): edited
-  ok    staff-branch: the API answers 403 to list, meta, row, add, edit and delete
-  ok    country (phone, light): the list shows rows
-  ok    country (phone, light): the page does not scroll sideways
-  ok    country (phone, light): Add Country shows
-  ok    commands (desktop, light): the edited name shows
-  ok    Country: View Details says where Nigeria is used
-  ok    specialisation: the API answers 403 to list, meta, row, add, edit and delete
-  ok    Country (desktop, light): no sideways scroll
-  ok    Country desktop, light: no browser errors
-
-Country: View Details, phone, dark
-  ok    genotype (desktop, light): edited
-  ok    ships: the API answers 403 to list, meta, row, add, edit and delete
-  ok    states: the API answers 403 to list, meta, row, add, edit and delete
-  ok    genotype (desktop, light): the edited name shows
-  ok    rank: the API answers 403 to list, meta, row, add, edit and delete
-  ok    training: the API answers 403 to list, meta, row, add, edit and delete
-  ok    the dropdown lists stay readable (My Details)
-  ok    Ctrl K does not offer the tables
-  ok    officer: no browser errors
-
-A viewer (View on every table), desktop, light
-  ok    genotype (desktop, dark): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    genotype (desktop, dark): the dialog shows its 3 fields
-  ok    genotype (desktop, dark): the dialog is centred
-  ok    genotype (desktop, dark): the dialog does not scroll sideways
+  ok    genotype (desktop, light): the row opens its dialog
+  ok    genotype (desktop, light): the dialog holds the row
+  ok    blood-group (phone, light): the dialog marks its optional fields "(Optional)" and nothing else
+  ok    blood-group (phone, light): the dialog shows its 3 fields
+  ok    blood-group (phone, light): the dialog is a bottom sheet
+  ok    Print List: Download PDF saves the file under its name
+  ok    blood-group (phone, light): the dialog does not scroll sideways
+  ok    blood-group (desktop, light): added
+  ok    commands (desktop, light): the row opens its dialog
+  ok    commands (desktop, light): the dialog holds the row
+  ok    blood-group (desktop, light): the new row shows in the list
+  ok    blood-group (desktop, light): the row is stored and Active
+  ok    blood-group (desktop, light): a duplicate name is refused (422)
+  ok    appointment (desktop, light): edited
+  ok    appointment (desktop, light): the edited name shows
+  ok    genotype (phone, light): the list shows rows
+  ok    genotype (phone, light): the page does not scroll sideways
+  ok    genotype (phone, light): Add Genotype shows
+  ok    blood-group (desktop, light): the row opens its dialog
+  ok    blood-group (desktop, light): the dialog holds the row
   ok    genotype (phone, dark): the dialog marks its optional fields "(Optional)" and nothing else
   ok    genotype (phone, dark): the dialog shows its 3 fields
   ok    genotype (phone, dark): the dialog is a bottom sheet
   ok    genotype (phone, dark): the dialog does not scroll sideways
+  ok    genotype (desktop, light): edited
+  ok    genotype (desktop, light): the edited name shows
+  ok    genotype (desktop, dark): the dialog marks its optional fields "(Optional)" and nothing else
+  ok    genotype (desktop, dark): the dialog shows its 3 fields
+  ok    genotype (desktop, dark): the dialog is centred
+  ok    genotype (desktop, dark): the dialog does not scroll sideways
+  ok    Country (desktop, light): edited from View Details
+  ok    Country (desktop, light): every field is stored (the currency code upper case)
+  ok    country (phone, dark): the list shows rows
+  ok    Country (desktop, light): the list shows the continent, not the capital
+  ok    country (phone, dark): the page does not scroll sideways
+  ok    Country: the code "NG" is refused
+  ok    country (phone, dark): Add Country shows
+  ok    Country: the code "N1G" is refused
+  ok    Country: the code "NGAA" is refused
+  ok    Country: a code already used (NGA) is refused
+  ok    Country: the code is required
+  ok    Country: the continent is one of the six
+  ok    Country: Nigeria holds the states, so it cannot be deleted
   ok    country (desktop, dark): the list shows rows
   ok    country (desktop, dark): the page does not scroll sideways
   ok    country (desktop, dark): the table does not scroll sideways
   ok    country (desktop, dark): Add Country shows
-  ok    country (phone, dark): the list shows rows
-  ok    country (phone, dark): the page does not scroll sideways
-  ok    country (phone, dark): Add Country shows
-  ok    country (phone, light): a row opens View Details with its 9 rows
-  ok    country (phone, light): View Details does not scroll sideways
+  ok    appointment: the page shows not allowed, no buttons
+  ok    genotype (phone, light): the dialog marks its optional fields "(Optional)" and nothing else
+  ok    genotype (phone, light): the dialog shows its 3 fields
+  ok    commands (desktop, light): edited
+  ok    commands: the page shows not allowed, no buttons
+  ok    genotype (phone, light): the dialog is a bottom sheet
+  ok    genotype (phone, light): the dialog does not scroll sideways
+  ok    blood-group: the page shows not allowed, no buttons
+  ok    genotype: the page shows not allowed, no buttons
+  ok    country: the page shows not allowed, no buttons
+  ok    commands (desktop, light): the edited name shows
+  ok    qualification: the page shows not allowed, no buttons
+  ok    appraisal-ratings: the page shows not allowed, no buttons
+  ok    branch: the page shows not allowed, no buttons
+  ok    exit-type: the page shows not allowed, no buttons
+  ok    entry-mode: the page shows not allowed, no buttons
+  ok    offences: the page shows not allowed, no buttons
+  ok    sanctions: the page shows not allowed, no buttons
+  ok    institution: the page shows not allowed, no buttons
+  ok    local-government: the page shows not allowed, no buttons
+  ok    languages: the page shows not allowed, no buttons
+  ok    Country: View Details says where Nigeria is used
+  ok    relationship: the page shows not allowed, no buttons
+  ok    Country (desktop, light): no sideways scroll
+  ok    Country desktop, light: no browser errors
+
+Country: View Details, phone, dark
+  ok    staff-branch: the page shows not allowed, no buttons
+  ok    specialisation: the page shows not allowed, no buttons
+  ok    ships: the page shows not allowed, no buttons
+  ok    states: the page shows not allowed, no buttons
+  ok    rank: the page shows not allowed, no buttons
+  ok    country (phone, light): the list shows rows
+  ok    country (phone, light): the page does not scroll sideways
+  ok    country (phone, light): Add Country shows
+  ok    training: the page shows not allowed, no buttons
+  ok    the rail does not offer Static Tables
+  ok    blood-group (desktop, light): edited
+  ok    appointment: the API answers 403 to list, meta, row, add, edit and delete
+  ok    commands: the API answers 403 to list, meta, row, add, edit and delete
+  ok    blood-group (desktop, light): the edited name shows
+  ok    blood-group: the API answers 403 to list, meta, row, add, edit and delete
+  ok    genotype: the API answers 403 to list, meta, row, add, edit and delete
+  ok    country: the API answers 403 to list, meta, row, add, edit and delete
+  ok    qualification: the API answers 403 to list, meta, row, add, edit and delete
+  ok    appraisal-ratings: the API answers 403 to list, meta, row, add, edit and delete
+  ok    branch: the API answers 403 to list, meta, row, add, edit and delete
+  ok    exit-type: the API answers 403 to list, meta, row, add, edit and delete
+  ok    entry-mode: the API answers 403 to list, meta, row, add, edit and delete
+  ok    offences: the API answers 403 to list, meta, row, add, edit and delete
+  ok    sanctions: the API answers 403 to list, meta, row, add, edit and delete
+  ok    institution: the API answers 403 to list, meta, row, add, edit and delete
+  ok    local-government: the API answers 403 to list, meta, row, add, edit and delete
+  ok    languages: the API answers 403 to list, meta, row, add, edit and delete
+  ok    country (phone, dark): a row opens View Details with its 9 rows
+  ok    country (phone, dark): View Details does not scroll sideways
+  ok    relationship: the API answers 403 to list, meta, row, add, edit and delete
+  ok    staff-branch: the API answers 403 to list, meta, row, add, edit and delete
+  ok    specialisation: the API answers 403 to list, meta, row, add, edit and delete
+  ok    ships: the API answers 403 to list, meta, row, add, edit and delete
+  ok    states: the API answers 403 to list, meta, row, add, edit and delete
+  ok    rank: the API answers 403 to list, meta, row, add, edit and delete
+  ok    training: the API answers 403 to list, meta, row, add, edit and delete
+  ok    the dropdown lists stay readable (My Details)
+  ok    country (desktop, dark): a row opens View Details with its 9 rows
+  ok    country (desktop, dark): View Details does not scroll sideways
+  ok    appointment (desktop, light): made Inactive
   ok    Print List: Print sends the pages to the print dialog from a hidden frame
   ok    Print List desktop, light: no browser errors
 
 Print List preview, phone, dark
-  ok    country (desktop, dark): a row opens View Details with its 9 rows
-  ok    country (desktop, dark): View Details does not scroll sideways
-  ok    appointment (desktop, light): made Inactive
   ok    appointment (desktop, light): an Inactive row leaves the dropdown list (kept for records that hold it)
-  ok    commands (desktop, light): made Inactive
-  ok    commands (desktop, light): an Inactive row leaves the dropdown list (kept for records that hold it)
-  ok    country (phone, dark): a row opens View Details with its 9 rows
-  ok    country (phone, dark): View Details does not scroll sideways
+  ok    Ctrl K does not offer the tables
+  ok    officer: no browser errors
+
+A viewer (View on every table), desktop, light
+  ok    country (phone, light): a row opens View Details with its 9 rows
+  ok    country (phone, light): View Details does not scroll sideways
   ok    genotype (desktop, light): made Inactive
   ok    genotype (desktop, light): an Inactive row leaves the dropdown list (kept for records that hold it)
-  ok    blood-group (desktop, light): made Inactive
-  ok    blood-group (desktop, light): an Inactive row leaves the dropdown list (kept for records that hold it)
-  ok    appointment (desktop, light): delete asks first
-  ok    country (phone, light): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    country (phone, light): the dialog shows its 9 fields
-  ok    country (phone, light): the dialog is a bottom sheet
-  ok    country (phone, light): the dialog does not scroll sideways
-  ok    commands (desktop, light): delete asks first
-  ok    genotype (desktop, light): delete asks first
-  ok    country (desktop, dark): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    country (desktop, dark): the dialog shows its 9 fields
-  ok    country (desktop, dark): the dialog is centred
-  ok    country (desktop, dark): the dialog does not scroll sideways
-  ok    qualification (phone, light): the list shows rows
-  ok    qualification (phone, light): the page does not scroll sideways
-  ok    a viewer lands on Static Tables (their first page)
-  ok    qualification (phone, light): Add Qualification shows
-  ok    country (phone, dark): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    country (phone, dark): the dialog shows its 9 fields
-  ok    country (phone, dark): the dialog is a bottom sheet
-  ok    country (phone, dark): the dialog does not scroll sideways
-  ok    appointment (desktop, light): deleted
   ok    the list shows Local Government and State
-  ok    qualification (phone, dark): the list shows rows
-  ok    qualification (phone, dark): the page does not scroll sideways
-  ok    qualification (desktop, dark): the list shows rows
-  ok    qualification (phone, dark): Add Qualification shows
-  ok    qualification (desktop, dark): the page does not scroll sideways
-  ok    blood-group (desktop, light): delete asks first
-  ok    appointment (desktop, light): the deleted row is gone
-  ok    qualification (desktop, dark): the table does not scroll sideways
-  ok    qualification (desktop, dark): Add Qualification shows
   ok    the same name twice in one state is refused, in another state it is allowed
   ok    a local government needs a state (422)
+  ok    appointment (desktop, light): delete asks first
   ok    both rows show, each under its state
   ok    a state with local governments is refused
   ok    Local Government: no browser errors
 
 The officer form follows the tables
-  ok    Country (phone, dark): Nigeria comes first
-  ok    Country (phone, dark): a country needs only its name and code
-  ok    Print List: the API sends a PDF following the search
-  ok    appointment: no Add or Edit buttons
-  ok    appointment: the list shows
-  ok    commands (desktop, light): deleted
+  ok    country (phone, dark): the dialog marks its optional fields "(Optional)" and nothing else
+  ok    country (phone, dark): the dialog shows its 9 fields
+  ok    country (phone, dark): the dialog is a bottom sheet
+  ok    country (phone, dark): the dialog does not scroll sideways
+  ok    commands (desktop, light): made Inactive
+  ok    qualification (phone, dark): the list shows rows
+  ok    qualification (phone, dark): the page does not scroll sideways
+  ok    genotype (desktop, light): delete asks first
+  ok    qualification (phone, dark): Add Qualification shows
+  ok    commands (desktop, light): an Inactive row leaves the dropdown list (kept for records that hold it)
+  ok    country (desktop, dark): the dialog marks its optional fields "(Optional)" and nothing else
+  ok    country (desktop, dark): the dialog shows its 9 fields
+  ok    country (desktop, dark): the dialog is centred
+  ok    country (desktop, dark): the dialog does not scroll sideways
+  ok    blood-group (desktop, light): made Inactive
+  ok    country (phone, light): the dialog marks its optional fields "(Optional)" and nothing else
+  ok    country (phone, light): the dialog shows its 9 fields
+  ok    country (phone, light): the dialog is a bottom sheet
+  ok    country (phone, light): the dialog does not scroll sideways
+  ok    blood-group (desktop, light): an Inactive row leaves the dropdown list (kept for records that hold it)
+  ok    qualification (desktop, dark): the list shows rows
+  ok    qualification (desktop, dark): the page does not scroll sideways
+  ok    qualification (desktop, dark): the table does not scroll sideways
+  ok    qualification (desktop, dark): Add Qualification shows
+  ok    appointment (desktop, light): deleted
+  ok    appointment (desktop, light): the deleted row is gone
+  ok    qualification (phone, light): the list shows rows
+  ok    qualification (phone, light): the page does not scroll sideways
+  ok    qualification (phone, light): Add Qualification shows
   ok    appointment (desktop, light): the row "Commanding Officer" (in use) opens
   ok    appointment (desktop, light): its dialog says where it is used
-  ok    commands: no Add or Edit buttons
-  ok    commands: the list shows
-  ok    commands (desktop, light): the deleted row is gone
-  ok    qualification (phone, light): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    qualification (phone, light): the dialog shows its 5 fields
-  ok    qualification (phone, light): the dialog is a bottom sheet
-  ok    qualification (phone, light): the dialog does not scroll sideways
-  ok    qualification (desktop, dark): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    qualification (desktop, dark): the dialog shows its 5 fields
-  ok    genotype (desktop, light): deleted
-  ok    appraisal-ratings (phone, light): the list shows rows
-  ok    appraisal-ratings (phone, light): the page does not scroll sideways
-  ok    qualification (desktop, dark): the dialog is centred
-  ok    appraisal-ratings (phone, light): Add Grade shows
-  ok    qualification (desktop, dark): the dialog does not scroll sideways
-  ok    genotype (desktop, light): the deleted row is gone
-  ok    commands (desktop, light): the row "Western Naval Command" (in use) opens
-  ok    commands (desktop, light): its dialog says where it is used
-  ok    appraisal-ratings (desktop, dark): the list shows rows
-  ok    appraisal-ratings (desktop, dark): the page does not scroll sideways
-  ok    blood-group: no Add or Edit buttons
-  ok    blood-group: the list shows
-  ok    appraisal-ratings (desktop, dark): the table does not scroll sideways
-  ok    appraisal-ratings (desktop, dark): Add Grade shows
+  ok    commands (desktop, light): delete asks first
+  ok    blood-group (desktop, light): delete asks first
   ok    qualification (phone, dark): the dialog marks its optional fields "(Optional)" and nothing else
   ok    qualification (phone, dark): the dialog shows its 5 fields
   ok    qualification (phone, dark): the dialog is a bottom sheet
   ok    qualification (phone, dark): the dialog does not scroll sideways
-  ok    blood-group (desktop, light): deleted
-  ok    genotype (desktop, light): the row "AA" (in use) opens
-  ok    blood-group (desktop, light): the deleted row is gone
-  ok    genotype (desktop, light): its dialog says where it is used
   ok    appraisal-ratings (phone, dark): the list shows rows
+  ok    genotype (desktop, light): deleted
   ok    appraisal-ratings (phone, dark): the page does not scroll sideways
   ok    appraisal-ratings (phone, dark): Add Grade shows
+  ok    genotype (desktop, light): the deleted row is gone
+  ok    qualification (desktop, dark): the dialog marks its optional fields "(Optional)" and nothing else
+  ok    qualification (desktop, dark): the dialog shows its 5 fields
+  ok    qualification (desktop, dark): the dialog is centred
+  ok    qualification (desktop, dark): the dialog does not scroll sideways
+  ok    a viewer lands on Static Tables (their first page)
+  ok    appraisal-ratings (desktop, dark): the list shows rows
+  ok    appraisal-ratings (desktop, dark): the page does not scroll sideways
+  ok    appraisal-ratings (desktop, dark): the table does not scroll sideways
+  ok    appraisal-ratings (desktop, dark): Add Grade shows
+  ok    Print List: the API sends a PDF following the search
+  ok    Country (phone, dark): Nigeria comes first
+  ok    Country (phone, dark): a country needs only its name and code
+  ok    qualification (phone, light): the dialog marks its optional fields "(Optional)" and nothing else
+  ok    qualification (phone, light): the dialog shows its 5 fields
+  ok    qualification (phone, light): the dialog is a bottom sheet
+  ok    commands (desktop, light): deleted
+  ok    qualification (phone, light): the dialog does not scroll sideways
+  ok    genotype (desktop, light): the row "AA" (in use) opens
+  ok    genotype (desktop, light): its dialog says where it is used
+  ok    blood-group (desktop, light): deleted
+  ok    blood-group (desktop, light): the deleted row is gone
+  ok    appraisal-ratings (phone, light): the list shows rows
+  ok    appraisal-ratings (phone, light): the page does not scroll sideways
+  ok    appraisal-ratings (phone, light): Add Grade shows
+  ok    appointment (desktop, light): delete refused, with where it is used
+  ok    appointment (desktop, light): the row in use is still there
+  ok    appraisal-ratings (phone, dark): the dialog marks its optional fields "(Optional)" and nothing else
+  ok    appraisal-ratings (phone, dark): the dialog shows its 5 fields
+  ok    appraisal-ratings (phone, dark): the dialog is a bottom sheet
+  ok    appraisal-ratings (phone, dark): the dialog does not scroll sideways
+  ok    appointment (desktop, light): still no sideways scroll
+  ok    appointment: no Add or Edit buttons
+  ok    appointment: the list shows
+  ok    commands (desktop, light): the deleted row is gone
+  ok    blood-group (desktop, light): the row "A+" (in use) opens
+  ok    blood-group (desktop, light): its dialog says where it is used
+  ok    commands: no Add or Edit buttons
+  ok    commands: the list shows
+  ok    branch (phone, dark): the list shows rows
+  ok    branch (phone, dark): the page does not scroll sideways
+  ok    branch (phone, dark): Add Branch shows
+  ok    appraisal-ratings (desktop, dark): the dialog marks its optional fields "(Optional)" and nothing else
+  ok    appraisal-ratings (desktop, dark): the dialog shows its 5 fields
+  ok    country (desktop, light): list shows rows (22)
+  ok    country (desktop, light): the page does not scroll sideways
+  ok    appraisal-ratings (desktop, dark): the dialog is centred
+  ok    country (desktop, light): the table does not scroll sideways
+  ok    appraisal-ratings (desktop, dark): the dialog does not scroll sideways
+  ok    country (desktop, light): Add Country shows
+  ok    country (desktop, light): search "Nigeri" finds it
+  ok    country (desktop, light): a search with no match says so
+  ok    branch (desktop, dark): the list shows rows
+  ok    branch (desktop, dark): the page does not scroll sideways
+  ok    commands (desktop, light): the row "Western Naval Command" (in use) opens
+  ok    commands (desktop, light): its dialog says where it is used
+  ok    branch (desktop, dark): the table does not scroll sideways
+  ok    branch (desktop, dark): Add Branch shows
+  ok    appraisal-ratings (phone, light): the dialog marks its optional fields "(Optional)" and nothing else
+  ok    appraisal-ratings (phone, light): the dialog shows its 5 fields
+  ok    blood-group: no Add or Edit buttons
+  ok    blood-group: the list shows
+  ok    appraisal-ratings (phone, light): the dialog is a bottom sheet
+  ok    appraisal-ratings (phone, light): the dialog does not scroll sideways
+  ok    genotype (desktop, light): delete refused, with where it is used
+  ok    genotype (desktop, light): the row in use is still there
+  ok    branch (phone, light): the list shows rows
+  ok    branch (phone, light): the page does not scroll sideways
+  ok    branch (phone, light): Add Branch shows
+  ok    genotype (desktop, light): still no sideways scroll
+  ok    branch (desktop, light): list shows rows (10)
+  ok    branch (desktop, light): the page does not scroll sideways
+  ok    branch (desktop, light): the table does not scroll sideways
+  ok    branch (desktop, light): Add Branch shows
   ok    genotype: no Add or Edit buttons
   ok    genotype: the list shows
+  ok    branch (desktop, light): search "Seaman" finds it
+  ok    branch (desktop, light): a search with no match says so
   ok    Country (phone, dark): the row opens View Details titled with its name
   ok    Country (phone, dark): View Details shows every field and the Status
   ok    Country (phone, dark): the empty fields read N/A
   ok    Country (phone, dark): View Details has Close and Edit
   ok    Country (phone, dark): View Details is a bottom sheet
-  ok    blood-group (desktop, light): the row "A+" (in use) opens
-  ok    blood-group (desktop, light): its dialog says where it is used
-  ok    appointment (desktop, light): delete refused, with where it is used
-  ok    appointment (desktop, light): the row in use is still there
-  ok    appraisal-ratings (phone, light): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    appraisal-ratings (phone, light): the dialog shows its 5 fields
-  ok    appraisal-ratings (phone, light): the dialog is a bottom sheet
-  ok    appraisal-ratings (phone, light): the dialog does not scroll sideways
   ok    country: no Add or Edit buttons
   ok    country: the list shows
-  ok    branch (phone, light): the list shows rows
-  ok    branch (phone, light): the page does not scroll sideways
-  ok    branch (phone, light): Add Branch shows
-  ok    appraisal-ratings (desktop, dark): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    appraisal-ratings (desktop, dark): the dialog shows its 5 fields
-  ok    appraisal-ratings (desktop, dark): the dialog is centred
-  ok    appraisal-ratings (desktop, dark): the dialog does not scroll sideways
-  ok    commands (desktop, light): delete refused, with where it is used
-  ok    commands (desktop, light): the row in use is still there
-  ok    appointment (desktop, light): still no sideways scroll
-  ok    commands (desktop, light): still no sideways scroll
-  ok    branch (desktop, dark): the list shows rows
-  ok    branch (desktop, dark): the page does not scroll sideways
-  ok    qualification: no Add or Edit buttons
-  ok    qualification: the list shows
-  ok    branch (desktop, dark): the table does not scroll sideways
-  ok    branch (desktop, dark): Add Branch shows
-  ok    appraisal-ratings (phone, dark): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    appraisal-ratings (phone, dark): the dialog shows its 5 fields
-  ok    appraisal-ratings (phone, dark): the dialog is a bottom sheet
-  ok    appraisal-ratings (phone, dark): the dialog does not scroll sideways
+  ok    branch (phone, dark): the dialog marks its optional fields "(Optional)" and nothing else
+  ok    branch (phone, dark): the dialog shows its 3 fields
+  ok    branch (phone, dark): the dialog is a bottom sheet
+  ok    branch (phone, dark): the dialog does not scroll sideways
   ok    Print List: the pages are drawn by the app (canvases)
   ok    Print List: the head shows the page count
   ok    Print List: the title is in the head
@@ -873,689 +890,620 @@ The officer form follows the tables
   ok    Print List: our own Download PDF and Print buttons
   ok    Print List: no sideways scroll
   ok    Print List: the page has text on it
-  ok    genotype (desktop, light): delete refused, with where it is used
-  ok    country (desktop, light): list shows rows (22)
-  ok    country (desktop, light): the page does not scroll sideways
-  ok    country (desktop, light): the table does not scroll sideways
-  ok    country (desktop, light): Add Country shows
-  ok    genotype (desktop, light): the row in use is still there
-  ok    country (desktop, light): search "Nigeri" finds it
-  ok    genotype (desktop, light): still no sideways scroll
-  ok    country (desktop, light): a search with no match says so
-  ok    appraisal-ratings: no Add or Edit buttons
-  ok    appraisal-ratings: the list shows
-  ok    branch (phone, dark): the list shows rows
-  ok    branch (phone, dark): the page does not scroll sideways
-  ok    branch (phone, dark): Add Branch shows
-  ok    qualification (desktop, light): list shows rows (13)
-  ok    qualification (desktop, light): the page does not scroll sideways
-  ok    qualification (desktop, light): the table does not scroll sideways
-  ok    qualification (desktop, light): Add Qualification shows
-  ok    branch (desktop, light): list shows rows (10)
-  ok    branch (desktop, light): the page does not scroll sideways
-  ok    branch (desktop, light): the table does not scroll sideways
-  ok    branch (desktop, light): Add Branch shows
-  ok    Print List: Download PDF saves the file under its name
-  ok    qualification (desktop, light): search "Certif" finds it
-  ok    branch: no Add or Edit buttons
-  ok    branch (desktop, light): search "Seaman" finds it
-  ok    branch: the list shows
-  ok    qualification (desktop, light): a search with no match says so
-  ok    branch (desktop, light): a search with no match says so
-  ok    exit-type: no Add or Edit buttons
-  ok    exit-type: the list shows
-  ok    blood-group (desktop, light): delete refused, with where it is used
-  ok    blood-group (desktop, light): the row in use is still there
-  ok    blood-group (desktop, light): still no sideways scroll
-  ok    branch (phone, light): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    branch (phone, light): the dialog shows its 3 fields
-  ok    branch (phone, light): the dialog is a bottom sheet
-  ok    branch (phone, light): the dialog does not scroll sideways
-  ok    entry-mode: no Add or Edit buttons
-  ok    entry-mode: the list shows
-  ok    exit-type (phone, light): the list shows rows
-  ok    exit-type (phone, light): the page does not scroll sideways
-  ok    exit-type (phone, light): Add Exit Type shows
-  ok    offences: no Add or Edit buttons
-  ok    offences: the list shows
   ok    branch (desktop, dark): the dialog marks its optional fields "(Optional)" and nothing else
   ok    branch (desktop, dark): the dialog shows its 3 fields
   ok    branch (desktop, dark): the dialog is centred
   ok    branch (desktop, dark): the dialog does not scroll sideways
-  ok    branch (phone, dark): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    branch (phone, dark): the dialog shows its 3 fields
-  ok    branch (phone, dark): the dialog is a bottom sheet
-  ok    branch (phone, dark): the dialog does not scroll sideways
-  ok    appraisal-ratings (desktop, light): list shows rows (5)
-  ok    appraisal-ratings (desktop, light): the page does not scroll sideways
-  ok    appraisal-ratings (desktop, light): the table does not scroll sideways
-  ok    appraisal-ratings (desktop, light): Add Grade shows
-  ok    appraisal-ratings (desktop, light): search "Outsta" finds it
-  ok    sanctions: no Add or Edit buttons
-  ok    sanctions: the list shows
+  ok    country (desktop, light): the dialog is centred
+  ok    country (desktop, light): the dialog marks its optional fields "(Optional)" and nothing else
+  ok    exit-type (phone, dark): the list shows rows
+  ok    exit-type (phone, dark): the page does not scroll sideways
+  ok    exit-type (phone, dark): Add Exit Type shows
+  ok    commands (desktop, light): delete refused, with where it is used
+  ok    qualification: no Add or Edit buttons
+  ok    qualification: the list shows
+  ok    commands (desktop, light): the row in use is still there
   ok    exit-type (desktop, dark): the list shows rows
   ok    exit-type (desktop, dark): the page does not scroll sideways
   ok    exit-type (desktop, dark): the table does not scroll sideways
   ok    exit-type (desktop, dark): Add Exit Type shows
-  ok    appraisal-ratings (desktop, light): a search with no match says so
-  ok    exit-type (phone, dark): the list shows rows
-  ok    exit-type (phone, dark): the page does not scroll sideways
-  ok    exit-type (phone, dark): Add Exit Type shows
-  ok    qualification (desktop, light): the dialog is centred
-  ok    qualification (desktop, light): the dialog marks its optional fields "(Optional)" and nothing else
+  ok    commands (desktop, light): still no sideways scroll
+  ok    blood-group (desktop, light): delete refused, with where it is used
+  ok    blood-group (desktop, light): the row in use is still there
+  ok    blood-group (desktop, light): still no sideways scroll
+  ok    Print List: Download PDF saves the file under its name
+  ok    appraisal-ratings: no Add or Edit buttons
+  ok    appraisal-ratings: the list shows
+  ok    branch (phone, light): the dialog marks its optional fields "(Optional)" and nothing else
+  ok    branch (phone, light): the dialog shows its 3 fields
+  ok    branch (phone, light): the dialog is a bottom sheet
+  ok    branch (phone, light): the dialog does not scroll sideways
+  ok    qualification (desktop, light): list shows rows (13)
+  ok    qualification (desktop, light): the page does not scroll sideways
+  ok    qualification (desktop, light): the table does not scroll sideways
+  ok    qualification (desktop, light): Add Qualification shows
+  ok    appraisal-ratings (desktop, light): list shows rows (5)
+  ok    appraisal-ratings (desktop, light): the page does not scroll sideways
+  ok    appraisal-ratings (desktop, light): the table does not scroll sideways
+  ok    appraisal-ratings (desktop, light): Add Grade shows
+  ok    qualification (desktop, light): search "Certif" finds it
+  ok    qualification (desktop, light): a search with no match says so
+  ok    country (desktop, light): Save with nothing filled shows the required errors
+  ok    branch: no Add or Edit buttons
+  ok    branch: the list shows
+  ok    exit-type (phone, light): the list shows rows
+  ok    exit-type (phone, light): the page does not scroll sideways
+  ok    exit-type (phone, light): Add Exit Type shows
+  ok    appraisal-ratings (desktop, light): search "Outsta" finds it
   ok    branch (desktop, light): the dialog is centred
   ok    branch (desktop, light): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    institution: no Add or Edit buttons
-  ok    institution: the list shows
-  ok    country (desktop, light): the dialog is centred
-  ok    country (desktop, light): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    local-government: no Add or Edit buttons
-  ok    local-government: the list shows
-  ok    qualification (desktop, light): Save with nothing filled shows the required errors
-  ok    branch (desktop, light): Save with nothing filled shows the required errors
-  ok    languages: no Add or Edit buttons
-  ok    languages: the list shows
-  ok    exit-type (phone, light): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    exit-type (phone, light): the dialog shows its 5 fields
-  ok    exit-type (phone, light): the dialog is a bottom sheet
-  ok    exit-type (phone, light): the dialog does not scroll sideways
-  ok    relationship: no Add or Edit buttons
-  ok    relationship: the list shows
+  ok    exit-type: no Add or Edit buttons
+  ok    exit-type: the list shows
+  ok    appraisal-ratings (desktop, light): a search with no match says so
+  ok    entry-mode: no Add or Edit buttons
+  ok    entry-mode: the list shows
+  ok    choosing the state Lagos fills the zone South West
   ok    exit-type (phone, dark): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    Print List: Print sends the pages to the print dialog from a hidden frame
-  ok    Print List phone, dark: no browser errors
   ok    exit-type (phone, dark): the dialog shows its 5 fields
   ok    exit-type (phone, dark): the dialog is a bottom sheet
   ok    exit-type (phone, dark): the dialog does not scroll sideways
-  ok    entry-mode (phone, light): the list shows rows
-  ok    entry-mode (phone, light): the page does not scroll sideways
-  ok    entry-mode (phone, light): Add Entry Mode shows
-  ok    country (desktop, light): Save with nothing filled shows the required errors
-  ok    staff-branch: no Add or Edit buttons
-  ok    staff-branch: the list shows
+  ok    branch (desktop, light): Save with nothing filled shows the required errors
+  ok    offences: no Add or Edit buttons
+  ok    offences: the list shows
   ok    exit-type (desktop, dark): the dialog marks its optional fields "(Optional)" and nothing else
   ok    exit-type (desktop, dark): the dialog shows its 5 fields
   ok    exit-type (desktop, dark): the dialog is centred
   ok    exit-type (desktop, dark): the dialog does not scroll sideways
   ok    entry-mode (phone, dark): the list shows rows
-  ok    appraisal-ratings (desktop, light): the dialog is centred
   ok    entry-mode (phone, dark): the page does not scroll sideways
-  ok    appraisal-ratings (desktop, light): the dialog marks its optional fields "(Optional)" and nothing else
   ok    entry-mode (phone, dark): Add Entry Mode shows
-  ok    specialisation: no Add or Edit buttons
-  ok    specialisation: the list shows
-  ok    branch (desktop, light): added
-  ok    branch (desktop, light): the new row shows in the list
-  ok    ships: no Add or Edit buttons
-  ok    ships: the list shows
-  ok    Country (phone, dark): edited from View Details
+  ok    sanctions: no Add or Edit buttons
+  ok    sanctions: the list shows
   ok    entry-mode (desktop, dark): the list shows rows
   ok    entry-mode (desktop, dark): the page does not scroll sideways
   ok    entry-mode (desktop, dark): the table does not scroll sideways
   ok    entry-mode (desktop, dark): Add Entry Mode shows
-  ok    Country (phone, dark): every field is stored (the currency code upper case)
+  ok    institution: no Add or Edit buttons
+  ok    institution: the list shows
+  ok    local-government: no Add or Edit buttons
+  ok    local-government: the list shows
+  ok    exit-type (phone, light): the dialog marks its optional fields "(Optional)" and nothing else
+  ok    exit-type (phone, light): the dialog shows its 5 fields
+  ok    exit-type (phone, light): the dialog is a bottom sheet
+  ok    qualification (desktop, light): the dialog is centred
+  ok    qualification (desktop, light): the dialog marks its optional fields "(Optional)" and nothing else
+  ok    exit-type (phone, light): the dialog does not scroll sideways
+  ok    appraisal-ratings (desktop, light): the dialog is centred
+  ok    appraisal-ratings (desktop, light): the dialog marks its optional fields "(Optional)" and nothing else
+  ok    branch (desktop, light): added
+  ok    branch (desktop, light): the new row shows in the list
   ok    branch (desktop, light): the row is stored and Active
-  ok    Country (phone, dark): the list shows the continent, not the capital
-  ok    qualification (desktop, light): added
   ok    branch (desktop, light): a duplicate name is refused (422)
+  ok    languages: no Add or Edit buttons
+  ok    languages: the list shows
+  ok    entry-mode (phone, light): the list shows rows
+  ok    entry-mode (phone, light): the page does not scroll sideways
+  ok    entry-mode (phone, light): Add Entry Mode shows
+  ok    choosing Kano changes it to North West
+  ok    Country (phone, dark): edited from View Details
+  ok    Country (phone, dark): every field is stored (the currency code upper case)
+  ok    Country (phone, dark): the list shows the continent, not the capital
   ok    Country (phone, dark): no sideways scroll
   ok    Country phone, dark: no browser errors
+  ok    relationship: no Add or Edit buttons
+  ok    relationship: the list shows
+  ok    qualification (desktop, light): Save with nothing filled shows the required errors
   ok    appraisal-ratings (desktop, light): Save with nothing filled shows the required errors
-  ok    choosing the state Lagos fills the zone South West
-  ok    qualification (desktop, light): the new row shows in the list
-  ok    qualification (desktop, light): the row is stored and Active
-  ok    qualification (desktop, light): a duplicate name is refused (422)
-  ok    entry-mode (phone, light): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    entry-mode (phone, light): the dialog shows its 4 fields
-  ok    entry-mode (phone, light): the dialog is a bottom sheet
-  ok    entry-mode (phone, light): the dialog does not scroll sideways
-  ok    states: no Add or Edit buttons
-  ok    states: the list shows
+  ok    country (desktop, light): added
   ok    entry-mode (phone, dark): the dialog marks its optional fields "(Optional)" and nothing else
   ok    entry-mode (phone, dark): the dialog shows its 4 fields
   ok    entry-mode (phone, dark): the dialog is a bottom sheet
+  ok    country (desktop, light): the new row shows in the list
   ok    entry-mode (phone, dark): the dialog does not scroll sideways
-  ok    rank: no Add or Edit buttons
-  ok    rank: the list shows
-  ok    offences (phone, dark): the list shows rows
-  ok    offences (phone, dark): the page does not scroll sideways
-  ok    offences (phone, dark): Add Offence shows
-  ok    offences (phone, light): the list shows rows
-  ok    offences (phone, light): the page does not scroll sideways
-  ok    training: no Add or Edit buttons
-  ok    offences (phone, light): Add Offence shows
-  ok    training: the list shows
-  ok    qualification (desktop, light): the row opens its dialog
-  ok    qualification (desktop, light): the dialog holds the row
+  ok    country (desktop, light): the row is stored and Active
+  ok    country (desktop, light): a duplicate name is refused (422)
+  ok    staff-branch: no Add or Edit buttons
+  ok    staff-branch: the list shows
   ok    branch (desktop, light): the row opens its dialog
   ok    branch (desktop, light): the dialog holds the row
-  ok    appraisal-ratings (desktop, light): added
-  ok    appraisal-ratings (desktop, light): the new row shows in the list
-  ok    appraisal-ratings (desktop, light): the row is stored and Active
-  ok    appraisal-ratings (desktop, light): a duplicate name is refused (422)
   ok    entry-mode (desktop, dark): the dialog marks its optional fields "(Optional)" and nothing else
   ok    entry-mode (desktop, dark): the dialog shows its 4 fields
   ok    entry-mode (desktop, dark): the dialog is centred
   ok    entry-mode (desktop, dark): the dialog does not scroll sideways
+  ok    Print List: Print sends the pages to the print dialog from a hidden frame
+  ok    Print List phone, dark: no browser errors
+  ok    offences (phone, dark): the list shows rows
+  ok    offences (phone, dark): the page does not scroll sideways
+  ok    offences (phone, dark): Add Offence shows
+  ok    specialisation: no Add or Edit buttons
+  ok    specialisation: the list shows
   ok    offences (desktop, dark): the list shows rows
   ok    offences (desktop, dark): the page does not scroll sideways
   ok    offences (desktop, dark): the table does not scroll sideways
   ok    offences (desktop, dark): Add Offence shows
-  ok    appraisal-ratings (desktop, light): the row opens its dialog
-  ok    appraisal-ratings (desktop, light): the dialog holds the row
-  ok    a row opens read-only: no Save, no Delete
-  ok    its fields are read-only
-  ok    qualification (desktop, light): edited
-  ok    the API refuses add, edit and delete (403)
-  ok    but lists (200)
-  ok    country (desktop, light): added
-  ok    qualification (desktop, light): the edited name shows
-  ok    Ctrl K finds a table by name
-  ok    Ctrl K finds the Country page
-  ok    country (desktop, light): the new row shows in the list
-  ok    offences (phone, light): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    offences (phone, light): the dialog shows its 4 fields
-  ok    country (desktop, light): the row is stored and Active
-  ok    offences (phone, light): the dialog is a bottom sheet
-  ok    country (desktop, light): a duplicate name is refused (422)
-  ok    offences (phone, light): the dialog does not scroll sideways
+  ok    ships: no Add or Edit buttons
+  ok    ships: the list shows
+  ok    states: no Add or Edit buttons
+  ok    states: the list shows
+  ok    entry-mode (phone, light): the dialog marks its optional fields "(Optional)" and nothing else
+  ok    entry-mode (phone, light): the dialog shows its 4 fields
+  ok    qualification (desktop, light): added
+  ok    entry-mode (phone, light): the dialog is a bottom sheet
+  ok    entry-mode (phone, light): the dialog does not scroll sideways
+  ok    qualification (desktop, light): the new row shows in the list
+  ok    appraisal-ratings (desktop, light): added
+  ok    qualification (desktop, light): the row is stored and Active
+  ok    qualification (desktop, light): a duplicate name is refused (422)
+  ok    appraisal-ratings (desktop, light): the new row shows in the list
+  ok    appraisal-ratings (desktop, light): the row is stored and Active
+  ok    choosing the Logistics Command narrows the Staff Branch list to its staff branches
+  ok    appraisal-ratings (desktop, light): a duplicate name is refused (422)
+  ok    officer form: no browser errors
   ok    branch (desktop, light): edited
-  ok    Ctrl K finds the Qualification page
   ok    branch (desktop, light): the edited name shows
-  ok    Ctrl K finds the Appointment page
-  ok    sanctions (phone, light): the list shows rows
-  ok    sanctions (phone, light): the page does not scroll sideways
-  ok    sanctions (phone, light): Add Sanction shows
-  ok    choosing Kano changes it to North West
-  ok    Ctrl K finds the Genotype page
-  ok    Ctrl K finds the Blood Group page
+  ok    offences (phone, light): the list shows rows
+  ok    offences (phone, light): the page does not scroll sideways
+  ok    offences (phone, light): Add Offence shows
   ok    offences (phone, dark): the dialog marks its optional fields "(Optional)" and nothing else
   ok    offences (phone, dark): the dialog shows its 4 fields
   ok    offences (phone, dark): the dialog is a bottom sheet
   ok    offences (phone, dark): the dialog does not scroll sideways
-  ok    Ctrl K finds the Commands page
-  ok    sanctions (phone, dark): the list shows rows
-  ok    sanctions (phone, dark): the page does not scroll sideways
-  ok    appraisal-ratings (desktop, light): edited
-  ok    sanctions (phone, dark): Add Sanction shows
-  ok    appraisal-ratings (desktop, light): the edited name shows
+  ok    rank: no Add or Edit buttons
+  ok    rank: the list shows
   ok    offences (desktop, dark): the dialog marks its optional fields "(Optional)" and nothing else
   ok    offences (desktop, dark): the dialog shows its 4 fields
   ok    offences (desktop, dark): the dialog is centred
+  ok    qualification (desktop, light): the row opens its dialog
+  ok    qualification (desktop, light): the dialog holds the row
   ok    offences (desktop, dark): the dialog does not scroll sideways
+  ok    country (desktop, light): the row opens its dialog
+  ok    country (desktop, light): the dialog holds the row
+  ok    appraisal-ratings (desktop, light): the row opens its dialog
+  ok    appraisal-ratings (desktop, light): the dialog holds the row
+  ok    sanctions (phone, dark): the list shows rows
+  ok    sanctions (phone, dark): the page does not scroll sideways
+  ok    training: no Add or Edit buttons
+  ok    training: the list shows
+  ok    sanctions (phone, dark): Add Sanction shows
   ok    sanctions (desktop, dark): the list shows rows
   ok    sanctions (desktop, dark): the page does not scroll sideways
   ok    sanctions (desktop, dark): the table does not scroll sideways
   ok    sanctions (desktop, dark): Add Sanction shows
-  ok    a viewer's Country row opens View Details: Close, no Edit
-  ok    viewer: no browser errors
-
-A viewer (View on every table), phone, dark
-  ok    country (desktop, light): the row opens its dialog
-  ok    country (desktop, light): the dialog holds the row
+  ok    offences (phone, light): the dialog marks its optional fields "(Optional)" and nothing else
+  ok    offences (phone, light): the dialog shows its 4 fields
+  ok    offences (phone, light): the dialog is a bottom sheet
+  ok    offences (phone, light): the dialog does not scroll sideways
+  ok    sanctions (phone, light): the list shows rows
+  ok    sanctions (phone, light): the page does not scroll sideways
+  ok    sanctions (phone, light): Add Sanction shows
+  ok    appraisal-ratings (desktop, light): edited
+  ok    a row opens read-only: no Save, no Delete
+  ok    its fields are read-only
+  ok    the API refuses add, edit and delete (403)
+  ok    but lists (200)
+  ok    appraisal-ratings (desktop, light): the edited name shows
   ok    sanctions (phone, dark): the dialog marks its optional fields "(Optional)" and nothing else
   ok    sanctions (phone, dark): the dialog shows its 3 fields
   ok    sanctions (phone, dark): the dialog is a bottom sheet
   ok    sanctions (phone, dark): the dialog does not scroll sideways
-  ok    branch (desktop, light): made Inactive
-  ok    branch (desktop, light): an Inactive row leaves the dropdown list (kept for records that hold it)
+  ok    Ctrl K finds a table by name
+  ok    Ctrl K finds the Country page
+  ok    qualification (desktop, light): edited
+  ok    Ctrl K finds the Qualification page
+  ok    qualification (desktop, light): the edited name shows
+  ok    Ctrl K finds the Appointment page
+  ok    Ctrl K finds the Genotype page
   ok    institution (phone, dark): the list shows rows
   ok    institution (phone, dark): the page does not scroll sideways
   ok    institution (phone, dark): Add Institution shows
-  ok    sanctions (phone, light): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    sanctions (phone, light): the dialog shows its 3 fields
-  ok    sanctions (phone, light): the dialog is a bottom sheet
-  ok    qualification (desktop, light): made Inactive
-  ok    sanctions (phone, light): the dialog does not scroll sideways
-  ok    qualification (desktop, light): an Inactive row leaves the dropdown list (kept for records that hold it)
-  ok    choosing the Logistics Command narrows the Staff Branch list to its staff branches
-  ok    officer form: no browser errors
-  ok    institution (phone, light): the list shows rows
-  ok    institution (phone, light): the page does not scroll sideways
-  ok    institution (phone, light): Add Institution shows
-  ok    appraisal-ratings (desktop, light): made Inactive
+  ok    Ctrl K finds the Blood Group page
+  ok    Ctrl K finds the Commands page
+  ok    country (desktop, light): edited
+  ok    country (desktop, light): the edited name shows
   ok    sanctions (desktop, dark): the dialog marks its optional fields "(Optional)" and nothing else
   ok    sanctions (desktop, dark): the dialog shows its 3 fields
   ok    sanctions (desktop, dark): the dialog is centred
   ok    sanctions (desktop, dark): the dialog does not scroll sideways
-  ok    branch (desktop, light): delete asks first
-  ok    qualification (desktop, light): delete asks first
+  ok    sanctions (phone, light): the dialog marks its optional fields "(Optional)" and nothing else
+  ok    branch (desktop, light): made Inactive
+  ok    sanctions (phone, light): the dialog shows its 3 fields
+  ok    sanctions (phone, light): the dialog is a bottom sheet
+  ok    sanctions (phone, light): the dialog does not scroll sideways
+  ok    institution (desktop, dark): the list shows rows
+  ok    institution (desktop, dark): the page does not scroll sideways
+  ok    branch (desktop, light): an Inactive row leaves the dropdown list (kept for records that hold it)
+  ok    institution (desktop, dark): the table does not scroll sideways
+  ok    institution (desktop, dark): Add Institution shows
+  ok    institution (phone, light): the list shows rows
+  ok    institution (phone, light): the page does not scroll sideways
+  ok    institution (phone, light): Add Institution shows
+  ok    a viewer's Country row opens View Details: Close, no Edit
+  ok    viewer: no browser errors
+
+A viewer (View on every table), phone, dark
   ok    institution (phone, dark): the dialog marks its optional fields "(Optional)" and nothing else
   ok    institution (phone, dark): the dialog shows its 5 fields
   ok    institution (phone, dark): the dialog is a bottom sheet
   ok    institution (phone, dark): the dialog does not scroll sideways
-  ok    country (desktop, light): edited
-  ok    institution (desktop, dark): the list shows rows
-  ok    institution (desktop, dark): the page does not scroll sideways
-  ok    local-government (phone, dark): the list shows rows
-  ok    appraisal-ratings (desktop, light): delete asks first
-  ok    local-government (phone, dark): the page does not scroll sideways
-  ok    institution (desktop, dark): the table does not scroll sideways
-  ok    institution (desktop, dark): Add Institution shows
-  ok    country (desktop, light): the edited name shows
-  ok    local-government (phone, dark): Add Local Government shows
   ok    institution (phone, light): the dialog marks its optional fields "(Optional)" and nothing else
   ok    institution (phone, light): the dialog shows its 5 fields
+  ok    local-government (phone, dark): the list shows rows
+  ok    local-government (phone, dark): the page does not scroll sideways
   ok    institution (phone, light): the dialog is a bottom sheet
+  ok    branch (desktop, light): delete asks first
+  ok    local-government (phone, dark): Add Local Government shows
   ok    institution (phone, light): the dialog does not scroll sideways
-  ok    a viewer lands on Static Tables (their first page)
-  ok    local-government (phone, light): the list shows rows
-  ok    local-government (phone, light): the page does not scroll sideways
-  ok    local-government (phone, light): Add Local Government shows
-  ok    qualification (desktop, light): deleted
-  ok    branch (desktop, light): deleted
-  ok    branch (desktop, light): the deleted row is gone
-  ok    qualification (desktop, light): the deleted row is gone
-  ok    local-government (phone, dark): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    local-government (phone, dark): the dialog shows its 4 fields
-  ok    local-government (phone, dark): the dialog is a bottom sheet
-  ok    appraisal-ratings (desktop, light): deleted
-  ok    local-government (phone, dark): the dialog does not scroll sideways
-  ok    qualification (desktop, light): no record refers to this table yet (nothing to refuse)
-  ok    qualification (desktop, light): still no sideways scroll
-  ok    appraisal-ratings (desktop, light): the deleted row is gone
-  ok    entry-mode (desktop, light): list shows rows (4)
-  ok    entry-mode (desktop, light): the page does not scroll sideways
-  ok    entry-mode (desktop, light): the table does not scroll sideways
-  ok    entry-mode (desktop, light): Add Entry Mode shows
   ok    institution (desktop, dark): the dialog marks its optional fields "(Optional)" and nothing else
   ok    institution (desktop, dark): the dialog shows its 5 fields
   ok    institution (desktop, dark): the dialog is centred
   ok    institution (desktop, dark): the dialog does not scroll sideways
+  ok    local-government (phone, light): the list shows rows
+  ok    local-government (phone, light): the page does not scroll sideways
+  ok    local-government (phone, light): Add Local Government shows
+  ok    local-government (desktop, dark): the list shows rows
+  ok    local-government (desktop, dark): the page does not scroll sideways
+  ok    local-government (desktop, dark): the table does not scroll sideways
+  ok    local-government (desktop, dark): Add Local Government shows
+  ok    appraisal-ratings (desktop, light): made Inactive
+  ok    qualification (desktop, light): made Inactive
+  ok    qualification (desktop, light): an Inactive row leaves the dropdown list (kept for records that hold it)
+  ok    local-government (phone, dark): the dialog marks its optional fields "(Optional)" and nothing else
+  ok    local-government (phone, dark): the dialog shows its 4 fields
+  ok    local-government (phone, dark): the dialog is a bottom sheet
+  ok    local-government (phone, dark): the dialog does not scroll sideways
   ok    languages (phone, dark): the list shows rows
   ok    languages (phone, dark): the page does not scroll sideways
   ok    languages (phone, dark): Add Language shows
-  ok    entry-mode (desktop, light): search "Recrui" finds it
-  ok    entry-mode (desktop, light): a search with no match says so
-  ok    branch (desktop, light): the row "Seaman" (in use) opens
-  ok    branch (desktop, light): its dialog says where it is used
-  ok    appointment: no Add or Edit buttons
-  ok    appointment: the list shows
-  ok    local-government (desktop, dark): the list shows rows
-  ok    commands: no Add or Edit buttons
-  ok    local-government (desktop, dark): the page does not scroll sideways
-  ok    commands: the list shows
-  ok    local-government (desktop, dark): the table does not scroll sideways
-  ok    appraisal-ratings (desktop, light): the row "Outstanding" (in use) opens
-  ok    appraisal-ratings (desktop, light): its dialog says where it is used
-  ok    local-government (desktop, dark): Add Local Government shows
+  ok    branch (desktop, light): deleted
+  ok    branch (desktop, light): the deleted row is gone
   ok    local-government (phone, light): the dialog marks its optional fields "(Optional)" and nothing else
   ok    local-government (phone, light): the dialog shows its 4 fields
+  ok    local-government (desktop, dark): the dialog marks its optional fields "(Optional)" and nothing else
+  ok    local-government (desktop, dark): the dialog shows its 4 fields
   ok    local-government (phone, light): the dialog is a bottom sheet
+  ok    qualification (desktop, light): delete asks first
   ok    local-government (phone, light): the dialog does not scroll sideways
+  ok    local-government (desktop, dark): the dialog is centred
+  ok    local-government (desktop, dark): the dialog does not scroll sideways
+  ok    appraisal-ratings (desktop, light): delete asks first
   ok    languages (phone, light): the list shows rows
   ok    languages (phone, light): the page does not scroll sideways
   ok    languages (phone, light): Add Language shows
-  ok    blood-group: no Add or Edit buttons
-  ok    blood-group: the list shows
-  ok    genotype: no Add or Edit buttons
+  ok    branch (desktop, light): the row "Seaman" (in use) opens
+  ok    branch (desktop, light): its dialog says where it is used
+  ok    languages (desktop, dark): the list shows rows
+  ok    languages (desktop, dark): the page does not scroll sideways
+  ok    languages (desktop, dark): the table does not scroll sideways
+  ok    languages (desktop, dark): Add Language shows
   ok    languages (phone, dark): the dialog marks its optional fields "(Optional)" and nothing else
   ok    languages (phone, dark): the dialog shows its 2 fields
-  ok    genotype: the list shows
   ok    languages (phone, dark): the dialog is a bottom sheet
   ok    languages (phone, dark): the dialog does not scroll sideways
+  ok    country (desktop, light): made Inactive
+  ok    country (desktop, light): an Inactive row leaves the dropdown list (kept for records that hold it)
   ok    relationship (phone, dark): the list shows rows
-  ok    country: no Add or Edit buttons
   ok    relationship (phone, dark): the page does not scroll sideways
-  ok    country: the list shows
   ok    relationship (phone, dark): Add Relationship shows
-  ok    appraisal-ratings (desktop, light): delete refused, with where it is used
-  ok    appraisal-ratings (desktop, light): the row in use is still there
-  ok    entry-mode (desktop, light): the dialog is centred
-  ok    entry-mode (desktop, light): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    appraisal-ratings (desktop, light): still no sideways scroll
+  ok    a viewer lands on Static Tables (their first page)
+  ok    appraisal-ratings (desktop, light): deleted
+  ok    appraisal-ratings (desktop, light): the deleted row is gone
   ok    languages (phone, light): the dialog marks its optional fields "(Optional)" and nothing else
   ok    languages (phone, light): the dialog shows its 2 fields
   ok    languages (phone, light): the dialog is a bottom sheet
   ok    languages (phone, light): the dialog does not scroll sideways
+  ok    qualification (desktop, light): deleted
+  ok    qualification (desktop, light): the deleted row is gone
+  ok    relationship (phone, light): the list shows rows
+  ok    relationship (phone, light): the page does not scroll sideways
+  ok    qualification (desktop, light): no record refers to this table yet (nothing to refuse)
+  ok    relationship (phone, light): Add Relationship shows
+  ok    qualification (desktop, light): still no sideways scroll
+  ok    languages (desktop, dark): the dialog marks its optional fields "(Optional)" and nothing else
+  ok    languages (desktop, dark): the dialog shows its 2 fields
+  ok    languages (desktop, dark): the dialog is centred
+  ok    languages (desktop, dark): the dialog does not scroll sideways
+  ok    appointment: no Add or Edit buttons
+  ok    appointment: the list shows
   ok    branch (desktop, light): delete refused, with where it is used
-  ok    country (desktop, light): made Inactive
   ok    branch (desktop, light): the row in use is still there
-  ok    country (desktop, light): an Inactive row leaves the dropdown list (kept for records that hold it)
   ok    branch (desktop, light): still no sideways scroll
-  ok    local-government (desktop, dark): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    local-government (desktop, dark): the dialog shows its 4 fields
-  ok    local-government (desktop, dark): the dialog is centred
-  ok    local-government (desktop, dark): the dialog does not scroll sideways
+  ok    relationship (desktop, dark): the list shows rows
+  ok    relationship (desktop, dark): the page does not scroll sideways
+  ok    entry-mode (desktop, light): list shows rows (4)
+  ok    entry-mode (desktop, light): the page does not scroll sideways
+  ok    relationship (desktop, dark): the table does not scroll sideways
+  ok    relationship (desktop, dark): Add Relationship shows
+  ok    entry-mode (desktop, light): the table does not scroll sideways
+  ok    entry-mode (desktop, light): Add Entry Mode shows
+  ok    commands: no Add or Edit buttons
+  ok    commands: the list shows
+  ok    entry-mode (desktop, light): search "Recrui" finds it
+  ok    entry-mode (desktop, light): a search with no match says so
+  ok    relationship (phone, dark): the dialog marks its optional fields "(Optional)" and nothing else
+  ok    relationship (phone, dark): the dialog shows its 3 fields
+  ok    relationship (phone, dark): the dialog is a bottom sheet
+  ok    relationship (phone, dark): the dialog does not scroll sideways
+  ok    sanctions (desktop, light): list shows rows (8)
+  ok    sanctions (desktop, light): the page does not scroll sideways
+  ok    sanctions (desktop, light): the table does not scroll sideways
+  ok    sanctions (desktop, light): Add Sanction shows
+  ok    sanctions (desktop, light): search "Reprim" finds it
+  ok    appraisal-ratings (desktop, light): the row "Outstanding" (in use) opens
+  ok    appraisal-ratings (desktop, light): its dialog says where it is used
+  ok    sanctions (desktop, light): a search with no match says so
+  ok    staff-branch (phone, dark): the list shows rows
+  ok    staff-branch (phone, dark): the page does not scroll sideways
+  ok    staff-branch (phone, dark): Add Staff Branch shows
+  ok    blood-group: no Add or Edit buttons
+  ok    blood-group: the list shows
+  ok    country (desktop, light): delete asks first
+  ok    relationship (phone, light): the dialog marks its optional fields "(Optional)" and nothing else
+  ok    relationship (phone, light): the dialog shows its 3 fields
+  ok    relationship (phone, light): the dialog is a bottom sheet
+  ok    relationship (phone, light): the dialog does not scroll sideways
+  ok    relationship (desktop, dark): the dialog marks its optional fields "(Optional)" and nothing else
+  ok    relationship (desktop, dark): the dialog shows its 3 fields
+  ok    relationship (desktop, dark): the dialog is centred
+  ok    relationship (desktop, dark): the dialog does not scroll sideways
+  ok    staff-branch (phone, light): the list shows rows
+  ok    staff-branch (phone, light): the page does not scroll sideways
+  ok    staff-branch (desktop, dark): the list shows rows
+  ok    staff-branch (desktop, dark): the page does not scroll sideways
+  ok    staff-branch (phone, light): Add Staff Branch shows
+  ok    staff-branch (desktop, dark): the table does not scroll sideways
+  ok    staff-branch (desktop, dark): Add Staff Branch shows
+  ok    genotype: no Add or Edit buttons
+  ok    genotype: the list shows
+  ok    staff-branch (phone, dark): the dialog marks its optional fields "(Optional)" and nothing else
+  ok    staff-branch (phone, dark): the dialog shows its 6 fields
+  ok    staff-branch (phone, dark): the dialog is a bottom sheet
+  ok    staff-branch (phone, dark): the dialog does not scroll sideways
+  ok    entry-mode (desktop, light): the dialog is centred
+  ok    entry-mode (desktop, light): the dialog marks its optional fields "(Optional)" and nothing else
+  ok    country: no Add or Edit buttons
+  ok    country: the list shows
+  ok    specialisation (phone, dark): the list shows rows
+  ok    sanctions (desktop, light): the dialog is centred
+  ok    specialisation (phone, dark): the page does not scroll sideways
+  ok    sanctions (desktop, light): the dialog marks its optional fields "(Optional)" and nothing else
+  ok    specialisation (phone, dark): Add Specialisation shows
+  ok    entry-mode (desktop, light): Save with nothing filled shows the required errors
+  ok    country (desktop, light): deleted
+  ok    staff-branch (phone, light): the dialog marks its optional fields "(Optional)" and nothing else
+  ok    staff-branch (phone, light): the dialog shows its 6 fields
+  ok    staff-branch (phone, light): the dialog is a bottom sheet
+  ok    staff-branch (phone, light): the dialog does not scroll sideways
+  ok    appraisal-ratings (desktop, light): delete refused, with where it is used
   ok    qualification: no Add or Edit buttons
   ok    qualification: the list shows
+  ok    appraisal-ratings (desktop, light): the row in use is still there
+  ok    appraisal-ratings (desktop, light): still no sideways scroll
+  ok    country (desktop, light): the deleted row is gone
+  ok    sanctions (desktop, light): Save with nothing filled shows the required errors
+  ok    specialisation (phone, light): the list shows rows
+  ok    specialisation (phone, light): the page does not scroll sideways
+  ok    specialisation (phone, light): Add Specialisation shows
+  ok    staff-branch (desktop, dark): the dialog marks its optional fields "(Optional)" and nothing else
+  ok    staff-branch (desktop, dark): the dialog shows its 6 fields
+  ok    staff-branch (desktop, dark): the dialog is centred
+  ok    staff-branch (desktop, dark): the dialog does not scroll sideways
+  ok    appraisal-ratings: no Add or Edit buttons
+  ok    appraisal-ratings: the list shows
   ok    offences (desktop, light): list shows rows (8)
   ok    offences (desktop, light): the page does not scroll sideways
   ok    offences (desktop, light): the table does not scroll sideways
   ok    offences (desktop, light): Add Offence shows
   ok    offences (desktop, light): search "Absenc" finds it
   ok    offences (desktop, light): a search with no match says so
-  ok    relationship (phone, light): the list shows rows
-  ok    relationship (phone, light): the page does not scroll sideways
-  ok    relationship (phone, light): Add Relationship shows
-  ok    sanctions (desktop, light): list shows rows (8)
-  ok    sanctions (desktop, light): the page does not scroll sideways
-  ok    sanctions (desktop, light): the table does not scroll sideways
-  ok    sanctions (desktop, light): Add Sanction shows
-  ok    languages (desktop, dark): the list shows rows
-  ok    languages (desktop, dark): the page does not scroll sideways
-  ok    languages (desktop, dark): the table does not scroll sideways
-  ok    languages (desktop, dark): Add Language shows
-  ok    sanctions (desktop, light): search "Reprim" finds it
-  ok    sanctions (desktop, light): a search with no match says so
-  ok    entry-mode (desktop, light): Save with nothing filled shows the required errors
-  ok    appraisal-ratings: no Add or Edit buttons
-  ok    appraisal-ratings: the list shows
-  ok    relationship (phone, dark): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    relationship (phone, dark): the dialog shows its 3 fields
-  ok    branch: no Add or Edit buttons
-  ok    branch: the list shows
-  ok    relationship (phone, dark): the dialog is a bottom sheet
-  ok    relationship (phone, dark): the dialog does not scroll sideways
-  ok    exit-type: no Add or Edit buttons
-  ok    exit-type: the list shows
-  ok    staff-branch (phone, dark): the list shows rows
-  ok    staff-branch (phone, dark): the page does not scroll sideways
-  ok    staff-branch (phone, dark): Add Staff Branch shows
-  ok    entry-mode: no Add or Edit buttons
-  ok    entry-mode: the list shows
-  ok    offences (desktop, light): the dialog is centred
-  ok    offences (desktop, light): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    entry-mode (desktop, light): added
-  ok    relationship (phone, light): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    relationship (phone, light): the dialog shows its 3 fields
-  ok    sanctions (desktop, light): the dialog is centred
-  ok    sanctions (desktop, light): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    relationship (phone, light): the dialog is a bottom sheet
-  ok    relationship (phone, light): the dialog does not scroll sideways
-  ok    languages (desktop, dark): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    languages (desktop, dark): the dialog shows its 2 fields
-  ok    languages (desktop, dark): the dialog is centred
-  ok    languages (desktop, dark): the dialog does not scroll sideways
-  ok    offences: no Add or Edit buttons
-  ok    offences: the list shows
-  ok    entry-mode (desktop, light): the new row shows in the list
-  ok    entry-mode (desktop, light): the row is stored and Active
-  ok    entry-mode (desktop, light): a duplicate name is refused (422)
-  ok    staff-branch (phone, light): the list shows rows
-  ok    staff-branch (phone, light): the page does not scroll sideways
-  ok    staff-branch (phone, light): Add Staff Branch shows
-  ok    relationship (desktop, dark): the list shows rows
-  ok    relationship (desktop, dark): the page does not scroll sideways
-  ok    relationship (desktop, dark): the table does not scroll sideways
-  ok    relationship (desktop, dark): Add Relationship shows
-  ok    sanctions: no Add or Edit buttons
-  ok    sanctions: the list shows
-  ok    offences (desktop, light): Save with nothing filled shows the required errors
-  ok    staff-branch (phone, dark): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    staff-branch (phone, dark): the dialog shows its 6 fields
-  ok    institution: no Add or Edit buttons
-  ok    institution: the list shows
-  ok    staff-branch (phone, dark): the dialog is a bottom sheet
-  ok    staff-branch (phone, dark): the dialog does not scroll sideways
-  ok    entry-mode (desktop, light): the row opens its dialog
-  ok    entry-mode (desktop, light): the dialog holds the row
-  ok    sanctions (desktop, light): Save with nothing filled shows the required errors
-  ok    specialisation (phone, dark): the list shows rows
-  ok    specialisation (phone, dark): the page does not scroll sideways
-  ok    local-government: no Add or Edit buttons
-  ok    local-government: the list shows
-  ok    specialisation (phone, dark): Add Specialisation shows
-  ok    country (desktop, light): delete asks first
-  ok    languages: no Add or Edit buttons
-  ok    languages: the list shows
-  ok    relationship: no Add or Edit buttons
-  ok    relationship: the list shows
-  ok    relationship (desktop, dark): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    relationship (desktop, dark): the dialog shows its 3 fields
-  ok    relationship (desktop, dark): the dialog is centred
-  ok    relationship (desktop, dark): the dialog does not scroll sideways
-  ok    staff-branch: no Add or Edit buttons
-  ok    staff-branch: the list shows
-  ok    staff-branch (phone, light): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    staff-branch (phone, light): the dialog shows its 6 fields
-  ok    staff-branch (phone, light): the dialog is a bottom sheet
-  ok    staff-branch (phone, light): the dialog does not scroll sideways
-  ok    staff-branch (desktop, dark): the list shows rows
-  ok    staff-branch (desktop, dark): the page does not scroll sideways
-  ok    staff-branch (desktop, dark): the table does not scroll sideways
-  ok    staff-branch (desktop, dark): Add Staff Branch shows
-  ok    specialisation (phone, dark): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    specialisation (phone, dark): the dialog shows its 5 fields
-  ok    specialisation: no Add or Edit buttons
-  ok    specialisation: the list shows
-  ok    specialisation (phone, dark): the dialog is a bottom sheet
-  ok    specialisation (phone, dark): the dialog does not scroll sideways
-  ok    entry-mode (desktop, light): edited
-  ok    entry-mode (desktop, light): the edited name shows
-  ok    country (desktop, light): deleted
-  ok    country (desktop, light): the deleted row is gone
-  ok    specialisation (phone, light): the list shows rows
-  ok    specialisation (phone, light): the page does not scroll sideways
-  ok    specialisation (phone, light): Add Specialisation shows
-  ok    ships: no Add or Edit buttons
-  ok    ships: the list shows
-  ok    ships (phone, dark): the list shows rows
-  ok    ships (phone, dark): the page does not scroll sideways
-  ok    ships (phone, dark): Add Ship shows
-  ok    states: no Add or Edit buttons
-  ok    states: the list shows
-  ok    offences (desktop, light): added
-  ok    offences (desktop, light): the new row shows in the list
-  ok    offences (desktop, light): the row is stored and Active
-  ok    offences (desktop, light): a duplicate name is refused (422)
-  ok    rank: no Add or Edit buttons
-  ok    rank: the list shows
-  ok    training: no Add or Edit buttons
-  ok    training: the list shows
-  ok    offences (desktop, light): the row opens its dialog
-  ok    offences (desktop, light): the dialog holds the row
-  ok    staff-branch (desktop, dark): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    staff-branch (desktop, dark): the dialog shows its 6 fields
-  ok    staff-branch (desktop, dark): the dialog is centred
-  ok    staff-branch (desktop, dark): the dialog does not scroll sideways
-  ok    ships (phone, dark): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    ships (phone, dark): the dialog shows its 5 fields
-  ok    ships (phone, dark): the dialog is a bottom sheet
-  ok    ships (phone, dark): the dialog does not scroll sideways
-  ok    specialisation (phone, light): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    specialisation (phone, light): the dialog shows its 5 fields
-  ok    sanctions (desktop, light): added
-  ok    specialisation (phone, light): the dialog is a bottom sheet
-  ok    specialisation (phone, light): the dialog does not scroll sideways
-  ok    sanctions (desktop, light): the new row shows in the list
-  ok    sanctions (desktop, light): the row is stored and Active
-  ok    sanctions (desktop, light): a duplicate name is refused (422)
   ok    specialisation (desktop, dark): the list shows rows
   ok    specialisation (desktop, dark): the page does not scroll sideways
   ok    specialisation (desktop, dark): the table does not scroll sideways
   ok    specialisation (desktop, dark): Add Specialisation shows
-  ok    states (phone, dark): the list shows rows
-  ok    states (phone, dark): the page does not scroll sideways
-  ok    states (phone, dark): Add State shows
-  ok    a row opens read-only: no Save, no Delete
-  ok    its fields are read-only
-  ok    the API refuses add, edit and delete (403)
-  ok    but lists (200)
+  ok    branch: no Add or Edit buttons
+  ok    branch: the list shows
+  ok    entry-mode (desktop, light): added
+  ok    entry-mode (desktop, light): the new row shows in the list
+  ok    entry-mode (desktop, light): the row is stored and Active
+  ok    entry-mode (desktop, light): a duplicate name is refused (422)
+  ok    exit-type: no Add or Edit buttons
+  ok    exit-type: the list shows
+  ok    specialisation (phone, dark): the dialog marks its optional fields "(Optional)" and nothing else
+  ok    specialisation (phone, dark): the dialog shows its 5 fields
+  ok    specialisation (phone, dark): the dialog is a bottom sheet
+  ok    specialisation (phone, dark): the dialog does not scroll sideways
+  ok    entry-mode: no Add or Edit buttons
+  ok    entry-mode: the list shows
+  ok    ships (phone, dark): the list shows rows
+  ok    ships (phone, dark): the page does not scroll sideways
+  ok    ships (phone, dark): Add Ship shows
+  ok    entry-mode (desktop, light): the row opens its dialog
+  ok    entry-mode (desktop, light): the dialog holds the row
+  ok    offences: no Add or Edit buttons
+  ok    offences: the list shows
+  ok    specialisation (phone, light): the dialog marks its optional fields "(Optional)" and nothing else
+  ok    specialisation (phone, light): the dialog shows its 5 fields
+  ok    specialisation (phone, light): the dialog is a bottom sheet
+  ok    specialisation (phone, light): the dialog does not scroll sideways
+  ok    sanctions: no Add or Edit buttons
+  ok    sanctions: the list shows
+  ok    offences (desktop, light): the dialog is centred
+  ok    offences (desktop, light): the dialog marks its optional fields "(Optional)" and nothing else
   ok    country (desktop, light): the row "Nigeria" (in use) opens
   ok    country (desktop, light): its dialog says where it is used
   ok    ships (phone, light): the list shows rows
   ok    ships (phone, light): the page does not scroll sideways
-  ok    Ctrl K finds a table by name
   ok    ships (phone, light): Add Ship shows
-  ok    Ctrl K finds the Country page
-  ok    offences (desktop, light): edited
-  ok    Ctrl K finds the Qualification page
-  ok    Ctrl K finds the Appointment page
-  ok    offences (desktop, light): the edited name shows
-  ok    Ctrl K finds the Genotype page
-  ok    Ctrl K finds the Blood Group page
-  ok    Ctrl K finds the Commands page
-  ok    sanctions (desktop, light): the row opens its dialog
-  ok    sanctions (desktop, light): the dialog holds the row
-  ok    entry-mode (desktop, light): made Inactive
-  ok    entry-mode (desktop, light): an Inactive row leaves the dropdown list (kept for records that hold it)
-  ok    states (phone, dark): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    states (phone, dark): the dialog shows its 5 fields
-  ok    states (phone, dark): the dialog is a bottom sheet
-  ok    states (phone, dark): the dialog does not scroll sideways
-  ok    rank (phone, dark): the list shows rows
-  ok    rank (phone, dark): the page does not scroll sideways
-  ok    rank (phone, dark): Add Rank shows
-  ok    a viewer's Country row opens View Details: Close, no Edit
-  ok    viewer: no browser errors
-
-A role that is not the Administrator but holds every table grant
-  ok    ships (phone, light): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    ships (phone, light): the dialog shows its 5 fields
-  ok    entry-mode (desktop, light): delete asks first
-  ok    ships (phone, light): the dialog is a bottom sheet
-  ok    ships (phone, light): the dialog does not scroll sideways
-  ok    sanctions (desktop, light): edited
-  ok    sanctions (desktop, light): the edited name shows
   ok    specialisation (desktop, dark): the dialog marks its optional fields "(Optional)" and nothing else
   ok    specialisation (desktop, dark): the dialog shows its 5 fields
+  ok    institution: no Add or Edit buttons
   ok    specialisation (desktop, dark): the dialog is centred
+  ok    institution: the list shows
   ok    specialisation (desktop, dark): the dialog does not scroll sideways
-  ok    states (phone, light): the list shows rows
-  ok    states (phone, light): the page does not scroll sideways
-  ok    states (phone, light): Add State shows
+  ok    offences (desktop, light): Save with nothing filled shows the required errors
   ok    ships (desktop, dark): the list shows rows
   ok    ships (desktop, dark): the page does not scroll sideways
   ok    ships (desktop, dark): the table does not scroll sideways
   ok    ships (desktop, dark): Add Ship shows
-  ok    offences (desktop, light): made Inactive
-  ok    entry-mode (desktop, light): deleted
-  ok    entry-mode (desktop, light): the deleted row is gone
-  ok    country (desktop, light): delete refused, with where it is used
-  ok    country (desktop, light): the row in use is still there
-  ok    rank (phone, dark): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    rank (phone, dark): the dialog shows its 4 fields
-  ok    rank (phone, dark): the dialog is a bottom sheet
-  ok    rank (phone, dark): the dialog does not scroll sideways
-  ok    country (desktop, light): still no sideways scroll
-  ok    training (phone, dark): the list shows rows
-  ok    training (phone, dark): the page does not scroll sideways
-  ok    training (phone, dark): Add Course shows
-  ok    exit-type (desktop, light): list shows rows (10)
-  ok    exit-type (desktop, light): the page does not scroll sideways
-  ok    exit-type (desktop, light): the table does not scroll sideways
-  ok    exit-type (desktop, light): Add Exit Type shows
-  ok    states (phone, light): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    states (phone, light): the dialog shows its 5 fields
-  ok    states (phone, light): the dialog is a bottom sheet
-  ok    states (phone, light): the dialog does not scroll sideways
-  ok    exit-type (desktop, light): search "DISCHA" finds it
+  ok    local-government: no Add or Edit buttons
+  ok    local-government: the list shows
+  ok    entry-mode (desktop, light): edited
+  ok    entry-mode (desktop, light): the edited name shows
+  ok    languages: no Add or Edit buttons
+  ok    languages: the list shows
+  ok    ships (phone, dark): the dialog marks its optional fields "(Optional)" and nothing else
+  ok    ships (phone, dark): the dialog shows its 5 fields
+  ok    ships (phone, dark): the dialog is a bottom sheet
+  ok    ships (phone, dark): the dialog does not scroll sideways
+  ok    ships (phone, light): the dialog marks its optional fields "(Optional)" and nothing else
+  ok    ships (phone, light): the dialog shows its 5 fields
+  ok    ships (phone, light): the dialog is a bottom sheet
+  ok    ships (phone, light): the dialog does not scroll sideways
+  ok    relationship: no Add or Edit buttons
+  ok    relationship: the list shows
+  ok    states (phone, dark): the list shows rows
+  ok    states (phone, dark): the page does not scroll sideways
+  ok    states (phone, light): the list shows rows
+  ok    states (phone, light): the page does not scroll sideways
+  ok    states (phone, dark): Add State shows
+  ok    states (phone, light): Add State shows
+  ok    staff-branch: no Add or Edit buttons
+  ok    staff-branch: the list shows
+  ok    specialisation: no Add or Edit buttons
+  ok    specialisation: the list shows
+  ok    sanctions (desktop, light): added
   ok    ships (desktop, dark): the dialog marks its optional fields "(Optional)" and nothing else
   ok    ships (desktop, dark): the dialog shows its 5 fields
+  ok    sanctions (desktop, light): the new row shows in the list
   ok    ships (desktop, dark): the dialog is centred
+  ok    sanctions (desktop, light): the row is stored and Active
   ok    ships (desktop, dark): the dialog does not scroll sideways
-  ok    exit-type (desktop, light): a search with no match says so
-  ok    entry-mode (desktop, light): the row "Regular Recruitment" (in use) opens
-  ok    entry-mode (desktop, light): its dialog says where it is used
-  ok    rank (phone, light): the list shows rows
-  ok    rank (phone, light): the page does not scroll sideways
-  ok    rank (phone, light): Add Rank shows
+  ok    sanctions (desktop, light): a duplicate name is refused (422)
+  ok    ships: no Add or Edit buttons
+  ok    ships: the list shows
   ok    states (desktop, dark): the list shows rows
   ok    states (desktop, dark): the page does not scroll sideways
   ok    states (desktop, dark): the table does not scroll sideways
   ok    states (desktop, dark): Add State shows
-  ok    offences (desktop, light): delete asks first
-  ok    training (phone, dark): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    training (phone, dark): the dialog shows its 5 fields
-  ok    training (phone, dark): the dialog is a bottom sheet
-  ok    training (phone, dark): the dialog does not scroll sideways
-  ok    sanctions (desktop, light): made Inactive
-  ok    training (phone, dark): list shows rows (8)
-  ok    training (phone, dark): the page does not scroll sideways
-  ok    training (phone, dark): Add Course shows
-  ok    exit-type (desktop, light): the dialog is centred
-  ok    exit-type (desktop, light): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    training (phone, dark): search "Seaman" finds it
-  ok    training (phone, dark): a search with no match says so
-  ok    rank (phone, light): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    rank (phone, light): the dialog shows its 4 fields
-  ok    rank (phone, light): the dialog is a bottom sheet
-  ok    rank (phone, light): the dialog does not scroll sideways
+  ok    states: no Add or Edit buttons
+  ok    states: the list shows
+  ok    sanctions (desktop, light): the row opens its dialog
+  ok    sanctions (desktop, light): the dialog holds the row
+  ok    offences (desktop, light): added
+  ok    rank: no Add or Edit buttons
+  ok    rank: the list shows
+  ok    states (phone, dark): the dialog marks its optional fields "(Optional)" and nothing else
+  ok    states (phone, dark): the dialog shows its 5 fields
+  ok    country (desktop, light): delete refused, with where it is used
+  ok    states (phone, dark): the dialog is a bottom sheet
+  ok    states (phone, light): the dialog marks its optional fields "(Optional)" and nothing else
+  ok    states (phone, light): the dialog shows its 5 fields
+  ok    offences (desktop, light): the new row shows in the list
+  ok    states (phone, dark): the dialog does not scroll sideways
+  ok    states (phone, light): the dialog is a bottom sheet
+  ok    offences (desktop, light): the row is stored and Active
+  ok    country (desktop, light): the row in use is still there
+  ok    offences (desktop, light): a duplicate name is refused (422)
+  ok    states (phone, light): the dialog does not scroll sideways
+  ok    country (desktop, light): still no sideways scroll
+  ok    training: no Add or Edit buttons
+  ok    training: the list shows
+  ok    exit-type (desktop, light): list shows rows (10)
+  ok    exit-type (desktop, light): the page does not scroll sideways
+  ok    exit-type (desktop, light): the table does not scroll sideways
+  ok    exit-type (desktop, light): Add Exit Type shows
+  ok    rank (phone, dark): the list shows rows
+  ok    rank (phone, dark): the page does not scroll sideways
+  ok    rank (phone, dark): Add Rank shows
+  ok    rank (phone, light): the list shows rows
+  ok    rank (phone, light): the page does not scroll sideways
+  ok    rank (phone, light): Add Rank shows
+  ok    exit-type (desktop, light): search "DISCHA" finds it
+  ok    exit-type (desktop, light): a search with no match says so
+  ok    entry-mode (desktop, light): made Inactive
+  ok    offences (desktop, light): the row opens its dialog
+  ok    entry-mode (desktop, light): an Inactive row leaves the dropdown list (kept for records that hold it)
+  ok    offences (desktop, light): the dialog holds the row
+  ok    sanctions (desktop, light): edited
+  ok    a row opens read-only: no Save, no Delete
+  ok    its fields are read-only
   ok    states (desktop, dark): the dialog marks its optional fields "(Optional)" and nothing else
   ok    states (desktop, dark): the dialog shows its 5 fields
   ok    states (desktop, dark): the dialog is centred
+  ok    the API refuses add, edit and delete (403)
   ok    states (desktop, dark): the dialog does not scroll sideways
-  ok    offences (desktop, light): deleted
-  ok    offences (desktop, light): the deleted row is gone
-  ok    entry-mode (desktop, light): delete refused, with where it is used
-  ok    entry-mode (desktop, light): the row in use is still there
+  ok    but lists (200)
+  ok    sanctions (desktop, light): the edited name shows
+  ok    Ctrl K finds a table by name
+  ok    Ctrl K finds the Country page
+  ok    Ctrl K finds the Qualification page
+  ok    rank (desktop, dark): the list shows rows
+  ok    rank (desktop, dark): the page does not scroll sideways
+  ok    entry-mode (desktop, light): delete asks first
+  ok    rank (desktop, dark): the table does not scroll sideways
+  ok    rank (desktop, dark): Add Rank shows
+  ok    Ctrl K finds the Appointment page
+  ok    Ctrl K finds the Genotype page
+  ok    offences (desktop, light): edited
+  ok    Ctrl K finds the Blood Group page
+  ok    rank (phone, light): the dialog marks its optional fields "(Optional)" and nothing else
+  ok    rank (phone, light): the dialog shows its 4 fields
+  ok    rank (phone, light): the dialog is a bottom sheet
+  ok    offences (desktop, light): the edited name shows
+  ok    rank (phone, light): the dialog does not scroll sideways
+  ok    Ctrl K finds the Commands page
+  ok    rank (phone, dark): the dialog marks its optional fields "(Optional)" and nothing else
+  ok    rank (phone, dark): the dialog shows its 4 fields
+  ok    rank (phone, dark): the dialog is a bottom sheet
+  ok    rank (phone, dark): the dialog does not scroll sideways
   ok    training (phone, light): the list shows rows
   ok    training (phone, light): the page does not scroll sideways
   ok    training (phone, light): Add Course shows
-  ok    entry-mode (desktop, light): still no sideways scroll
-  ok    rank (desktop, dark): the list shows rows
-  ok    rank (desktop, dark): the page does not scroll sideways
-  ok    rank (desktop, dark): the table does not scroll sideways
-  ok    rank (desktop, dark): Add Rank shows
-  ok    local-government (desktop, light): list shows rows (25)
-  ok    local-government (desktop, light): the page does not scroll sideways
-  ok    local-government (desktop, light): the table does not scroll sideways
-  ok    local-government (desktop, light): Add Local Government shows
-  ok    exit-type (desktop, light): Save with nothing filled shows the required errors
-  ok    local-government (desktop, light): search "Umuahi" finds it
-  ok    sanctions (desktop, light): delete asks first
-  ok    local-government (desktop, light): a search with no match says so
-  ok    offences (desktop, light): the row "Absence without leave" (in use) opens
-  ok    offences (desktop, light): its dialog says where it is used
-  ok    training (phone, light): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    training (phone, light): the dialog shows its 5 fields
-  ok    training (phone, light): the dialog is a bottom sheet
-  ok    training (phone, light): the dialog does not scroll sideways
-  ok    training (phone, light): list shows rows (8)
-  ok    training (phone, light): the page does not scroll sideways
-  ok    training (phone, light): Add Course shows
-  ok    training (phone, dark): the dialog is a bottom sheet
-  ok    training (phone, dark): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    training (phone, light): search "Seaman" finds it
-  ok    training (phone, light): a search with no match says so
+  ok    training (phone, dark): the list shows rows
+  ok    exit-type (desktop, light): the dialog is centred
+  ok    training (phone, dark): the page does not scroll sideways
+  ok    exit-type (desktop, light): the dialog marks its optional fields "(Optional)" and nothing else
+  ok    training (phone, dark): Add Course shows
+  ok    a viewer's Country row opens View Details: Close, no Edit
+  ok    viewer: no browser errors
+
+A role that is not the Administrator but holds every table grant
+  ok    entry-mode (desktop, light): deleted
+  ok    entry-mode (desktop, light): the deleted row is gone
   ok    rank (desktop, dark): the dialog marks its optional fields "(Optional)" and nothing else
   ok    rank (desktop, dark): the dialog shows its 4 fields
   ok    rank (desktop, dark): the dialog is centred
   ok    rank (desktop, dark): the dialog does not scroll sideways
-  ok    exit-type (desktop, light): added
-  ok    sanctions (desktop, light): deleted
-  ok    exit-type (desktop, light): the new row shows in the list
-  ok    sanctions (desktop, light): the deleted row is gone
-  ok    exit-type (desktop, light): the row is stored and Active
-  ok    exit-type (desktop, light): a duplicate name is refused (422)
+  ok    exit-type (desktop, light): Save with nothing filled shows the required errors
   ok    training (desktop, dark): the list shows rows
   ok    training (desktop, dark): the page does not scroll sideways
   ok    training (desktop, dark): the table does not scroll sideways
   ok    training (desktop, dark): Add Course shows
-  ok    training (phone, dark): Save with nothing filled shows the required errors
-  ok    all 22 tabs show
-  ok    Add shows
-  ok    Edit shows
-  ok    offences (desktop, light): delete refused, with where it is used
-  ok    no Soon modules in the rail for a role without full access
-  ok    add works
-  ok    offences (desktop, light): the row in use is still there
-  ok    delete works
-  ok    but the audit trail is still the Administrator's (403)
-  ok    keeper: no browser errors
-
-A role with one table's grants (Branch: view and add)
-  ok    offences (desktop, light): still no sideways scroll
-  ok    local-government (desktop, light): the dialog is centred
-  ok    local-government (desktop, light): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    sanctions (desktop, light): the row "Reprimand" (in use) opens
-  ok    sanctions (desktop, light): its dialog says where it is used
-  ok    languages (desktop, light): list shows rows (11)
-  ok    languages (desktop, light): the page does not scroll sideways
-  ok    languages (desktop, light): the table does not scroll sideways
-  ok    languages (desktop, light): Add Language shows
-  ok    languages (desktop, light): search "Englis" finds it
-  ok    training (phone, dark): added
-  ok    exit-type (desktop, light): the row opens its dialog
-  ok    exit-type (desktop, light): the dialog holds the row
-  ok    languages (desktop, light): a search with no match says so
-  ok    training (phone, dark): the new row shows in the list
-  ok    training (phone, dark): the row is stored and Active
-  ok    training (phone, dark): a duplicate name is refused (422)
-  ok    local-government (desktop, light): Save with nothing filled shows the required errors
-  ok    training (phone, light): the dialog is a bottom sheet
   ok    training (phone, light): the dialog marks its optional fields "(Optional)" and nothing else
+  ok    training (phone, light): the dialog shows its 5 fields
+  ok    training (phone, light): the dialog is a bottom sheet
+  ok    training (phone, light): the dialog does not scroll sideways
+  ok    entry-mode (desktop, light): the row "Regular Recruitment" (in use) opens
+  ok    entry-mode (desktop, light): its dialog says where it is used
+  ok    training (phone, light): list shows rows (8)
+  ok    training (phone, light): the page does not scroll sideways
+  ok    training (phone, light): Add Course shows
+  ok    training (phone, light): search "Seaman" finds it
+  ok    training (phone, light): a search with no match says so
+  ok    sanctions (desktop, light): made Inactive
+  ok    exit-type (desktop, light): added
+  ok    training (phone, dark): the dialog marks its optional fields "(Optional)" and nothing else
+  ok    training (phone, dark): the dialog shows its 5 fields
+  ok    training (phone, dark): the dialog is a bottom sheet
+  ok    exit-type (desktop, light): the new row shows in the list
+  ok    training (phone, dark): the dialog does not scroll sideways
+  ok    exit-type (desktop, light): the row is stored and Active
+  ok    exit-type (desktop, light): a duplicate name is refused (422)
+  ok    training (phone, dark): list shows rows (8)
+  ok    training (phone, dark): the page does not scroll sideways
+  ok    training (phone, dark): Add Course shows
+  ok    training (phone, dark): search "Seaman" finds it
+  ok    training (phone, dark): a search with no match says so
+  ok    offences (desktop, light): made Inactive
   ok    training (desktop, dark): the dialog marks its optional fields "(Optional)" and nothing else
   ok    training (desktop, dark): the dialog shows its 5 fields
   ok    training (desktop, dark): the dialog is centred
@@ -1564,498 +1512,550 @@ A role with one table's grants (Branch: view and add)
   ok    training (desktop, dark): the page does not scroll sideways
   ok    training (desktop, dark): the table does not scroll sideways
   ok    training (desktop, dark): Add Course shows
+  ok    exit-type (desktop, light): the row opens its dialog
+  ok    exit-type (desktop, light): the dialog holds the row
   ok    training (desktop, dark): search "Seaman" finds it
   ok    training (desktop, dark): a search with no match says so
+  ok    sanctions (desktop, light): delete asks first
+  ok    training (phone, light): the dialog is a bottom sheet
+  ok    training (phone, light): the dialog marks its optional fields "(Optional)" and nothing else
+  ok    entry-mode (desktop, light): delete refused, with where it is used
+  ok    entry-mode (desktop, light): the row in use is still there
+  ok    entry-mode (desktop, light): still no sideways scroll
+  ok    local-government (desktop, light): list shows rows (25)
+  ok    local-government (desktop, light): the page does not scroll sideways
+  ok    local-government (desktop, light): the table does not scroll sideways
+  ok    local-government (desktop, light): Add Local Government shows
+  ok    local-government (desktop, light): search "Umuahi" finds it
+  ok    local-government (desktop, light): a search with no match says so
   ok    training (phone, light): Save with nothing filled shows the required errors
-  ok    training (phone, dark): the row opens its dialog
-  ok    training (phone, dark): the dialog holds the row
+  ok    offences (desktop, light): delete asks first
   ok    exit-type (desktop, light): edited
   ok    exit-type (desktop, light): the edited name shows
-  ok    languages (desktop, light): the dialog is centred
-  ok    languages (desktop, light): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    sanctions (desktop, light): delete refused, with where it is used
-  ok    sanctions (desktop, light): the row in use is still there
-  ok    sanctions (desktop, light): still no sideways scroll
-  ok    relationship (desktop, light): list shows rows (13)
-  ok    relationship (desktop, light): the page does not scroll sideways
-  ok    relationship (desktop, light): the table does not scroll sideways
-  ok    relationship (desktop, light): Add Relationship shows
-  ok    relationship (desktop, light): search "Primar" finds it
-  ok    languages (desktop, light): Save with nothing filled shows the required errors
-  ok    relationship (desktop, light): a search with no match says so
+  ok    sanctions (desktop, light): deleted
+  ok    sanctions (desktop, light): the deleted row is gone
+  ok    training (phone, dark): the dialog is a bottom sheet
+  ok    training (phone, dark): the dialog marks its optional fields "(Optional)" and nothing else
   ok    training (phone, light): added
   ok    training (desktop, dark): the dialog is centred
   ok    training (desktop, dark): the dialog marks its optional fields "(Optional)" and nothing else
   ok    training (phone, light): the new row shows in the list
   ok    training (phone, light): the row is stored and Active
   ok    training (phone, light): a duplicate name is refused (422)
+  ok    offences (desktop, light): deleted
+  ok    offences (desktop, light): the deleted row is gone
+  ok    local-government (desktop, light): the dialog is centred
+  ok    local-government (desktop, light): the dialog marks its optional fields "(Optional)" and nothing else
+  ok    training (phone, dark): Save with nothing filled shows the required errors
+  ok    training (phone, light): the row opens its dialog
+  ok    training (phone, light): the dialog holds the row
+  ok    training (desktop, dark): Save with nothing filled shows the required errors
+  ok    sanctions (desktop, light): the row "Reprimand" (in use) opens
+  ok    sanctions (desktop, light): its dialog says where it is used
+  ok    offences (desktop, light): the row "Absence without leave" (in use) opens
+  ok    offences (desktop, light): its dialog says where it is used
+  ok    local-government (desktop, light): Save with nothing filled shows the required errors
+  ok    all 22 tabs show
+  ok    Add shows
+  ok    Edit shows
+  ok    no Soon modules in the rail for a role without full access
+  ok    exit-type (desktop, light): made Inactive
+  ok    add works
+  ok    exit-type (desktop, light): an Inactive row leaves the dropdown list (kept for records that hold it)
+  ok    delete works
+  ok    but the audit trail is still the Administrator's (403)
+  ok    keeper: no browser errors
+
+A role with one table's grants (Branch: view and add)
+  ok    training (phone, dark): added
+  ok    training (phone, dark): the new row shows in the list
+  ok    training (desktop, dark): added
+  ok    training (phone, dark): the row is stored and Active
+  ok    training (phone, dark): a duplicate name is refused (422)
+  ok    training (desktop, dark): the new row shows in the list
+  ok    training (desktop, dark): the row is stored and Active
+  ok    training (desktop, dark): a duplicate name is refused (422)
+  ok    training (phone, light): edited
+  ok    training (desktop, dark): the row opens its dialog
+  ok    training (desktop, dark): the dialog holds the row
+  ok    training (phone, light): the edited name shows
+  ok    exit-type (desktop, light): delete asks first
+  ok    training (phone, dark): the row opens its dialog
+  ok    training (phone, dark): the dialog holds the row
+  ok    offences (desktop, light): delete refused, with where it is used
+  ok    offences (desktop, light): the row in use is still there
+  ok    offences (desktop, light): still no sideways scroll
+  ok    languages (desktop, light): list shows rows (11)
+  ok    languages (desktop, light): the page does not scroll sideways
+  ok    languages (desktop, light): the table does not scroll sideways
+  ok    languages (desktop, light): Add Language shows
+  ok    sanctions (desktop, light): delete refused, with where it is used
+  ok    sanctions (desktop, light): the row in use is still there
+  ok    languages (desktop, light): search "Englis" finds it
+  ok    languages (desktop, light): a search with no match says so
+  ok    sanctions (desktop, light): still no sideways scroll
+  ok    relationship (desktop, light): list shows rows (13)
+  ok    relationship (desktop, light): the page does not scroll sideways
+  ok    relationship (desktop, light): the table does not scroll sideways
+  ok    relationship (desktop, light): Add Relationship shows
+  ok    relationship (desktop, light): search "Primar" finds it
+  ok    relationship (desktop, light): a search with no match says so
+  ok    exit-type (desktop, light): deleted
+  ok    exit-type (desktop, light): the deleted row is gone
+  ok    training (desktop, dark): edited
   ok    local-government (desktop, light): added
+  ok    training (desktop, dark): the edited name shows
   ok    local-government (desktop, light): the new row shows in the list
   ok    local-government (desktop, light): the row is stored and Active
   ok    local-government (desktop, light): a duplicate name is refused (422)
+  ok    exit-type (desktop, light): the row "DISCHARGED" (in use) opens
+  ok    exit-type (desktop, light): its dialog says where it is used
   ok    training (phone, dark): edited
-  ok    training (phone, light): the row opens its dialog
-  ok    training (phone, light): the dialog holds the row
   ok    training (phone, dark): the edited name shows
-  ok    training (desktop, dark): Save with nothing filled shows the required errors
+  ok    languages (desktop, light): the dialog is centred
+  ok    languages (desktop, light): the dialog marks its optional fields "(Optional)" and nothing else
+  ok    local-government (desktop, light): the row opens its dialog
+  ok    local-government (desktop, light): the dialog holds the row
+  ok    only the Branch tab is offered (no strip for a lone tab)
+  ok    Add shows
+  ok    Edit does not
+  ok    add 201; edit, delete and another table 403
+  ok    another table shows not allowed
+  ok    partial: no browser errors
+  ok    relationship (desktop, light): the dialog is centred
+  ok    relationship (desktop, light): the dialog marks its optional fields "(Optional)" and nothing else
+  ok    languages (desktop, light): Save with nothing filled shows the required errors
+  ok    relationship (desktop, light): Save with nothing filled shows the required errors
+  ok    local-government (desktop, light): edited
+  ok    local-government (desktop, light): the edited name shows
+  ok    training (phone, light): made Inactive
   ok    languages (desktop, light): added
+  ok    exit-type (desktop, light): delete refused, with where it is used
   ok    languages (desktop, light): the new row shows in the list
   ok    languages (desktop, light): the row is stored and Active
   ok    languages (desktop, light): a duplicate name is refused (422)
-  ok    local-government (desktop, light): the row opens its dialog
-  ok    local-government (desktop, light): the dialog holds the row
-  ok    exit-type (desktop, light): made Inactive
-  ok    exit-type (desktop, light): an Inactive row leaves the dropdown list (kept for records that hold it)
-  ok    relationship (desktop, light): the dialog is centred
-  ok    relationship (desktop, light): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    languages (desktop, light): the row opens its dialog
-  ok    languages (desktop, light): the dialog holds the row
-  ok    relationship (desktop, light): Save with nothing filled shows the required errors
-  ok    training (desktop, dark): added
-  ok    training (desktop, dark): the new row shows in the list
-  ok    only the Branch tab is offered (no strip for a lone tab)
-  ok    training (desktop, dark): the row is stored and Active
-  ok    Add shows
-  ok    Edit does not
-  ok    training (desktop, dark): a duplicate name is refused (422)
-  ok    training (phone, light): edited
-  ok    add 201; edit, delete and another table 403
-  ok    exit-type (desktop, light): delete asks first
-  ok    another table shows not allowed
-  ok    partial: no browser errors
-  ok    training (phone, light): the edited name shows
-  ok    languages (desktop, light): edited
-  ok    training (desktop, dark): the row opens its dialog
-  ok    training (desktop, dark): the dialog holds the row
-  ok    local-government (desktop, light): edited
-  ok    languages (desktop, light): the edited name shows
-  ok    local-government (desktop, light): the edited name shows
-  ok    relationship (desktop, light): added
-  ok    relationship (desktop, light): the new row shows in the list
-  ok    exit-type (desktop, light): deleted
-  ok    relationship (desktop, light): the row is stored and Active
-  ok    relationship (desktop, light): a duplicate name is refused (422)
-  ok    exit-type (desktop, light): the deleted row is gone
-  ok    training (desktop, dark): edited
-  ok    training (desktop, dark): the edited name shows
-  ok    relationship (desktop, light): the row opens its dialog
-  ok    relationship (desktop, light): the dialog holds the row
-  ok    training (phone, dark): made Inactive
-  ok    exit-type (desktop, light): the row "DISCHARGED" (in use) opens
-  ok    exit-type (desktop, light): its dialog says where it is used
-  ok    languages (desktop, light): made Inactive
-  ok    languages (desktop, light): an Inactive row leaves the dropdown list (kept for records that hold it)
-  ok    local-government (desktop, light): made Inactive
-  ok    local-government (desktop, light): an Inactive row leaves the dropdown list (kept for records that hold it)
-  ok    training (phone, dark): delete asks first
-  ok    relationship (desktop, light): edited
-  ok    exit-type (desktop, light): delete refused, with where it is used
   ok    exit-type (desktop, light): the row in use is still there
-  ok    relationship (desktop, light): the edited name shows
-  ok    local-government (desktop, light): delete asks first
-  ok    training (phone, light): made Inactive
-  ok    languages (desktop, light): delete asks first
-  ok    training (desktop, dark): made Inactive
   ok    exit-type (desktop, light): still no sideways scroll
   ok    institution (desktop, light): list shows rows (6)
   ok    institution (desktop, light): the page does not scroll sideways
   ok    institution (desktop, light): the table does not scroll sideways
   ok    institution (desktop, light): Add Institution shows
+  ok    relationship (desktop, light): added
+  ok    training (desktop, dark): made Inactive
   ok    institution (desktop, light): search "Ebute-" finds it
+  ok    relationship (desktop, light): the new row shows in the list
+  ok    relationship (desktop, light): the row is stored and Active
+  ok    relationship (desktop, light): a duplicate name is refused (422)
   ok    institution (desktop, light): a search with no match says so
-  ok    local-government (desktop, light): deleted
-  ok    local-government (desktop, light): the deleted row is gone
+  ok    languages (desktop, light): the row opens its dialog
+  ok    languages (desktop, light): the dialog holds the row
+  ok    relationship (desktop, light): the row opens its dialog
+  ok    relationship (desktop, light): the dialog holds the row
   ok    training (desktop, dark): delete asks first
-  ok    training (phone, dark): deleted
-  ok    training (phone, dark): the deleted row is gone
+  ok    languages (desktop, light): edited
+  ok    languages (desktop, light): the edited name shows
   ok    training (phone, light): delete asks first
-  ok    local-government (desktop, light): the row "Aba South" (in use) opens
-  ok    local-government (desktop, light): its dialog says where it is used
-  ok    languages (desktop, light): deleted
-  ok    languages (desktop, light): the deleted row is gone
-  ok    training (phone, dark): the row "Junior Staff Course" (in use) opens
-  ok    training (phone, dark): its dialog says where it is used
-  ok    relationship (desktop, light): made Inactive
-  ok    relationship (desktop, light): an Inactive row leaves the dropdown list (kept for records that hold it)
-  ok    training (desktop, dark): deleted
-  ok    training (desktop, dark): the deleted row is gone
-  ok    languages (desktop, light): the row "English" (in use) opens
-  ok    languages (desktop, light): its dialog says where it is used
+  ok    training (phone, dark): made Inactive
   ok    institution (desktop, light): the dialog is centred
   ok    institution (desktop, light): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    local-government (desktop, light): delete refused, with where it is used
+  ok    local-government (desktop, light): made Inactive
+  ok    local-government (desktop, light): an Inactive row leaves the dropdown list (kept for records that hold it)
+  ok    training (desktop, dark): deleted
+  ok    training (desktop, dark): the deleted row is gone
+  ok    institution (desktop, light): Save with nothing filled shows the required errors
+  ok    relationship (desktop, light): edited
+  ok    relationship (desktop, light): the edited name shows
   ok    training (desktop, dark): the row "Junior Staff Course" (in use) opens
-  ok    local-government (desktop, light): the row in use is still there
   ok    training (desktop, dark): its dialog says where it is used
-  ok    local-government (desktop, light): still no sideways scroll
   ok    training (phone, light): deleted
   ok    training (phone, light): the deleted row is gone
+  ok    local-government (desktop, light): delete asks first
+  ok    training (phone, dark): delete asks first
+  ok    languages (desktop, light): made Inactive
+  ok    languages (desktop, light): an Inactive row leaves the dropdown list (kept for records that hold it)
+  ok    training (phone, light): the row "Junior Staff Course" (in use) opens
+  ok    training (phone, light): its dialog says where it is used
+  ok    institution (desktop, light): added
+  ok    institution (desktop, light): the new row shows in the list
+  ok    institution (desktop, light): the row is stored and Active
+  ok    local-government (desktop, light): deleted
+  ok    institution (desktop, light): a duplicate name is refused (422)
+  ok    local-government (desktop, light): the deleted row is gone
+  ok    training (desktop, dark): delete refused, with where it is used
+  ok    training (desktop, dark): the row in use is still there
+  ok    training (desktop, dark): still no sideways scroll
+  ok    local-government (desktop, light): the row "Aba South" (in use) opens
+  ok    local-government (desktop, light): its dialog says where it is used
+  ok    relationship (desktop, light): made Inactive
+  ok    relationship (desktop, light): an Inactive row leaves the dropdown list (kept for records that hold it)
+  ok    languages (desktop, light): delete asks first
+  ok    local-government (desktop, dark): list shows rows (25)
+  ok    local-government (desktop, dark): the page does not scroll sideways
+  ok    local-government (desktop, dark): the table does not scroll sideways
+  ok    institution (desktop, light): the row opens its dialog
+  ok    institution (desktop, light): the dialog holds the row
+  ok    local-government (desktop, dark): Add Local Government shows
+  ok    local-government (desktop, dark): search "Umuahi" finds it
+  ok    local-government (desktop, dark): a search with no match says so
+  ok    training (phone, dark): deleted
+  ok    training (phone, dark): the deleted row is gone
+  ok    institution (desktop, light): edited
+  ok    institution (desktop, light): the edited name shows
+  ok    languages (desktop, light): deleted
+  ok    relationship (desktop, light): delete asks first
+  ok    training (phone, dark): the row "Junior Staff Course" (in use) opens
+  ok    training (phone, dark): its dialog says where it is used
+  ok    languages (desktop, light): the deleted row is gone
+  ok    training (phone, light): delete refused, with where it is used
+  ok    training (phone, light): the row in use is still there
+  ok    training (phone, light): still no sideways scroll
+  ok    local-government (desktop, light): delete refused, with where it is used
+  ok    local-government (desktop, light): the row in use is still there
+  ok    local-government (phone, light): list shows rows (25)
+  ok    local-government (phone, light): the page does not scroll sideways
+  ok    local-government (phone, light): Add Local Government shows
+  ok    local-government (phone, light): search "Umuahi" finds it
+  ok    local-government (phone, light): a search with no match says so
+  ok    local-government (desktop, light): still no sideways scroll
+  ok    local-government (desktop, dark): the dialog is centred
+  ok    local-government (desktop, dark): the dialog marks its optional fields "(Optional)" and nothing else
+  ok    languages (desktop, light): the row "English" (in use) opens
+  ok    languages (desktop, light): its dialog says where it is used
+  ok    relationship (desktop, light): deleted
+  ok    relationship (desktop, light): the deleted row is gone
   ok    specialisation (desktop, light): list shows rows (15)
   ok    specialisation (desktop, light): the page does not scroll sideways
   ok    specialisation (desktop, light): the table does not scroll sideways
   ok    specialisation (desktop, light): Add Specialisation shows
-  ok    relationship (desktop, light): delete asks first
   ok    specialisation (desktop, light): search "Gunner" finds it
-  ok    institution (desktop, light): Save with nothing filled shows the required errors
   ok    specialisation (desktop, light): a search with no match says so
+  ok    local-government (desktop, dark): Save with nothing filled shows the required errors
+  ok    relationship (desktop, light): the row "Spouse" (in use) opens
+  ok    relationship (desktop, light): its dialog says where it is used
+  ok    institution (desktop, light): made Inactive
+  ok    local-government (phone, light): the dialog is a bottom sheet
+  ok    local-government (phone, light): the dialog marks its optional fields "(Optional)" and nothing else
+  ok    local-government (phone, light): Save with nothing filled shows the required errors
   ok    languages (desktop, light): delete refused, with where it is used
   ok    languages (desktop, light): the row in use is still there
+  ok    training (phone, dark): delete refused, with where it is used
   ok    languages (desktop, light): still no sideways scroll
-  ok    training (phone, light): the row "Junior Staff Course" (in use) opens
-  ok    training (phone, light): its dialog says where it is used
+  ok    training (phone, dark): the row in use is still there
+  ok    specialisation (desktop, light): the dialog is centred
+  ok    specialisation (desktop, light): the dialog marks its optional fields "(Optional)" and nothing else
+  ok    relationship (desktop, light): delete refused, with where it is used
   ok    ships (desktop, light): list shows rows (15)
+  ok    institution (desktop, light): delete asks first
   ok    ships (desktop, light): the page does not scroll sideways
   ok    ships (desktop, light): the table does not scroll sideways
   ok    ships (desktop, light): Add Ship shows
-  ok    ships (desktop, light): search "ARADU" finds it
-  ok    ships (desktop, light): a search with no match says so
-  ok    relationship (desktop, light): deleted
-  ok    relationship (desktop, light): the deleted row is gone
-  ok    training (desktop, dark): delete refused, with where it is used
-  ok    training (desktop, dark): the row in use is still there
-  ok    training (desktop, dark): still no sideways scroll
-  ok    specialisation (desktop, light): the dialog is centred
-  ok    specialisation (desktop, light): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    local-government (desktop, dark): list shows rows (25)
-  ok    local-government (desktop, dark): the page does not scroll sideways
-  ok    training (phone, dark): delete refused, with where it is used
-  ok    local-government (desktop, dark): the table does not scroll sideways
-  ok    local-government (desktop, dark): Add Local Government shows
-  ok    training (phone, dark): the row in use is still there
-  ok    local-government (desktop, dark): search "Umuahi" finds it
-  ok    training (phone, dark): still no sideways scroll
-  ok    relationship (desktop, light): the row "Spouse" (in use) opens
-  ok    relationship (desktop, light): its dialog says where it is used
-  ok    local-government (phone, dark): list shows rows (25)
-  ok    local-government (phone, dark): the page does not scroll sideways
-  ok    local-government (phone, dark): Add Local Government shows
-  ok    specialisation (desktop, light): Save with nothing filled shows the required errors
-  ok    local-government (phone, dark): search "Umuahi" finds it
-  ok    local-government (desktop, dark): a search with no match says so
-  ok    local-government (phone, dark): a search with no match says so
-  ok    ships (desktop, light): the dialog is centred
-  ok    ships (desktop, light): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    institution (desktop, light): added
-  ok    institution (desktop, light): the new row shows in the list
-  ok    institution (desktop, light): the row is stored and Active
-  ok    institution (desktop, light): a duplicate name is refused (422)
-  ok    ships (desktop, light): Save with nothing filled shows the required errors
-  ok    specialisation (desktop, light): added
-  ok    specialisation (desktop, light): the new row shows in the list
-  ok    specialisation (desktop, light): the row is stored and Active
-  ok    specialisation (desktop, light): a duplicate name is refused (422)
-  ok    institution (desktop, light): the row opens its dialog
-  ok    institution (desktop, light): the dialog holds the row
-  ok    relationship (desktop, light): delete refused, with where it is used
-  ok    training (phone, light): delete refused, with where it is used
-  ok    specialisation (desktop, light): the row opens its dialog
-  ok    specialisation (desktop, light): the dialog holds the row
   ok    relationship (desktop, light): the row in use is still there
-  ok    training (phone, light): the row in use is still there
-  ok    local-government (desktop, dark): the dialog is centred
-  ok    local-government (desktop, dark): the dialog marks its optional fields "(Optional)" and nothing else
+  ok    ships (desktop, light): search "ARADU" finds it
   ok    relationship (desktop, light): still no sideways scroll
-  ok    training (phone, light): still no sideways scroll
-  ok    local-government (phone, dark): the dialog is a bottom sheet
-  ok    local-government (phone, dark): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    local-government (phone, light): list shows rows (25)
-  ok    local-government (phone, light): the page does not scroll sideways
-  ok    local-government (phone, light): Add Local Government shows
+  ok    ships (desktop, light): a search with no match says so
   ok    states (desktop, light): list shows rows (25)
   ok    states (desktop, light): the page does not scroll sideways
   ok    states (desktop, light): the table does not scroll sideways
   ok    states (desktop, light): Add State shows
-  ok    local-government (phone, light): search "Umuahi" finds it
+  ok    specialisation (desktop, light): Save with nothing filled shows the required errors
+  ok    training (phone, dark): still no sideways scroll
   ok    states (desktop, light): search "Abia" finds it
-  ok    local-government (phone, light): a search with no match says so
   ok    states (desktop, light): a search with no match says so
-  ok    local-government (desktop, dark): Save with nothing filled shows the required errors
-  ok    institution (desktop, light): edited
-  ok    institution (desktop, light): the edited name shows
-  ok    local-government (phone, dark): Save with nothing filled shows the required errors
-  ok    ships (desktop, light): added
-  ok    specialisation (desktop, light): edited
-  ok    ships (desktop, light): the new row shows in the list
-  ok    ships (desktop, light): the row is stored and Active
-  ok    ships (desktop, light): a duplicate name is refused (422)
-  ok    specialisation (desktop, light): the edited name shows
-  ok    states (desktop, light): the dialog is centred
-  ok    local-government (phone, light): the dialog is a bottom sheet
-  ok    states (desktop, light): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    local-government (phone, light): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    ships (desktop, light): the row opens its dialog
-  ok    ships (desktop, light): the dialog holds the row
-  ok    local-government (phone, light): Save with nothing filled shows the required errors
-  ok    states (desktop, light): Save with nothing filled shows the required errors
+  ok    local-government (phone, dark): list shows rows (25)
+  ok    local-government (phone, dark): the page does not scroll sideways
+  ok    local-government (phone, dark): Add Local Government shows
   ok    local-government (desktop, dark): added
+  ok    local-government (phone, dark): search "Umuahi" finds it
   ok    local-government (desktop, dark): the new row shows in the list
+  ok    local-government (phone, dark): a search with no match says so
   ok    local-government (desktop, dark): the row is stored and Active
   ok    local-government (desktop, dark): a duplicate name is refused (422)
-  ok    local-government (phone, dark): added
-  ok    local-government (phone, dark): the new row shows in the list
-  ok    local-government (phone, dark): the row is stored and Active
-  ok    local-government (phone, dark): a duplicate name is refused (422)
-  ok    ships (desktop, light): edited
-  ok    local-government (desktop, dark): the row opens its dialog
-  ok    local-government (desktop, dark): the dialog holds the row
-  ok    ships (desktop, light): the edited name shows
-  ok    institution (desktop, light): made Inactive
-  ok    states (desktop, light): added
-  ok    local-government (phone, dark): the row opens its dialog
-  ok    local-government (phone, dark): the dialog holds the row
-  ok    specialisation (desktop, light): made Inactive
-  ok    states (desktop, light): the new row shows in the list
-  ok    states (desktop, light): the row is stored and Active
-  ok    specialisation (desktop, light): an Inactive row leaves the dropdown list (kept for records that hold it)
-  ok    states (desktop, light): a duplicate name is refused (422)
-  ok    local-government (desktop, dark): edited
-  ok    local-government (desktop, dark): the edited name shows
-  ok    states (desktop, light): the row opens its dialog
-  ok    states (desktop, light): the dialog holds the row
-  ok    institution (desktop, light): delete asks first
-  ok    specialisation (desktop, light): delete asks first
-  ok    local-government (phone, light): added
-  ok    local-government (phone, light): the new row shows in the list
-  ok    local-government (phone, light): the row is stored and Active
-  ok    local-government (phone, light): a duplicate name is refused (422)
-  ok    ships (desktop, light): made Inactive
-  ok    states (desktop, light): edited
-  ok    ships (desktop, light): an Inactive row leaves the dropdown list (kept for records that hold it)
-  ok    local-government (phone, light): the row opens its dialog
-  ok    local-government (phone, light): the dialog holds the row
-  ok    states (desktop, light): the edited name shows
-  ok    local-government (phone, dark): edited
-  ok    specialisation (desktop, light): deleted
-  ok    local-government (phone, dark): the edited name shows
   ok    institution (desktop, light): deleted
   ok    institution (desktop, light): the deleted row is gone
-  ok    specialisation (desktop, light): the deleted row is gone
-  ok    ships (desktop, light): delete asks first
+  ok    local-government (phone, light): added
+  ok    specialisation (desktop, light): added
+  ok    local-government (phone, light): the new row shows in the list
+  ok    specialisation (desktop, light): the new row shows in the list
+  ok    specialisation (desktop, light): the row is stored and Active
+  ok    local-government (phone, light): the row is stored and Active
+  ok    specialisation (desktop, light): a duplicate name is refused (422)
+  ok    local-government (phone, light): a duplicate name is refused (422)
+  ok    ships (desktop, light): the dialog is centred
+  ok    ships (desktop, light): the dialog marks its optional fields "(Optional)" and nothing else
+  ok    local-government (desktop, dark): the row opens its dialog
+  ok    local-government (desktop, dark): the dialog holds the row
+  ok    states (desktop, light): the dialog is centred
+  ok    states (desktop, light): the dialog marks its optional fields "(Optional)" and nothing else
   ok    institution (desktop, light): the row "NAVTRAC Ebute-Ero" (in use) opens
   ok    institution (desktop, light): its dialog says where it is used
-  ok    local-government (desktop, dark): made Inactive
-  ok    local-government (phone, light): edited
-  ok    local-government (desktop, dark): an Inactive row leaves the dropdown list (kept for records that hold it)
-  ok    specialisation (desktop, light): the row "Gunnery" (in use) opens
-  ok    specialisation (desktop, light): its dialog says where it is used
-  ok    local-government (phone, light): the edited name shows
-  ok    states (desktop, light): made Inactive
-  ok    states (desktop, light): an Inactive row leaves the dropdown list (kept for records that hold it)
-  ok    local-government (desktop, dark): delete asks first
-  ok    ships (desktop, light): deleted
-  ok    ships (desktop, light): the deleted row is gone
+  ok    specialisation (desktop, light): the row opens its dialog
+  ok    specialisation (desktop, light): the dialog holds the row
+  ok    ships (desktop, light): Save with nothing filled shows the required errors
+  ok    local-government (phone, dark): the dialog is a bottom sheet
+  ok    local-government (phone, dark): the dialog marks its optional fields "(Optional)" and nothing else
+  ok    local-government (desktop, dark): edited
+  ok    local-government (phone, light): the row opens its dialog
+  ok    local-government (phone, light): the dialog holds the row
+  ok    local-government (desktop, dark): the edited name shows
+  ok    states (desktop, light): Save with nothing filled shows the required errors
+  ok    local-government (phone, dark): Save with nothing filled shows the required errors
+  ok    specialisation (desktop, light): edited
+  ok    specialisation (desktop, light): the edited name shows
   ok    institution (desktop, light): delete refused, with where it is used
   ok    institution (desktop, light): the row in use is still there
+  ok    states (desktop, light): added
   ok    institution (desktop, light): still no sideways scroll
-  ok    ships (desktop, light): the row "NNS ARADU" (in use) opens
-  ok    ships (desktop, light): its dialog says where it is used
-  ok    local-government (phone, dark): made Inactive
-  ok    local-government (phone, dark): an Inactive row leaves the dropdown list (kept for records that hold it)
+  ok    states (desktop, light): the new row shows in the list
+  ok    states (desktop, light): the row is stored and Active
+  ok    states (desktop, light): a duplicate name is refused (422)
+  ok    ships (desktop, light): added
+  ok    ships (desktop, light): the new row shows in the list
+  ok    ships (desktop, light): the row is stored and Active
   ok    staff-branch (desktop, light): list shows rows (7)
   ok    staff-branch (desktop, light): the page does not scroll sideways
   ok    staff-branch (desktop, light): the table does not scroll sideways
   ok    staff-branch (desktop, light): Add Staff Branch shows
+  ok    ships (desktop, light): a duplicate name is refused (422)
+  ok    states (desktop, light): the row opens its dialog
+  ok    states (desktop, light): the dialog holds the row
   ok    staff-branch (desktop, light): search "Person" finds it
-  ok    specialisation (desktop, light): delete refused, with where it is used
-  ok    specialisation (desktop, light): the row in use is still there
+  ok    local-government (desktop, dark): made Inactive
   ok    staff-branch (desktop, light): a search with no match says so
-  ok    specialisation (desktop, light): still no sideways scroll
-  ok    states (desktop, light): delete asks first
-  ok    local-government (desktop, dark): deleted
-  ok    local-government (desktop, dark): the deleted row is gone
-  ok    training (desktop, light): list shows rows (8)
-  ok    training (desktop, light): the page does not scroll sideways
-  ok    training (desktop, light): the table does not scroll sideways
-  ok    training (desktop, light): Add Course shows
-  ok    training (desktop, light): search "Seaman" finds it
-  ok    training (desktop, light): a search with no match says so
-  ok    ships (desktop, light): delete refused, with where it is used
-  ok    local-government (phone, dark): delete asks first
-  ok    local-government (desktop, dark): the row "Aba South" (in use) opens
-  ok    ships (desktop, light): the row in use is still there
-  ok    local-government (desktop, dark): its dialog says where it is used
+  ok    local-government (desktop, dark): an Inactive row leaves the dropdown list (kept for records that hold it)
+  ok    local-government (phone, light): edited
+  ok    local-government (phone, light): the edited name shows
+  ok    ships (desktop, light): the row opens its dialog
+  ok    ships (desktop, light): the dialog holds the row
+  ok    local-government (phone, dark): added
+  ok    local-government (phone, dark): the new row shows in the list
+  ok    local-government (phone, dark): the row is stored and Active
+  ok    local-government (phone, dark): a duplicate name is refused (422)
+  ok    states (desktop, light): edited
+  ok    local-government (desktop, dark): delete asks first
+  ok    states (desktop, light): the edited name shows
   ok    staff-branch (desktop, light): the dialog is centred
   ok    staff-branch (desktop, light): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    ships (desktop, light): still no sideways scroll
-  ok    desktop, light, lane 5: no browser errors
-  ok    states (desktop, light): deleted
-  ok    states (desktop, light): the deleted row is gone
+  ok    local-government (phone, dark): the row opens its dialog
+  ok    local-government (phone, dark): the dialog holds the row
+  ok    ships (desktop, light): edited
+  ok    ships (desktop, light): the edited name shows
+  ok    specialisation (desktop, light): made Inactive
+  ok    specialisation (desktop, light): an Inactive row leaves the dropdown list (kept for records that hold it)
+  ok    local-government (desktop, dark): deleted
   ok    staff-branch (desktop, light): Save with nothing filled shows the required errors
+  ok    local-government (desktop, dark): the deleted row is gone
+  ok    specialisation (desktop, light): delete asks first
   ok    local-government (phone, light): made Inactive
   ok    local-government (phone, light): an Inactive row leaves the dropdown list (kept for records that hold it)
-  ok    training (desktop, light): the dialog is centred
-  ok    training (desktop, light): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    states (desktop, light): the row "Abia" (in use) opens
-  ok    states (desktop, light): its dialog says where it is used
+  ok    local-government (phone, dark): edited
+  ok    staff-branch (desktop, light): added
+  ok    local-government (desktop, dark): the row "Aba South" (in use) opens
+  ok    local-government (desktop, dark): its dialog says where it is used
+  ok    local-government (phone, dark): the edited name shows
+  ok    staff-branch (desktop, light): the new row shows in the list
+  ok    staff-branch (desktop, light): the row is stored and Active
+  ok    staff-branch (desktop, light): a duplicate name is refused (422)
+  ok    states (desktop, light): made Inactive
+  ok    states (desktop, light): an Inactive row leaves the dropdown list (kept for records that hold it)
+  ok    ships (desktop, light): made Inactive
+  ok    specialisation (desktop, light): deleted
+  ok    ships (desktop, light): an Inactive row leaves the dropdown list (kept for records that hold it)
+  ok    specialisation (desktop, light): the deleted row is gone
+  ok    staff-branch (desktop, light): the row opens its dialog
+  ok    staff-branch (desktop, light): the dialog holds the row
+  ok    specialisation (desktop, light): the row "Gunnery" (in use) opens
+  ok    specialisation (desktop, light): its dialog says where it is used
+  ok    ships (desktop, light): delete asks first
+  ok    states (desktop, light): delete asks first
   ok    local-government (desktop, dark): delete refused, with where it is used
   ok    local-government (desktop, dark): the row in use is still there
   ok    local-government (desktop, dark): still no sideways scroll
-  ok    training (desktop, light): Save with nothing filled shows the required errors
+  ok    local-government (phone, light): delete asks first
   ok    exit-type (desktop, dark): list shows rows (10)
   ok    exit-type (desktop, dark): the page does not scroll sideways
   ok    exit-type (desktop, dark): the table does not scroll sideways
   ok    exit-type (desktop, dark): Add Exit Type shows
   ok    exit-type (desktop, dark): search "DISCHA" finds it
+  ok    staff-branch (desktop, light): edited
   ok    exit-type (desktop, dark): a search with no match says so
-  ok    staff-branch (desktop, light): added
-  ok    staff-branch (desktop, light): the new row shows in the list
-  ok    staff-branch (desktop, light): the row is stored and Active
-  ok    staff-branch (desktop, light): a duplicate name is refused (422)
-  ok    training (desktop, light): added
-  ok    training (desktop, light): the new row shows in the list
-  ok    training (desktop, light): the row is stored and Active
-  ok    training (desktop, light): a duplicate name is refused (422)
-  ok    staff-branch (desktop, light): the row opens its dialog
-  ok    staff-branch (desktop, light): the dialog holds the row
-  ok    local-government (phone, dark): deleted
-  ok    local-government (phone, light): delete asks first
-  ok    states (desktop, light): delete refused, with where it is used
-  ok    local-government (phone, dark): the deleted row is gone
-  ok    states (desktop, light): the row in use is still there
-  ok    states (desktop, light): still no sideways scroll
-  ok    desktop, light, lane 6: no browser errors
-  ok    training (desktop, light): the row opens its dialog
-  ok    training (desktop, light): the dialog holds the row
+  ok    staff-branch (desktop, light): the edited name shows
+  ok    ships (desktop, light): deleted
+  ok    states (desktop, light): deleted
+  ok    ships (desktop, light): the deleted row is gone
+  ok    states (desktop, light): the deleted row is gone
+  ok    specialisation (desktop, light): delete refused, with where it is used
+  ok    specialisation (desktop, light): the row in use is still there
+  ok    specialisation (desktop, light): still no sideways scroll
+  ok    ships (desktop, light): the row "NNS ARADU" (in use) opens
+  ok    ships (desktop, light): its dialog says where it is used
+  ok    states (desktop, light): the row "Abia" (in use) opens
+  ok    states (desktop, light): its dialog says where it is used
+  ok    training (desktop, light): list shows rows (8)
+  ok    training (desktop, light): the page does not scroll sideways
+  ok    training (desktop, light): the table does not scroll sideways
+  ok    training (desktop, light): Add Course shows
+  ok    local-government (phone, dark): made Inactive
+  ok    local-government (phone, dark): an Inactive row leaves the dropdown list (kept for records that hold it)
+  ok    training (desktop, light): search "Seaman" finds it
+  ok    training (desktop, light): a search with no match says so
   ok    exit-type (desktop, dark): the dialog is centred
   ok    exit-type (desktop, dark): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    local-government (phone, dark): the row "Aba South" (in use) opens
-  ok    local-government (phone, dark): its dialog says where it is used
-  ok    training (desktop, light): edited
-  ok    staff-branch (desktop, light): edited
-  ok    training (desktop, light): the edited name shows
-  ok    staff-branch (desktop, light): the edited name shows
-  ok    exit-type (desktop, dark): Save with nothing filled shows the required errors
   ok    local-government (phone, light): deleted
-  ok    exit-type (desktop, dark): added
+  ok    exit-type (desktop, dark): Save with nothing filled shows the required errors
   ok    local-government (phone, light): the deleted row is gone
+  ok    staff-branch (desktop, light): made Inactive
+  ok    staff-branch (desktop, light): an Inactive row leaves the dropdown list (kept for records that hold it)
+  ok    states (desktop, light): delete refused, with where it is used
+  ok    local-government (phone, dark): delete asks first
+  ok    states (desktop, light): the row in use is still there
+  ok    training (desktop, light): the dialog is centred
+  ok    training (desktop, light): the dialog marks its optional fields "(Optional)" and nothing else
+  ok    states (desktop, light): still no sideways scroll
+  ok    desktop, light, lane 6: no browser errors
+  ok    ships (desktop, light): delete refused, with where it is used
+  ok    ships (desktop, light): the row in use is still there
+  ok    local-government (phone, light): the row "Aba South" (in use) opens
+  ok    local-government (phone, light): its dialog says where it is used
+  ok    exit-type (desktop, dark): added
+  ok    ships (desktop, light): still no sideways scroll
+  ok    desktop, light, lane 5: no browser errors
   ok    exit-type (desktop, dark): the new row shows in the list
   ok    exit-type (desktop, dark): the row is stored and Active
   ok    exit-type (desktop, dark): a duplicate name is refused (422)
+  ok    staff-branch (desktop, light): delete asks first
+  ok    training (desktop, light): Save with nothing filled shows the required errors
   ok    exit-type (desktop, dark): the row opens its dialog
   ok    exit-type (desktop, dark): the dialog holds the row
-  ok    training (desktop, light): made Inactive
-  ok    local-government (phone, light): the row "Aba South" (in use) opens
-  ok    local-government (phone, light): its dialog says where it is used
-  ok    exit-type (desktop, dark): edited
-  ok    local-government (phone, dark): delete refused, with where it is used
-  ok    exit-type (desktop, dark): the edited name shows
-  ok    local-government (phone, dark): the row in use is still there
-  ok    local-government (phone, dark): still no sideways scroll
-  ok    training (desktop, light): delete asks first
-  ok    staff-branch (desktop, light): made Inactive
-  ok    exit-type (phone, dark): list shows rows (11)
-  ok    exit-type (phone, dark): the page does not scroll sideways
-  ok    exit-type (phone, dark): Add Exit Type shows
-  ok    staff-branch (desktop, light): an Inactive row leaves the dropdown list (kept for records that hold it)
-  ok    exit-type (phone, dark): search "DISCHA" finds it
-  ok    exit-type (phone, dark): a search with no match says so
-  ok    training (desktop, light): deleted
-  ok    staff-branch (desktop, light): delete asks first
-  ok    training (desktop, light): the deleted row is gone
-  ok    local-government (phone, light): delete refused, with where it is used
-  ok    local-government (phone, light): the row in use is still there
-  ok    local-government (phone, light): still no sideways scroll
-  ok    exit-type (desktop, dark): made Inactive
-  ok    training (desktop, light): the row "Junior Staff Course" (in use) opens
-  ok    training (desktop, light): its dialog says where it is used
-  ok    exit-type (desktop, dark): an Inactive row leaves the dropdown list (kept for records that hold it)
-  ok    exit-type (phone, dark): the dialog is a bottom sheet
-  ok    exit-type (phone, dark): the dialog marks its optional fields "(Optional)" and nothing else
   ok    staff-branch (desktop, light): deleted
   ok    staff-branch (desktop, light): the deleted row is gone
+  ok    exit-type (desktop, dark): edited
+  ok    exit-type (desktop, dark): the edited name shows
+  ok    training (desktop, light): added
+  ok    local-government (phone, dark): deleted
+  ok    training (desktop, light): the new row shows in the list
+  ok    training (desktop, light): the row is stored and Active
+  ok    training (desktop, light): a duplicate name is refused (422)
+  ok    local-government (phone, dark): the deleted row is gone
+  ok    staff-branch (desktop, light): the row "Personnel (Navpers)" (in use) opens
+  ok    staff-branch (desktop, light): its dialog says where it is used
+  ok    training (desktop, light): the row opens its dialog
+  ok    training (desktop, light): the dialog holds the row
+  ok    local-government (phone, light): delete refused, with where it is used
+  ok    local-government (phone, light): the row in use is still there
+  ok    local-government (phone, dark): the row "Aba South" (in use) opens
+  ok    local-government (phone, dark): its dialog says where it is used
+  ok    local-government (phone, light): still no sideways scroll
   ok    exit-type (phone, light): list shows rows (11)
   ok    exit-type (phone, light): the page does not scroll sideways
   ok    exit-type (phone, light): Add Exit Type shows
-  ok    exit-type (phone, dark): Save with nothing filled shows the required errors
   ok    exit-type (phone, light): search "DISCHA" finds it
   ok    exit-type (phone, light): a search with no match says so
-  ok    staff-branch (desktop, light): the row "Personnel (Navpers)" (in use) opens
-  ok    staff-branch (desktop, light): its dialog says where it is used
-  ok    exit-type (desktop, dark): delete asks first
-  ok    exit-type (phone, dark): added
-  ok    training (desktop, light): delete refused, with where it is used
-  ok    training (desktop, light): the row in use is still there
-  ok    exit-type (phone, dark): the new row shows in the list
-  ok    exit-type (phone, dark): the row is stored and Active
-  ok    exit-type (phone, dark): a duplicate name is refused (422)
-  ok    training (desktop, light): still no sideways scroll
-  ok    desktop, light, lane 4: no browser errors
-  ok    exit-type (phone, light): the dialog is a bottom sheet
-  ok    exit-type (phone, light): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    exit-type (phone, dark): the row opens its dialog
-  ok    exit-type (phone, dark): the dialog holds the row
-  ok    exit-type (desktop, dark): deleted
-  ok    exit-type (desktop, dark): the deleted row is gone
-  ok    exit-type (phone, light): Save with nothing filled shows the required errors
-  ok    exit-type (desktop, dark): the row "DISCHARGED" (in use) opens
-  ok    exit-type (desktop, dark): its dialog says where it is used
-  ok    exit-type (phone, light): added
-  ok    exit-type (phone, light): the new row shows in the list
-  ok    exit-type (phone, light): the row is stored and Active
-  ok    exit-type (phone, light): a duplicate name is refused (422)
   ok    staff-branch (desktop, light): delete refused, with where it is used
   ok    staff-branch (desktop, light): the row in use is still there
-  ok    exit-type (phone, dark): edited
   ok    staff-branch (desktop, light): still no sideways scroll
-  ok    exit-type (phone, light): the row opens its dialog
-  ok    exit-type (phone, light): the dialog holds the row
-  ok    exit-type (phone, dark): the edited name shows
   ok    rank (desktop, light): list shows rows (10)
   ok    rank (desktop, light): the page does not scroll sideways
   ok    rank (desktop, light): the table does not scroll sideways
   ok    rank (desktop, light): Add Rank shows
+  ok    training (desktop, light): edited
   ok    rank (desktop, light): search "Midshi" finds it
+  ok    training (desktop, light): the edited name shows
+  ok    exit-type (desktop, dark): made Inactive
+  ok    exit-type (desktop, dark): an Inactive row leaves the dropdown list (kept for records that hold it)
   ok    rank (desktop, light): a search with no match says so
+  ok    exit-type (phone, light): the dialog is a bottom sheet
+  ok    exit-type (phone, light): the dialog marks its optional fields "(Optional)" and nothing else
+  ok    exit-type (phone, light): Save with nothing filled shows the required errors
+  ok    local-government (phone, dark): delete refused, with where it is used
+  ok    local-government (phone, dark): the row in use is still there
+  ok    exit-type (desktop, dark): delete asks first
+  ok    rank (desktop, light): the dialog is centred
+  ok    rank (desktop, light): the dialog marks its optional fields "(Optional)" and nothing else
+  ok    local-government (phone, dark): still no sideways scroll
+  ok    training (desktop, light): made Inactive
+  ok    exit-type (phone, dark): list shows rows (11)
+  ok    exit-type (phone, dark): the page does not scroll sideways
+  ok    exit-type (phone, dark): Add Exit Type shows
+  ok    exit-type (phone, dark): search "DISCHA" finds it
+  ok    exit-type (phone, dark): a search with no match says so
+  ok    rank (desktop, light): Save with nothing filled shows the required errors
+  ok    exit-type (phone, light): added
+  ok    exit-type (desktop, dark): deleted
+  ok    exit-type (phone, light): the new row shows in the list
+  ok    exit-type (phone, light): the row is stored and Active
+  ok    exit-type (phone, light): a duplicate name is refused (422)
+  ok    exit-type (desktop, dark): the deleted row is gone
+  ok    training (desktop, light): delete asks first
+  ok    exit-type (phone, light): the row opens its dialog
+  ok    exit-type (phone, light): the dialog holds the row
+  ok    exit-type (desktop, dark): the row "DISCHARGED" (in use) opens
+  ok    exit-type (desktop, dark): its dialog says where it is used
+  ok    exit-type (phone, dark): the dialog is a bottom sheet
+  ok    exit-type (phone, dark): the dialog marks its optional fields "(Optional)" and nothing else
+  ok    training (desktop, light): deleted
+  ok    rank (desktop, light): added
+  ok    training (desktop, light): the deleted row is gone
+  ok    rank (desktop, light): the new row shows in the list
+  ok    rank (desktop, light): the row is stored and Active
+  ok    rank (desktop, light): a duplicate name is refused (422)
+  ok    exit-type (phone, dark): Save with nothing filled shows the required errors
+  ok    exit-type (phone, light): edited
+  ok    exit-type (phone, light): the edited name shows
+  ok    rank (desktop, light): the row opens its dialog
+  ok    rank (desktop, light): the dialog holds the row
+  ok    training (desktop, light): the row "Junior Staff Course" (in use) opens
+  ok    training (desktop, light): its dialog says where it is used
+  ok    exit-type (phone, dark): added
+  ok    exit-type (phone, dark): the new row shows in the list
+  ok    exit-type (phone, dark): the row is stored and Active
+  ok    exit-type (phone, dark): a duplicate name is refused (422)
   ok    exit-type (desktop, dark): delete refused, with where it is used
   ok    exit-type (desktop, dark): the row in use is still there
   ok    exit-type (desktop, dark): still no sideways scroll
   ok    desktop, dark: no browser errors
-  ok    exit-type (phone, light): edited
-  ok    exit-type (phone, light): the edited name shows
-  ok    rank (desktop, light): the dialog is centred
-  ok    rank (desktop, light): the dialog marks its optional fields "(Optional)" and nothing else
-  ok    exit-type (phone, dark): made Inactive
-  ok    exit-type (phone, dark): an Inactive row leaves the dropdown list (kept for records that hold it)
-  ok    rank (desktop, light): Save with nothing filled shows the required errors
-  ok    rank (desktop, light): added
-  ok    rank (desktop, light): the new row shows in the list
-  ok    rank (desktop, light): the row is stored and Active
-  ok    rank (desktop, light): a duplicate name is refused (422)
-  ok    exit-type (phone, dark): delete asks first
+  ok    rank (desktop, light): edited
+  ok    exit-type (phone, dark): the row opens its dialog
+  ok    exit-type (phone, dark): the dialog holds the row
+  ok    rank (desktop, light): the edited name shows
+  ok    training (desktop, light): delete refused, with where it is used
+  ok    training (desktop, light): the row in use is still there
+  ok    training (desktop, light): still no sideways scroll
+  ok    desktop, light, lane 4: no browser errors
+  ok    exit-type (phone, dark): edited
+  ok    exit-type (phone, dark): the edited name shows
   ok    exit-type (phone, light): made Inactive
   ok    exit-type (phone, light): an Inactive row leaves the dropdown list (kept for records that hold it)
-  ok    rank (desktop, light): the row opens its dialog
-  ok    rank (desktop, light): the dialog holds the row
-  ok    rank (desktop, light): edited
-  ok    rank (desktop, light): the edited name shows
-  ok    exit-type (phone, light): delete asks first
-  ok    exit-type (phone, dark): deleted
-  ok    exit-type (phone, dark): the deleted row is gone
-  ok    exit-type (phone, dark): the row "DISCHARGED" (in use) opens
-  ok    exit-type (phone, dark): its dialog says where it is used
-  ok    exit-type (phone, light): deleted
-  ok    exit-type (phone, light): the deleted row is gone
   ok    rank (desktop, light): made Inactive
   ok    rank (desktop, light): an Inactive row leaves the dropdown list (kept for records that hold it)
+  ok    exit-type (phone, light): delete asks first
+  ok    exit-type (phone, dark): made Inactive
+  ok    exit-type (phone, dark): an Inactive row leaves the dropdown list (kept for records that hold it)
   ok    rank (desktop, light): delete asks first
+  ok    exit-type (phone, light): deleted
+  ok    exit-type (phone, light): the deleted row is gone
+  ok    exit-type (phone, dark): delete asks first
+  ok    rank (desktop, light): deleted
+  ok    rank (desktop, light): the deleted row is gone
   ok    exit-type (phone, light): the row "DISCHARGED" (in use) opens
   ok    exit-type (phone, light): its dialog says where it is used
+  ok    rank (desktop, light): the row "Midshipman" (in use) opens
+  ok    rank (desktop, light): its dialog says where it is used
+  ok    exit-type (phone, dark): deleted
+  ok    exit-type (phone, dark): the deleted row is gone
+  ok    exit-type (phone, light): delete refused, with where it is used
+  ok    exit-type (phone, dark): the row "DISCHARGED" (in use) opens
+  ok    exit-type (phone, dark): its dialog says where it is used
+  ok    exit-type (phone, light): the row in use is still there
+  ok    rank (desktop, light): delete refused, with where it is used
+  ok    exit-type (phone, light): still no sideways scroll
+  ok    phone, light: no browser errors
+  ok    rank (desktop, light): the row in use is still there
+  ok    rank (desktop, light): still no sideways scroll
+  ok    desktop, light, lane 0: no browser errors
   ok    exit-type (phone, dark): delete refused, with where it is used
   ok    exit-type (phone, dark): the row in use is still there
   ok    exit-type (phone, dark): still no sideways scroll
   ok    phone, dark: no browser errors
-  ok    rank (desktop, light): deleted
-  ok    rank (desktop, light): the deleted row is gone
-  ok    rank (desktop, light): the row "Midshipman" (in use) opens
-  ok    rank (desktop, light): its dialog says where it is used
-  ok    exit-type (phone, light): delete refused, with where it is used
-  ok    exit-type (phone, light): the row in use is still there
-  ok    exit-type (phone, light): still no sideways scroll
-  ok    phone, light: no browser errors
-  ok    rank (desktop, light): delete refused, with where it is used
-  ok    rank (desktop, light): the row in use is still there
-  ok    rank (desktop, light): still no sideways scroll
-  ok    desktop, light, lane 0: no browser errors
 
 The audit trail
   ok    ref_appointment: INSERT, UPDATE and DELETE rows kept (2/3/2)
@@ -2115,7 +2115,7 @@ The officer forms still offer the dropdowns
   ok    the dialog still offers the other branches
   ok    New Officer offers the Rank dropdown
   ok    audit and forms: no browser errors
-  ok    the walk-through took 154 s (at most 300 s)
+  ok    the walk-through took 152 s (at most 300 s)
 
-2084 passed, 0 failed, in 154 s
-RESULT static-tables-walkthrough: passed in 155 s
+2084 passed, 0 failed, in 152 s
+RESULT static-tables-walkthrough: passed in 153 s

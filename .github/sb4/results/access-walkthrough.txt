@@ -201,4 +201,4 @@ Server-side idle lock (tab closed)
   ok    no browser errors
 
 177 passed, 0 failed
-RESULT access-walkthrough: passed in 93 s
+RESULT access-walkthrough: passed in 97 s
