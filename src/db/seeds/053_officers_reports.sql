@@ -19,15 +19,15 @@ INSERT IGNORE INTO officers (service_number, status, rank_id, surname, first_nam
   nationality, state_id, local_government_id, geo_political_zone_id, email_address, phone, branch_id, command_id,
   entry_mode_id, specialisation_id, staff_branch_id, mother_base_id, commission_type_id, date_employed, commission_date,
   seniority_date, exit_type_id, exit_date, exit_reason)
-SELECT x.sn, x.st, (SELECT id FROM ref_rank WHERE code = x.rk), x.sur, x.fst, x.mid, (SELECT id FROM ref_gender WHERE name = x.sex),
-       DATE_SUB(CURDATE(), INTERVAL x.dob MONTH), 'Nigerian', (SELECT id FROM ref_state WHERE name = x.state),
-       (SELECT l.id FROM ref_local_government l JOIN ref_state s ON s.id = l.state_id WHERE s.name = x.state AND l.name = x.lga LIMIT 1),
-       (SELECT id FROM ref_geo_political_zone WHERE name = x.zone), x.mail, x.phone, (SELECT id FROM ref_branch WHERE name = x.br),
-       (SELECT id FROM ref_command WHERE name = x.cmd), (SELECT id FROM ref_entry_mode WHERE name = x.entry),
-       (SELECT id FROM ref_specialisation WHERE name = x.spec), (SELECT id FROM ref_staff_branch WHERE name = x.staff),
-       (SELECT id FROM ref_mother_base WHERE name = x.base), (SELECT id FROM ref_commission_type WHERE name = x.comm LIMIT 1),
+SELECT x.sn, x.st, (SELECT id FROM ref_rank WHERE code = x.rk COLLATE utf8mb4_unicode_ci), x.sur, x.fst, x.mid, (SELECT id FROM ref_gender WHERE name = x.sex COLLATE utf8mb4_unicode_ci),
+       DATE_SUB(CURDATE(), INTERVAL x.dob MONTH), 'Nigerian', (SELECT id FROM ref_state WHERE name = x.state COLLATE utf8mb4_unicode_ci),
+       (SELECT l.id FROM ref_local_government l JOIN ref_state s ON s.id = l.state_id WHERE s.name = x.state COLLATE utf8mb4_unicode_ci AND l.name = x.lga COLLATE utf8mb4_unicode_ci LIMIT 1),
+       (SELECT id FROM ref_geo_political_zone WHERE name = x.zone COLLATE utf8mb4_unicode_ci), x.mail, x.phone, (SELECT id FROM ref_branch WHERE name = x.br COLLATE utf8mb4_unicode_ci),
+       (SELECT id FROM ref_command WHERE name = x.cmd COLLATE utf8mb4_unicode_ci), (SELECT id FROM ref_entry_mode WHERE name = x.entry COLLATE utf8mb4_unicode_ci),
+       (SELECT id FROM ref_specialisation WHERE name = x.spec COLLATE utf8mb4_unicode_ci), (SELECT id FROM ref_staff_branch WHERE name = x.staff COLLATE utf8mb4_unicode_ci),
+       (SELECT id FROM ref_mother_base WHERE name = x.base COLLATE utf8mb4_unicode_ci), (SELECT id FROM ref_commission_type WHERE name = x.comm COLLATE utf8mb4_unicode_ci LIMIT 1),
        DATE_SUB(CURDATE(), INTERVAL x.emp MONTH), DATE_SUB(CURDATE(), INTERVAL x.com MONTH), DATE_SUB(CURDATE(), INTERVAL x.sen MONTH),
-       (SELECT id FROM ref_exit_type WHERE name = x.ex), IF(x.exm IS NULL, NULL, DATE_SUB(CURDATE(), INTERVAL x.exm MONTH)), x.why
+       (SELECT id FROM ref_exit_type WHERE name = x.ex COLLATE utf8mb4_unicode_ci), IF(x.exm IS NULL, NULL, DATE_SUB(CURDATE(), INTERVAL x.exm MONTH)), x.why
   FROM (
     SELECT 'NN/1650' AS sn, 'current' AS st, 'LT' AS rk, 'JIMOH' AS sur, 'USMAN' AS fst, CAST(NULL AS CHAR) AS mid, 'Male' AS sex, 386 AS dob, 'Akwa Ibom' AS state, 'Uyo' AS lga, 'South South' AS zone, 'u.jimoh1650@navpers.example' AS mail, '08050001650' AS phone, 'Seaman' AS br, 'Naval Doctrine Command' AS cmd, 'Direct Intake' AS entry, 'Navigation' AS spec, 'Personnel (Navpers)' AS staff, 'NNS JUBILEE (Ikot Abasi)' AS base, 'Direct Regular' AS comm, 74 AS emp, 62 AS com, 20 AS sen, CAST(NULL AS CHAR) AS ex, CAST(NULL AS SIGNED) AS exm, CAST(NULL AS CHAR) AS why
     UNION ALL SELECT 'NN/1651', 'current', 'LCDR', 'KOLAWOLE', 'YETUNDE', NULL, 'Female', 388, 'Enugu', 'Nsukka', 'South East', 'y.kolawole1651@navpers.example', '08050001651', 'Seaman', 'Logistics Command', 'Specialist Enlistment', 'Radar Plotter', 'Logistics', 'NNS PATHFINDER (Port Harcourt)', 'Direct Short Service', 112, 101, 28, NULL, NULL, NULL
@@ -135,11 +135,11 @@ SELECT x.sn, x.st, (SELECT id FROM ref_rank WHERE code = x.rk), x.sur, x.fst, x.
 -- officer with no entry yet
 INSERT INTO officer_appointment (service_number, ship_id, appointment_id, rank_id, branch_id, staff_branch_id, state_id,
   start_date, end_date, command_id, exit_type_id)
-SELECT x.sn, (SELECT id FROM ref_ship WHERE name = x.ship), (SELECT id FROM ref_appointment WHERE name = x.appt),
-       (SELECT id FROM ref_rank WHERE code = x.rk), (SELECT id FROM ref_branch WHERE name = x.br),
-       (SELECT id FROM ref_staff_branch WHERE name = x.staff), (SELECT id FROM ref_state WHERE name = x.state),
+SELECT x.sn, (SELECT id FROM ref_ship WHERE name = x.ship COLLATE utf8mb4_unicode_ci), (SELECT id FROM ref_appointment WHERE name = x.appt COLLATE utf8mb4_unicode_ci),
+       (SELECT id FROM ref_rank WHERE code = x.rk COLLATE utf8mb4_unicode_ci), (SELECT id FROM ref_branch WHERE name = x.br COLLATE utf8mb4_unicode_ci),
+       (SELECT id FROM ref_staff_branch WHERE name = x.staff COLLATE utf8mb4_unicode_ci), (SELECT id FROM ref_state WHERE name = x.state COLLATE utf8mb4_unicode_ci),
        DATE_SUB(CURDATE(), INTERVAL x.sm MONTH), IF(x.em IS NULL, NULL, DATE_SUB(CURDATE(), INTERVAL x.em MONTH)),
-       (SELECT id FROM ref_command WHERE name = x.cmd), (SELECT id FROM ref_exit_type WHERE name = 'Active')
+       (SELECT id FROM ref_command WHERE name = x.cmd COLLATE utf8mb4_unicode_ci), (SELECT id FROM ref_exit_type WHERE name = 'Active')
   FROM (
     SELECT 'NN/1650' AS sn, 0 AS seq, 'NNS DELTA' AS ship, 'Logistics Officer' AS appt, 'MID' AS rk, 'Seaman' AS br, 'Administration' AS staff, 'Benue' AS state, 69 AS sm, 63 AS em, 'Logistics Command' AS cmd
     UNION ALL SELECT 'NN/1650', 1, 'NNS PROSPERITY', 'Navigating Officer', 'MID', 'Seaman', 'Personnel (Navpers)', 'Benue', 63, 57, 'Naval Doctrine Command'
@@ -753,6 +753,6 @@ SELECT x.sn, (SELECT id FROM ref_ship WHERE name = x.ship), (SELECT id FROM ref_
     UNION ALL SELECT 'NN/1749', 609, 'NNS OKPABANA', 'Staff Officer', 'CDR', 'Physical Training', 'Accounts & Budget', 'Cross River', 80, 27, 'Naval Doctrine Command'
     UNION ALL SELECT 'NN/1749', 610, 'NNS QUORRA', 'Logistics Officer', 'CDR', 'Physical Training', 'Accounts & Budget', 'Akwa Ibom', 27, 15, 'Naval Headquarters'
   ) x
- WHERE x.sn IN (SELECT service_number FROM officers)
-   AND NOT EXISTS (SELECT 1 FROM officer_appointment a WHERE a.service_number = x.sn)
+ WHERE x.sn COLLATE utf8mb4_unicode_ci IN (SELECT service_number FROM officers)
+   AND NOT EXISTS (SELECT 1 FROM officer_appointment a WHERE a.service_number = x.sn COLLATE utf8mb4_unicode_ci)
  ORDER BY x.seq;
