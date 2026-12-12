@@ -1,7 +1,7 @@
 /*
  * The sign-in page's background (auth.login): a sea under the sky. In light mode it is
- * day, an ivory sky over pale blue water with a warm sun glow; in dark mode night, a black
- * sky with twinkling stars and a moon glow over deep navy water. Four layers of slow
+ * day, an ivory sky over pale teal water with a warm sun glow; in dark mode night, a black
+ * sky with twinkling stars and a moon glow over deep teal water. Four layers of slow
  * rolling waves, each with a crest line. Every colour is a --login-* token in
  * css/input.css (light in :root, dark under data-theme="dark"), so nothing here holds a
  * colour, and the sea changes with the light / dark switch.
