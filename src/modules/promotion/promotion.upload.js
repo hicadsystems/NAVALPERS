@@ -19,6 +19,7 @@ const ExcelJS = require('exceljs');
 const db = require('../../db');
 const audit = require('../../shared/audit');
 const { badRequest } = require('../../shared/errors');
+const { EXCEL_BAND } = require('../../shared/excel');
 const { parseIsoDate } = require('../../shared/dates');
 const { dmy, todayIso } = require('../appointment/appointment.format');
 const ranks = require('./ranks.service');
@@ -34,7 +35,7 @@ const COLUMNS = [
   { key: 'remark', header: 'Remark', width: 34 },
 ];
 const MAX_ROWS = 2000;
-const BLUE = 'FF0074A8';
+const TEAL = EXCEL_BAND;
 const PAPER = 'FFF5F7F9';
 
 const norm = (s) => String(s || '').replace(/\*/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
@@ -183,7 +184,7 @@ async function importFile(buffer, fileName, actor) {
 function styleHead(row) {
   row.eachCell((cell) => {
     cell.font = { bold: true, color: { argb: PAPER } };
-    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: BLUE } };
+    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: TEAL } };
   });
 }
 

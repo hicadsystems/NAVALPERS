@@ -13,12 +13,13 @@
  */
 const ExcelJS = require('exceljs');
 const { renderPdf } = require('../../shared/printouts');
+const { EXCEL_BAND } = require('../../shared/excel');
 const { dmy, todayIso } = require('../appointment/appointment.format');
 const { manningPdf } = require('../appointment/appointment.documents');
 const { diffText } = require('./reports.service');
 
 const f = (label, value, kind) => (kind ? { label, value, kind } : { label, value });
-const BLUE = 'FF0074A8';
+const TEAL = EXCEL_BAND;
 const PAPER = 'FFF5F7F9';
 const SIGNATURES = [{ role: 'Prepared By' }, { role: 'Director of Personnel (Navy)' }];
 const plural = (n, one, many = `${one}s`) => `${n.toLocaleString('en-GB')} ${n === 1 ? one : many}`;
@@ -32,7 +33,7 @@ function sheet(wb, name, title, lines, headers, widths) {
   const head = ws.addRow(headers);
   head.eachCell((cell) => {
     cell.font = { bold: true, color: { argb: PAPER } };
-    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: BLUE } };
+    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: TEAL } };
   });
   widths.forEach((w, i) => { ws.getColumn(i + 1).width = w; });
   ws.views = [{ state: 'frozen', ySplit: 4 }];

@@ -2,6 +2,7 @@
 
 const ExcelJS = require('exceljs');
 const { renderPdf } = require('../../shared/printouts');
+const { EXCEL_BAND } = require('../../shared/excel');
 const { dmy } = require('../appointment/appointment.format');
 const { notFound, conflict } = require('../../shared/errors');
 const { fileSafe } = require('../../shared/file-name');
@@ -187,7 +188,7 @@ async function reportExcel(r, generatedBy) {
   ws.addRow([`Retirements: ${r.summary.retirements}`, `Scheduled: ${r.summary.scheduled}`, `Re-engagements: ${r.summary.reengagements}`]);
   ws.addRow([]);
   const head = ws.addRow(['Service No', 'Name', 'Rank', 'Branch', 'Date Employed', 'Service (Years)', 'Type', 'Exit Date', 'Status', 'Reason', 'Approved By']);
-  head.eachCell((c) => { c.font = { bold: true }; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0074A8' } }; });
+  head.eachCell((c) => { c.font = { bold: true, color: { argb: 'FFFFFFFF' } }; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: EXCEL_BAND } }; });
   r.items.forEach((x) => ws.addRow([
     x.service_number, [x.surname, x.first_name, x.middle_name].filter(Boolean).join(' '),
     x.rank_name || '', x.branch_name || '', dmy(x.date_employed), x.years_service ?? '',

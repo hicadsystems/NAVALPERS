@@ -8,13 +8,14 @@
  */
 const ExcelJS = require('exceljs');
 const { renderPdf } = require('../../shared/printouts');
+const { EXCEL_BAND } = require('../../shared/excel');
 const { dmy, isoDay, todayIso } = require('../appointment/appointment.format');
 
 const f = (label, value, kind) => (kind ? { label, value, kind } : { label, value });
 const STATUS = { open: 'Batch open for review', approved: 'Approved, ready to close', closed: 'Closed' };
 const BATCH_STATUS = { open: 'Open', approved: 'Approved', closed: 'Closed' };
 const ROW_STATUS = { proposed: 'Proposed', not_recommended: 'Not Recommended', awaiting_board: 'Awaiting Board', scheduled: 'Scheduled', promoted: 'Promoted' };
-const BLUE = 'FF0074A8';
+const TEAL = EXCEL_BAND;
 const PAPER = 'FFF5F7F9';
 
 /** When the new rank took effect, as the reports print it: the date, or Pending (no date, or a date not yet reached). */
@@ -110,7 +111,7 @@ function head(ws, labels) {
   const row = ws.addRow(labels);
   row.eachCell((cell) => {
     cell.font = { bold: true, color: { argb: PAPER } };
-    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: BLUE } };
+    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: TEAL } };
   });
 }
 

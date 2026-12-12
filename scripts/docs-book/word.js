@@ -15,7 +15,7 @@ const {
 } = require('docx');
 const { levelOf } = require('./html');
 
-const NAVY = '0074A8';
+const NAVY = '00756E';
 const TEAL = '1CAF9A';
 const INK = '1D2939';
 const MUTED = '556070';

@@ -35,7 +35,13 @@ const BATCH_COLUMNS = [
   { key: 'awards', header: 'Awards', width: 30 },
 ];
 
-function styleHeaderRow(row, fillArgb = 'FF0074A8') {
+// The workbooks' colours, the printouts' teals (docs/reports/TP.md): the header band, its deeper bottom edge
+// (the app's --brand-deep) and the pale row.
+const EXCEL_BAND = 'FF00756E';
+const EXCEL_BAND_DEEP = 'FF00635D';
+const EXCEL_BAND_SOFT = 'FFE6F1F0';
+
+function styleHeaderRow(row, fillArgb = EXCEL_BAND) {
   row.height = 24;
   row.eachCell((cell) => {
     cell.font = { bold: true, color: { argb: 'FFFFFFFF' }, size: 10, name: 'Calibri' };
@@ -46,7 +52,7 @@ function styleHeaderRow(row, fillArgb = 'FF0074A8') {
     };
     cell.alignment = { vertical: 'middle', horizontal: 'left', wrapText: false };
     cell.border = {
-      bottom: { style: 'thin', color: { argb: 'FF005A82' } },
+      bottom: { style: 'thin', color: { argb: EXCEL_BAND_DEEP } },
     };
   });
 }
@@ -336,6 +342,9 @@ function buildOfficersCsvString(status, rows) {
 }
 
 module.exports = {
+  EXCEL_BAND,
+  EXCEL_BAND_DEEP,
+  EXCEL_BAND_SOFT,
   BATCH_COLUMNS,
   buildBatchTemplateWorkbook,
   parseBatchUploadBuffer,
