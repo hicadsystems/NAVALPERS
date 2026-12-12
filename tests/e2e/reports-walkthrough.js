@@ -542,7 +542,10 @@ async function apiFlow(browser, db) {
   check(gOrder.every((o, i) => i === 0 || gOrder[i - 1] > o), 'Nominal Roll: the groups run highest rank first');
   const rCmd = await api(page, 'GET', `${R}/nominal-roll?commandId=${western.id}`);
   const rCmdExpect = await count("SELECT COUNT(*) AS n FROM officers r JOIN officer_appointment cur ON cur.service_number = r.service_number AND cur.end_date IS NULL JOIN ref_ship s ON s.id = cur.ship_id WHERE r.status = 'current' AND s.command_id = ?", [western.id]);
-  check(rCmd.body.summary.total === rCmdExpect && new Set(rCmd.body.data.map((x) => x.ship)).size > 1 && rCmd.body.data.every((x) => x.command === 'Western Naval Command'), 'Nominal Roll: every ship of a command', `${rCmd.body.summary.total} vs ${rCmdExpect}`);
+  // the first page may be one ship's officers: the last page holds another ship
+  const rCmdLast = await api(page, 'GET', `${R}/nominal-roll?commandId=${western.id}&page=${rCmd.body.meta.totalPages}`);
+  const cmdRows = [...rCmd.body.data, ...rCmdLast.body.data];
+  check(rCmd.body.summary.total === rCmdExpect && new Set(cmdRows.map((x) => x.ship)).size > 1 && cmdRows.every((x) => x.command === 'Western Naval Command'), 'Nominal Roll: every ship of a command', `${rCmd.body.summary.total} vs ${rCmdExpect}`);
   const shipsInOrder = rCmd.body.data.map((x) => x.ship);
   check(shipsInOrder.every((s, i) => i === 0 || shipsInOrder[i - 1] <= s), 'Nominal Roll: across a command the ships come in name order');
   const rankId = opts.body.data.ranks.find((r) => r.code === rShip.body.data[0].rankCode).id;
