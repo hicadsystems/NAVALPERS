@@ -1,0 +1,33 @@
+name: R1b checks
+on:
+  push:
+    branches: [officers-docs-checks]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - run: npm i --no-save playwright@1.63.0
+      - run: npx playwright install --with-deps chromium
+      - run: npm run demo:build
+      - run: npm run guide:check 2>&1 | head -3 | tee guide-check.txt
+      - run: node .github/r1b/smoke.js docs/design/demo.html docs/reports/R1b-shots 2>&1 | tee smoke.txt
+      - run: npm run printouts:render 2>&1 | tee render.txt
+        if: always()
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r1b-checks
+          path: |
+            docs/reports/R1b-shots/
+            docs/design/printouts/pdf/
+            smoke.txt
+            render.txt
+            guide-check.txt
