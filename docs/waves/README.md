@@ -18,8 +18,21 @@ package you take before you start, so two people never take the same one.
 | 0 | `wave-0-legacy-map.md` | WP0 the map of Navpers | `legacy-map` | `project-plan` | Sonnet 5.5 · high | M | none | none |
 | 1 | `wave-1-rename.md` | R1a the app in officers' words; Training removed; one Rank list | `officers-rename` | WP0 | Opus 5.5 · high | L | none (rewrites) | existing seeds |
 | 1 | `wave-1-rename.md` | R1b the documents in officers' words | `officers-docs` | R1a | Sonnet 5.5 · medium | M | none | none |
+| 2 | `wave-2-design.md` | D1 design: Personal Records and Static Tables | `design-records-tables` | R1b | Sonnet 5.5 · high | L | none | none |
+| 2 | `wave-2-design.md` | D2 design: Appointment | `design-appointment` | D1 | Sonnet 5.5 · high | M | none | none |
+| 2 | `wave-2-design.md` | D3 design: Promotion and Career & Advancement | `design-promotion-career` | D2 | Sonnet 5.5 · medium | M | none | none |
+| 2 | `wave-2-design.md` | D4 design: Exit / Retirement | `design-retirement` | D3 | Sonnet 5.5 · medium | S | none | none |
+| 2 | `wave-2-design.md` | D5 design: Disciplinary Action, Reports, System Administration | `design-reports-admin` | D4 | Sonnet 5.5 · high | M | none | none |
+| 3 | `wave-3-build.md` | B1 Personal Records and Static Tables | `records-tables` | R1a, D1 | Sonnet 5.5 · high | L | `21` | `021_records_tables.sql` |
+| 3 | `wave-3-build.md` | B2 Appointment | `appointment` | B1, D2 | Opus 5.5 · high | L | `22` | `022_appointment.sql` |
+| 3 | `wave-3-build.md` | B3 Promotion and Career & Advancement | `promotion-career` | B2, D3 | Sonnet 5.5 · high | M | `23` | `023_promotion_career.sql` |
+| 3 | `wave-3-build.md` | B4 Exit / Retirement | `retirement` | B1, D4 | Sonnet 5.5 · high | M | `24` | `024_retirement.sql` |
+| 3 | `wave-3-build.md` | B5 Disciplinary Action, Reports, System Administration | `reports-admin` | B2, D5 | Sonnet 5.5 · high | M | `25` | `025_reports_admin.sql` |
+| 4 | `wave-4-finish.md` | F1 demo finish | `demo-finish` | B1 to B5 | Sonnet 5.5 · high | M | `26` (if any) | `026_demo_finish.sql` |
+| 4 | `wave-4-finish.md` | F2 the user guide | `guide-update` | F1 | Sonnet 5.5 · medium | M | none | none |
+| 4 | `wave-4-finish.md` | F3 the technical handbook | `handbook` | F1 | Sonnet 5.5 · medium | S | none | none |
 
-The design and build waves after R1 are written once R1b is merged (`docs/PLAN.md` section 5).
+Who runs each package (the lead or the second administrator) is in `docs/PLAN.md` section 5.
 
 "Model · effort" applies only if you work with an AI coding session: use that model and effort, give the session
 this README and your wave's file as its brief, and make sure it follows the rules below.

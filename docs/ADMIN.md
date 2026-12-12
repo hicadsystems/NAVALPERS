@@ -119,29 +119,28 @@ Sessions sometimes stop to ask for a go-ahead when messaged: quote the owner's o
 The owner added a second administrator, a session on another account, alongside this one. Sessions on different
 accounts cannot message each other, so the two coordinate through the repository and through the owner.
 
-- **The lead administrator** is `session_01G8Rfvj5XUdF2PXhW4DjDNW` (this account). It keeps `docs/PLAN.md`,
-  `docs/ADMIN.md` and `docs/OPEN-QUESTIONS.md` on `project-plan`, runs wave 1 (R1a, R1b), and afterwards the
-  modules joined by batches: **Appointment, Promotion, Career & Advancement, Exit / Retirement**.
-- **The second administrator** (the other account) plans and runs **Personal Records, Static Tables, Reports, System
-  Administration and Disciplinary Action**, and gives every branch of the lead's a second, independent check when
-  the owner asks. It works on its own branch **`plan-second`**, touching only the wave files it creates
-  (`docs/waves/wave-2s-*.md` and later), its own rows at the end of `docs/PLAN.md` sections 5 and 8, its report
-  notes, and questions under its own heading in `docs/OPEN-QUESTIONS.md`. The lead folds those into the plan's own
-  wording when it next edits it. Its sessions report to it, on its account; each also leaves
-  `docs/reports/<package>.md`, which is how the lead learns what happened.
+- **The lead administrator** is `session_01G8Rfvj5XUdF2PXhW4DjDNW` (this account). It writes and keeps the whole
+  plan (`docs/PLAN.md`, `docs/ADMIN.md`, `docs/OPEN-QUESTIONS.md`, `docs/waves/`) on `project-plan`, and runs R1a,
+  R1b, D2, D3, D4, B2, B3, B4 and the finish (F1 to F3).
+- **The second administrator** (the other account) runs **D1, D5, B1 and B5** from the briefs in `docs/waves/`
+  (Personal Records, Static Tables, Disciplinary Action, Reports, System Administration), and gives the lead's
+  branches a second, independent check when the owner asks. It does not edit the plan: it raises what it finds in its
+  sessions' report notes (`docs/reports/<package>.md`), which the lead reads and folds into the plan. Its sessions
+  report to it, on its account.
 - **Before starting a package, each reads `docs/PLAN.md` section 8 on `origin/main`** and the open branches, so two
   sessions never take the same files at once. Two packages that both touch shared files (`nav.js`, the seeds,
   `README.md`, `CONVENTIONS.md`, `docs/design/demo-src.html`) do not run at the same time across the two accounts;
   when they must, the second to finish merges `origin/main` first, keeping both sides (`output.css` and `demo.html`
   rebuilt, never hand-merged).
 - Each account keeps the one-session-at-a-time rule for itself while its usage limit is at its warning level.
-- Service-number ranges for seeds: the lead's packages use `NN/1000` to `NN/1499`, the second's `NN/1500` to
-  `NN/1999`, so no two seeds clash. (Existing demo numbers stay as R1a leaves them.)
+- Service-number ranges for seeds are set per package in `docs/waves/wave-3-build.md` (the lead's within `NN/1000` to
+  `NN/1499`, the second's within `NN/1500` to `NN/1999`), so no two seeds clash. Existing demo numbers stay as R1a
+  leaves them.
 
 ## 7. Where things stand (12/12/2026)
 
 | Item           | State                                                                                                                                                  |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | main           | WP0's map and the plan merged (12/12/2026); the owner set the database name to `navpers`. The code still says CIRERMS and ratings until R1a           |
-| Next           | R1a (`officers-rename`, lead), then R1b (`officers-docs`, lead). Meanwhile the second administrator plans its modules' design and build waves         |
+| Next           | R1a (`officers-rename`, lead, running), then R1b (`officers-docs`, lead: the demo in officers' words), then D1 to D5 (the design), B1 to B5, F1 to F3 |
 | Open questions | `docs/OPEN-QUESTIONS.md`                                                                                                                              |
