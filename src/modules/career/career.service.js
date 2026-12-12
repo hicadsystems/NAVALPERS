@@ -1,30 +1,30 @@
 'use strict';
 
 /*
- * Naval Character Assessment: the rules (PLAN 9e decisions 5 to 8; docs/design/README.md, D3 section).
+ * Career & Advancement: the rules (PLAN 9e decisions 5 to 8; docs/design/README.md, D3 section).
  *
  *   Appraisal Periods         a name (unique), a start and an end (the end after the start; periods never overlap).
  *                             A period opens when added; Close Period is final and a closed period is read-only
  *                             everywhere. No delete.
- *   Recommendation and        Initiate Appraisal for a current rating and an open period: a Character grade and an
+ *   Recommendation and        Initiate Appraisal for a current officer and an open period: a Character grade and an
  *   Grading                   Efficiency grade from the Appraisal Ratings table, a remark, the CO's name (required),
  *                             the director's name and date (optional, but together; the date is not in the future and
- *                             not before the period began). The rating's rate and ship at the time are kept. One active
- *                             appraisal per rating per period. Edit (only a change counts) and Cancel (a reason) while
- *                             the period is open; a cancelled appraisal leaves the lists and the rating may be appraised
+ *                             not before the period began). The officer's rank and ship at the time are kept. One active
+ *                             appraisal per officer per period. Edit (only a change counts) and Cancel (a reason) while
+ *                             the period is open; a cancelled appraisal leaves the lists and the officer may be appraised
  *                             again. Nothing is deleted outright.
- *   Report on Appraisal       the same filters as the list, the grade counts for both grades, the list, a PDF and an
- *                             Excel workbook from one query (appraisal.documents.js).
+ *   Appraisal Report       the same filters as the list, the grade counts for both grades, the list, a PDF and an
+ *                             Excel workbook from one query (career.documents.js).
  *
  * Every write runs in one transaction with its audit row (an edit's changes are listed with before and after).
  */
 const db = require('../../db');
 const audit = require('../../shared/audit');
-const { accountName } = require('../../shared/rating-name');
+const { accountName } = require('../../shared/officer-name');
 const { validationError, conflict, notFound } = require('../../shared/errors');
 const { parseIsoDate } = require('../../shared/dates');
-const { dmy, isoDay, todayIso } = require('../drafting/drafting.format');
-const repo = require('./appraisal.repo');
+const { dmy, isoDay, todayIso } = require('../appointment/appointment.format');
+const repo = require('./career.repo');
 
 const MAX = { name: 60, remark: 250, co: 100, director: 100, reason: 250 };
 
@@ -37,8 +37,8 @@ const meta = (total, page, pageSize) => ({ total, page, pageSize, totalPages: Ma
 const appraisalNo = (id) => `APR-${String(id).padStart(4, '0')}`;
 const gradeLabel = (code, name) => `${code} - ${name}`;
 const who = (row, alias) => (row[`${alias}_username`] ? accountName({
-  rating_surname: row[`${alias}_surname`], rating_first_name: row[`${alias}_first_name`], rating_middle_name: row[`${alias}_middle_name`],
-  rating_rate_name: row[`${alias}_rate_name`], username: row[`${alias}_username`],
+  officer_surname: row[`${alias}_surname`], officer_first_name: row[`${alias}_first_name`], officer_middle_name: row[`${alias}_middle_name`],
+  officer_rank_name: row[`${alias}_rank_name`], officer_rank_code: row[`${alias}_rank_code`], username: row[`${alias}_username`],
 }) : '');
 
 // ---- shapes --------------------------------------------------------------------------------------
@@ -68,9 +68,9 @@ function shapeAppraisal(a) {
     no: appraisalNo(a.id),
     serviceNumber: a.service_number,
     name: nameOf(a),
-    ratingStatus: a.rating_status,
-    rate: a.rate_name || '',
-    rateCode: a.rate_code || a.rate_name || '',
+    officerStatus: a.officer_status,
+    rank: a.rank_name || '',
+    rankCode: a.rank_code || a.rank_name || '',
     ship: a.ship_name || '',
     branch: a.branch_name || '',
     periodId: a.period_id,
@@ -97,13 +97,13 @@ function shapeAppraisal(a) {
 
 // ---- options -------------------------------------------------------------------------------------
 async function options() {
-  const [grades, periods, ships, rates, branches] = await Promise.all([repo.grades(), repo.allPeriods(), repo.ships(), repo.rates(), repo.branches()]);
+  const [grades, periods, ships, ranks, branches] = await Promise.all([repo.grades(), repo.allPeriods(), repo.ships(), repo.ranks(), repo.branches()]);
   return {
     today: todayIso(),
     grades: grades.map(shapeGrade),
     periods: periods.map(shapePeriod),
     ships: ships.map((s) => ({ id: s.id, name: s.name, active: !!s.is_active })),
-    rates: rates.map((r) => ({ id: r.id, name: r.name, code: r.code || r.name, active: !!r.is_active })),
+    ranks: ranks.map((r) => ({ id: r.id, name: r.name, code: r.code || r.name, active: !!r.is_active })),
     branches: branches.map((b) => ({ id: b.id, name: b.name, active: !!b.is_active })),
   };
 }
@@ -160,7 +160,7 @@ async function getPeriod(id) {
   const p = await repo.findPeriod(id);
   if (!p) throw notFound('That appraisal period was not found.');
   const shaped = shapePeriod(p);
-  // Close Period warns with this: current ratings with no appraisal in the period
+  // Close Period warns with this: current officers with no appraisal in the period
   shaped.withoutAppraisal = shaped.open ? await repo.missingCount(id) : 0;
   return shaped;
 }
@@ -253,10 +253,10 @@ function problemsWith(x, { period, gradesById, today, before = null }) {
 }
 
 const gradesMap = async (conn) => new Map((await repo.grades(conn)).map((g) => [g.id, g]));
-const ratingTitle = (card) => [card.rate_code || card.rate_name, nameOf(card)].filter(Boolean).join(' ');
-const existingMessage = (card, a) => `${ratingTitle(card)} already has an appraisal for ${a.period_name} (${appraisalNo(a.id)}: Character ${a.char_code}, Efficiency ${a.eff_code}). Edit it from the list: there is one appraisal for each rating and period.`;
+const officerTitle = (card) => [card.rank_code || card.rank_name, nameOf(card)].filter(Boolean).join(' ');
+const existingMessage = (card, a) => `${officerTitle(card)} already has an appraisal for ${a.period_name} (${appraisalNo(a.id)}: Character ${a.char_code}, Efficiency ${a.eff_code}). Edit it from the list: there is one appraisal for each officer and period.`;
 
-// ---- Recommendation and Grading ------------------------------------------------------------------
+// ---- Appraisal Input ------------------------------------------------------------------
 function listFilters(q = {}) {
   return {
     status: 'active',
@@ -264,7 +264,7 @@ function listFilters(q = {}) {
     serviceNumber: text(q.serviceNumber).toUpperCase(),
     periodId: idOrNull(q.periodId),
     shipId: idOrNull(q.shipId),
-    rateId: idOrNull(q.rateId),
+    rankId: idOrNull(q.rankId),
     branchId: idOrNull(q.branchId),
     gradeId: idOrNull(q.gradeId),
   };
@@ -289,30 +289,30 @@ async function getAppraisal(id) {
   return { ...shapeAppraisal(a), edits };
 }
 
-/** A rating's appraisals (the record's Advancement tab) and whether one can be initiated for it now. */
-async function ratingAppraisals(serviceNumber) {
+/** An officer's appraisals (the record's Promotion tab) and whether one can be initiated for it now. */
+async function officerAppraisals(serviceNumber) {
   const sn = text(serviceNumber).toUpperCase();
-  const card = await repo.ratingCard(sn);
-  if (!card) throw notFound('That rating was not found.');
-  const items = (await repo.ofRating(sn)).map(shapeAppraisal);
+  const card = await repo.officerCard(sn);
+  if (!card) throw notFound('That officer was not found.');
+  const items = (await repo.ofOfficer(sn)).map(shapeAppraisal);
   const counts = await repo.periodCounts();
   return {
-    rating: { serviceNumber: card.service_number, name: nameOf(card), status: card.status },
+    officer: { serviceNumber: card.service_number, name: nameOf(card), status: card.status },
     items,
     openPeriods: counts.open,
     canInitiate: card.status === 'current' && counts.open > 0,
   };
 }
 
-/** A current rating's rate, branch and ship, for the Initiate Appraisal form. */
-async function ratingDetails(serviceNumber) {
-  const card = await repo.ratingCard(text(serviceNumber).toUpperCase());
-  if (!card) throw notFound('That rating was not found.');
+/** A current officer's rank, branch and ship, for the Initiate Appraisal form. */
+async function officerDetails(serviceNumber) {
+  const card = await repo.officerCard(text(serviceNumber).toUpperCase());
+  if (!card) throw notFound('That officer was not found.');
   return {
     serviceNumber: card.service_number,
     name: nameOf(card),
-    rate: card.rate_name || '',
-    rateCode: card.rate_code || card.rate_name || '',
+    rank: card.rank_name || '',
+    rankCode: card.rank_code || card.rank_name || '',
     branch: card.branch_name || '',
     ship: card.current_ship_name || '',
     status: card.status,
@@ -324,13 +324,13 @@ async function createAppraisal(body, actor) {
   const today = todayIso();
   return db.transaction(async (tx) => {
     const conn = tx.connection;
-    if (!x.serviceNumber) throw validationError('Choose a rating.', { serviceNumber: 'Choose a rating.' });
-    await repo.lockRating(x.serviceNumber, conn);
-    const card = await repo.ratingCard(x.serviceNumber, conn);
+    if (!x.serviceNumber) throw validationError('Choose an officer.', { serviceNumber: 'Choose an officer.' });
+    await repo.lockOfficer(x.serviceNumber, conn);
+    const card = await repo.officerCard(x.serviceNumber, conn);
     const period = x.periodId ? await repo.periodRaw(x.periodId, conn, 'share') : null;
     const head = [];
-    if (!card) head.push({ field: 'serviceNumber', message: 'That rating was not found.' });
-    else if (card.status !== 'current') head.push({ field: 'serviceNumber', message: `${ratingTitle(card)} has left the service and cannot be appraised.` });
+    if (!card) head.push({ field: 'serviceNumber', message: 'That officer was not found.' });
+    else if (card.status !== 'current') head.push({ field: 'serviceNumber', message: `${officerTitle(card)} has left the service and cannot be appraised.` });
     if (!x.periodId) head.push({ field: 'periodId', message: 'Choose an open period.' });
     else if (!period) head.push({ field: 'periodId', message: 'That period was not found.' });
     else if (period.status !== 'open') head.push({ field: 'periodId', message: `${period.name} is closed. Its appraisals are read-only.` });
@@ -344,9 +344,9 @@ async function createAppraisal(body, actor) {
 
     let id;
     try {
-      id = await repo.insertAppraisal({ ...x, serviceNumber: card.service_number, rateId: card.rate_id || null, shipId: card.current_ship_id || null, userId: actor.userId }, conn);
+      id = await repo.insertAppraisal({ ...x, serviceNumber: card.service_number, rankId: card.rank_id || null, shipId: card.current_ship_id || null, userId: actor.userId }, conn);
     } catch (err) {
-      if (err && err.code === 'ER_DUP_ENTRY') { const m = `${ratingTitle(card)} already has an appraisal for ${period.name}.`; throw conflict(m, 'APPRAISAL_EXISTS', { periodId: m }); }
+      if (err && err.code === 'ER_DUP_ENTRY') { const m = `${officerTitle(card)} already has an appraisal for ${period.name}.`; throw conflict(m, 'APPRAISAL_EXISTS', { periodId: m }); }
       throw err;
     }
     await audit.record(tx, actor, { action: 'INSERT', table: 'appraisals', recordId: `${card.service_number}:${id}`, after: await repo.appraisalRaw(id, conn) });
@@ -409,10 +409,10 @@ async function cancelAppraisal(id, body, actor) {
   });
 }
 
-// ---- Report on Appraisal -------------------------------------------------------------------------
+// ---- Appraisal Report -------------------------------------------------------------------------
 function reportFilters(q = {}) {
   const f = listFilters(q);
-  return { status: 'active', periodId: f.periodId, shipId: f.shipId, rateId: f.rateId, branchId: f.branchId, gradeId: f.gradeId };
+  return { status: 'active', periodId: f.periodId, shipId: f.shipId, rankId: f.rankId, branchId: f.branchId, gradeId: f.gradeId };
 }
 
 /** The grade counts (every grade of the table, best first), as Character and as Efficiency, and the two top-grade shares. */
@@ -441,7 +441,7 @@ async function reportAll(q = {}) {
     filters: {
       period: pick(o.periods, f.periodId) || 'All',
       ship: pick(o.ships, f.shipId) || 'All',
-      rate: pick(o.rates, f.rateId, (r) => r.code) || 'All',
+      rank: pick(o.ranks, f.rankId, (r) => r.code) || 'All',
       branch: pick(o.branches, f.branchId) || 'All',
       grade: pick(o.grades, f.gradeId, (g) => g.label) || 'Any',
     },
@@ -459,6 +459,6 @@ async function dashboard() {
 module.exports = {
   MAX, problemsWith, appraisalNo, nameOf, text, plural,
   options, listPeriods, getPeriod, createPeriod, updatePeriod, closePeriod,
-  listAppraisals, getAppraisal, ratingAppraisals, ratingDetails, createAppraisal, updateAppraisal, cancelAppraisal,
+  listAppraisals, getAppraisal, officerAppraisals, officerDetails, createAppraisal, updateAppraisal, cancelAppraisal,
   report, reportAll, dashboard,
 };

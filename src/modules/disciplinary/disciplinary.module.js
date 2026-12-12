@@ -2,9 +2,9 @@
 
 /*
  * Disciplinary Action (WP4). Screen ids as in public/js/core/nav.js.
- *   disciplinary.initiate   Initiate Incident: add (find a current rating, open a case)
+ *   disciplinary.initiate   Initiate Incident: add (find a current officer, open a case)
  *   disciplinary.pending    Pending Cases: view (list, print), approve (Conclude), delete (Cancel Case)
- *   disciplinary.concluded  Concluded Cases: view (list, and the Discipline tab on a rating's record),
+ *   disciplinary.concluded  Concluded Cases: view (list, and the Discipline tab on an officer's record),
  *                           edit (Correct, with a reason)
  *   disciplinary.report     Disciplinary Report: view (screen, PDF, Excel)
  */

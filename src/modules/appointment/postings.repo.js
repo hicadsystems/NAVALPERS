@@ -1,12 +1,12 @@
 'use strict';
 
-/* The posting move: all SQL (rating_drafting is the rating's postings; the open one is the current ship). */
+/* The posting move: all SQL (officer_appointment is the officer's postings; the open one is the current ship). */
 const db = require('../../db');
 
-async function rating(serviceNumber, conn = null, lock = false) {
+async function officer(serviceNumber, conn = null, lock = false) {
   const rows = await db.query(
-    `SELECT r.service_number, r.status, r.rate_id, r.branch_id, r.surname, r.first_name, r.middle_name, rt.name AS rate_name
-       FROM ratings r LEFT JOIN ref_rate rt ON rt.id = r.rate_id
+    `SELECT r.service_number, r.status, r.rank_id, r.branch_id, r.surname, r.first_name, r.middle_name, rt.name AS rank_name
+       FROM officers r LEFT JOIN ref_rank rt ON rt.id = r.rank_id
       WHERE r.service_number = ?${lock ? ' FOR UPDATE' : ''}`, [serviceNumber], conn);
   return rows[0] || null;
 }
@@ -19,24 +19,24 @@ async function ship(id, conn = null) {
 /** The open postings (end date empty), newest first, locked inside a transaction. */
 async function openPostings(serviceNumber, conn = null, lock = false) {
   return db.query(
-    `SELECT d.*, s.name AS ship_name FROM rating_drafting d LEFT JOIN ref_ship s ON s.id = d.ship_id
+    `SELECT d.*, s.name AS ship_name FROM officer_appointment d LEFT JOIN ref_ship s ON s.id = d.ship_id
       WHERE d.service_number = ? AND d.end_date IS NULL ORDER BY d.id DESC${lock ? ' FOR UPDATE' : ''}`, [serviceNumber], conn);
 }
 
 async function postingRaw(id, conn = null) {
-  const rows = await db.query('SELECT * FROM rating_drafting WHERE id = ?', [id], conn);
+  const rows = await db.query('SELECT * FROM officer_appointment WHERE id = ?', [id], conn);
   return rows[0] || null;
 }
 
 async function endPosting(id, endDate, conn) {
-  await db.query('UPDATE rating_drafting SET end_date = ? WHERE id = ?', [endDate, id], conn);
+  await db.query('UPDATE officer_appointment SET end_date = ? WHERE id = ?', [endDate, id], conn);
 }
 
 async function insertPosting(p, conn) {
   const res = await db.query(
-    `INSERT INTO rating_drafting (service_number, ship_id, rate_id, branch_id, start_date, end_date, authority, command_id, exit_type_id, remarks, created_by)
+    `INSERT INTO officer_appointment (service_number, ship_id, rank_id, branch_id, start_date, end_date, authority, command_id, exit_type_id, remarks, created_by)
      VALUES (?, ?, ?, ?, ?, NULL, ?, ?, ?, ?, ?)`,
-    [p.serviceNumber, p.shipId, p.rateId || null, p.branchId || null, p.startDate, p.authority || null, p.commandId || null,
+    [p.serviceNumber, p.shipId, p.rankId || null, p.branchId || null, p.startDate, p.authority || null, p.commandId || null,
       p.exitTypeId || null, p.remarks || null, p.userId || null], conn);
   return res.insertId;
 }
@@ -53,4 +53,4 @@ async function shipNames(ids, conn = null) {
   return new Map(rows.map((r) => [r.id, r.name]));
 }
 
-module.exports = { rating, ship, openPostings, postingRaw, endPosting, insertPosting, activeExitTypeId, shipNames };
+module.exports = { officer, ship, openPostings, postingRaw, endPosting, insertPosting, activeExitTypeId, shipNames };

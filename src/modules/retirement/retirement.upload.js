@@ -6,13 +6,13 @@ const audit = require('../../shared/audit');
 const { badRequest, validationError } = require('../../shared/errors');
 const { parseIsoDate } = require('../../shared/dates');
 const scheduled = require('../../shared/scheduled');
-const repo = require('./discharge.repo');
-const { applyExit } = require('./discharge.service');
+const repo = require('./retirement.repo');
+const { applyExit } = require('./retirement.service');
 
 const MAX_ROWS = 2000;
 
 const COLUMNS = [
-  { key: 'sn', header: 'Official No' },
+  { key: 'sn', header: 'Service No' },
   { key: 'exitType', header: 'Exit Type' },
   { key: 'exitDate', header: 'Exit Date' },
   { key: 'authority', header: 'Authority' },
@@ -33,12 +33,12 @@ const cellText = (v) => {
 
 async function template() {
   const wb = new ExcelJS.Workbook();
-  wb.creator = 'CIRERMS';
-  const ws = wb.addWorksheet('Upload Discharge');
+  wb.creator = 'NAVALPERS';
+  const ws = wb.addWorksheet('Excel Upload');
   ws.columns = COLUMNS.map((c) => ({ header: c.header, key: c.key, width: c.key === 'comment' ? 36 : 24 }));
   ws.getRow(1).eachCell((c) => { c.font = { bold: true, color: { argb: 'FFFFFFFF' } }; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0074A8' } }; });
   ws.views = [{ state: 'frozen', ySplit: 1 }];
-  return { mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', fileName: 'Upload Discharge.xlsx', buffer: Buffer.from(await wb.xlsx.writeBuffer()) };
+  return { mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', fileName: 'Excel Upload.xlsx', buffer: Buffer.from(await wb.xlsx.writeBuffer()) };
 }
 
 async function read(buffer) {
@@ -68,13 +68,13 @@ async function review(rows, conn) {
   for (const x of rows) {
     const issue = (field, problem, result = 'error') => issues.push({ row: x.row, serviceNumber: x.sn, field, problem, result });
     const sn = x.sn.toUpperCase();
-    if (!sn) { issue('Official No', 'The official number is empty'); continue; }
-    if (seen.has(sn)) { issue('Official No', `${sn} is in the workbook more than once; only its first ready row is used`, 'skipped'); continue; }
-    const rating = await repo.ratingBasic(sn, conn);
-    if (!rating) { issue('Official No', `${sn} is not on the roll`); continue; }
-    if (rating.status !== 'current') { issue('Official No', `${sn} has already left the service`, 'skipped'); continue; }
-    const existing = await db.query("SELECT id FROM discharge_rows WHERE service_number=? AND status IN ('pending','scheduled','closed') LIMIT 1", [sn], conn);
-    if (existing.length) { issue('Official No', `${sn} is already in a proposal or has been discharged`, 'skipped'); continue; }
+    if (!sn) { issue('Service No', 'The service number is empty'); continue; }
+    if (seen.has(sn)) { issue('Service No', `${sn} is in the workbook more than once; only its first ready row is used`, 'skipped'); continue; }
+    const officer = await repo.officerBasic(sn, conn);
+    if (!officer) { issue('Service No', `${sn} is not on the roll`); continue; }
+    if (officer.status !== 'current') { issue('Service No', `${sn} has already left the service`, 'skipped'); continue; }
+    const existing = await db.query("SELECT id FROM retirement_rows WHERE service_number=? AND status IN ('pending','scheduled','closed') LIMIT 1", [sn], conn);
+    if (existing.length) { issue('Service No', `${sn} is already in a proposal or has been retired`, 'skipped'); continue; }
     const type = types.find((t) => norm(t.code) === norm(x.exitType) || norm(t.name) === norm(x.exitType));
     if (!type) { issue('Exit Type', `"${x.exitType}" is not an exit type in the table`); continue; }
     let iso = null;
@@ -84,7 +84,7 @@ async function review(rows, conn) {
     if (m) iso = `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
     const p = iso ? parseIsoDate(iso) : { valid: false };
     if (!p.valid) { issue('Exit Date', 'Enter a real exit date'); continue; }
-    if (rating.date_employed && p.value < String(rating.date_employed).slice(0, 10)) { issue('Exit Date', 'The exit date is before the date the rating joined'); continue; }
+    if (officer.date_employed && p.value < String(officer.date_employed).slice(0, 10)) { issue('Exit Date', 'The exit date is before the date the officer joined'); continue; }
     if (x.comment.length > 500) { issue('Comment', 'Use at most 500 characters'); continue; }
     seen.add(sn);
     ready.push({ row: x.row, serviceNumber: sn, exitTypeId: type.id, exitDate: p.value, exitReason: type.name, authority: x.authority, approvedBy: x.approvedBy, comment: x.comment });
@@ -111,10 +111,10 @@ async function importFile(buffer, fileName, actor) {
       // every row of one file goes into one proposal
       proposalNumber = await repo.nextProposalNumber(new Date().getFullYear(), conn);
       const proposalId = await repo.insertProposal(proposalNumber, actor.userId, conn);
-      await audit.record(tx, actor, { action: 'INSERT', table: 'discharge_proposals', recordId: proposalNumber, after: await repo.proposalRaw(proposalId, conn) });
+      await audit.record(tx, actor, { action: 'INSERT', table: 'retirement_proposals', recordId: proposalNumber, after: await repo.proposalRaw(proposalId, conn) });
       for (const x of r.ready) {
         const rowId = await repo.insertRow(proposalId, x.serviceNumber, actor.userId, conn);
-        await audit.record(tx, actor, { action: 'INSERT', table: 'discharge_rows', recordId: `${proposalId}:${x.serviceNumber}`, after: await repo.rowRaw(rowId, conn) });
+        await audit.record(tx, actor, { action: 'INSERT', table: 'retirement_rows', recordId: `${proposalId}:${x.serviceNumber}`, after: await repo.rowRaw(rowId, conn) });
         const before = await repo.rowRaw(rowId, conn);
         const details = {
           exitTypeId: x.exitTypeId, exitDate: x.exitDate, exitReason: x.exitReason, approvedBy: x.approvedBy, comment: x.comment,
@@ -123,8 +123,8 @@ async function importFile(buffer, fileName, actor) {
         if (x.exitDate > scheduled.todayIso()) {
           await repo.updateRow(rowId, { ...details, status: 'scheduled', closedBy: null, closedAt: null }, conn);
           const scheduledId = await scheduled.schedule(tx, actor, {
-            kind: 'discharge', serviceNumber: x.serviceNumber, effectiveDate: x.exitDate,
-            payload: details, source: { table: 'discharge_rows', id: rowId },
+            kind: 'retirement', serviceNumber: x.serviceNumber, effectiveDate: x.exitDate,
+            payload: details, source: { table: 'retirement_rows', id: rowId },
           });
           await repo.setScheduled(rowId, scheduledId, conn);
           scheduledCount += 1;
@@ -133,9 +133,9 @@ async function importFile(buffer, fileName, actor) {
           await applyExit(tx, actor, x.serviceNumber, details);
           closed += 1;
         }
-        await audit.record(tx, actor, { action: 'UPDATE', table: 'discharge_rows', recordId: `${proposalId}:${x.serviceNumber}`, before, after: await repo.rowRaw(rowId, conn) });
+        await audit.record(tx, actor, { action: 'UPDATE', table: 'retirement_rows', recordId: `${proposalId}:${x.serviceNumber}`, before, after: await repo.rowRaw(rowId, conn) });
         const uploadId = await repo.insertUpload({ fileName, row: x.row, serviceNumber: x.serviceNumber, exitTypeId: x.exitTypeId, exitDate: x.exitDate, authority: x.authority, approvedBy: x.approvedBy, comment: x.comment, proposalId, rowId, userId: actor.userId }, conn);
-        await audit.record(tx, actor, { action: 'INSERT', table: 'discharge_uploads', recordId: `${x.serviceNumber}:${uploadId}`, after: await repo.uploadRaw(uploadId, conn) });
+        await audit.record(tx, actor, { action: 'INSERT', table: 'retirement_uploads', recordId: `${x.serviceNumber}:${uploadId}`, after: await repo.uploadRaw(uploadId, conn) });
         imported += 1;
       }
     }

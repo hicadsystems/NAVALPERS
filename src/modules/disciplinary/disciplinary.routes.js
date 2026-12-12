@@ -3,8 +3,8 @@
 /*
  * /api/disciplinary. Screens and actions as in disciplinary.module.js.
  *
- *   GET  /options                  the dropdown rows (offences, sanctions, ships, rates)   any disciplinary screen
- *   GET  /ratings?q=&page=         current ratings found (Initiate Incident)               initiate add
+ *   GET  /options                  the dropdown rows (offences, sanctions, ships, ranks)   any disciplinary screen
+ *   GET  /officers?q=&page=         current officers found (Initiate Incident)               initiate add
  *   POST /cases                    open a case                                             initiate add
  *   GET  /cases/pending            ?q=&offenceId=&page=   25 a page                        pending view
  *   GET  /cases/pending/pdf        the Pending Cases printout, same filters                pending view
@@ -13,10 +13,10 @@
  *   GET  /cases/:id/pdf            the Case Sheet                                          see below
  *   POST /cases/:id/conclude       decision date, sanction, decision, authority            pending approve
  *   POST /cases/:id/cancel         a reason                                                pending delete
- *   POST /cases/:id/correct        every field but the rating, and a reason                concluded edit
+ *   POST /cases/:id/correct        every field but the officer, and a reason                concluded edit
  *   GET  /report                   the filtered concluded cases and the summary            report view
  *   GET  /report/pdf, /report/excel  the same filters                                      report view
- *   GET  /rating/:serviceNumber/cases  pending and concluded cases (the Discipline tab)    concluded view
+ *   GET  /officer/:serviceNumber/cases  pending and concluded cases (the Discipline tab)    concluded view
  *
  * A single case may be read by whoever may view the list it is on: a pending or cancelled case by
  * Pending Cases (or Concluded Cases, the Discipline tab shows both); a concluded case by Concluded
@@ -60,8 +60,8 @@ router.get('/options', ANY_VIEW, asyncHandler(async (_req, res) => {
   res.json({ data: await service.getOptions() });
 }));
 
-router.get('/ratings', requirePrivilege('disciplinary.initiate', 'add'), asyncHandler(async (req, res) => {
-  const r = await service.findRatings(req.query);
+router.get('/officers', requirePrivilege('disciplinary.initiate', 'add'), asyncHandler(async (req, res) => {
+  const r = await service.findOfficers(req.query);
   res.json({ data: r.items, meta: { ...r.meta, former: r.former } });
 }));
 
@@ -125,8 +125,8 @@ router.get('/report/excel', requirePrivilege('disciplinary.report', 'view'), asy
   res.send(out.buffer);
 }));
 
-router.get('/rating/:serviceNumber/cases', requirePrivilege('disciplinary.concluded', 'view'), asyncHandler(async (req, res) => {
-  const r = await service.casesOfRating(String(req.params.serviceNumber), req.query);
+router.get('/officer/:serviceNumber/cases', requirePrivilege('disciplinary.concluded', 'view'), asyncHandler(async (req, res) => {
+  const r = await service.casesOfOfficer(String(req.params.serviceNumber), req.query);
   res.json({ data: r.items, meta: r.meta });
 }));
 

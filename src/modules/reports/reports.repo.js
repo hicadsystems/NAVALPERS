@@ -6,22 +6,22 @@
  * workbook ask for every row (up to MAX_ROWS).
  *
  * Two parts are borrowed, never copied:
- *   - who is aboard a ship, in Manning State: Drafting's own manning query (drafting.repo.allManning), so Update
+ *   - who is aboard a ship, in Manning State: Appointment's own manning query (appointment.repo.allManning), so Update
  *     Manning Requirement and Manning State never disagree;
- *   - who is due for discharge, in Retirement Forecast: Discharge's due rule and exclusions (discharge.repo).
+ *   - who is due for retirement, in Retirement Forecast: Retirement's due rule and exclusions (retirement.repo).
  */
 const db = require('../../db');
-const drafting = require('../drafting/drafting.repo');
-const discharge = require('../discharge/discharge.repo');
+const appointment = require('../appointment/appointment.repo');
+const retirement = require('../retirement/retirement.repo');
 
 const MAX_ROWS = 50000;
 
-// a rating's open posting (its current ship), kept even when it has none (Drafting's own definition, as a LEFT JOIN)
-const CUR_LEFT = drafting.CURRENT_POSTING.replace(/^\s*JOIN rating_drafting/, 'LEFT JOIN rating_drafting');
-const CUR_INNER = drafting.CURRENT_POSTING;
+// an officer's open posting (its current ship), kept even when it has none (Appointment's own definition, as a LEFT JOIN)
+const CUR_LEFT = appointment.CURRENT_POSTING.replace(/^\s*JOIN officer_appointment/, 'LEFT JOIN officer_appointment');
+const CUR_INNER = appointment.CURRENT_POSTING;
 
 const REF_TABLES = new Set([
-  'ref_ship', 'ref_command', 'ref_branch', 'ref_rate', 'ref_specialisation', 'ref_mother_base', 'ref_staff_branch',
+  'ref_ship', 'ref_command', 'ref_branch', 'ref_rank', 'ref_specialisation', 'ref_mother_base', 'ref_staff_branch',
   'ref_entry_mode', 'ref_state', 'ref_geo_political_zone',
 ]);
 
@@ -32,11 +32,11 @@ const paged = (sql, params, { page, pageSize }) => (pageSize
 // ---- options -----------------------------------------------------------------------------------
 
 async function options() {
-  const [ships, commands, branches, rates, specialisations, areas, staffBranches, entryModes, states, zones] = await Promise.all([
+  const [ships, commands, branches, ranks, specialisations, areas, staffBranches, entryModes, states, zones] = await Promise.all([
     db.query('SELECT id, name, type, command_id, is_active FROM ref_ship ORDER BY sort_order, name'),
     db.query('SELECT id, name, is_active FROM ref_command ORDER BY sort_order, name'),
     db.query('SELECT id, name, code, is_active FROM ref_branch ORDER BY sort_order, name'),
-    db.query('SELECT id, name, code, sort_order FROM ref_rate ORDER BY sort_order, name'),
+    db.query('SELECT id, name, code, sort_order FROM ref_rank ORDER BY sort_order, name'),
     db.query('SELECT id, name, code, is_active FROM ref_specialisation ORDER BY sort_order, name'),
     db.query('SELECT id, name, is_active FROM ref_mother_base ORDER BY sort_order, name'),
     db.query('SELECT id, name, is_active FROM ref_staff_branch ORDER BY sort_order, name'),
@@ -44,7 +44,7 @@ async function options() {
     db.query('SELECT id, name, is_active FROM ref_state ORDER BY sort_order, name'),
     db.query('SELECT id, name, is_active FROM ref_geo_political_zone ORDER BY sort_order, name'),
   ]);
-  return { ships, commands, branches, rates, specialisations, areas, staffBranches, entryModes, states, zones };
+  return { ships, commands, branches, ranks, specialisations, areas, staffBranches, entryModes, states, zones };
 }
 
 async function refName(table, id) {
@@ -53,16 +53,16 @@ async function refName(table, id) {
   return rows[0] ? rows[0].name : '';
 }
 
-async function allRates() {
-  return db.query('SELECT id, name, code, sort_order FROM ref_rate ORDER BY sort_order, name');
+async function allRanks() {
+  return db.query('SELECT id, name, code, sort_order FROM ref_rank ORDER BY sort_order, name');
 }
 
 // ---- 1. Ship History ---------------------------------------------------------------------------
 
-const SHIP_FROM = `FROM rating_drafting p
-    JOIN ratings r ON r.service_number = p.service_number
-    LEFT JOIN ref_rate pr ON pr.id = p.rate_id
-    LEFT JOIN ref_rate cr ON cr.id = r.rate_id
+const SHIP_FROM = `FROM officer_appointment p
+    JOIN officers r ON r.service_number = p.service_number
+    LEFT JOIN ref_rank pr ON pr.id = p.rank_id
+    LEFT JOIN ref_rank cr ON cr.id = r.rank_id
     LEFT JOIN ref_specialisation sp ON sp.id = r.specialisation_id`;
 
 /** The postings to the ship that overlap the period (a posting with no end is still on). */
@@ -81,7 +81,7 @@ async function shipHistory(f, { page = 1, pageSize = 25 } = {}) {
             AVG(TIMESTAMPDIFF(MONTH, p.start_date, COALESCE(p.end_date, ?))) AS avg_months
        ${SHIP_FROM} ${w.sql}`, [f.today, ...w.params]);
   const sql = `SELECT p.id, p.service_number, p.start_date, p.end_date, p.remarks, r.status, r.surname, r.first_name, r.middle_name,
-         COALESCE(pr.code, cr.code) AS rate_code, COALESCE(pr.name, cr.name) AS rate_name, sp.name AS specialisation_name,
+         COALESCE(pr.code, cr.code) AS rank_code, COALESCE(pr.name, cr.name) AS rank_name, sp.name AS specialisation_name,
          TIMESTAMPDIFF(MONTH, p.start_date, COALESCE(p.end_date, ?)) AS months
     ${SHIP_FROM} ${w.sql}
     ORDER BY p.start_date IS NULL, p.start_date DESC, r.surname, r.first_name, p.id DESC`;
@@ -96,8 +96,8 @@ async function shipHistory(f, { page = 1, pageSize = 25 } = {}) {
 
 // ---- 2. All Personnel --------------------------------------------------------------------------
 
-const PERSON_FROM = `FROM ratings r
-    LEFT JOIN ref_rate rt ON rt.id = r.rate_id
+const PERSON_FROM = `FROM officers r
+    LEFT JOIN ref_rank rt ON rt.id = r.rank_id
     LEFT JOIN ref_branch br ON br.id = r.branch_id
     LEFT JOIN ref_command cm ON cm.id = r.command_id
     LEFT JOIN ref_staff_branch sb ON sb.id = r.staff_branch_id
@@ -118,7 +118,7 @@ const PERSON_SORTS = {
   branch: 'br.name IS NULL, br.name',
   ship: 'sh.name IS NULL, sh.name',
   specialisation: 'sp.name IS NULL, sp.name',
-  rate: 'rt.sort_order IS NULL, rt.sort_order DESC',
+  rank: 'rt.sort_order IS NULL, rt.sort_order DESC',
   seniority: 'r.seniority_date IS NULL, r.seniority_date',
   state: 'st.name IS NULL, st.name',
 };
@@ -129,7 +129,7 @@ function personWhere(f) {
   const params = [];
   if (f.status === 'current' || f.status === 'former') { sql.push('r.status = ?'); params.push(f.status); }
   const eq = (col, v) => { if (v) { sql.push(`${col} = ?`); params.push(v); } };
-  eq('r.rate_id', f.rateId);
+  eq('r.rank_id', f.rankId);
   eq('r.branch_id', f.branchId);
   eq('r.command_id', f.commandId);
   eq('r.staff_branch_id', f.staffBranchId);
@@ -148,7 +148,7 @@ async function personnel(f, { page = 1, pageSize = 25 } = {}) {
        ${PERSON_FROM} ${w.sql}`, w.params);
   const order = `${PERSON_SORTS[f.sort] || PERSON_SORTS.number}, r.service_number`;
   const sql = `SELECT r.service_number, r.status, r.surname, r.first_name, r.middle_name, r.date_of_birth, r.seniority_date,
-         r.date_employed, r.exit_date, rt.name AS rate_name, rt.code AS rate_code, br.name AS branch_name, cm.name AS command_name,
+         r.date_employed, r.exit_date, rt.name AS rank_name, rt.code AS rank_code, br.name AS branch_name, cm.name AS command_name,
          sb.name AS staff_branch_name, sp.name AS specialisation_name, em.name AS entry_mode_name, st.name AS state_name,
          gz.name AS zone_name, mb.name AS area_name, g.name AS gender,
          CASE WHEN r.status = 'current' THEN sh.name END AS ship_name
@@ -169,27 +169,27 @@ function dispositionWhere(f) {
   return { sql: `WHERE ${sql.join(' AND ')}`, params };
 }
 
-/** The current ratings by ship (or none) and rate: the counts behind the list, the strip and each row's dialog. */
+/** The current officers by ship (or none) and rank: the counts behind the list, the strip and each row's dialog. */
 async function dispositionCounts(f) {
   const w = dispositionWhere(f);
   return db.query(
-    `SELECT cur.ship_id, sh.name AS ship_name, sh.type AS ship_type, r.rate_id, COUNT(*) AS n
-       FROM ratings r ${CUR_LEFT}
+    `SELECT cur.ship_id, sh.name AS ship_name, sh.type AS ship_type, r.rank_id, COUNT(*) AS n
+       FROM officers r ${CUR_LEFT}
        LEFT JOIN ref_ship sh ON sh.id = cur.ship_id
        ${w.sql}
-      GROUP BY cur.ship_id, sh.name, sh.type, r.rate_id
+      GROUP BY cur.ship_id, sh.name, sh.type, r.rank_id
       ORDER BY sh.name IS NULL, sh.name`, w.params);
 }
 
-/** Every current rating of the selection with its ship, for the printout: grouped by ship, highest rate first. */
+/** Every current officer of the selection with its ship, for the printout: grouped by ship, highest rank first. */
 async function dispositionRows(f) {
   const w = dispositionWhere(f);
   return db.query(
-    `SELECT r.service_number, r.surname, r.first_name, r.middle_name, rt.code AS rate_code, rt.name AS rate_name, g.name AS gender,
+    `SELECT r.service_number, r.surname, r.first_name, r.middle_name, rt.code AS rank_code, rt.name AS rank_name, g.name AS gender,
             sp.name AS specialisation_name, sh.name AS ship_name, mb.name AS area_name, cm.name AS command_name, cur.start_date AS wef
-       FROM ratings r ${CUR_LEFT}
+       FROM officers r ${CUR_LEFT}
        LEFT JOIN ref_ship sh ON sh.id = cur.ship_id
-       LEFT JOIN ref_rate rt ON rt.id = r.rate_id
+       LEFT JOIN ref_rank rt ON rt.id = r.rank_id
        LEFT JOIN ref_gender g ON g.id = r.gender_id
        LEFT JOIN ref_specialisation sp ON sp.id = r.specialisation_id
        LEFT JOIN ref_mother_base mb ON mb.id = r.mother_base_id
@@ -201,72 +201,72 @@ async function dispositionRows(f) {
 
 // ---- 4. Nominal Roll ---------------------------------------------------------------------------
 
-const ROLL_FROM = `FROM ratings r ${CUR_INNER}
+const ROLL_FROM = `FROM officers r ${CUR_INNER}
     JOIN ref_ship sh ON sh.id = cur.ship_id
     LEFT JOIN ref_command cm ON cm.id = sh.command_id
-    LEFT JOIN ref_rate rt ON rt.id = r.rate_id
+    LEFT JOIN ref_rank rt ON rt.id = r.rank_id
     LEFT JOIN ref_branch br ON br.id = r.branch_id
     LEFT JOIN ref_gender g ON g.id = r.gender_id
     LEFT JOIN ref_specialisation sp ON sp.id = r.specialisation_id`;
 
-/** The ratings serving now on a ship, or on every ship of a command. */
+/** The officers serving now on a ship, or on every ship of a command. */
 function rollWhere(f) {
   const sql = ["r.status = 'current'"];
   const params = [];
   if (f.shipId) { sql.push('cur.ship_id = ?'); params.push(f.shipId); }
   if (f.commandId) { sql.push('sh.command_id = ?'); params.push(f.commandId); }
   if (f.branchId) { sql.push('r.branch_id = ?'); params.push(f.branchId); }
-  if (f.rateId) { sql.push('r.rate_id = ?'); params.push(f.rateId); }
+  if (f.rankId) { sql.push('r.rank_id = ?'); params.push(f.rankId); }
   return { sql: `WHERE ${sql.join(' AND ')}`, params };
 }
 
-/** Highest rate first, then seniority date, then official number; across ships (a command) the ship comes first. */
+/** Highest rank first, then seniority date, then service number; across ships (a command) the ship comes first. */
 const rollOrder = (f) => `ORDER BY ${f.shipId ? '' : 'sh.name, '}rt.sort_order IS NULL, rt.sort_order DESC, r.seniority_date IS NULL, r.seniority_date, r.service_number`;
 
 async function nominalRoll(f, { page = 1, pageSize = 25 } = {}) {
   const w = rollWhere(f);
-  const byRate = await db.query(
-    `SELECT r.rate_id, COUNT(*) AS n ${ROLL_FROM} ${w.sql} GROUP BY r.rate_id`, w.params);
-  const sql = `SELECT r.service_number, r.surname, r.first_name, r.middle_name, r.seniority_date, rt.name AS rate_name, rt.code AS rate_code,
+  const byRank = await db.query(
+    `SELECT r.rank_id, COUNT(*) AS n ${ROLL_FROM} ${w.sql} GROUP BY r.rank_id`, w.params);
+  const sql = `SELECT r.service_number, r.surname, r.first_name, r.middle_name, r.seniority_date, rt.name AS rank_name, rt.code AS rank_code,
          br.name AS branch_name, g.name AS gender, sp.name AS specialisation_name, sh.id AS ship_id, sh.name AS ship_name,
          cm.name AS command_name, cur.start_date AS joined_on, TIMESTAMPDIFF(MONTH, cur.start_date, ?) AS months
     ${ROLL_FROM} ${w.sql} ${rollOrder(f)}`;
   const items = await paged(sql, [f.today, ...w.params], { page, pageSize });
-  const total = byRate.reduce((a, x) => a + Number(x.n), 0);
-  return { items, total, byRate };
+  const total = byRank.reduce((a, x) => a + Number(x.n), 0);
+  return { items, total, byRank };
 }
 
 // ---- 5. Manning State --------------------------------------------------------------------------
 
-/** Every manning line (ship, rate, specialisation, required, aboard) of the filters: Drafting's own query. */
+/** Every manning line (ship, rank, specialisation, required, aboard) of the filters: Appointment's own query. */
 function manningLines(f) {
-  return drafting.allManning({ shipId: f.shipId, rateId: f.rateId, specialisationId: f.specialisationId, commandId: f.commandId }, MAX_ROWS);
+  return appointment.allManning({ shipId: f.shipId, rankId: f.rankId, specialisationId: f.specialisationId, commandId: f.commandId }, MAX_ROWS);
 }
 
 // ---- 6. Retirement Forecast --------------------------------------------------------------------
 
-// the dates a rating reaches the age and the years of service of Discharge's rule (the setting values are
+// the dates an officer reaches the age and the years of service of Retirement's rule (the setting values are
 // whole numbers, read through settings.numbers): the soonest is the date it becomes due
 const DUE_COLUMNS = `DATE_ADD(r.date_of_birth, INTERVAL ? YEAR) AS age_due_on, DATE_ADD(r.date_employed, INTERVAL ? YEAR) AS service_due_on`;
 const DUE_ON = 'LEAST(COALESCE(x.age_due_on, x.service_due_on), COALESCE(x.service_due_on, x.age_due_on))';
-const PENDING_PROPOSAL = "NOT EXISTS (SELECT 1 FROM discharge_rows d WHERE d.service_number = r.service_number AND d.status = 'pending')";
+const PENDING_PROPOSAL = "NOT EXISTS (SELECT 1 FROM retirement_rows d WHERE d.service_number = r.service_number AND d.status = 'pending')";
 
 /**
- * The inner list: current ratings Discharge does not yet call due, that no re-engagement, closed or scheduled
- * discharge, or waiting proposal already covers; the outer keeps the ones whose date falls on or before the horizon.
+ * The inner list: current officers Retirement does not yet call due, that no re-engagement, closed or scheduled
+ * retirement, or waiting proposal already covers; the outer keeps the ones whose date falls on or before the horizon.
  */
 function forecastQuery(f) {
-  const inner = ["r.status = 'current'", `COALESCE(${discharge.DUE_RULE}, 0) = 0`, ...discharge.DUE_EXCLUSIONS, PENDING_PROPOSAL];
-  const params = [f.ageDue, f.serviceDue, ...discharge.dueRuleParams(f), ...discharge.dueExclusionParams(f)];
+  const inner = ["r.status = 'current'", `COALESCE(${retirement.DUE_RULE}, 0) = 0`, ...retirement.DUE_EXCLUSIONS, PENDING_PROPOSAL];
+  const params = [f.ageDue, f.serviceDue, ...retirement.dueRuleParams(f), ...retirement.dueExclusionParams(f)];
   if (f.branchId) { inner.push('r.branch_id = ?'); params.push(f.branchId); }
-  if (f.rateId) { inner.push('r.rate_id = ?'); params.push(f.rateId); }
+  if (f.rankId) { inner.push('r.rank_id = ?'); params.push(f.rankId); }
   if (f.shipId) { inner.push('cur.ship_id = ?'); params.push(f.shipId); }
   const from = `FROM (
-      SELECT r.service_number, r.surname, r.first_name, r.middle_name, r.date_of_birth, r.date_employed, rt.name AS rate_name,
-             rt.code AS rate_code, rt.sort_order AS rate_order, sh.name AS ship_name, ${DUE_COLUMNS}
-        FROM ratings r ${CUR_LEFT}
+      SELECT r.service_number, r.surname, r.first_name, r.middle_name, r.date_of_birth, r.date_employed, rt.name AS rank_name,
+             rt.code AS rank_code, rt.sort_order AS rank_order, sh.name AS ship_name, ${DUE_COLUMNS}
+        FROM officers r ${CUR_LEFT}
         LEFT JOIN ref_ship sh ON sh.id = cur.ship_id
-        LEFT JOIN ref_rate rt ON rt.id = r.rate_id
+        LEFT JOIN ref_rank rt ON rt.id = r.rank_id
        WHERE ${inner.join(' AND ')}) x
      WHERE (x.age_due_on IS NOT NULL OR x.service_due_on IS NOT NULL) AND ${DUE_ON} <= DATE_ADD(?, INTERVAL ? MONTH)`;
   return { from, params: [...params, f.today, f.months] };
@@ -289,16 +289,16 @@ async function forecast(f, { page = 1, pageSize = 25 } = {}) {
   return { items, total: Number(t.total), quarters: Array.from({ length: quarters }, (_, i) => Number(t[`q${i + 1}`])) };
 }
 
-/** How many ratings Process Discharge already lists as due today (the same rule and filters). */
+/** How many officers List Of Officers Due already lists as due today (the same rule and filters). */
 async function dueToday(f) {
-  const w = discharge.dueWhere({ today: f.today, ageDue: f.ageDue, serviceDue: f.serviceDue, branchId: f.branchId, rateId: f.rateId });
+  const w = retirement.dueWhere({ today: f.today, ageDue: f.ageDue, serviceDue: f.serviceDue, branchId: f.branchId, rankId: f.rankId });
   const ship = f.shipId ? ' AND cur.ship_id = ?' : '';
-  const [t] = await db.query(`SELECT COUNT(*) AS n FROM ratings r ${CUR_LEFT} ${w.sql}${ship}`, [...w.params, ...(f.shipId ? [f.shipId] : [])]);
+  const [t] = await db.query(`SELECT COUNT(*) AS n FROM officers r ${CUR_LEFT} ${w.sql}${ship}`, [...w.params, ...(f.shipId ? [f.shipId] : [])]);
   return Number(t.n);
 }
 
 module.exports = {
   MAX_ROWS, PERSON_SORT_KEYS,
-  options, refName, allRates,
+  options, refName, allRanks,
   shipHistory, personnel, dispositionCounts, dispositionRows, nominalRoll, manningLines, forecast, dueToday,
 };

@@ -8,7 +8,7 @@
  *     const before = await repo.findRaw(id, tx.connection);
  *     await repo.update(id, fields, tx.connection);
  *     const after = await repo.findRaw(id, tx.connection);
- *     await audit.record(tx, actor, { action: 'UPDATE', table: 'ratings', recordId: sn, before, after });
+ *     await audit.record(tx, actor, { action: 'UPDATE', table: 'officers', recordId: sn, before, after });
  *   });
  *
  *   actor     who did it: { userId, username, ip, userAgent } (req.actor, set by requireAuth)

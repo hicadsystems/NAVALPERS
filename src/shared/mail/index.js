@@ -58,7 +58,7 @@ async function send({ to, subject, text, html }) {
       return { sent: true };
     }
     if (config.isProduction) {
-      console.warn('[CIRERMS] An e-mail was not sent: SMTP_HOST is not set.');
+      console.warn('[NAVALPERS] An e-mail was not sent: SMTP_HOST is not set.');
       return { sent: false, reason: 'no mail server' };
     }
     const built = await fileTransport().sendMail(message);
@@ -66,10 +66,10 @@ async function send({ to, subject, text, html }) {
     const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\..*$/, '');
     const file = path.join(config.mail.dir, `${stamp}-${crypto.randomBytes(3).toString('hex')}.eml`);
     await fs.promises.writeFile(file, built.message);
-    console.log(`[CIRERMS] E-mail written to ${path.relative(config.rootDir, file)} (no mail server set).`);
+    console.log(`[NAVALPERS] E-mail written to ${path.relative(config.rootDir, file)} (no mail server set).`);
     return { sent: true, file };
   } catch (err) {
-    console.error(`[CIRERMS] An e-mail could not be sent: ${err.message}`);
+    console.error(`[NAVALPERS] An e-mail could not be sent: ${err.message}`);
     return { sent: false, reason: 'send failed' };
   }
 }

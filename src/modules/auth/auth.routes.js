@@ -37,7 +37,7 @@ router.post(
 );
 
 // Forgot Password (sign-in page, no session). Step 1: ask for a code. The answer is the same for every
-// Official Number, and for a client the throttle has stopped; a code goes only to an active account with an
+// Service Number, and for a client the throttle has stopped; a code goes only to an active account with an
 // e-mail address. Every request counts against the client's throttle, like a failed sign-in.
 router.post(
   '/forgot-password',

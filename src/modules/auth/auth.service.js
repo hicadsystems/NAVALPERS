@@ -7,8 +7,8 @@ const config = require('../../config');
 const db = require('../../db');
 const audit = require('../../shared/audit');
 const passwords = require('../../shared/password');
-const { accountName, accountInitials } = require('../../shared/rating-name');
-const { passportPhotoUrl } = require('../../shared/rating-photo');
+const { accountName, accountInitials } = require('../../shared/officer-name');
+const { passportPhotoUrl } = require('../../shared/officer-photo');
 const authRepo = require('./auth.repo');
 const { validationError, unauthorized, forbidden, AppError } = require('../../shared/errors');
 
@@ -22,14 +22,14 @@ function formatUserDto(row) {
   return {
     id: row.id,
     username: row.username,
-    fullName: accountName(row), // from the account's rating
+    fullName: accountName(row), // from the account's officer
     initials: accountInitials(row),
     passportPhotoUrl: passportPhotoUrl(row.service_number, row.passport_photo_path),
     role: row.role_name,
     roleId: row.role_id,
     fullAccess: !!row.full_access,
     serviceNumber: row.service_number || null,
-    specialisationId: row.specialisation_id || null, // a drafting officer's department (Drafting)
+    specialisationId: row.specialisation_id || null, // an appointment officer's department (Appointment)
     lastLoginAt: row.last_login_at || null,
     mustChangePassword: !!row.must_change_password,
   };

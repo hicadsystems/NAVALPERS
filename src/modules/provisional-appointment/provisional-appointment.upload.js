@@ -1,31 +1,31 @@
 'use strict';
 
 /*
- * Upload Draft (moved here from Drafting by the owner; PLAN 9e decision 4; docs/legacy/drafting.md section 6).
- * One row per special draft, keyed by official number:
+ * Excel Upload (moved here from Appointment by the owner; PLAN 9e decision 4; docs/legacy/appointment.md section 6).
+ * One row per provisional appointment, keyed by service number:
  *
- *   Official No | Drafted To | Authority | WEF | Posting Type | Deployment/Vice | Remark
+ *   Service No | Appointed To | Authority | WEF | Posting Type | Deployment/Vice | Remark
  *
  * The whole file is read and every row checked before anything is written (check); importing runs the same checks
- * again inside one transaction and adds the ready rows as drafts not yet printed (a draft moves nothing until its form
- * is printed). A row is an error when the official number is not on the roll or has left, the ship is not in the
+ * again inside one transaction and adds the ready rows as appointments not yet printed (an appointment moves nothing until its form
+ * is printed). A row is an error when the service number is not on the roll or has left, the ship is not in the
  * Ships table (Static Tables) or is not active, the posting type is not Complement, Vice, TY or DW, the date is not
- * a date, is more than a year ahead or is not after the day the rating joined its ship, the authority is empty, or a
- * Vice draft has no Deployment/Vice. A rating that already has a draft not finished, or that appears twice in the
- * file, is skipped. The old Draft6 sheet (SER, Svc_No, Present_Ship ...) is refused with a message that says so.
+ * a date, is more than a year ahead or is not after the day the officer joined its ship, the authority is empty, or a
+ * Vice appointment has no Deployment/Vice. An officer that already has an appointment not finished, or that appears twice in the
+ * file, is skipped. The old Appointment6 sheet (SER, Svc_No, Present_Ship ...) is refused with a message that says so.
  */
 const ExcelJS = require('exceljs');
 const db = require('../../db');
 const audit = require('../../shared/audit');
 const { badRequest } = require('../../shared/errors');
 const { parseIsoDate } = require('../../shared/dates');
-const { dmy, todayIso } = require('../drafting/drafting.format');
-const service = require('./special-drafting.service');
-const repo = require('./special-drafting.repo');
+const { dmy, todayIso } = require('../appointment/appointment.format');
+const service = require('./provisional-appointment.service');
+const repo = require('./provisional-appointment.repo');
 
 const COLUMNS = [
-  { key: 'sn', header: 'Official No', width: 16 },
-  { key: 'draftedTo', header: 'Drafted To', width: 26 },
+  { key: 'sn', header: 'Service No', width: 16 },
+  { key: 'appointedTo', header: 'Appointed To', width: 26 },
   { key: 'authority', header: 'Authority', width: 28 },
   { key: 'wef', header: 'WEF', width: 14 },
   { key: 'postingType', header: 'Posting Type', width: 16 },
@@ -77,7 +77,7 @@ async function readWorkbook(buffer) {
   const head = {};
   ws.getRow(1).eachCell({ includeEmpty: false }, (cell, col) => { head[norm(cellText(cell.value))] = col; });
   if (OLD_SHEET.every((k) => head[k]) || (head.ser && head.svc_no)) {
-    throw badRequest('This is the old Draft6 sheet (SER, Name, Rate, Svc_No, Present_Ship ...), which is no longer used. Download the template: it needs only Official No, Drafted To, Authority, WEF, Posting Type, Deployment/Vice and Remark.', 'WORKBOOK_OLD_FORMAT');
+    throw badRequest('This is the old Appointment6 sheet (SER, Name, Rank, Svc_No, Present_Ship ...), which is no longer used. Download the template: it needs only Service No, Appointed To, Authority, WEF, Posting Type, Deployment/Vice and Remark.', 'WORKBOOK_OLD_FORMAT');
   }
   for (const c of COLUMNS) {
     if (!head[norm(c.header)]) throw badRequest(`Column "${c.header}" was not found in row 1. Download the template and copy the rows into it.`, 'WORKBOOK_HEADINGS');
@@ -95,7 +95,7 @@ async function readWorkbook(buffer) {
   return rows;
 }
 
-const FIELD_HEADER = { serviceNumber: 'Official No', postingType: 'Posting Type', shipId: 'Drafted To', authority: 'Authority', wef: 'WEF', vice: 'Deployment/Vice', remark: 'Remark' };
+const FIELD_HEADER = { serviceNumber: 'Service No', postingType: 'Posting Type', shipId: 'Appointed To', authority: 'Authority', wef: 'WEF', vice: 'Deployment/Vice', remark: 'Remark' };
 
 /** Checks every row against the database and the rows above it; returns the ready rows and the issues. */
 async function review(rows, conn = null) {
@@ -103,8 +103,8 @@ async function review(rows, conn = null) {
   const shipList = await repo.ships(conn);
   const shipOf = (t) => { const k = norm(t); return k ? shipList.find((s) => norm(s.name) === k) || null : null; };
   const sns = [...new Set(rows.map((x) => x.sn.toUpperCase()).filter(Boolean))];
-  const found = new Map((await repo.ratingsForUpload(sns, today, conn)).map((r) => [r.service_number.toUpperCase(), r]));
-  const open = new Map((await repo.openDraftsOf(sns, conn)).map((d) => [d.service_number.toUpperCase(), d]));
+  const found = new Map((await repo.officersForUpload(sns, today, conn)).map((r) => [r.service_number.toUpperCase(), r]));
+  const open = new Map((await repo.openAppointmentsOf(sns, conn)).map((d) => [d.service_number.toUpperCase(), d]));
   const seen = new Set();
   const ready = [];
   const issues = [];
@@ -112,33 +112,33 @@ async function review(rows, conn = null) {
   for (const x of rows) {
     const sn = x.sn.toUpperCase();
     const issue = (field, problem, result = 'error') => issues.push({ row: x.row, serviceNumber: x.sn || '', field, problem, result });
-    if (!sn) { issue('Official No', 'The official number is empty'); continue; }
-    const rating = found.get(sn);
-    if (!rating) { issue('Official No', `${x.sn} is not on the roll`); continue; }
-    if (rating.status !== 'current') { issue('Official No', `${rating.service_number} has left the service`); continue; }
-    if (open.has(sn)) { issue('Duplicate', `${rating.service_number} already has a special draft ${open.get(sn).status === 'scheduled' ? 'whose move is still to come' : 'not yet printed'}`, 'skipped'); continue; }
+    if (!sn) { issue('Service No', 'The service number is empty'); continue; }
+    const officer = found.get(sn);
+    if (!officer) { issue('Service No', `${x.sn} is not on the roll`); continue; }
+    if (officer.status !== 'current') { issue('Service No', `${officer.service_number} has left the service`); continue; }
+    if (open.has(sn)) { issue('Duplicate', `${officer.service_number} already has a provisional appointment ${open.get(sn).status === 'scheduled' ? 'whose move is still to come' : 'not yet printed'}`, 'skipped'); continue; }
 
     const postingType = service.postingTypeOf(x.postingType);
     if (!x.postingType) { issue('Posting Type', 'The posting type is empty'); continue; }
     if (!postingType) { issue('Posting Type', `"${x.postingType}" is not a posting type (Complement, Vice, TY or DW)`); continue; }
-    if (!x.draftedTo) { issue('Drafted To', 'Drafted To is empty'); continue; }
-    const ship = shipOf(x.draftedTo);
-    if (!ship) { issue('Drafted To', `"${x.draftedTo}" is not a ship or unit in Static Tables (Ships)`); continue; }
+    if (!x.appointedTo) { issue('Appointed To', 'Appointed To is empty'); continue; }
+    const ship = shipOf(x.appointedTo);
+    if (!ship) { issue('Appointed To', `"${x.appointedTo}" is not a ship or unit in Static Tables (Ships)`); continue; }
     let wef = '';
     if (x.wef) {
       wef = dateOf(x.wef);
       if (!wef) { issue('WEF', `${x.wef} is not a date`); continue; }
     }
     const input = { serviceNumber: sn, postingType, shipId: ship.id, authority: x.authority, wef: wef || '', vice: x.vice, remark: x.remark };
-    const card = { ...rating, rate_name: '', rate_code: '' };
+    const card = { ...officer, rank_name: '', rank_code: '' };
     const problem = service.problemsWith(input, { card, ship, today })[0];
     if (problem) { issue(FIELD_HEADER[problem.field] || problem.field, problem.message); continue; }
 
-    if (seen.has(sn)) { issue('Duplicate', `${rating.service_number} appears more than once in the file; only the first row is imported`, 'skipped'); continue; }
+    if (seen.has(sn)) { issue('Duplicate', `${officer.service_number} appears more than once in the file; only the first row is imported`, 'skipped'); continue; }
     seen.add(sn);
     ready.push({
-      row: x.row, serviceNumber: rating.service_number, shipId: ship.id, draftedTo: ship.name, authority: x.authority, wef, postingType, vice: x.vice, remark: x.remark,
-      rateId: rating.rate_id, currentShipId: rating.current_ship_id, joinedOn: rating.joined_on, months: rating.months === null || rating.months === undefined ? null : Number(rating.months),
+      row: x.row, serviceNumber: officer.service_number, shipId: ship.id, appointedTo: ship.name, authority: x.authority, wef, postingType, vice: x.vice, remark: x.remark,
+      rankId: officer.rank_id, currentShipId: officer.current_ship_id, joinedOn: officer.joined_on, months: officer.months === null || officer.months === undefined ? null : Number(officer.months),
     });
   }
   return { ready, issues };
@@ -159,16 +159,16 @@ async function importFile(buffer, fileName, actor) {
   const rows = await readWorkbook(buffer);
   return db.transaction(async (tx) => {
     const conn = tx.connection;
-    // the ratings are locked first, so a draft made in the meantime is seen by the check below
-    await repo.lockRatings([...new Set(rows.map((x) => x.sn.toUpperCase()).filter(Boolean))], conn);
+    // the officers are locked first, so an appointment made in the meantime is seen by the check below
+    await repo.lockOfficers([...new Set(rows.map((x) => x.sn.toUpperCase()).filter(Boolean))], conn);
     const r = await review(rows, conn);
     const added = [];
     for (const x of r.ready) {
-      const id = await repo.insertDraft({ ...x, source: 'upload', fileName: String(fileName || '').slice(0, 255), sheetRow: x.row, userId: actor.userId }, conn);
-      await audit.record(tx, actor, { action: 'INSERT', table: 'special_drafts', recordId: `${x.serviceNumber}:${id}`, after: await repo.draftRaw(id, conn) });
-      added.push({ row: x.row, serviceNumber: x.serviceNumber, draftedTo: x.draftedTo, wef: x.wef });
+      const id = await repo.insertAppointment({ ...x, source: 'upload', fileName: String(fileName || '').slice(0, 255), sheetRow: x.row, userId: actor.userId }, conn);
+      await audit.record(tx, actor, { action: 'INSERT', table: 'provisional_appointments', recordId: `${x.serviceNumber}:${id}`, after: await repo.appointmentRaw(id, conn) });
+      added.push({ row: x.row, serviceNumber: x.serviceNumber, appointedTo: x.appointedTo, wef: x.wef });
     }
-    return { ...summary(rows, r), imported: r.ready.length, drafts: added };
+    return { ...summary(rows, r), imported: r.ready.length, appointments: added };
   });
 }
 
@@ -182,8 +182,8 @@ function styleHead(row) {
 async function template() {
   const shipList = await repo.ships();
   const wb = new ExcelJS.Workbook();
-  wb.creator = 'CIRERMS';
-  const ws = wb.addWorksheet('Special Drafts');
+  wb.creator = 'NAVALPERS';
+  const ws = wb.addWorksheet('Provisional Appointments');
   ws.columns = COLUMNS.map((c) => ({ header: c.header, key: c.key, width: c.width }));
   styleHead(ws.getRow(1));
   ws.getColumn(4).numFmt = 'dd/mm/yyyy';
@@ -191,14 +191,14 @@ async function template() {
   const info = wb.addWorksheet('Instructions');
   info.columns = [{ width: 22 }, { width: 90 }];
   [
-    ['Official No', 'Required. The rating\'s official number, as on the roll (a current rating).'],
-    ['Drafted To', 'Required. The ship or unit, written as in the Ships sheet.'],
-    ['Authority', 'Required. The signal that authorises the draft (up to 150 characters).'],
-    ['WEF', 'Required. dd/mm/yyyy: the day the rating moves. After the day the rating joined its ship, and not more than a year ahead.'],
+    ['Service No', 'Required. The officer\'s service number, as on the roll (a current officer).'],
+    ['Appointed To', 'Required. The ship or unit, written as in the Ships sheet.'],
+    ['Authority', 'Required. The signal that authorises the appointment (up to 150 characters).'],
+    ['WEF', 'Required. dd/mm/yyyy: the day the officer moves. After the day the officer joined its ship, and not more than a year ahead.'],
     ['Posting Type', 'Required. Complement, Vice, TY or DW.'],
     ['Deployment/Vice', 'Required when the posting type is Vice (up to 150 characters); optional otherwise.'],
     ['Remark', 'Optional (up to 250 characters).'],
-    ['', 'A rating that already has a special draft not yet printed, or that is in the file twice, is skipped. Rows with errors are listed and not imported; the rest are imported together as drafts not yet printed.'],
+    ['', 'An officer that already has a provisional appointment not yet printed, or that is in the file twice, is skipped. Rows with errors are listed and not imported; the rest are imported together as appointments not yet printed.'],
   ].forEach((r) => info.addRow(r));
   info.getColumn(1).font = { bold: true };
   const sh = wb.addWorksheet('Ships');
@@ -214,9 +214,9 @@ async function template() {
 
 async function errorsWorkbook(result) {
   const wb = new ExcelJS.Workbook();
-  wb.creator = 'CIRERMS';
+  wb.creator = 'NAVALPERS';
   const ws = wb.addWorksheet('Rows Not Ready');
-  ws.columns = [{ header: 'Row', width: 8 }, { header: 'Official No', width: 14 }, { header: 'Field', width: 16 }, { header: 'Result', width: 10 }, { header: 'Problem', width: 70 }];
+  ws.columns = [{ header: 'Row', width: 8 }, { header: 'Service No', width: 14 }, { header: 'Field', width: 16 }, { header: 'Result', width: 10 }, { header: 'Problem', width: 70 }];
   styleHead(ws.getRow(1));
   result.issues.forEach((i) => ws.addRow([i.row, i.serviceNumber, i.field, i.result === 'error' ? 'Error' : 'Skipped', i.problem]));
   return Buffer.from(await wb.xlsx.writeBuffer());

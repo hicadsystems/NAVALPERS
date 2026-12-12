@@ -1,8 +1,8 @@
 'use strict';
 
 /*
- * The batch cycle's SQL (batches, batch_approvals and a flow's rows table), shared by Drafting (DOD) and
- * Advancement (DOA, WP8). The rows table and its target column come from the flow registered in
+ * The batch cycle's SQL (batches, batch_approvals and a flow's rows table), shared by Appointment (DOD) and
+ * Promotion (DOA, WP8). The rows table and its target column come from the flow registered in
  * cycle.service.js (checked there against a strict pattern), never from a request.
  */
 const db = require('../../db');
@@ -14,21 +14,21 @@ const ident = (name) => {
 
 const LIVE_OPEN = (t) => `${t}.status = 'proposed' AND b.status IN ('open','approved')`;
 
-// who did it: the account's rating name (rate, surname, first name), as src/shared/rating-name writes it
+// who did it: the account's officer name (rank, surname, first name), as src/shared/officer-name writes it
 const whoCols = (alias, user) => `${alias}_r.surname AS ${alias}_surname, ${alias}_r.first_name AS ${alias}_first_name,
-       ${alias}_r.middle_name AS ${alias}_middle_name, ${alias}_rt.name AS ${alias}_rate_name, ${alias}_u.username AS ${alias}_username`;
+       ${alias}_r.middle_name AS ${alias}_middle_name, ${alias}_rt.name AS ${alias}_rank_name, ${alias}_rt.code AS ${alias}_rank_code, ${alias}_u.username AS ${alias}_username`;
 const whoJoins = (alias, col) => `LEFT JOIN users ${alias}_u ON ${alias}_u.id = ${col}
-       LEFT JOIN ratings ${alias}_r ON ${alias}_r.service_number = ${alias}_u.service_number
-       LEFT JOIN ref_rate ${alias}_rt ON ${alias}_rt.id = ${alias}_r.rate_id`;
+       LEFT JOIN officers ${alias}_r ON ${alias}_r.service_number = ${alias}_u.service_number
+       LEFT JOIN ref_rank ${alias}_rt ON ${alias}_rt.id = ${alias}_r.rank_id`;
 
 const BATCH_SELECT = `
   SELECT b.*, br.name AS branch_name, br.code AS branch_code, sp.name AS specialisation_name, sp.code AS specialisation_code,
-         rt.name AS rate_name, rt.code AS rate_code,
+         rt.name AS rank_name, rt.code AS rank_code,
          ${whoCols('ini')}, ${whoCols('clo')}
     FROM batches b
     LEFT JOIN ref_branch br ON br.id = b.branch_id
     LEFT JOIN ref_specialisation sp ON sp.id = b.specialisation_id
-    LEFT JOIN ref_rate rt ON rt.id = b.rate_id
+    LEFT JOIN ref_rank rt ON rt.id = b.rank_id
     ${whoJoins('ini', 'b.initiated_by')}
     ${whoJoins('clo', 'b.closed_by')}`;
 
@@ -70,9 +70,9 @@ async function peekOpenBatch(flow, code, conn = null) {
 
 async function insertBatch(b, conn) {
   const res = await db.query(
-    `INSERT INTO batches (flow, batch_number, batch_code, sequence, branch_id, specialisation_id, rate_id, status, initiated_by, initiated_at, created_by)
+    `INSERT INTO batches (flow, batch_number, batch_code, sequence, branch_id, specialisation_id, rank_id, status, initiated_by, initiated_at, created_by)
      VALUES (?, ?, ?, ?, ?, ?, ?, 'open', ?, NOW(), ?)`,
-    [b.flow, b.batchNumber, b.code, b.sequence, b.branchId || null, b.specialisationId || null, b.rateId || null, b.userId || null, b.userId || null], conn);
+    [b.flow, b.batchNumber, b.code, b.sequence, b.branchId || null, b.specialisationId || null, b.rankId || null, b.userId || null, b.userId || null], conn);
   return res.insertId;
 }
 
@@ -119,24 +119,24 @@ async function departments(flow, { specialisationId = null } = {}, conn = null) 
       ORDER BY sp.name`, [flow.key, ...params], conn);
 }
 
-/** Counts by rate (in rank order) per department, over the same live rows. */
-async function departmentRateCounts(flow, { specialisationId = null } = {}, conn = null) {
+/** Counts by rank (in rank order) per department, over the same live rows. */
+async function departmentRankCounts(flow, { specialisationId = null } = {}, conn = null) {
   const t = ident(flow.rowsTable);
-  const rateCol = ident(flow.rateColumn || 'rate_id');
+  const rankCol = ident(flow.rankColumn || 'rank_id');
   const params = [flow.key];
   let extra = '';
   if (specialisationId) { extra = ' AND x.specialisation_id = ?'; params.push(specialisationId); }
   return db.query(
-    `SELECT x.specialisation_id AS id, rt.id AS rate_id, rt.code, rt.name, rt.sort_order, COUNT(*) AS n
+    `SELECT x.specialisation_id AS id, rt.id AS rank_id, rt.code, rt.name, rt.sort_order, COUNT(*) AS n
        FROM ${t} x JOIN batches b ON b.id = x.batch_id
-       JOIN ref_rate rt ON rt.id = x.${rateCol}
+       JOIN ref_rank rt ON rt.id = x.${rankCol}
       WHERE ${LIVE_OPEN('x')} AND b.flow = ?${extra}
       GROUP BY x.specialisation_id, rt.id, rt.code, rt.name, rt.sort_order
       ORDER BY rt.sort_order, rt.name`, params, conn);
 }
 
-async function rates(conn = null) {
-  return db.query('SELECT id, name, code, sort_order FROM ref_rate ORDER BY sort_order, name', [], conn);
+async function ranks(conn = null) {
+  return db.query('SELECT id, name, code, sort_order FROM ref_rank ORDER BY sort_order, name', [], conn);
 }
 
 const APPROVAL_SELECT = `SELECT a.*, sp.name AS specialisation_name, ${whoCols('apr')}
@@ -215,7 +215,7 @@ async function openBatchIdsOfDepartment(flow, specialisationId, conn) {
 
 module.exports = {
   findBatch, batchRaw, openBatchForCode, nextSequence, peekSequence, peekOpenBatch, insertBatch, setBatchStatus,
-  batchCounts, batchDepartments, departments, departmentRateCounts, rates, findApproval, approvalRaw,
+  batchCounts, batchDepartments, departments, departmentRankCounts, ranks, findApproval, approvalRaw,
   departmentRowsForUpdate, insertApproval, rowRaw, setRowApproval, liveRowsForUpdate, setRowStatus,
   batchUsingAuthority, closeBatch, openBatchIdsOfDepartment, BATCH_SELECT, whoCols, whoJoins,
 };

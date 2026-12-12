@@ -1,7 +1,7 @@
 'use strict';
 
 const express = require('express');
-const ratingsService = require('./ratings.service');
+const officersService = require('./officers.service');
 const { requireAuth } = require('../../middleware/auth');
 const { requirePrivilege, requireAnyPrivilege } = require('../../middleware/access');
 const {
@@ -15,8 +15,8 @@ const router = express.Router();
 
 router.use(requireAuth);
 
-// A rating reading their own record (View My Details): its photo, printouts and documents.
-const ownRecord = (req) => req.can('ratings.my-details', 'view')
+// An officer reading their own record (View My Details): its photo, printouts and documents.
+const ownRecord = (req) => req.can('officers.my-details', 'view')
   && !!req.user.serviceNumber
   && String(req.params.serviceNumber || '').trim().toUpperCase() === String(req.user.serviceNumber).toUpperCase();
 const ownPassportPhoto = (req) => req.params.kind === 'passport'
@@ -29,9 +29,9 @@ const ownPassportPhoto = (req) => req.params.kind === 'passport'
 
 router.get(
   '/',
-  requireAnyPrivilege([['ratings.list', 'view'], ['ratings.documents', 'view']]),
+  requireAnyPrivilege([['officers.list', 'view'], ['officers.documents', 'view']]),
   asyncHandler(async (req, res) => {
-    const result = await ratingsService.listRatings(req.query);
+    const result = await officersService.listOfficers(req.query);
     res.json({
       data: result.items,
       meta: {
@@ -44,36 +44,36 @@ router.get(
   })
 );
 
-// The rating search select (public/js/ui/rating-search.js): 10 suggestions a request, for every screen
-// that picks a rating by official number or name, so each of those screens' privileges opens it.
+// The officer search select (public/js/ui/officer-search.js): 10 suggestions a request, for every screen
+// that picks an officer by service number or name, so each of those screens' privileges opens it.
 router.get(
   '/search',
   requireAnyPrivilege([
-    ['ratings.list', 'view'], ['ratings.edit', 'view'], ['ratings.documents', 'view'],
+    ['officers.list', 'view'], ['officers.edit', 'view'], ['officers.documents', 'view'],
     ['admin.users', 'add'], ['admin.users', 'view'], ['admin.password', 'view'], ['admin.audit', 'view'],
     ['disciplinary.initiate', 'add'], ['disciplinary.pending', 'view'], ['disciplinary.concluded', 'view'], ['disciplinary.report', 'view'],
-    ['training.review', 'edit'], ['special-drafting.proposal', 'add'],
+    ['appointment.provisional', 'add'],
   ]),
   asyncHandler(async (req, res) => {
-    const r = await ratingsService.searchRatings(req.query);
+    const r = await officersService.searchOfficers(req.query);
     res.json({ data: r.items, meta: { offset: r.offset, limit: r.limit, hasMore: r.hasMore } });
   })
 );
 
 router.get(
   '/me',
-  requirePrivilege('ratings.my-details', 'view'),
+  requirePrivilege('officers.my-details', 'view'),
   asyncHandler(async (req, res) => {
-    const data = await ratingsService.getMyDetails(req.user);
+    const data = await officersService.getMyDetails(req.user);
     res.json({ data });
   })
 );
 
 router.get(
   '/export',
-  requirePrivilege('ratings.list', 'view'),
+  requirePrivilege('officers.list', 'view'),
   asyncHandler(async (req, res) => {
-    const out = await ratingsService.exportRatingsList(req.query, req.user.fullName || req.user.username);
+    const out = await officersService.exportOfficersList(req.query, req.user.fullName || req.user.username);
     const disposition = out.inline ? 'inline' : 'attachment';
     res.setHeader('Content-Type', out.mimeType);
     res.setHeader('Content-Disposition', `${disposition}; filename="${out.fileName}"`);
@@ -84,9 +84,9 @@ router.get(
 
 router.get(
   '/batch-template',
-  requirePrivilege('ratings.upload', 'view'),
+  requirePrivilege('officers.upload', 'view'),
   asyncHandler(async (_req, res) => {
-    const out = await ratingsService.generateBatchTemplate();
+    const out = await officersService.generateBatchTemplate();
     res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
     res.setHeader('Content-Disposition', `attachment; filename="${out.fileName}"`);
     res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -96,19 +96,19 @@ router.get(
 
 router.post(
   '/batch-upload',
-  requirePrivilege('ratings.upload', 'add'),
+  requirePrivilege('officers.upload', 'add'),
   parseValidatedExcel,
   asyncHandler(async (req, res) => {
-    const summary = await ratingsService.processBatchUpload(req.file.buffer, req.actor);
+    const summary = await officersService.processBatchUpload(req.file.buffer, req.actor);
     res.json({ data: summary });
   })
 );
 
 router.post(
   '/',
-  requirePrivilege('ratings.new', 'add'),
+  requirePrivilege('officers.new', 'add'),
   asyncHandler(async (req, res) => {
-    const dossier = await ratingsService.createRating(req.body, req.actor);
+    const dossier = await officersService.createOfficer(req.body, req.actor);
     res.status(201).json({ data: dossier });
   })
 );
@@ -119,27 +119,27 @@ router.post(
 
 router.get(
   '/:serviceNumber',
-  requireAnyPrivilege([['ratings.edit', 'view'], ['ratings.list', 'view']]),
+  requireAnyPrivilege([['officers.edit', 'view'], ['officers.list', 'view']]),
   asyncHandler(async (req, res) => {
-    const dossier = await ratingsService.getFullDossier(req.params.serviceNumber);
+    const dossier = await officersService.getFullDossier(req.params.serviceNumber);
     res.json({ data: dossier });
   })
 );
 
 router.put(
   '/:serviceNumber',
-  requirePrivilege('ratings.edit', 'edit'),
+  requirePrivilege('officers.edit', 'edit'),
   asyncHandler(async (req, res) => {
-    const dossier = await ratingsService.updateRating(req.params.serviceNumber, req.body, req.actor);
+    const dossier = await officersService.updateOfficer(req.params.serviceNumber, req.body, req.actor);
     res.json({ data: dossier });
   })
 );
 
 router.delete(
   '/:serviceNumber',
-  requirePrivilege('ratings.edit', 'delete'),
+  requirePrivilege('officers.edit', 'delete'),
   asyncHandler(async (req, res) => {
-    const result = await ratingsService.deleteRating(req.params.serviceNumber, req.actor);
+    const result = await officersService.deleteOfficer(req.params.serviceNumber, req.actor);
     res.json({ data: result });
   })
 );
@@ -147,9 +147,9 @@ router.delete(
 // Dossier & Per-Tab PDFs
 router.get(
   '/:serviceNumber/pdf',
-  requirePrivilege('ratings.edit', 'view', { own: ownRecord }),
+  requirePrivilege('officers.edit', 'view', { own: ownRecord }),
   asyncHandler(async (req, res) => {
-    const out = await ratingsService.exportRatingDossierPdf(req.params.serviceNumber, req.user.fullName || req.user.username);
+    const out = await officersService.exportOfficerDossierPdf(req.params.serviceNumber, req.user.fullName || req.user.username);
     const disp = req.query.download === '1' ? 'attachment' : 'inline';
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Disposition', `${disp}; filename="${out.fileName}"`);
@@ -160,9 +160,9 @@ router.get(
 
 router.get(
   '/:serviceNumber/tabs/:tabKey/pdf',
-  requirePrivilege('ratings.edit', 'view', { own: ownRecord }),
+  requirePrivilege('officers.edit', 'view', { own: ownRecord }),
   asyncHandler(async (req, res) => {
-    const out = await ratingsService.exportRatingTabPdf(
+    const out = await officersService.exportOfficerTabPdf(
       req.params.serviceNumber,
       req.params.tabKey,
       req.user.fullName || req.user.username
@@ -178,26 +178,26 @@ router.get(
 // Photos (:kind = passport | next-of-kin)
 router.post(
   '/:serviceNumber/photo/:kind',
-  requireAnyPrivilege([['ratings.edit', 'edit'], ['ratings.new', 'add']]),
+  requireAnyPrivilege([['officers.edit', 'edit'], ['officers.new', 'add']]),
   persistValidatedPhoto,
   asyncHandler(async (req, res) => {
-    const rating = await ratingsService.saveRatingPhoto(
+    const officer = await officersService.saveOfficerPhoto(
       req.params.serviceNumber,
       req.params.kind,
       req.savedPhoto,
       req.actor
     );
-    res.json({ data: { rating } });
+    res.json({ data: { officer } });
   })
 );
 
 router.get(
   '/:serviceNumber/photo/:kind',
   requireAnyPrivilege([
-    ['ratings.edit', 'view'], ['ratings.list', 'view'], ['ratings.documents', 'view'], ['admin.users', 'view'],
+    ['officers.edit', 'view'], ['officers.list', 'view'], ['officers.documents', 'view'], ['admin.users', 'view'],
   ], { own: (req) => ownRecord(req) || ownPassportPhoto(req) }),
   asyncHandler(async (req, res) => {
-    const file = await ratingsService.resolveRatingPhotoFile(
+    const file = await officersService.resolveOfficerPhotoFile(
       req.params.serviceNumber,
       req.params.kind
     );
@@ -211,19 +211,19 @@ router.get(
 // Documents (Navpers / View Document & 10th Profile Tab)
 router.get(
   '/:serviceNumber/documents',
-  requirePrivilege('ratings.documents', 'view', { own: ownRecord }),
+  requirePrivilege('officers.documents', 'view', { own: ownRecord }),
   asyncHandler(async (req, res) => {
-    const bundle = await ratingsService.getDocumentsBundle(req.params.serviceNumber, req.query);
+    const bundle = await officersService.getDocumentsBundle(req.params.serviceNumber, req.query);
     res.json({ data: bundle });
   })
 );
 
 router.post(
   '/:serviceNumber/documents',
-  requirePrivilege('ratings.documents', 'add'),
+  requirePrivilege('officers.documents', 'add'),
   persistValidatedDocument,
   asyncHandler(async (req, res) => {
-    const bundle = await ratingsService.uploadRatingDocument(
+    const bundle = await officersService.uploadOfficerDocument(
       req.params.serviceNumber,
       req.body,
       req.savedDocument,
@@ -235,9 +235,9 @@ router.post(
 
 router.get(
   '/:serviceNumber/documents/:docId/file',
-  requirePrivilege('ratings.documents', 'view', { own: ownRecord }),
+  requirePrivilege('officers.documents', 'view', { own: ownRecord }),
   asyncHandler(async (req, res) => {
-    const file = await ratingsService.resolveRatingDocumentFile(
+    const file = await officersService.resolveOfficerDocumentFile(
       req.params.serviceNumber,
       req.params.docId
     );
@@ -256,9 +256,9 @@ router.get(
 
 router.delete(
   '/:serviceNumber/documents/:docId',
-  requirePrivilege('ratings.documents', 'delete'),
+  requirePrivilege('officers.documents', 'delete'),
   asyncHandler(async (req, res) => {
-    const bundle = await ratingsService.deleteRatingDocument(
+    const bundle = await officersService.deleteOfficerDocument(
       req.params.serviceNumber,
       req.params.docId,
       req.actor
@@ -267,21 +267,21 @@ router.delete(
   })
 );
 
-// Generic Child Tab CRUD (:tabKey = next-of-kin | spouse | children | advancement | drafting | training | education | language)
+// Generic Child Tab CRUD (:tabKey = next-of-kin | spouse | children | promotion | appointment | training | education | language)
 router.get(
   '/:serviceNumber/records/:tabKey',
-  requirePrivilege('ratings.edit', 'view', { own: ownRecord }),
+  requirePrivilege('officers.edit', 'view', { own: ownRecord }),
   asyncHandler(async (req, res) => {
-    const result = await ratingsService.listChildRecords(req.params.serviceNumber, req.params.tabKey);
+    const result = await officersService.listChildRecords(req.params.serviceNumber, req.params.tabKey);
     res.json({ data: result });
   })
 );
 
 router.post(
   '/:serviceNumber/records/:tabKey',
-  requirePrivilege('ratings.edit', 'add'),
+  requirePrivilege('officers.edit', 'add'),
   asyncHandler(async (req, res) => {
-    const result = await ratingsService.createChildRecord(
+    const result = await officersService.createChildRecord(
       req.params.serviceNumber,
       req.params.tabKey,
       req.body,
@@ -293,9 +293,9 @@ router.post(
 
 router.put(
   '/:serviceNumber/records/:tabKey/:rowId',
-  requirePrivilege('ratings.edit', 'edit'),
+  requirePrivilege('officers.edit', 'edit'),
   asyncHandler(async (req, res) => {
-    const result = await ratingsService.updateChildRecord(
+    const result = await officersService.updateChildRecord(
       req.params.serviceNumber,
       req.params.tabKey,
       req.params.rowId,
@@ -308,9 +308,9 @@ router.put(
 
 router.delete(
   '/:serviceNumber/records/:tabKey/:rowId',
-  requirePrivilege('ratings.edit', 'delete'),
+  requirePrivilege('officers.edit', 'delete'),
   asyncHandler(async (req, res) => {
-    const result = await ratingsService.deleteChildRecord(
+    const result = await officersService.deleteChildRecord(
       req.params.serviceNumber,
       req.params.tabKey,
       req.params.rowId,

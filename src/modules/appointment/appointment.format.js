@@ -1,7 +1,7 @@
 'use strict';
 
 /*
- * Dates for Drafting. DATE columns arrive as 'YYYY-MM-DD' strings; DATETIME columns as Dates holding the
+ * Dates for Appointment. DATE columns arrive as 'YYYY-MM-DD' strings; DATETIME columns as Dates holding the
  * stored wall-clock time in their UTC fields (the pool reads with timezone 'Z'), so the day is read with
  * the UTC getters. "Today" is the server's local day, as the scheduled changes use it.
  */

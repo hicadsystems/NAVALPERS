@@ -5,17 +5,17 @@ const path = require('path');
 const config = require('../../config');
 const db = require('../../db');
 const audit = require('../../shared/audit');
-const ratingsRepo = require('./ratings.repo');
+const officersRepo = require('./officers.repo');
 const lookupsRepo = require('../lookups/lookups.repo');
 const { parseIsoDate } = require('../../shared/dates');
 const {
   buildBatchTemplateWorkbook,
   parseBatchUploadBuffer,
-  buildRatingsExcelBuffer,
-  buildRatingsCsvString,
+  buildOfficersExcelBuffer,
+  buildOfficersCsvString,
 } = require('../../shared/excel');
-const printouts = require('./ratings.printouts');
-const { passportPhotoUrl } = require('../../shared/rating-photo');
+const printouts = require('./officers.printouts');
+const { passportPhotoUrl } = require('../../shared/officer-photo');
 const {
   badRequest,
   validationError,
@@ -23,7 +23,8 @@ const {
   conflict,
 } = require('../../shared/errors');
 
-const SERVICE_NUMBER_RE = /^[A-Z0-9][A-Z0-9/-]{1,19}$/;
+// A service number: up to 10 characters (owner, 03/12/2026), as Navpers allows
+const SERVICE_NUMBER_RE = /^[A-Z0-9][A-Z0-9/-]{1,9}$/;
 
 function normaliseServiceNumber(raw) {
   return String(raw || '').trim().toUpperCase();
@@ -69,16 +70,16 @@ function parseCheckedDate(val, fieldName, errors) {
   return res.value;
 }
 
-function sanitiseRatingPayload(payload = {}, { isCreate = false } = {}) {
+function sanitiseOfficerPayload(payload = {}, { isCreate = false } = {}) {
   const errors = {};
   const record = {};
 
   if (isCreate || payload.service_number !== undefined) {
     const sn = normaliseServiceNumber(payload.service_number);
     if (!sn) {
-      errors.service_number = 'Official Number is required.';
+      errors.service_number = 'Service Number is required.';
     } else if (!SERVICE_NUMBER_RE.test(sn)) {
-      errors.service_number = 'Official Number must be 2–20 letters/digits (e.g. B0539 or B0559F).';
+      errors.service_number = 'Service Number must be 2–10 letters/digits (e.g. B0539 or B0559F).';
     } else {
       record.service_number = sn;
     }
@@ -112,8 +113,7 @@ function sanitiseRatingPayload(payload = {}, { isCreate = false } = {}) {
   }
 
   const fkFields = [
-    'rate_id',
-    'title_id',
+    'rank_id',
     'gender_id',
     'marital_status_id',
     'religion_id',
@@ -225,14 +225,14 @@ function sanitiseRatingPayload(payload = {}, { isCreate = false } = {}) {
   return record;
 }
 
-function decoratePhotoUrls(rating) {
-  if (!rating) return null;
-  const sn = encodeURIComponent(rating.service_number);
+function decoratePhotoUrls(officer) {
+  if (!officer) return null;
+  const sn = encodeURIComponent(officer.service_number);
   return {
-    ...rating,
-    passport_photo_url: passportPhotoUrl(rating.service_number, rating.passport_photo_path),
-    next_of_kin_photo_url: rating.next_of_kin_photo_path
-      ? `/api/ratings/${sn}/photo/next-of-kin?v=${encodeURIComponent(rating.next_of_kin_photo_path)}`
+    ...officer,
+    passport_photo_url: passportPhotoUrl(officer.service_number, officer.passport_photo_path),
+    next_of_kin_photo_url: officer.next_of_kin_photo_path
+      ? `/api/officers/${sn}/photo/next-of-kin?v=${encodeURIComponent(officer.next_of_kin_photo_path)}`
       : null,
   };
 }
@@ -248,11 +248,11 @@ function parseListFilters(queryParams = {}) {
   };
   return {
     status,
-    officialNo: String(queryParams.officialNo || '').trim(),
+    serviceNo: String(queryParams.serviceNo || '').trim(),
     name: String(queryParams.name || '').trim(),
     search: String(queryParams.search || '').trim(),
     q: String(queryParams.q || '').trim().slice(0, 100),
-    rateId: positiveId(queryParams.rateId),
+    rankId: positiveId(queryParams.rankId),
     shipId: positiveId(queryParams.shipId),
     sortBy: String(queryParams.sortBy || 'service_number'),
     sortDir: String(queryParams.sortDir || 'asc').toLowerCase() === 'desc' ? 'desc' : 'asc',
@@ -260,22 +260,21 @@ function parseListFilters(queryParams = {}) {
 }
 
 /**
- * The rating search select: one page of suggestions (never more than 10). Fewer than 2 characters
- * is an empty answer without a query. See ratings.repo.js searchForSelect.
+ * The officer search select: one page of suggestions (never more than 10). Fewer than 2 characters
+ * is an empty answer without a query. See officers.repo.js searchForSelect.
  */
 const SEARCH_PAGE = 10;
-async function searchRatings(query = {}) {
+async function searchOfficers(query = {}) {
   const q = String(query.q ?? '').trim().slice(0, 80);
   const limit = Math.min(SEARCH_PAGE, Math.max(1, Number.parseInt(query.limit, 10) || SEARCH_PAGE));
   const offset = Math.min(100000, Math.max(0, Number.parseInt(query.offset, 10) || 0));
   if (q.length < 2) return { items: [], offset, limit, hasMore: false };
   const status = ['current', 'former'].includes(query.status) ? query.status : 'all';
   const account = ['with', 'without'].includes(query.account) ? query.account : null;
-  const rows = await ratingsRepo.searchForSelect({ q, status, account, offset, limit });
-  const abbreviation = (rate) => { const m = /\(([^)]+)\)/.exec(rate || ''); return m ? m[1] : rate || ''; };
+  const rows = await officersRepo.searchForSelect({ q, status, account, offset, limit });
   const items = rows.slice(0, limit).map((r) => ({
     serviceNumber: r.service_number,
-    title: r.title_name || abbreviation(r.rate_name) || null,
+    title: r.rank_code || r.rank_name || null,
     names: [r.surname, r.first_name, r.middle_name, r.maiden_name].filter(Boolean).join(' '),
     status: r.status,
     passportPhotoUrl: passportPhotoUrl(r.service_number, r.passport_photo_path),
@@ -284,7 +283,7 @@ async function searchRatings(query = {}) {
   return { items, offset, limit, hasMore: rows.length > limit };
 }
 
-async function listRatings(queryParams = {}) {
+async function listOfficers(queryParams = {}) {
   const filters = parseListFilters(queryParams);
 
   const rawPage = Number.parseInt(queryParams.page, 10);
@@ -293,14 +292,14 @@ async function listRatings(queryParams = {}) {
   const rawSize = Number.parseInt(queryParams.pageSize, 10);
   const pageSize = Number.isFinite(rawSize) && rawSize > 0 ? Math.min(rawSize, 200) : 25;
 
-  const result = await ratingsRepo.listRatings({ ...filters, page, pageSize });
+  const result = await officersRepo.listOfficers({ ...filters, page, pageSize });
   return {
     ...result,
-    items: result.items.map((rating) => {
-      const { passport_photo_path: photoPath, ...safeRating } = rating;
+    items: result.items.map((officer) => {
+      const { passport_photo_path: photoPath, ...safeOfficer } = officer;
       return {
-        ...safeRating,
-        passport_photo_url: passportPhotoUrl(rating.service_number, photoPath),
+        ...safeOfficer,
+        passport_photo_url: passportPhotoUrl(officer.service_number, photoPath),
       };
     }),
   };
@@ -308,16 +307,16 @@ async function listRatings(queryParams = {}) {
 
 async function getFullDossier(serviceNumberRaw) {
   const sn = normaliseServiceNumber(serviceNumberRaw);
-  if (!sn) throw badRequest('Official Number is required.');
+  if (!sn) throw badRequest('Service Number is required.');
 
-  const rating = await ratingsRepo.findByServiceNumber(sn);
-  if (!rating) {
-    throw notFound(`No rating found with Official Number "${sn}".`);
+  const officer = await officersRepo.findByServiceNumber(sn);
+  if (!officer) {
+    throw notFound(`No officer found with Service Number "${sn}".`);
   }
 
-  const children = await ratingsRepo.fetchAllChildBundles(sn);
+  const children = await officersRepo.fetchAllChildBundles(sn);
   return {
-    rating: decoratePhotoUrls(rating),
+    officer: decoratePhotoUrls(officer),
     children,
   };
 }
@@ -328,90 +327,90 @@ async function getMyDetails(user) {
       linked: false,
       serviceNumber: null,
       message:
-        `Account "${user.username}" is an administrative account and is not linked to a personal rating service number. `
-        + 'Use Current Ratings List or Former Ratings List to view personnel dossiers, or sign in as demo rating B0539 to preview a personal service dossier.',
-      rating: null,
+        `Account "${user.username}" is an administrative account and is not linked to a personal officer service number. `
+        + 'Use Current Officers List or Former Officers List to view personnel dossiers, or sign in as demo officer B0539 to preview a personal service dossier.',
+      officer: null,
       children: null,
     };
   }
 
-  const rating = await ratingsRepo.findByServiceNumber(user.serviceNumber);
-  if (!rating) {
+  const officer = await officersRepo.findByServiceNumber(user.serviceNumber);
+  if (!officer) {
     return {
       linked: false,
       serviceNumber: user.serviceNumber,
       message: `Linked service number "${user.serviceNumber}" was not found in personnel records.`,
-      rating: null,
+      officer: null,
       children: null,
     };
   }
 
-  const children = await ratingsRepo.fetchAllChildBundles(rating.service_number);
+  const children = await officersRepo.fetchAllChildBundles(officer.service_number);
   return {
     linked: true,
-    serviceNumber: rating.service_number,
+    serviceNumber: officer.service_number,
     message: null,
-    rating: decoratePhotoUrls(rating),
+    officer: decoratePhotoUrls(officer),
     children,
   };
 }
 
-async function createRating(payload, actor) {
-  const fields = sanitiseRatingPayload(payload, { isCreate: true });
+async function createOfficer(payload, actor) {
+  const fields = sanitiseOfficerPayload(payload, { isCreate: true });
   fields.created_by = actor.userId || null;
 
-  const exists = await ratingsRepo.existsByServiceNumber(fields.service_number);
+  const exists = await officersRepo.existsByServiceNumber(fields.service_number);
   if (exists) {
     throw conflict(
-      `Official Number "${fields.service_number}" already exists in CIRERMS.`,
+      `Service Number "${fields.service_number}" already exists in NAVALPERS.`,
       'DUPLICATE_SERVICE_NUMBER',
-      { service_number: `Official Number "${fields.service_number}" is already registered.` }
+      { service_number: `Service Number "${fields.service_number}" is already registered.` }
     );
   }
 
   await db.transaction(async (tx) => {
-    await ratingsRepo.insertRating(fields, tx.connection);
-    const after = await ratingsRepo.findRawRating(fields.service_number, tx.connection);
-    await audit.record(tx, actor, { action: 'INSERT', table: 'ratings', recordId: fields.service_number, after });
+    await officersRepo.insertOfficer(fields, tx.connection);
+    const after = await officersRepo.findRawOfficer(fields.service_number, tx.connection);
+    await audit.record(tx, actor, { action: 'INSERT', table: 'officers', recordId: fields.service_number, after });
   });
   return getFullDossier(fields.service_number);
 }
 
-async function updateRating(serviceNumberRaw, payload, actor) {
+async function updateOfficer(serviceNumberRaw, payload, actor) {
   const currentSn = normaliseServiceNumber(serviceNumberRaw);
-  const existing = await ratingsRepo.findByServiceNumber(currentSn);
+  const existing = await officersRepo.findByServiceNumber(currentSn);
   if (!existing) {
-    throw notFound(`No rating found with Official Number "${currentSn}".`);
+    throw notFound(`No officer found with Service Number "${currentSn}".`);
   }
 
-  const fields = sanitiseRatingPayload(payload, { isCreate: false });
+  const fields = sanitiseOfficerPayload(payload, { isCreate: false });
   if (fields.service_number && fields.service_number !== currentSn) {
-    const targetTaken = await ratingsRepo.existsByServiceNumber(fields.service_number);
+    const targetTaken = await officersRepo.existsByServiceNumber(fields.service_number);
     if (targetTaken) {
       throw conflict(
-        `Official Number "${fields.service_number}" is already assigned to another rating.`,
+        `Service Number "${fields.service_number}" is already assigned to another officer.`,
         'DUPLICATE_SERVICE_NUMBER',
-        { service_number: `Official Number "${fields.service_number}" is already in use.` }
+        { service_number: `Service Number "${fields.service_number}" is already in use.` }
       );
     }
   }
 
   const effectiveSn = fields.service_number || currentSn;
-  if (effectiveSn !== currentSn && await ratingsRepo.usernameTaken(effectiveSn, currentSn)) {
+  if (effectiveSn !== currentSn && await officersRepo.usernameTaken(effectiveSn, currentSn)) {
     throw conflict(
-      `The user name "${effectiveSn}" belongs to another account, so this rating cannot take that Official Number.`,
+      `The user name "${effectiveSn}" belongs to another account, so this officer cannot take that Service Number.`,
       'DUPLICATE_SERVICE_NUMBER',
-      { service_number: `Official Number "${effectiveSn}" is already in use.` }
+      { service_number: `Service Number "${effectiveSn}" is already in use.` }
     );
   }
   await db.transaction(async (tx) => {
-    const before = await ratingsRepo.findRawRating(currentSn, tx.connection);
-    await ratingsRepo.updateRatingByServiceNumber(currentSn, fields, tx.connection);
-    const after = await ratingsRepo.findRawRating(effectiveSn, tx.connection);
-    await audit.record(tx, actor, { action: 'UPDATE', table: 'ratings', recordId: effectiveSn, before, after });
-    // the user name is the official number: the rating's account follows it
+    const before = await officersRepo.findRawOfficer(currentSn, tx.connection);
+    await officersRepo.updateOfficerByServiceNumber(currentSn, fields, tx.connection);
+    const after = await officersRepo.findRawOfficer(effectiveSn, tx.connection);
+    await audit.record(tx, actor, { action: 'UPDATE', table: 'officers', recordId: effectiveSn, before, after });
+    // the user name is the service number: the officer's account follows it
     if (effectiveSn !== currentSn) {
-      const account = await ratingsRepo.followOfficialNumber(effectiveSn, tx.connection);
+      const account = await officersRepo.followServiceNumber(effectiveSn, tx.connection);
       if (account && account.before !== effectiveSn) {
         await audit.record(tx, actor, {
           action: 'UPDATE', table: 'users', recordId: effectiveSn,
@@ -423,22 +422,22 @@ async function updateRating(serviceNumberRaw, payload, actor) {
   return getFullDossier(effectiveSn);
 }
 
-async function deleteRating(serviceNumberRaw, actor) {
+async function deleteOfficer(serviceNumberRaw, actor) {
   const sn = normaliseServiceNumber(serviceNumberRaw);
-  const existing = await ratingsRepo.findByServiceNumber(sn);
+  const existing = await officersRepo.findByServiceNumber(sn);
   if (!existing) {
-    throw notFound(`No rating found with Official Number "${sn}".`);
+    throw notFound(`No officer found with Service Number "${sn}".`);
   }
 
-  const account = await ratingsRepo.findAccountUsername(sn);
+  const account = await officersRepo.findAccountUsername(sn);
   if (account) {
-    throw conflict(`This rating has a user account (${account}) and cannot be deleted. Accounts are deactivated, not deleted.`, 'HAS_ACCOUNT');
+    throw conflict(`This officer has a user account (${account}) and cannot be deleted. Accounts are deactivated, not deleted.`, 'HAS_ACCOUNT');
   }
-  const docs = await ratingsRepo.listDocuments(sn);
+  const docs = await officersRepo.listDocuments(sn);
   await db.transaction(async (tx) => {
-    const before = await ratingsRepo.findRawRating(sn, tx.connection);
-    await ratingsRepo.deleteRating(sn, tx.connection);
-    await audit.record(tx, actor, { action: 'DELETE', table: 'ratings', recordId: sn, before });
+    const before = await officersRepo.findRawOfficer(sn, tx.connection);
+    await officersRepo.deleteOfficer(sn, tx.connection);
+    await audit.record(tx, actor, { action: 'DELETE', table: 'officers', recordId: sn, before });
   });
 
   // Clean up stored files best-effort after DB delete succeeds
@@ -469,7 +468,7 @@ function safeUnlink(filePath) {
 // Photos (passport & next-of-kin)
 // ============================================================================
 
-async function saveRatingPhoto(serviceNumberRaw, kind, savedPhoto, actor) {
+async function saveOfficerPhoto(serviceNumberRaw, kind, savedPhoto, actor) {
   const sn = normaliseServiceNumber(serviceNumberRaw);
   const col = kind === 'next-of-kin' ? 'next_of_kin_photo_path' : kind === 'passport' ? 'passport_photo_path' : null;
   if (!col) {
@@ -477,19 +476,19 @@ async function saveRatingPhoto(serviceNumberRaw, kind, savedPhoto, actor) {
     throw badRequest('Photo kind must be "passport" or "next-of-kin".');
   }
 
-  const existing = await ratingsRepo.findByServiceNumber(sn);
+  const existing = await officersRepo.findByServiceNumber(sn);
   if (!existing) {
     safeUnlink(savedPhoto.diskPath);
-    throw notFound(`Save the rating record before uploading a ${kind} photograph.`);
+    throw notFound(`Save the officer record before uploading a ${kind} photograph.`);
   }
 
   const oldPath = existing[col];
   try {
     await db.transaction(async (tx) => {
-      const before = await ratingsRepo.findRawRating(sn, tx.connection);
-      await ratingsRepo.updateRatingByServiceNumber(sn, { [col]: savedPhoto.storedName }, tx.connection);
-      const after = await ratingsRepo.findRawRating(sn, tx.connection);
-      await audit.record(tx, actor, { action: 'UPDATE', table: 'ratings', recordId: sn, before, after });
+      const before = await officersRepo.findRawOfficer(sn, tx.connection);
+      await officersRepo.updateOfficerByServiceNumber(sn, { [col]: savedPhoto.storedName }, tx.connection);
+      const after = await officersRepo.findRawOfficer(sn, tx.connection);
+      await audit.record(tx, actor, { action: 'UPDATE', table: 'officers', recordId: sn, before, after });
     });
   } catch (err) {
     safeUnlink(savedPhoto.diskPath);
@@ -500,18 +499,18 @@ async function saveRatingPhoto(serviceNumberRaw, kind, savedPhoto, actor) {
     safeUnlink(path.join(config.uploads.photosDir, path.basename(oldPath)));
   }
 
-  const refreshed = await ratingsRepo.findByServiceNumber(sn);
+  const refreshed = await officersRepo.findByServiceNumber(sn);
   return decoratePhotoUrls(refreshed);
 }
 
-async function resolveRatingPhotoFile(serviceNumberRaw, kind) {
+async function resolveOfficerPhotoFile(serviceNumberRaw, kind) {
   const sn = normaliseServiceNumber(serviceNumberRaw);
   const col = kind === 'next-of-kin' ? 'next_of_kin_photo_path' : kind === 'passport' ? 'passport_photo_path' : null;
   if (!col) {
     throw badRequest('Invalid photo kind.');
   }
 
-  const existing = await ratingsRepo.findByServiceNumber(sn);
+  const existing = await officersRepo.findByServiceNumber(sn);
   if (!existing || !existing[col]) {
     throw notFound('Photograph not found.');
   }
@@ -562,8 +561,8 @@ function cleanAddress(body, errors) {
 
 const CHILD_TAB_CONFIG = Object.freeze({
   'next-of-kin': {
-    table: 'rating_next_of_kin',
-    listFn: ratingsRepo.listNextOfKin,
+    table: 'officer_next_of_kin',
+    listFn: officersRepo.listNextOfKin,
     refs: { next_of_kin_type_id: ['ref_next_of_kin_type', 'Relationship'] },
     sanitise(body) {
       const errors = {};
@@ -596,8 +595,8 @@ const CHILD_TAB_CONFIG = Object.freeze({
   },
 
   spouse: {
-    table: 'rating_spouse',
-    listFn: ratingsRepo.listSpouse,
+    table: 'officer_spouse',
+    listFn: officersRepo.listSpouse,
     refs: { state_id: ['ref_state', 'State'], local_government_id: ['ref_local_government', 'Local Government'] },
     sanitise(body) {
       const errors = {};
@@ -611,8 +610,8 @@ const CHILD_TAB_CONFIG = Object.freeze({
   },
 
   children: {
-    table: 'rating_children',
-    listFn: ratingsRepo.listChildren,
+    table: 'officer_children',
+    listFn: officersRepo.listChildren,
     refs: { state_id: ['ref_state', 'State'], local_government_id: ['ref_local_government', 'Local Government'], gender_id: ['ref_gender', 'Sex'] },
     sanitise(body) {
       const errors = {};
@@ -638,21 +637,21 @@ const CHILD_TAB_CONFIG = Object.freeze({
     },
   },
 
-  advancement: {
-    table: 'rating_advancement',
-    listFn: ratingsRepo.listAdvancement,
+  promotion: {
+    table: 'officer_promotion',
+    listFn: officersRepo.listPromotion,
     sanitise(body) {
       const errors = {};
-      const rateId = parseNullableId(body.rate_id, 'rate_id', errors);
-      if (!rateId) errors.rate_id = 'Rate is required.';
+      const rankId = parseNullableId(body.rank_id, 'rank_id', errors);
+      if (!rankId) errors.rank_id = 'Rank is required.';
       const startDate = parseCheckedDate(body.start_date ?? null, 'start_date', errors);
       const endDate = parseCheckedDate(body.end_date ?? null, 'end_date', errors);
       if (startDate && endDate && endDate < startDate) {
         errors.end_date = 'End Date cannot be earlier than Start Date.';
       }
-      if (Object.keys(errors).length) throw validationError('Please check Advancement details.', errors);
+      if (Object.keys(errors).length) throw validationError('Please check Promotion details.', errors);
       return {
-        rate_id: rateId,
+        rank_id: rankId,
         start_date: startDate ?? null,
         end_date: endDate ?? null,
         decoration: cleanNullableString(body.decoration ?? null, 150),
@@ -662,9 +661,9 @@ const CHILD_TAB_CONFIG = Object.freeze({
     },
   },
 
-  drafting: {
-    table: 'rating_drafting',
-    listFn: ratingsRepo.listDrafting,
+  appointment: {
+    table: 'officer_appointment',
+    listFn: officersRepo.listAppointment,
     refs: { branch_id: ['ref_branch', 'Branch'], command_id: ['ref_command', 'Command'], exit_type_id: ['ref_exit_type', 'Status'] },
     // a new posting the form leaves unsaid takes the ship's Command and the Active status
     defaults: true,
@@ -672,7 +671,7 @@ const CHILD_TAB_CONFIG = Object.freeze({
       const errors = {};
       const shipId = parseNullableId(body.ship_id, 'ship_id', errors);
       if (!shipId) errors.ship_id = 'Ship / Unit is required.';
-      const rateId = parseNullableId(body.rate_id ?? null, 'rate_id', errors);
+      const rankId = parseNullableId(body.rank_id ?? null, 'rank_id', errors);
       const startDate = parseCheckedDate(body.start_date ?? null, 'start_date', errors);
       const endDate = parseCheckedDate(body.end_date ?? null, 'end_date', errors);
       if (startDate && endDate && endDate < startDate) {
@@ -681,10 +680,10 @@ const CHILD_TAB_CONFIG = Object.freeze({
       const branchId = parseNullableId(body.branch_id, 'branch_id', errors);
       const commandId = parseNullableId(body.command_id, 'command_id', errors);
       const exitTypeId = parseNullableId(body.exit_type_id, 'exit_type_id', errors);
-      if (Object.keys(errors).length) throw validationError('Please check Drafting details.', errors);
+      if (Object.keys(errors).length) throw validationError('Please check Appointment details.', errors);
       return {
         ship_id: shipId,
-        rate_id: rateId ?? null,
+        rank_id: rankId ?? null,
         branch_id: branchId,
         start_date: startDate ?? null,
         end_date: endDate ?? null,
@@ -698,8 +697,8 @@ const CHILD_TAB_CONFIG = Object.freeze({
   },
 
   training: {
-    table: 'rating_training',
-    listFn: ratingsRepo.listTraining,
+    table: 'officer_training',
+    listFn: officersRepo.listTraining,
     sanitise(body) {
       const errors = {};
       // the institution and the course are picked from the Static Tables; the name is kept as text too
@@ -726,8 +725,8 @@ const CHILD_TAB_CONFIG = Object.freeze({
   },
 
   education: {
-    table: 'rating_education',
-    listFn: ratingsRepo.listEducation,
+    table: 'officer_education',
+    listFn: officersRepo.listEducation,
     sanitise(body) {
       const errors = {};
       const institution = cleanNullableString(body.institution, 200);
@@ -751,8 +750,8 @@ const CHILD_TAB_CONFIG = Object.freeze({
   },
 
   language: {
-    table: 'rating_language',
-    listFn: ratingsRepo.listLanguage,
+    table: 'officer_language',
+    listFn: officersRepo.listLanguage,
     sanitise(body) {
       const errors = {};
       const languageId = parseNullableId(body.language_id, 'language_id', errors);
@@ -801,10 +800,10 @@ async function resolveLinks(fields) {
 /**
  * What a record's sanitised fields still need before they are stored: every picked row must exist,
  * a local government must belong to the chosen state, and a new posting the form leaves unsaid
- * takes the ship's Command, the rating's Branch and the Active status. A key the request left out
+ * takes the ship's Command, the officer's Branch and the Active status. A key the request left out
  * is not written (an update changes only what it sends).
  */
-async function prepareFields(cfg, fields, { isCreate, rating }) {
+async function prepareFields(cfg, fields, { isCreate, officer }) {
   const out = { ...fields };
   const errors = {};
   if (cfg.defaults && isCreate) {
@@ -812,8 +811,8 @@ async function prepareFields(cfg, fields, { isCreate, rating }) {
       const [ship] = await db.query('SELECT command_id FROM ref_ship WHERE id = ?', [out.ship_id]);
       out.command_id = ship ? ship.command_id : null;
     }
-    if (out.branch_id === undefined) out.branch_id = rating.branch_id || null;
-    if (out.exit_type_id === undefined) out.exit_type_id = await ratingsRepo.activeExitTypeId();
+    if (out.branch_id === undefined) out.branch_id = officer.branch_id || null;
+    if (out.exit_type_id === undefined) out.exit_type_id = await officersRepo.activeExitTypeId();
   }
   for (const [key, [table, label]] of Object.entries(cfg.refs || {})) {
     if (!out[key]) continue;
@@ -837,110 +836,110 @@ function getChildConfig(tabKey) {
   return cfg;
 }
 
-async function ensureRatingExists(serviceNumberRaw) {
+async function ensureOfficerExists(serviceNumberRaw) {
   const sn = normaliseServiceNumber(serviceNumberRaw);
-  const rating = await ratingsRepo.findByServiceNumber(sn);
-  if (!rating) {
-    throw notFound(`No rating found with Official Number "${sn}".`);
+  const officer = await officersRepo.findByServiceNumber(sn);
+  if (!officer) {
+    throw notFound(`No officer found with Service Number "${sn}".`);
   }
-  return rating;
+  return officer;
 }
 
 async function listChildRecords(serviceNumberRaw, tabKey) {
   const cfg = getChildConfig(tabKey);
-  const rating = await ensureRatingExists(serviceNumberRaw);
-  const items = await cfg.listFn(rating.service_number);
-  return { items, currentShipName: rating.current_ship_name || null };
+  const officer = await ensureOfficerExists(serviceNumberRaw);
+  const items = await cfg.listFn(officer.service_number);
+  return { items, currentShipName: officer.current_ship_name || null };
 }
 
 async function createChildRecord(serviceNumberRaw, tabKey, body, actor) {
   const cfg = getChildConfig(tabKey);
-  const rating = await ensureRatingExists(serviceNumberRaw);
-  const fields = await prepareFields(cfg, await resolveLinks(cfg.sanitise(body || {})), { isCreate: true, rating });
+  const officer = await ensureOfficerExists(serviceNumberRaw);
+  const fields = await prepareFields(cfg, await resolveLinks(cfg.sanitise(body || {})), { isCreate: true, officer });
 
   try {
     await db.transaction(async (tx) => {
-      const id = await ratingsRepo.insertChildRow(cfg.table, {
-        service_number: rating.service_number,
+      const id = await officersRepo.insertChildRow(cfg.table, {
+        service_number: officer.service_number,
         ...fields,
         created_by: actor.userId || null,
       }, tx.connection);
-      const after = await ratingsRepo.findChildRow(cfg.table, id, rating.service_number, tx.connection);
-      await audit.record(tx, actor, { action: 'INSERT', table: cfg.table, recordId: `${rating.service_number}:${id}`, after });
+      const after = await officersRepo.findChildRow(cfg.table, id, officer.service_number, tx.connection);
+      await audit.record(tx, actor, { action: 'INSERT', table: cfg.table, recordId: `${officer.service_number}:${id}`, after });
     });
   } catch (err) {
     if (err && err.code === 'ER_DUP_ENTRY' && tabKey === 'language') {
       throw conflict(
-        'This language is already recorded for this rating. Edit the existing row instead.',
+        'This language is already recorded for this officer. Edit the existing row instead.',
         'DUPLICATE_LANGUAGE',
-        { language_id: 'Language already added for this rating.' }
+        { language_id: 'Language already added for this officer.' }
       );
     }
     throw err;
   }
 
-  const updatedRating = tabKey === 'drafting' ? await ratingsRepo.findByServiceNumber(rating.service_number) : rating;
-  const items = await cfg.listFn(rating.service_number);
-  return { items, currentShipName: updatedRating.current_ship_name || null };
+  const updatedOfficer = tabKey === 'appointment' ? await officersRepo.findByServiceNumber(officer.service_number) : officer;
+  const items = await cfg.listFn(officer.service_number);
+  return { items, currentShipName: updatedOfficer.current_ship_name || null };
 }
 
 async function updateChildRecord(serviceNumberRaw, tabKey, rowIdRaw, body, actor) {
   const cfg = getChildConfig(tabKey);
-  const rating = await ensureRatingExists(serviceNumberRaw);
+  const officer = await ensureOfficerExists(serviceNumberRaw);
   const rowId = Number.parseInt(rowIdRaw, 10);
   if (!Number.isFinite(rowId) || rowId <= 0) {
     throw badRequest('Invalid record ID.');
   }
 
-  const existingRow = await ratingsRepo.findChildRow(cfg.table, rowId, rating.service_number);
+  const existingRow = await officersRepo.findChildRow(cfg.table, rowId, officer.service_number);
   if (!existingRow) {
     throw notFound('Record not found.');
   }
 
-  const fields = await prepareFields(cfg, await resolveLinks(cfg.sanitise(body || {})), { isCreate: false, rating });
+  const fields = await prepareFields(cfg, await resolveLinks(cfg.sanitise(body || {})), { isCreate: false, officer });
   try {
     await db.transaction(async (tx) => {
-      const before = await ratingsRepo.findChildRow(cfg.table, rowId, rating.service_number, tx.connection);
-      await ratingsRepo.updateChildRow(cfg.table, rowId, rating.service_number, fields, tx.connection);
-      const after = await ratingsRepo.findChildRow(cfg.table, rowId, rating.service_number, tx.connection);
-      await audit.record(tx, actor, { action: 'UPDATE', table: cfg.table, recordId: `${rating.service_number}:${rowId}`, before, after });
+      const before = await officersRepo.findChildRow(cfg.table, rowId, officer.service_number, tx.connection);
+      await officersRepo.updateChildRow(cfg.table, rowId, officer.service_number, fields, tx.connection);
+      const after = await officersRepo.findChildRow(cfg.table, rowId, officer.service_number, tx.connection);
+      await audit.record(tx, actor, { action: 'UPDATE', table: cfg.table, recordId: `${officer.service_number}:${rowId}`, before, after });
     });
   } catch (err) {
     if (err && err.code === 'ER_DUP_ENTRY' && tabKey === 'language') {
       throw conflict(
-        'This language is already recorded for this rating.',
+        'This language is already recorded for this officer.',
         'DUPLICATE_LANGUAGE',
-        { language_id: 'Language already added for this rating.' }
+        { language_id: 'Language already added for this officer.' }
       );
     }
     throw err;
   }
 
-  const updatedRating = tabKey === 'drafting' ? await ratingsRepo.findByServiceNumber(rating.service_number) : rating;
-  const items = await cfg.listFn(rating.service_number);
-  return { items, currentShipName: updatedRating.current_ship_name || null };
+  const updatedOfficer = tabKey === 'appointment' ? await officersRepo.findByServiceNumber(officer.service_number) : officer;
+  const items = await cfg.listFn(officer.service_number);
+  return { items, currentShipName: updatedOfficer.current_ship_name || null };
 }
 
 async function deleteChildRecord(serviceNumberRaw, tabKey, rowIdRaw, actor) {
   const cfg = getChildConfig(tabKey);
-  const rating = await ensureRatingExists(serviceNumberRaw);
+  const officer = await ensureOfficerExists(serviceNumberRaw);
   const rowId = Number.parseInt(rowIdRaw, 10);
   if (!Number.isFinite(rowId) || rowId <= 0) {
     throw badRequest('Invalid record ID.');
   }
 
   await db.transaction(async (tx) => {
-    const before = await ratingsRepo.findChildRow(cfg.table, rowId, rating.service_number, tx.connection);
-    const removed = before && await ratingsRepo.deleteChildRow(cfg.table, rowId, rating.service_number, tx.connection);
+    const before = await officersRepo.findChildRow(cfg.table, rowId, officer.service_number, tx.connection);
+    const removed = before && await officersRepo.deleteChildRow(cfg.table, rowId, officer.service_number, tx.connection);
     if (!removed) {
       throw notFound('Record not found.');
     }
-    await audit.record(tx, actor, { action: 'DELETE', table: cfg.table, recordId: `${rating.service_number}:${rowId}`, before });
+    await audit.record(tx, actor, { action: 'DELETE', table: cfg.table, recordId: `${officer.service_number}:${rowId}`, before });
   });
 
-  const updatedRating = tabKey === 'drafting' ? await ratingsRepo.findByServiceNumber(rating.service_number) : rating;
-  const items = await cfg.listFn(rating.service_number);
-  return { items, currentShipName: updatedRating.current_ship_name || null };
+  const updatedOfficer = tabKey === 'appointment' ? await officersRepo.findByServiceNumber(officer.service_number) : officer;
+  const items = await cfg.listFn(officer.service_number);
+  return { items, currentShipName: updatedOfficer.current_ship_name || null };
 }
 
 // ============================================================================
@@ -948,7 +947,7 @@ async function deleteChildRecord(serviceNumberRaw, tabKey, rowIdRaw, actor) {
 // ============================================================================
 
 async function getDocumentsBundle(serviceNumberRaw, queryParams = {}) {
-  const rating = await ensureRatingExists(serviceNumberRaw);
+  const officer = await ensureOfficerExists(serviceNumberRaw);
 
   let categoryId = null;
   if (queryParams.categoryId) {
@@ -961,7 +960,7 @@ async function getDocumentsBundle(serviceNumberRaw, queryParams = {}) {
 
   const categoryCode = queryParams.categoryCode ? String(queryParams.categoryCode).trim().toUpperCase() : null;
 
-  const documents = await ratingsRepo.listDocuments(rating.service_number, {
+  const documents = await officersRepo.listDocuments(officer.service_number, {
     categoryId,
     categoryCode,
   });
@@ -976,30 +975,30 @@ async function getDocumentsBundle(serviceNumberRaw, queryParams = {}) {
     mime_type: d.mime_type,
     size_bytes: d.size_bytes,
     created_at: d.created_at,
-    view_url: `/api/ratings/${encodeURIComponent(d.service_number)}/documents/${d.id}/file`,
-    download_url: `/api/ratings/${encodeURIComponent(d.service_number)}/documents/${d.id}/file?download=1`,
+    view_url: `/api/officers/${encodeURIComponent(d.service_number)}/documents/${d.id}/file`,
+    download_url: `/api/officers/${encodeURIComponent(d.service_number)}/documents/${d.id}/file?download=1`,
   }));
 
   return {
-    rating: {
-      service_number: rating.service_number,
-      full_name: rating.full_name,
-      rate_name: rating.rate_name,
-      current_ship_name: rating.current_ship_name,
-      branch_name: rating.branch_name,
-      status: rating.status,
-      passport_photo_url: passportPhotoUrl(rating.service_number, rating.passport_photo_path),
+    officer: {
+      service_number: officer.service_number,
+      full_name: officer.full_name,
+      rank_name: officer.rank_name,
+      current_ship_name: officer.current_ship_name,
+      branch_name: officer.branch_name,
+      status: officer.status,
+      passport_photo_url: passportPhotoUrl(officer.service_number, officer.passport_photo_path),
     },
     documents: decoratedDocs,
   };
 }
 
-async function uploadRatingDocument(serviceNumberRaw, body, savedDocument, actor) {
+async function uploadOfficerDocument(serviceNumberRaw, body, savedDocument, actor) {
   const sn = normaliseServiceNumber(serviceNumberRaw);
-  const rating = await ratingsRepo.findByServiceNumber(sn);
-  if (!rating) {
+  const officer = await officersRepo.findByServiceNumber(sn);
+  if (!officer) {
     safeUnlink(savedDocument.diskPath);
-    throw notFound(`No rating found with Official Number "${sn}".`);
+    throw notFound(`No officer found with Service Number "${sn}".`);
   }
 
   const categories = await lookupsRepo.fetchDocumentCategories();
@@ -1022,8 +1021,8 @@ async function uploadRatingDocument(serviceNumberRaw, body, savedDocument, actor
 
   try {
     await db.transaction(async (tx) => {
-      const id = await ratingsRepo.insertChildRow('rating_documents', {
-        service_number: rating.service_number,
+      const id = await officersRepo.insertChildRow('officer_documents', {
+        service_number: officer.service_number,
         category_id: matchedCat.id,
         original_name: savedDocument.originalName,
         stored_name: savedDocument.storedName,
@@ -1031,25 +1030,25 @@ async function uploadRatingDocument(serviceNumberRaw, body, savedDocument, actor
         size_bytes: savedDocument.sizeBytes,
         created_by: actor.userId || null,
       }, tx.connection);
-      const after = await ratingsRepo.findChildRow('rating_documents', id, rating.service_number, tx.connection);
-      await audit.record(tx, actor, { action: 'INSERT', table: 'rating_documents', recordId: `${rating.service_number}:${id}`, after });
+      const after = await officersRepo.findChildRow('officer_documents', id, officer.service_number, tx.connection);
+      await audit.record(tx, actor, { action: 'INSERT', table: 'officer_documents', recordId: `${officer.service_number}:${id}`, after });
     });
   } catch (err) {
     safeUnlink(savedDocument.diskPath);
     throw err;
   }
 
-  return getDocumentsBundle(rating.service_number);
+  return getDocumentsBundle(officer.service_number);
 }
 
-async function resolveRatingDocumentFile(serviceNumberRaw, docIdRaw) {
+async function resolveOfficerDocumentFile(serviceNumberRaw, docIdRaw) {
   const sn = normaliseServiceNumber(serviceNumberRaw);
   const docId = Number.parseInt(docIdRaw, 10);
   if (!Number.isFinite(docId) || docId <= 0) {
     throw badRequest('Invalid document ID.');
   }
 
-  const doc = await ratingsRepo.findDocumentById(docId, sn);
+  const doc = await officersRepo.findDocumentById(docId, sn);
   if (!doc) {
     throw notFound('Document not found.');
   }
@@ -1067,22 +1066,22 @@ async function resolveRatingDocumentFile(serviceNumberRaw, docIdRaw) {
   };
 }
 
-async function deleteRatingDocument(serviceNumberRaw, docIdRaw, actor) {
+async function deleteOfficerDocument(serviceNumberRaw, docIdRaw, actor) {
   const sn = normaliseServiceNumber(serviceNumberRaw);
   const docId = Number.parseInt(docIdRaw, 10);
   if (!Number.isFinite(docId) || docId <= 0) {
     throw badRequest('Invalid document ID.');
   }
 
-  const doc = await ratingsRepo.findDocumentById(docId, sn);
+  const doc = await officersRepo.findDocumentById(docId, sn);
   if (!doc) {
     throw notFound('Document not found.');
   }
 
   await db.transaction(async (tx) => {
-    const before = await ratingsRepo.findChildRow('rating_documents', docId, sn, tx.connection);
-    await ratingsRepo.deleteChildRow('rating_documents', docId, sn, tx.connection);
-    await audit.record(tx, actor, { action: 'DELETE', table: 'rating_documents', recordId: `${sn}:${docId}`, before });
+    const before = await officersRepo.findChildRow('officer_documents', docId, sn, tx.connection);
+    await officersRepo.deleteChildRow('officer_documents', docId, sn, tx.connection);
+    await audit.record(tx, actor, { action: 'DELETE', table: 'officer_documents', recordId: `${sn}:${docId}`, before });
   });
   safeUnlink(path.join(config.uploads.documentsDir, path.basename(doc.stored_name)));
 
@@ -1093,31 +1092,31 @@ async function deleteRatingDocument(serviceNumberRaw, docIdRaw, actor) {
 // Exports (Excel, CSV, List PDF, Dossier PDF, Per-Tab PDF)
 // ============================================================================
 
-async function exportRatingsList(queryParams = {}, generatedBy = '') {
+async function exportOfficersList(queryParams = {}, generatedBy = '') {
   const filters = parseListFilters(queryParams);
   const status = filters.status || 'current';
   const format = String(queryParams.format || 'xlsx').toLowerCase();
 
-  const { items } = await ratingsRepo.listRatings({ ...filters, status, exportAll: true });
+  const { items } = await officersRepo.listOfficers({ ...filters, status, exportAll: true });
 
-  // the report's filter line names the rate and ship rather than their ids
-  let lookupRate = null;
+  // the report's filter line names the rank and ship rather than their ids
+  let lookupRank = null;
   let lookupShip = null;
-  if (filters.rateId || filters.shipId) {
+  if (filters.rankId || filters.shipId) {
     const lookups = await lookupsRepo.fetchAllLookups();
-    lookupRate = (lookups.rates || []).find((x) => Number(x.id) === filters.rateId) || null;
+    lookupRank = (lookups.ranks || []).find((x) => Number(x.id) === filters.rankId) || null;
     lookupShip = (lookups.ships || []).find((x) => Number(x.id) === filters.shipId) || null;
   }
-  const { officialNo, name, search, q } = filters;
-  const filterSummary = [q, officialNo, name, search, lookupRate && lookupRate.name, lookupShip && lookupShip.name]
+  const { serviceNo, name, search, q } = filters;
+  const filterSummary = [q, serviceNo, name, search, lookupRank && lookupRank.name, lookupShip && lookupShip.name]
     .filter(Boolean)
     .join(' / ');
 
   const dateTag = new Date().toISOString().slice(0, 10);
-  const baseName = `CIRERMS_${status}_ratings_${dateTag}`;
+  const baseName = `NAVALPERS_${status}_officers_${dateTag}`;
 
   if (format === 'csv') {
-    const csv = buildRatingsCsvString(status, items);
+    const csv = buildOfficersCsvString(status, items);
     return {
       buffer: Buffer.from(csv, 'utf8'),
       mimeType: 'text/csv; charset=utf-8',
@@ -1136,7 +1135,7 @@ async function exportRatingsList(queryParams = {}, generatedBy = '') {
     };
   }
 
-  const xlsxBuf = await buildRatingsExcelBuffer(status, items);
+  const xlsxBuf = await buildOfficersExcelBuffer(status, items);
   return {
     buffer: xlsxBuf,
     mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
@@ -1145,23 +1144,23 @@ async function exportRatingsList(queryParams = {}, generatedBy = '') {
   };
 }
 
-async function exportRatingDossierPdf(serviceNumberRaw, generatedBy = '') {
-  const { rating, children } = await getFullDossier(serviceNumberRaw);
-  const buffer = await printouts.dossierPdf({ rating, children, generatedBy });
+async function exportOfficerDossierPdf(serviceNumberRaw, generatedBy = '') {
+  const { officer, children } = await getFullDossier(serviceNumberRaw);
+  const buffer = await printouts.dossierPdf({ officer, children, generatedBy });
   return {
     buffer,
-    fileName: `CIRERMS_Dossier_${rating.service_number}.pdf`,
+    fileName: `NAVALPERS_Dossier_${officer.service_number}.pdf`,
   };
 }
 
-// the columns of each tab's printout (label, key, kind and width as the rating-report template reads them)
+// the columns of each tab's printout (label, key, kind and width as the officer-report template reads them)
 const TAB_PDF_SPECS = Object.freeze({
-  advancement: {
-    title: 'Advancement',
-    listFn: ratingsRepo.listAdvancement,
+  promotion: {
+    title: 'Promotion',
+    listFn: officersRepo.listPromotion,
     columns: [
       { label: 'S/N', kind: 'index', w: '6%' },
-      { label: 'Rate', key: 'rate_name', w: '18%' },
+      { label: 'Rank', key: 'rank_name', w: '18%' },
       { label: 'Start Date', key: 'start_date', kind: 'date', w: '12%' },
       { label: 'End Date', key: 'end_date', kind: 'date', w: '12%' },
       { label: 'Decoration', key: 'decoration', w: '18%' },
@@ -1169,19 +1168,19 @@ const TAB_PDF_SPECS = Object.freeze({
       { label: 'GCB No.', key: 'gcbno', kind: 'code' },
     ],
   },
-  drafting: {
-    title: 'Drafting',
-    listFn: ratingsRepo.listDrafting,
-    columns: [{ label: 'S/N', kind: 'index', w: '5%' }, ...printouts.DRAFTING_COLUMNS],
-    // a drafting with no end date is the present one
+  appointment: {
+    title: 'Appointment',
+    listFn: officersRepo.listAppointment,
+    columns: [{ label: 'S/N', kind: 'index', w: '5%' }, ...printouts.APPOINTMENT_COLUMNS],
+    // an appointment with no end date is the present one
     shape: (r) => ({ ...r, end_date: r.end_date || 'Present' }),
   },
   training: {
     title: 'Training',
-    listFn: ratingsRepo.listTraining,
+    listFn: officersRepo.listTraining,
     columns: [
       { label: 'S/N', kind: 'index', w: '6%' },
-      { label: 'Name', key: 'rating_name', w: '16%' },
+      { label: 'Name', key: 'officer_name', w: '16%' },
       { label: 'Institution', key: 'institution', w: '22%' },
       { label: 'Qualification', key: 'qualification', w: '20%' },
       { label: 'Class', key: 'classification', w: '10%' },
@@ -1191,7 +1190,7 @@ const TAB_PDF_SPECS = Object.freeze({
   },
   education: {
     title: 'Education',
-    listFn: ratingsRepo.listEducation,
+    listFn: officersRepo.listEducation,
     columns: [
       { label: 'S/N', kind: 'index', w: '6%' },
       { label: 'Institution', key: 'institution', w: '28%' },
@@ -1203,15 +1202,15 @@ const TAB_PDF_SPECS = Object.freeze({
   },
 });
 
-async function exportRatingTabPdf(serviceNumberRaw, tabKey, generatedBy = '') {
+async function exportOfficerTabPdf(serviceNumberRaw, tabKey, generatedBy = '') {
   const spec = TAB_PDF_SPECS[tabKey];
   if (!spec) {
     throw badRequest(`PDF export is not configured for tab "${tabKey}".`);
   }
-  const rating = await ensureRatingExists(serviceNumberRaw);
-  const rows = await spec.listFn(rating.service_number);
+  const officer = await ensureOfficerExists(serviceNumberRaw);
+  const rows = await spec.listFn(officer.service_number);
   const buffer = await printouts.tabPdf({
-    rating,
+    officer,
     title: spec.title,
     columns: spec.columns,
     rows: spec.shape ? rows.map(spec.shape) : rows,
@@ -1220,7 +1219,7 @@ async function exportRatingTabPdf(serviceNumberRaw, tabKey, generatedBy = '') {
 
   return {
     buffer,
-    fileName: `CIRERMS_${rating.service_number}_${spec.title}.pdf`,
+    fileName: `NAVALPERS_${officer.service_number}_${spec.title}.pdf`,
   };
 }
 
@@ -1233,21 +1232,17 @@ async function generateBatchTemplate() {
   const buffer = await buildBatchTemplateWorkbook(lookups);
   return {
     buffer,
-    fileName: 'CIRERMS_Ratings_Batch_Upload_Template.xlsx',
+    fileName: 'NAVALPERS_Officers_Batch_Upload_Template.xlsx',
   };
 }
 
-function buildLookupResolver(items = [], { allowParenCode = false } = {}) {
+function buildLookupResolver(items = [], { allowCode = false } = {}) {
   const map = new Map();
   for (const item of items) {
     const norm = String(item.name || '').trim().toLowerCase();
     if (norm) map.set(norm, item.id);
-    if (allowParenCode) {
-      const m = /\(([^)]+)\)/.exec(item.name || '');
-      if (m && m[1]) {
-        map.set(m[1].trim().toLowerCase(), item.id);
-      }
-    }
+    // a rank may also be written by its code (LCDR)
+    if (allowCode && item.code) map.set(String(item.code).trim().toLowerCase(), item.id);
   }
   return (rawVal) => {
     if (rawVal == null) return { empty: true, id: null };
@@ -1271,11 +1266,10 @@ async function processBatchUpload(buffer, actor) {
 
   const [lookups, existingSnSet] = await Promise.all([
     lookupsRepo.fetchAllLookups(),
-    ratingsRepo.getAllServiceNumbersSet(),
+    officersRepo.getAllServiceNumbersSet(),
   ]);
 
-  const resolveRate = buildLookupResolver(lookups.rates, { allowParenCode: true });
-  const resolveTitle = buildLookupResolver(lookups.titles);
+  const resolveRank = buildLookupResolver(lookups.ranks, { allowCode: true });
   const resolveGender = buildLookupResolver(lookups.genders);
   const resolveMarital = buildLookupResolver(lookups.maritalStatuses);
   const resolveReligion = buildLookupResolver(lookups.religions);
@@ -1307,21 +1301,21 @@ async function processBatchUpload(buffer, actor) {
     const sn = normaliseServiceNumber(data.service_number);
 
     if (!sn) {
-      issues.push('Official Number is compulsory.');
+      issues.push('Service Number is compulsory.');
     } else if (!SERVICE_NUMBER_RE.test(sn)) {
-      issues.push(`Official Number "${sn}" is invalid (use 2–20 letters/digits).`);
+      issues.push(`Service Number "${sn}" is invalid (use 2–10 letters/digits).`);
     } else if (existingSnSet.has(sn)) {
       skippedDuplicates.push({
         rowNumber,
         serviceNumber: sn,
-        reason: 'Official Number already exists in CIRERMS database.',
+        reason: 'Service Number already exists in NAVALPERS database.',
       });
       continue;
     } else if (seenInFile.has(sn)) {
       skippedDuplicates.push({
         rowNumber,
         serviceNumber: sn,
-        reason: 'Duplicate Official Number repeated earlier in this Excel file.',
+        reason: 'Duplicate Service Number repeated earlier in this Excel file.',
       });
       continue;
     }
@@ -1332,9 +1326,9 @@ async function processBatchUpload(buffer, actor) {
     const firstName = cleanNullableString(data.first_name, 100);
     if (!firstName) issues.push('First Name is compulsory.');
 
-    const rateRes = resolveRate(data.rate);
-    if (rateRes.empty) issues.push('Rate is compulsory.');
-    else if (!rateRes.id) issues.push(`Unknown Rate "${rateRes.raw}".`);
+    const rankRes = resolveRank(data.rank);
+    if (rankRes.empty) issues.push('Rank is compulsory.');
+    else if (!rankRes.id) issues.push(`Unknown Rank "${rankRes.raw}".`);
 
     const genderRes = resolveGender(data.gender);
     if (genderRes.empty) issues.push('Gender is compulsory.');
@@ -1347,7 +1341,6 @@ async function processBatchUpload(buffer, actor) {
       return res.id;
     };
 
-    const titleId = checkOptLookup(resolveTitle(data.title), 'Title');
     const maritalId = checkOptLookup(resolveMarital(data.marital_status), 'Marital Status');
     const religionId = checkOptLookup(resolveReligion(data.religion), 'Religion');
     const tribeId = checkOptLookup(resolveTribe(data.tribe), 'Tribe');
@@ -1406,14 +1399,13 @@ async function processBatchUpload(buffer, actor) {
     validToInsert.push({
       rowNumber,
       shipId,
-      ratingRecord: {
+      officerRecord: {
         service_number: sn,
         status: 'current',
         surname: surname.toUpperCase(),
         first_name: firstName.toUpperCase(),
         middle_name: middleName ? middleName.toUpperCase() : null,
-        rate_id: rateRes.id,
-        title_id: titleId,
+        rank_id: rankRes.id,
         gender_id: genderRes.id,
         date_of_birth: dobRes.value,
         marital_status_id: maritalId,
@@ -1441,24 +1433,24 @@ async function processBatchUpload(buffer, actor) {
     await db.transaction(async (tx) => {
       const todayIso = new Date().toISOString().slice(0, 10);
       for (const item of validToInsert) {
-        await ratingsRepo.insertRating(item.ratingRecord, tx.connection);
-        const after = await ratingsRepo.findRawRating(item.ratingRecord.service_number, tx.connection);
-        await audit.record(tx, actor, { action: 'INSERT', table: 'ratings', recordId: item.ratingRecord.service_number, after });
+        await officersRepo.insertOfficer(item.officerRecord, tx.connection);
+        const after = await officersRepo.findRawOfficer(item.officerRecord.service_number, tx.connection);
+        await audit.record(tx, actor, { action: 'INSERT', table: 'officers', recordId: item.officerRecord.service_number, after });
         if (item.shipId) {
-          // the posting carries the ship's Command, the rating's Branch and the Active status, as a move does
+          // the posting carries the ship's Command, the officer's Branch and the Active status, as a move does
           const [ship] = await db.query('SELECT command_id FROM ref_ship WHERE id = ?', [item.shipId], tx.connection);
-          const postingId = await ratingsRepo.insertChildRow(
-            'rating_drafting',
+          const postingId = await officersRepo.insertChildRow(
+            'officer_appointment',
             {
-              service_number: item.ratingRecord.service_number,
+              service_number: item.officerRecord.service_number,
               ship_id: item.shipId,
-              rate_id: item.ratingRecord.rate_id,
-              branch_id: item.ratingRecord.branch_id || null,
+              rank_id: item.officerRecord.rank_id,
+              branch_id: item.officerRecord.branch_id || null,
               command_id: ship ? ship.command_id : null,
-              exit_type_id: await ratingsRepo.activeExitTypeId(tx.connection),
+              exit_type_id: await officersRepo.activeExitTypeId(tx.connection),
               start_date:
-                item.ratingRecord.date_employed
-                || item.ratingRecord.seniority_date
+                item.officerRecord.date_employed
+                || item.officerRecord.seniority_date
                 || todayIso,
               end_date: null,
               remarks: 'Initial posting imported via Batch Upload',
@@ -1466,11 +1458,11 @@ async function processBatchUpload(buffer, actor) {
             },
             tx.connection
           );
-          const posting = await ratingsRepo.findChildRow('rating_drafting', postingId, item.ratingRecord.service_number, tx.connection);
+          const posting = await officersRepo.findChildRow('officer_appointment', postingId, item.officerRecord.service_number, tx.connection);
           await audit.record(tx, actor, {
             action: 'INSERT',
-            table: 'rating_drafting',
-            recordId: `${item.ratingRecord.service_number}:${postingId}`,
+            table: 'officer_appointment',
+            recordId: `${item.officerRecord.service_number}:${postingId}`,
             after: posting,
           });
         }
@@ -1485,8 +1477,8 @@ async function processBatchUpload(buffer, actor) {
     errorCount: rowErrors.length,
     inserted: validToInsert.map((v) => ({
       rowNumber: v.rowNumber,
-      serviceNumber: v.ratingRecord.service_number,
-      fullName: [v.ratingRecord.surname, v.ratingRecord.first_name, v.ratingRecord.middle_name]
+      serviceNumber: v.officerRecord.service_number,
+      fullName: [v.officerRecord.surname, v.officerRecord.first_name, v.officerRecord.middle_name]
         .filter(Boolean)
         .join(' '),
     })),
@@ -1496,26 +1488,26 @@ async function processBatchUpload(buffer, actor) {
 }
 
 module.exports = {
-  listRatings,
-  searchRatings,
+  listOfficers,
+  searchOfficers,
   getFullDossier,
   getMyDetails,
-  createRating,
-  updateRating,
-  deleteRating,
-  saveRatingPhoto,
-  resolveRatingPhotoFile,
+  createOfficer,
+  updateOfficer,
+  deleteOfficer,
+  saveOfficerPhoto,
+  resolveOfficerPhotoFile,
   listChildRecords,
   createChildRecord,
   updateChildRecord,
   deleteChildRecord,
   getDocumentsBundle,
-  uploadRatingDocument,
-  resolveRatingDocumentFile,
-  deleteRatingDocument,
-  exportRatingsList,
-  exportRatingDossierPdf,
-  exportRatingTabPdf,
+  uploadOfficerDocument,
+  resolveOfficerDocumentFile,
+  deleteOfficerDocument,
+  exportOfficersList,
+  exportOfficerDossierPdf,
+  exportOfficerTabPdf,
   generateBatchTemplate,
   processBatchUpload,
 };

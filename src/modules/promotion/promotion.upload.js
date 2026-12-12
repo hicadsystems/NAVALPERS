@@ -1,33 +1,33 @@
 'use strict';
 
 /*
- * Upload Advanced Rates: past advancements from a workbook (docs/legacy/advancement.md section 7; the design's
- * template). One row per advancement, keyed by official number:
+ * Excel Upload: past promotions from a workbook (docs/legacy/promotion.md section 7; the design's
+ * template). One row per promotion, keyed by service number:
  *
- *   Official No | Old Rate | New Rate | Effective Date | Authority | Decoration | Remark
+ *   Service No | Old Rank | New Rank | Effective Date | Authority | Decoration | Remark
  *
  * The whole file is read and every row checked before anything is written (check); importing runs the
- * same checks again inside one transaction and applies the ready rows in order through the rate change
- * (rates.service: the rating's rate and its Advancement line). A row is an error when the official number is
- * not on the roll or has left, a rate is not in the Rates table, the old rate is not the rating's rate on
- * record (after the rows above it in the file), the new rate is not above the old one, the date is empty,
- * not a date, in the future or before the rating joined the old rate, or the rating has an advancement not
- * yet finished (a batch or a scheduled change). The same promotion twice (rating, new rate and date already
- * on the record, or twice in the file) is skipped. Rates are written by code (OS, AB, ...) or name.
+ * same checks again inside one transaction and applies the ready rows in order through the rank change
+ * (ranks.service: the officer's rank and its Promotion line). A row is an error when the service number is
+ * not on the roll or has left, a rank is not in the Ranks table, the old rank is not the officer's rank on
+ * record (after the rows above it in the file), the new rank is not above the old one, the date is empty,
+ * not a date, in the future or before the officer joined the old rank, or the officer has a promotion not
+ * yet finished (a batch or a scheduled change). The same promotion twice (officer, new rank and date already
+ * on the record, or twice in the file) is skipped. Ranks are written by code (MID, SLT, ...) or name.
  */
 const ExcelJS = require('exceljs');
 const db = require('../../db');
 const audit = require('../../shared/audit');
 const { badRequest } = require('../../shared/errors');
 const { parseIsoDate } = require('../../shared/dates');
-const { dmy, todayIso } = require('../drafting/drafting.format');
-const rates = require('./rates.service');
-const repo = require('./advancement.repo');
+const { dmy, todayIso } = require('../appointment/appointment.format');
+const ranks = require('./ranks.service');
+const repo = require('./promotion.repo');
 
 const COLUMNS = [
-  { key: 'sn', header: 'Official No', width: 16 },
-  { key: 'oldRate', header: 'Old Rate', width: 14 },
-  { key: 'newRate', header: 'New Rate', width: 14 },
+  { key: 'sn', header: 'Service No', width: 16 },
+  { key: 'oldRank', header: 'Old Rank', width: 14 },
+  { key: 'newRank', header: 'New Rank', width: 14 },
   { key: 'date', header: 'Effective Date', width: 16 },
   { key: 'authority', header: 'Authority', width: 26 },
   { key: 'decoration', header: 'Decoration', width: 26 },
@@ -95,14 +95,14 @@ async function readWorkbook(buffer) {
 /** Checks every row against the database and the rows above it; returns the ready rows and the issues. */
 async function review(rows, conn = null) {
   const today = todayIso();
-  const rateList = await repo.rates(conn);
-  const rateOf = (t) => {
+  const rankList = await repo.ranks(conn);
+  const rankOf = (t) => {
     const k = norm(t);
-    return k ? rateList.find((r) => norm(r.code) === k || norm(r.name) === k) || null : null;
+    return k ? rankList.find((r) => norm(r.code) === k || norm(r.name) === k) || null : null;
   };
   const sns = [...new Set(rows.map((x) => x.sn.toUpperCase()).filter(Boolean))];
-  const found = new Map((await repo.ratingsForUpload(sns, conn)).map((r) => [r.service_number.toUpperCase(), r]));
-  const lines = await repo.advancementLines(sns, conn);
+  const found = new Map((await repo.officersForUpload(sns, conn)).map((r) => [r.service_number.toUpperCase(), r]));
+  const lines = await repo.promotionLines(sns, conn);
   const state = new Map();
   const seen = new Set();
   const ready = [];
@@ -112,45 +112,45 @@ async function review(rows, conn = null) {
   for (const x of rows) {
     const sn = x.sn.toUpperCase();
     const issue = (field, problem, result = 'error') => issues.push({ row: x.row, serviceNumber: x.sn || '', field, problem, result });
-    if (!sn) { issue('Official No', 'The official number is empty'); continue; }
-    const rating = found.get(sn);
-    if (!rating) { issue('Official No', `${x.sn} is not on the roll`); continue; }
-    if (rating.status !== 'current') { issue('Official No', `${rating.service_number} has left the service`); continue; }
-    const oldRate = rateOf(x.oldRate);
-    const newRate = rateOf(x.newRate);
-    if (!x.oldRate) { issue('Old Rate', 'The old rate is empty'); continue; }
-    if (!oldRate) { issue('Old Rate', `"${x.oldRate}" is not a rate in the Rates table`); continue; }
-    if (!x.newRate) { issue('New Rate', 'The new rate is empty'); continue; }
-    if (!newRate) { issue('New Rate', `"${x.newRate}" is not a rate in the Rates table`); continue; }
+    if (!sn) { issue('Service No', 'The service number is empty'); continue; }
+    const officer = found.get(sn);
+    if (!officer) { issue('Service No', `${x.sn} is not on the roll`); continue; }
+    if (officer.status !== 'current') { issue('Service No', `${officer.service_number} has left the service`); continue; }
+    const oldRank = rankOf(x.oldRank);
+    const newRank = rankOf(x.newRank);
+    if (!x.oldRank) { issue('Old Rank', 'The old rank is empty'); continue; }
+    if (!oldRank) { issue('Old Rank', `"${x.oldRank}" is not a rank in the Ranks table`); continue; }
+    if (!x.newRank) { issue('New Rank', 'The new rank is empty'); continue; }
+    if (!newRank) { issue('New Rank', `"${x.newRank}" is not a rank in the Ranks table`); continue; }
     if (!x.date) { issue('Effective Date', 'The effective date is empty'); continue; }
     const date = dateOf(x.date);
     if (!date) { issue('Effective Date', `${x.date} is not a date`); continue; }
-    if (date > today) { issue('Effective Date', `${dmy(date)} is in the future; only past advancements are uploaded`); continue; }
+    if (date > today) { issue('Effective Date', `${dmy(date)} is in the future; only past promotions are uploaded`); continue; }
     if (x.authority.length > 150) { issue('Authority', 'The authority is longer than 150 characters'); continue; }
     if (x.decoration.length > 150) { issue('Decoration', 'The decoration is longer than 150 characters'); continue; }
     if (x.remark.length > 250) { issue('Remark', 'The remark is longer than 250 characters'); continue; }
 
-    const key = `${sn}|${newRate.id}|${date}`;
-    const onRecord = lines.some((l) => l.service_number.toUpperCase() === sn && l.rate_id === newRate.id && l.start_date === date);
-    if (onRecord || seen.has(key)) { issue('Duplicate', `${rating.service_number} was already advanced to ${code(newRate)} on ${dmy(date)}`, 'skipped'); continue; }
+    const key = `${sn}|${newRank.id}|${date}`;
+    const onRecord = lines.some((l) => l.service_number.toUpperCase() === sn && l.rank_id === newRank.id && l.start_date === date);
+    if (onRecord || seen.has(key)) { issue('Duplicate', `${officer.service_number} was already promoted to ${code(newRank)} on ${dmy(date)}`, 'skipped'); continue; }
 
     if (!state.has(sn)) {
       const open = lines.filter((l) => l.service_number.toUpperCase() === sn && !l.end_date && l.start_date).map((l) => l.start_date).sort();
-      state.set(sn, { rateId: rating.rate_id, since: rating.rate_since || '', openStart: open.length ? open[open.length - 1] : '' });
+      state.set(sn, { rankId: officer.rank_id, since: officer.rank_since || '', openStart: open.length ? open[open.length - 1] : '' });
     }
     const st = state.get(sn);
-    const cur = rateList.find((r) => r.id === st.rateId);
-    if (oldRate.id !== st.rateId) { issue('Old Rate', `Old Rate ${code(oldRate)} does not match the rating's rate on record (${code(cur) || 'none'})`); continue; }
-    if (newRate.sort_order <= oldRate.sort_order) { issue('New Rate', 'New Rate must be above the old rate'); continue; }
+    const cur = rankList.find((r) => r.id === st.rankId);
+    if (oldRank.id !== st.rankId) { issue('Old Rank', `Old Rank ${code(oldRank)} does not match the officer's rank on record (${code(cur) || 'none'})`); continue; }
+    if (newRank.sort_order <= oldRank.sort_order) { issue('New Rank', 'New Rank must be above the old rank'); continue; }
     if ((st.since && date < st.since) || (st.openStart && date <= st.openStart)) {
-      issue('Effective Date', `${dmy(date)} is before the rating joined ${code(oldRate)} (${dmy(st.openStart || st.since)})`); continue;
+      issue('Effective Date', `${dmy(date)} is before the officer joined ${code(oldRank)} (${dmy(st.openStart || st.since)})`); continue;
     }
-    if (rating.in_batch) { issue('Official No', `${rating.service_number} is in advancement batch ${rating.in_batch}, which is not finished`); continue; }
-    if (rating.scheduled_on) { issue('Official No', `${rating.service_number} has an advancement scheduled for ${dmy(rating.scheduled_on)}`); continue; }
+    if (officer.in_batch) { issue('Service No', `${officer.service_number} is in promotion batch ${officer.in_batch}, which is not finished`); continue; }
+    if (officer.scheduled_on) { issue('Service No', `${officer.service_number} has a promotion scheduled for ${dmy(officer.scheduled_on)}`); continue; }
 
     seen.add(key);
-    st.rateId = newRate.id; st.since = date; st.openStart = date;
-    ready.push({ row: x.row, serviceNumber: rating.service_number, oldRateId: oldRate.id, newRateId: newRate.id, newRate: code(newRate), date, authority: x.authority, decoration: x.decoration, remark: x.remark });
+    st.rankId = newRank.id; st.since = date; st.openStart = date;
+    ready.push({ row: x.row, serviceNumber: officer.service_number, oldRankId: oldRank.id, newRankId: newRank.id, newRank: code(newRank), date, authority: x.authority, decoration: x.decoration, remark: x.remark });
   }
   return { ready, issues };
 }
@@ -172,11 +172,11 @@ async function importFile(buffer, fileName, actor) {
     const conn = tx.connection;
     const r = await review(rows, conn);
     for (const x of r.ready) {
-      const done = await rates.applyNow(tx, actor, { serviceNumber: x.serviceNumber, fromRateId: x.oldRateId, toRateId: x.newRateId, date: x.date, authority: x.authority, decoration: x.decoration });
-      const id = await repo.insertUpload({ ...x, fileName: String(fileName || '').slice(0, 255), advancementId: done.advancementId, userId: actor.userId }, conn);
-      await audit.record(tx, actor, { action: 'INSERT', table: 'advancement_uploads', recordId: `${x.serviceNumber}:${id}`, after: await repo.uploadRaw(id, conn) });
+      const done = await ranks.applyNow(tx, actor, { serviceNumber: x.serviceNumber, fromRankId: x.oldRankId, toRankId: x.newRankId, date: x.date, authority: x.authority, decoration: x.decoration });
+      const id = await repo.insertUpload({ ...x, fileName: String(fileName || '').slice(0, 255), promotionId: done.promotionId, userId: actor.userId }, conn);
+      await audit.record(tx, actor, { action: 'INSERT', table: 'promotion_uploads', recordId: `${x.serviceNumber}:${id}`, after: await repo.uploadRaw(id, conn) });
     }
-    return { ...summary(rows, r), imported: r.ready.length, advanced: r.ready.map((x) => ({ row: x.row, serviceNumber: x.serviceNumber, rate: x.newRate, date: x.date })) };
+    return { ...summary(rows, r), imported: r.ready.length, promoted: r.ready.map((x) => ({ row: x.row, serviceNumber: x.serviceNumber, rank: x.newRank, date: x.date })) };
   });
 }
 
@@ -188,10 +188,10 @@ function styleHead(row) {
 }
 
 async function template() {
-  const rateList = await repo.rates();
+  const rankList = await repo.ranks();
   const wb = new ExcelJS.Workbook();
-  wb.creator = 'CIRERMS';
-  const ws = wb.addWorksheet('Advancements');
+  wb.creator = 'NAVALPERS';
+  const ws = wb.addWorksheet('Promotions');
   ws.columns = COLUMNS.map((c) => ({ header: c.header, key: c.key, width: c.width }));
   styleHead(ws.getRow(1));
   ws.getColumn(4).numFmt = 'dd/mm/yyyy';
@@ -199,28 +199,28 @@ async function template() {
   const info = wb.addWorksheet('Instructions');
   info.columns = [{ width: 22 }, { width: 90 }];
   [
-    ['Official No', 'Required. The rating\'s official number, as on the roll.'],
-    ['Old Rate', 'Required. The rating\'s rate before this advancement: the rate on record (or the new rate of a row above it).'],
-    ['New Rate', 'Required. A rate above the old rate.'],
-    ['Effective Date', 'Required. dd/mm/yyyy, today or earlier, not before the rating joined the old rate.'],
+    ['Service No', 'Required. The officer\'s service number, as on the roll.'],
+    ['Old Rank', 'Required. The officer\'s rank before this promotion: the rank on record (or the new rank of a row above it).'],
+    ['New Rank', 'Required. A rank above the old rank.'],
+    ['Effective Date', 'Required. dd/mm/yyyy, today or earlier, not before the officer joined the old rank.'],
     ['Authority', 'Optional. The signal or board reference (up to 150 characters).'],
     ['Decoration', 'Optional (up to 150 characters).'],
     ['Remark', 'Optional (up to 250 characters).'],
-    ['', 'The same advancement twice is skipped. Rows with errors are listed and not imported; the rest are imported together.'],
+    ['', 'The same promotion twice is skipped. Rows with errors are listed and not imported; the rest are imported together.'],
   ].forEach((r) => info.addRow(r));
   info.getColumn(1).font = { bold: true };
-  const rs = wb.addWorksheet('Rates');
-  rs.columns = [{ header: 'Code', width: 10 }, { header: 'Rate', width: 34 }];
+  const rs = wb.addWorksheet('Ranks');
+  rs.columns = [{ header: 'Code', width: 10 }, { header: 'Rank', width: 34 }];
   styleHead(rs.getRow(1));
-  rateList.forEach((r) => rs.addRow([r.code || '', r.name]));
+  rankList.forEach((r) => rs.addRow([r.code || '', r.name]));
   return Buffer.from(await wb.xlsx.writeBuffer());
 }
 
 async function errorsWorkbook(result) {
   const wb = new ExcelJS.Workbook();
-  wb.creator = 'CIRERMS';
+  wb.creator = 'NAVALPERS';
   const ws = wb.addWorksheet('Rows Not Ready');
-  ws.columns = [{ header: 'Row', width: 8 }, { header: 'Official No', width: 14 }, { header: 'Field', width: 16 }, { header: 'Result', width: 10 }, { header: 'Problem', width: 70 }];
+  ws.columns = [{ header: 'Row', width: 8 }, { header: 'Service No', width: 14 }, { header: 'Field', width: 16 }, { header: 'Result', width: 10 }, { header: 'Problem', width: 70 }];
   styleHead(ws.getRow(1));
   result.issues.forEach((i) => ws.addRow([i.row, i.serviceNumber, i.field, i.result === 'error' ? 'Error' : 'Skipped', i.problem]));
   return Buffer.from(await wb.xlsx.writeBuffer());

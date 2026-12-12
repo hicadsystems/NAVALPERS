@@ -1,8 +1,8 @@
 'use strict';
 
 /*
- * The ratings module's printouts, made from the templates in src/templates/printouts:
- *   personnel-dossier (the whole record), rating-report (one tab), ratings-list (the nominal roll).
+ * The officers module's printouts, made from the templates in src/templates/printouts:
+ *   personnel-dossier (the whole record), officer-report (one tab), officers-list (the nominal roll).
  * Each function shapes the module's data for its template and returns the PDF as a Buffer.
  */
 const fs = require('fs');
@@ -18,9 +18,9 @@ const yesNo = (v) => (v ? 'Yes' : 'No');
 const f = (label, value, kind) => (kind ? { label, value, kind } : { label, value });
 
 /** The passport photo as a data URI (the page is loaded without access to the app's files), or ''. */
-function photoUri(rating) {
-  if (!rating.passport_photo_path) return '';
-  const file = path.join(config.uploads.photosDir, path.basename(rating.passport_photo_path));
+function photoUri(officer) {
+  if (!officer.passport_photo_path) return '';
+  const file = path.join(config.uploads.photosDir, path.basename(officer.passport_photo_path));
   const mime = MIME[path.extname(file).toLowerCase()];
   if (!mime || !fs.existsSync(file)) return '';
   return `data:${mime};base64,${fs.readFileSync(file).toString('base64')}`;
@@ -52,19 +52,19 @@ const childBlock = (c) => ({
 const postingBlock = (p) => ({
   title: p.ship_name || '-',
   tag: `${p.end_date ? '' : 'Current · '}${dmy(p.start_date) || '?'} – ${p.end_date ? dmy(p.end_date) : 'Present'}`,
-  facts: [f('Command', p.command_name), f('Branch', p.branch_name), f('Rate at Posting', p.rate_name), f('Status', p.status_name),
+  facts: [f('Command', p.command_name), f('Branch', p.branch_name), f('Rank at Posting', p.rank_name), f('Status', p.status_name),
     f('Authority', p.authority), f('Decoration/Award', p.decoration), f('Remarks', p.remarks)],
 });
 
 // the one-tab printout's table
-const DRAFTING_COLUMNS = [
+const APPOINTMENT_COLUMNS = [
   { label: 'Ship / Unit', key: 'ship_name', kind: 'name', w: '14%' }, { label: 'Command', key: 'command_name', w: '13%' }, { label: 'Branch', key: 'branch_name', w: '8%' },
-  { label: 'Rate', key: 'rate_name', w: '14%' }, { label: 'Start', key: 'start_date', kind: 'date', w: '8%' }, { label: 'End', key: 'end_date', kind: 'date', w: '8%' },
+  { label: 'Rank', key: 'rank_name', w: '14%' }, { label: 'Start', key: 'start_date', kind: 'date', w: '8%' }, { label: 'End', key: 'end_date', kind: 'date', w: '8%' },
   { label: 'Authority', key: 'authority', kind: 'code', w: '12%' }, { label: 'Decoration/Award', key: 'decoration', w: '10%' }, { label: 'Status', key: 'status_name' },
 ];
 
-async function dossierPdf({ rating, children, generatedBy }) {
-  const r = rating;
+async function dossierPdf({ officer, children, generatedBy }) {
+  const r = officer;
   const data = {
     title: `PERSONNEL DOSSIER — ${r.service_number}`,
     generatedBy,
@@ -72,11 +72,11 @@ async function dossierPdf({ rating, children, generatedBy }) {
     subtitle: `${fullName(r)}  |  Status: ${upperStatus(r)}`,
     photo: photoUri(r),
     identity: [
-      f('Official Number', r.service_number, 'code'), f('Rate', r.rate_name), f('Name', fullName(r)),
+      f('Service Number', r.service_number, 'code'), f('Rank', r.rank_name), f('Name', fullName(r)),
       f('Status', r.status ? r.status.charAt(0).toUpperCase() + r.status.slice(1) : 'Current'), f('Current Ship', r.current_ship_name), f('Command', r.command_name),
     ],
     basic: [
-      f('Official Number', r.service_number, 'code'), f('Rate', r.rate_name), f('Title', r.title_name),
+      f('Service Number', r.service_number, 'code'), f('Rank', r.rank_name),
       f('Status', r.status ? r.status.charAt(0).toUpperCase() + r.status.slice(1) : 'Current'),
       f('Surname', r.surname), f('First Name', r.first_name), f('Middle Name', r.middle_name), f('Maiden Name', r.maiden_name),
       f('Gender', r.gender_name), f('Date of Birth', r.date_of_birth, 'date'), f('Marital Status', r.marital_status_name),
@@ -104,12 +104,12 @@ async function dossierPdf({ rating, children, generatedBy }) {
       no: 6, heading: 'Spouse & Children', empty: 'No spouse or children are recorded.',
       records: [...(children.spouse || []).map(spouseBlock), ...(children.children || []).map(childBlock)],
     },
-    advancement: table(7, 'Advancement History', [
-      { label: 'Rate', key: 'rate_name', w: '16%' }, { label: 'Start Date', key: 'start_date', kind: 'date', w: '13%' },
+    promotion: table(7, 'Promotion History', [
+      { label: 'Rank', key: 'rank_name', w: '16%' }, { label: 'Start Date', key: 'start_date', kind: 'date', w: '13%' },
       { label: 'End Date', key: 'end_date', kind: 'date', w: '13%' }, { label: 'Decoration', key: 'decoration', w: '20%' },
       { label: 'Authority', key: 'authority', kind: 'code', w: '22%' }, { label: 'GCB No.', key: 'gcbno', kind: 'code' },
-    ], children.advancement || []),
-    drafting: { no: 8, heading: 'Drafting History', empty: 'No postings are recorded.', records: (children.drafting || []).map(postingBlock) },
+    ], children.promotion || []),
+    appointment: { no: 8, heading: 'Appointment History', empty: 'No postings are recorded.', records: (children.appointment || []).map(postingBlock) },
     training: table(9, 'Training & Education', [
       { label: 'Type', key: 'kind', w: '11%' }, { label: 'Institution', key: 'institution', w: '30%' }, { label: 'Qualification', key: 'qualification', w: '24%' },
       { label: 'Class', key: 'classification', w: '14%' }, { label: 'Period', key: 'period' },
@@ -128,52 +128,52 @@ async function dossierPdf({ rating, children, generatedBy }) {
 const dmy = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || '')); return m ? `${m[3]}/${m[2]}/${m[1]}` : ''; };
 const periodOf = (x) => `${dmy(x.start_date) || '?'} – ${dmy(x.end_date) || 'Present'}`;
 
-/** One tab of the rating's record: columns are { label, key, kind, w }, rows as the repo gives them. */
-async function tabPdf({ rating, title, columns, rows, generatedBy }) {
-  const r = rating;
+/** One tab of the officer's record: columns are { label, key, kind, w }, rows as the repo gives them. */
+async function tabPdf({ officer, title, columns, rows, generatedBy }) {
+  const r = officer;
   const data = {
     title: `${title.toUpperCase()} RECORD`,
     generatedBy,
     ref: r.service_number,
-    subtitle: `${r.service_number} — ${fullName(r)} (${r.rate_name || 'Unrated'})`,
+    subtitle: `${r.service_number} — ${fullName(r)} (${r.rank_name || 'Unrated'})`,
     facts: [
-      f('Official No', r.service_number, 'code'), f('Name', fullName(r)), f('Rate', r.rate_name), f('Branch', r.branch_name),
+      f('Service No', r.service_number, 'code'), f('Name', fullName(r)), f('Rank', r.rank_name), f('Branch', r.branch_name),
       f('Date Employed', r.date_employed, 'date'), f('Status', r.status ? r.status.charAt(0).toUpperCase() + r.status.slice(1) : 'Current'),
     ],
     table: { columns, rows },
   };
-  return renderPdf('rating-report', data);
+  return renderPdf('officer-report', data);
 }
 
 const distinct = (rows, key) => new Set(rows.map((r) => r[key]).filter(Boolean)).size;
 
-/** The nominal roll of current or former ratings, one row per rating, landscape. */
+/** The nominal roll of current or former officers, one row per officer, landscape. */
 async function listPdf({ status, rows, filter, generatedBy }) {
   const former = status === 'former';
   const columns = former
     ? [
-      { label: 'S/N', kind: 'index', w: '6%' }, { label: 'Official No.', key: 'service_number', kind: 'code', w: '10%' },
-      { label: 'Full Name', key: 'full_name', kind: 'name', w: '25%' }, { label: 'Rate', key: 'rate_name', w: '16%' },
+      { label: 'S/N', kind: 'index', w: '6%' }, { label: 'Service No.', key: 'service_number', kind: 'code', w: '10%' },
+      { label: 'Full Name', key: 'full_name', kind: 'name', w: '25%' }, { label: 'Rank', key: 'rank_name', w: '16%' },
       { label: 'Exit Type', key: 'exit_type_name', w: '15%' }, { label: 'Exit Date', key: 'exit_date', kind: 'date', w: '12%' }, { label: 'Branch', key: 'branch_name' },
     ]
     : [
-      { label: 'S/N', kind: 'index', w: '6%' }, { label: 'Official No.', key: 'service_number', kind: 'code', w: '10%' },
-      { label: 'Full Name', key: 'full_name', kind: 'name', w: '25%' }, { label: 'Rate', key: 'rate_name', w: '16%' },
+      { label: 'S/N', kind: 'index', w: '6%' }, { label: 'Service No.', key: 'service_number', kind: 'code', w: '10%' },
+      { label: 'Full Name', key: 'full_name', kind: 'name', w: '25%' }, { label: 'Rank', key: 'rank_name', w: '16%' },
       { label: 'Current Ship', key: 'current_ship_name', w: '15%' }, { label: 'Branch', key: 'branch_name', w: '14%' }, { label: 'Command', key: 'command_name' },
     ];
   const data = {
-    title: former ? 'FORMER RATINGS NOMINAL ROLL' : 'CURRENT RATINGS NOMINAL ROLL',
+    title: former ? 'FORMER OFFICERS NOMINAL ROLL' : 'CURRENT OFFICERS NOMINAL ROLL',
     generatedBy,
     subtitle: filter ? `Total matching records: ${rows.length} | Filter: "${filter}"` : `Total records: ${rows.length}`,
-    summary: former ? [{ label: 'Ratings', value: rows.length }] : [
-      { label: 'Ratings', value: rows.length },
+    summary: former ? [{ label: 'Officers', value: rows.length }] : [
+      { label: 'Officers', value: rows.length },
       { label: 'Ships', value: distinct(rows, 'current_ship_name') },
       { label: 'Commands', value: distinct(rows, 'command_name') },
     ],
     facts: [f('Status', former ? 'Former' : 'Current'), f('Filter', filter), f('Printed', todayIso(), 'date')],
     table: { columns, rows },
   };
-  return renderPdf('ratings-list', data);
+  return renderPdf('officers-list', data);
 }
 
-module.exports = { dossierPdf, tabPdf, listPdf, DRAFTING_COLUMNS };
+module.exports = { dossierPdf, tabPdf, listPdf, APPOINTMENT_COLUMNS };

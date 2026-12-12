@@ -68,7 +68,7 @@ async function list(slug, query = {}) {
   return { items: rows.map((r, i) => ({ ...decorate(cfg, r), no: offset + i + 1 })), total, page, pageSize, totalPages };
 }
 
-/** "In use: 12 ratings and 2 training courses". */
+/** "In use: 12 officers and 2 training courses". */
 function usageText(usage) {
   const parts = usage.map((u) => `${u.count} ${u.count === 1 ? u.noun[0] : u.noun[1]}`);
   if (parts.length <= 1) return parts.join('');
@@ -266,7 +266,7 @@ async function printList(slug, query = {}, generatedBy = '') {
     table: { columns, rows: shaped },
   };
   const buffer = await renderPdf('static-table-list', data);
-  return { buffer, fileName: `CIRERMS_${slug}_list.pdf` };
+  return { buffer, fileName: `NAVALPERS_${slug}_list.pdf` };
 }
 
 module.exports = { printList, getMeta, list, get, create, update, remove, PAGE_SIZE };

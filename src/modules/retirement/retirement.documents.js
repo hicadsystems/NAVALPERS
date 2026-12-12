@@ -2,7 +2,7 @@
 
 const ExcelJS = require('exceljs');
 const { renderPdf } = require('../../shared/printouts');
-const { dmy } = require('../drafting/drafting.format');
+const { dmy } = require('../appointment/appointment.format');
 const { notFound, conflict } = require('../../shared/errors');
 
 const f = (label, value, kind) => (kind ? { label, value, kind } : { label, value });
@@ -16,19 +16,19 @@ async function servicePdf(r, generatedBy) {
       generatedBy,
       ref: r.service_number,
       facts: [
-        f('Official Number', r.service_number, 'code'),
+        f('Service Number', r.service_number, 'code'),
         f('Surname', r.surname), f('First Name', r.first_name), f('Middle Name', r.middle_name),
         f('Date of Birth', r.date_of_birth, 'date'), f('Telephone', r.phone),
       ],
       table: {
-        heading: 'Rate History',
+        heading: 'Rank History',
         columns: [
-          { label: 'Rate', key: 'rate', w: '40%' },
+          { label: 'Rank', key: 'rank', w: '40%' },
           { label: 'From', key: 'start', kind: 'date', w: '30%' },
           { label: 'To', key: 'end', kind: 'date', w: '30%' },
         ],
-        rows: r.rateHistory || [],
-        empty: 'No rate history is recorded.',
+        rows: r.rankHistory || [],
+        empty: 'No rank history is recorded.',
       },
       signatures: [{ role: 'Records Officer' }, { role: 'Director of Personnel (Navy)' }],
     }),
@@ -37,18 +37,18 @@ async function servicePdf(r, generatedBy) {
 
 async function verificationPdf(kind, v, generatedBy) {
   if (!['reengagement', 'retirement', 'engagement'].includes(kind)) throw notFound('That form does not exist.', 'FORM_NOT_FOUND');
-  if (kind === 'reengagement' && !v.reengagement) throw conflict('No re-engagement is recorded for this rating.', 'NO_REENGAGEMENT');
-  if (kind === 'retirement' && !v.discharge) throw conflict('This rating has no discharge on file.', 'NO_DISCHARGE');
+  if (kind === 'reengagement' && !v.reengagement) throw conflict('No re-engagement is recorded for this officer.', 'NO_REENGAGEMENT');
+  if (kind === 'retirement' && !v.retirement) throw conflict('This officer has no retirement on file.', 'NO_RETIREMENT');
   const label = kind === 'reengagement' ? 'RE-ENGAGEMENT VERIFICATION' : kind === 'retirement' ? 'RETIREMENT ROUTINE' : 'ENGAGEMENT FORM';
-  const rating = v.rating;
-  const source = kind === 'reengagement' ? v.reengagement : kind === 'retirement' ? v.discharge : null;
-  const name = [rating.surname, rating.first_name, rating.middle_name].filter(Boolean).join(' ');
+  const officer = v.officer;
+  const source = kind === 'reengagement' ? v.reengagement : kind === 'retirement' ? v.retirement : null;
+  const name = [officer.surname, officer.first_name, officer.middle_name].filter(Boolean).join(' ');
   const baseFacts = [
-    f('Official No', rating.service_number, 'code'),
-    f('Name', name), f('Rate', rating.rate_name),
-    f('Date Employed', rating.date_employed, 'date'),
-    f('Length of Service', `${rating.years_service ?? '—'} years`),
-    f('Age', `${rating.age ?? '—'} years`),
+    f('Service No', officer.service_number, 'code'),
+    f('Name', name), f('Rank', officer.rank_name),
+    f('Date Employed', officer.date_employed, 'date'),
+    f('Length of Service', `${officer.years_service ?? '—'} years`),
+    f('Age', `${officer.age ?? '—'} years`),
   ];
   let template;
   let facts;
@@ -77,7 +77,7 @@ async function verificationPdf(kind, v, generatedBy) {
       })),
       empty: 'No re-engagement is recorded.',
     };
-    signatures = [{ role: 'Rating' }, { role: 'Verifying Officer' }, { role: 'Director of Personnel (Navy)' }];
+    signatures = [{ role: 'Officer' }, { role: 'Verifying Officer' }, { role: 'Director of Personnel (Navy)' }];
   } else if (kind === 'retirement') {
     template = 'retirement-routine';
     facts = baseFacts.concat(source ? [
@@ -101,12 +101,12 @@ async function verificationPdf(kind, v, generatedBy) {
       empty: 'No clearance sections are defined.',
     };
     note = source && source.comment ? `Comment: ${source.comment}` : '';
-    signatures = [{ role: 'Rating' }, { role: 'Commanding Officer' }, { role: 'Director of Personnel (Navy)' }];
+    signatures = [{ role: 'Officer' }, { role: 'Commanding Officer' }, { role: 'Director of Personnel (Navy)' }];
   } else {
     template = 'engagement-form';
     facts = baseFacts.concat([
-      f('Branch', rating.branch_name),
-      f('Entry Mode', rating.entry_mode_name),
+      f('Branch', officer.branch_name),
+      f('Entry Mode', officer.entry_mode_name),
     ]);
     table = {
       heading: 'Engagement History',
@@ -117,7 +117,7 @@ async function verificationPdf(kind, v, generatedBy) {
         { label: 'Ends', key: 'until', kind: 'date', w: '18%' },
         { label: 'Approved By', key: 'approvedBy', w: '20%' },
       ],
-      rows: [{ engagement: 'Initial Engagement', date: rating.date_employed, period: '', until: '', approvedBy: '' }]
+      rows: [{ engagement: 'Initial Engagement', date: officer.date_employed, period: '', until: '', approvedBy: '' }]
         .concat((v.reengagements || []).slice().reverse().map((x, i) => ({
           engagement: `Re-engagement ${i + 1}`,
           date: x.reengage_date,
@@ -126,16 +126,16 @@ async function verificationPdf(kind, v, generatedBy) {
           approvedBy: x.approved_by || '',
         }))),
     };
-    signatures = [{ role: 'Rating' }, { role: 'Divisional Officer' }, { role: 'Commanding Officer' }];
+    signatures = [{ role: 'Officer' }, { role: 'Divisional Officer' }, { role: 'Commanding Officer' }];
   }
 
   return {
     mimeType: 'application/pdf',
-    fileName: `${label} ${rating.service_number}.pdf`,
+    fileName: `${label} ${officer.service_number}.pdf`,
     buffer: await renderPdf(template, {
       title: label,
       generatedBy,
-      ref: rating.service_number,
+      ref: officer.service_number,
       facts,
       table,
       note,
@@ -148,7 +148,7 @@ async function reportPdf(r, filters, generatedBy) {
   const reportFilters = r.filters || filters;
   const rows = r.items.map((x) => ({
     sn: x.service_number, name: [x.surname, x.first_name, x.middle_name].filter(Boolean).join(' '),
-    rate: x.rate_code || x.rate_name || '',
+    rank: x.rank_code || x.rank_name || '',
     dateEmployed: x.date_employed,
     service: `${x.years_service ?? '—'} years`,
     type: x.exit_type_name || 'Re-engagement',
@@ -159,23 +159,23 @@ async function reportPdf(r, filters, generatedBy) {
   return {
     mimeType: 'application/pdf',
     fileName: 'Discharge Report.pdf',
-    buffer: await renderPdf('discharge-report', {
-      title: 'DISCHARGE REPORT',
+    buffer: await renderPdf('retirement-report', {
+      title: 'RETIREMENT REPORT',
       generatedBy,
       ref: '',
       facts: [
         f('Exit From', reportFilters.from === 'All' ? 'All' : dmy(reportFilters.from)),
         f('Exit To', reportFilters.to === 'All' ? 'All' : dmy(reportFilters.to)),
         f('Exit Type', reportFilters.exitType || reportFilters.exitTypeId || 'All'),
-        f('Rate', reportFilters.rate || reportFilters.rateId || 'All'),
+        f('Rank', reportFilters.rank || reportFilters.rankId || 'All'),
         f('Branch', reportFilters.branch || reportFilters.branchId || 'All'),
         f('Records', String(r.meta.total)),
       ],
       table: {
         columns: [
-          { label: 'Official No', key: 'sn', kind: 'code', w: '10%' },
+          { label: 'Service No', key: 'sn', kind: 'code', w: '10%' },
           { label: 'Name', key: 'name', w: '20%' },
-          { label: 'Rate', key: 'rate', w: '7%' },
+          { label: 'Rank', key: 'rank', w: '7%' },
           { label: 'Date Employed', key: 'dateEmployed', kind: 'date', w: '10%' },
           { label: 'Service', key: 'service', w: '8%' },
           { label: 'Type', key: 'type', w: '12%' },
@@ -187,7 +187,7 @@ async function reportPdf(r, filters, generatedBy) {
       },
       signatures: [{ role: 'Prepared By' }, { role: 'Director of Personnel (Navy)' }],
       summary: [
-        { label: 'Discharges', value: String(r.summary.discharges) },
+        { label: 'Retirements', value: String(r.summary.retirements) },
         { label: 'Scheduled', value: String(r.summary.scheduled) },
         { label: 'Re-engagements', value: String(r.summary.reengagements) },
       ],
@@ -197,16 +197,16 @@ async function reportPdf(r, filters, generatedBy) {
 
 async function reportExcel(r, generatedBy) {
   const wb = new ExcelJS.Workbook();
-  wb.creator = generatedBy || 'CIRERMS';
+  wb.creator = generatedBy || 'NAVALPERS';
   const ws = wb.addWorksheet('Discharge Report');
   ws.addRow(['Discharge Report']).font = { bold: true, size: 14 };
-  ws.addRow([`Discharges: ${r.summary.discharges}`, `Scheduled: ${r.summary.scheduled}`, `Re-engagements: ${r.summary.reengagements}`]);
+  ws.addRow([`Retirements: ${r.summary.retirements}`, `Scheduled: ${r.summary.scheduled}`, `Re-engagements: ${r.summary.reengagements}`]);
   ws.addRow([]);
-  const head = ws.addRow(['Official No', 'Name', 'Rate', 'Branch', 'Date Employed', 'Service (Years)', 'Type', 'Exit Date', 'Status', 'Reason', 'Approved By']);
+  const head = ws.addRow(['Service No', 'Name', 'Rank', 'Branch', 'Date Employed', 'Service (Years)', 'Type', 'Exit Date', 'Status', 'Reason', 'Approved By']);
   head.eachCell((c) => { c.font = { bold: true }; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0074A8' } }; });
   r.items.forEach((x) => ws.addRow([
     x.service_number, [x.surname, x.first_name, x.middle_name].filter(Boolean).join(' '),
-    x.rate_name || '', x.branch_name || '', dmy(x.date_employed), x.years_service ?? '',
+    x.rank_name || '', x.branch_name || '', dmy(x.date_employed), x.years_service ?? '',
     x.exit_type_name || 'Re-engagement', dmy(x.exit_date), x.status,
     x.type === 'reengagement' ? `${x.period_months} months` : x.exit_reason || '', x.approved_by || '',
   ]));

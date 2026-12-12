@@ -13,7 +13,7 @@ async function start() {
     await db.ping();
   } catch (err) {
     console.error(
-      `[CIRERMS] Database connection failed (${config.db.host}:${config.db.port}/${config.db.database}): ${err.message}`
+      `[NAVALPERS] Database connection failed (${config.db.host}:${config.db.port}/${config.db.database}): ${err.message}`
     );
     process.exit(1);
   }
@@ -22,22 +22,22 @@ async function start() {
   try {
     await accessService.syncCatalogue(privilegeCatalogue());
   } catch (err) {
-    console.error(`[CIRERMS] Could not sync the privilege catalogue (run npm run migrate): ${err.message}`);
+    console.error(`[NAVALPERS] Could not sync the privilege catalogue (run npm run migrate): ${err.message}`);
     process.exit(1);
   }
 
   const server = app.listen(config.port, config.host, () => {
     console.log(
-      `[CIRERMS] Server listening on http://${config.host}:${config.port} (env=${config.env})`
+      `[NAVALPERS] Server listening on http://${config.host}:${config.port} (env=${config.env})`
     );
     // changes that take effect on a later date (a posting's WEF): applied at start, then every hour
     scheduled.start();
     // Forgot Password sends e-mail: say where it goes (a file in development, a warning in production with no server)
-    (config.isProduction && !mail.configured() ? console.warn : console.log)(`[CIRERMS] ${mail.describe()}`);
+    (config.isProduction && !mail.configured() ? console.warn : console.log)(`[NAVALPERS] ${mail.describe()}`);
   });
 
   const shutdown = async (signal) => {
-    console.log(`[CIRERMS] Received ${signal}, shutting down gracefully...`);
+    console.log(`[NAVALPERS] Received ${signal}, shutting down gracefully...`);
     server.close(async () => {
       await db.close();
       process.exit(0);

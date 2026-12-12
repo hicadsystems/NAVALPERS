@@ -1,33 +1,33 @@
 'use strict';
 
 /*
- * The batch cycle: the parts Drafting (WP7a) and Advancement (WP8) share. A flow is a kind of batch with
- * its own rows table; Drafting registers DOD below, Advancement registers DOA the same way:
+ * The batch cycle: the parts Appointment (WP7a) and Promotion (WP8) share. A flow is a kind of batch with
+ * its own rows table; Appointment registers DOD below, Promotion registers DOA the same way:
  *
- *   const cycle = require('../drafting/cycle.service');
+ *   const cycle = require('../appointment/cycle.service');
  *   const FLOW = cycle.registerFlow('DOA', {
- *     rowsTable: 'advancement_rows',  // columns it must have: id, batch_id, service_number, rate_id, specialisation_id,
+ *     rowsTable: 'promotion_rows',  // columns it must have: id, batch_id, service_number, rank_id, specialisation_id,
  *                                     // approval_id, status ENUM('proposed','not_recommended', <closedStatus>, ...)
- *     target: 'new_rate_id',          // what every rating must have before approval and close
- *     targetLabel: 'new rate',        // for the messages ("2 ratings have no new rate")
+ *     target: 'new_rank_id',          // what every officer must have before approval and close
+ *     targetLabel: 'new rank',        // for the messages ("2 officers have no new rank")
  *     closedStatus: 'awaiting_board', // a live row's status once its batch is closed
- *     noun: 'advancement',
+ *     noun: 'promotion',
  *   });
  *
  * Then, inside the caller's db.transaction (every write is audited here):
- *   cycle.batchCode('DOA', { branch, specialisation, rate })          'DOA-ALL-ALL-LS' (codes; null = ALL)
+ *   cycle.batchCode('DOA', { branch, specialisation, rank })          'DOA-ALL-ALL-LT' (codes; null = ALL)
  *   await cycle.previewBatch(FLOW, code)                               { batchNumber, existing } (reads only)
- *   await cycle.openOrCreateBatch(tx, actor, FLOW, { code, branchId, specialisationId, rateId })
+ *   await cycle.openOrCreateBatch(tx, actor, FLOW, { code, branchId, specialisationId, rankId })
  *                                                                       the open batch for the code, or a new one
  *                                                                       numbered code-NNNNNN (a counter per code)
  *   await cycle.refreshStatus(tx, actor, FLOW, batchId)                open <-> approved, after any change to rows
  *   await cycle.clearApproval(tx, actor, FLOW, rowId)                  a changed row needs its department's approval again
- *   await cycle.departments(FLOW, { specialisationId })                approval list: totals, rate groups, status, approver
+ *   await cycle.departments(FLOW, { specialisationId })                approval list: totals, rank groups, status, approver
  *   await cycle.approveDepartment(tx, actor, FLOW, specialisationId, { rank, name, appointment })
  *   await cycle.readiness(FLOW, batchId)                               { live, missing, departments, problems, ready }
  *   await cycle.closeBatch(tx, actor, FLOW, batchId, { authority, closeDate })   final
  *
- * Rules kept here: one rating is enough for a batch; an open batch for the same code is added to; approval
+ * Rules kept here: one officer is enough for a batch; an open batch for the same code is added to; approval
  * is per department (the specialisation) over its live rows in the flow's open batches, refused while one of
  * them has no target, and approving again replaces the earlier approval; close takes one batch, only when
  * every live row has its target and every department in it is approved, with an authority never used before
@@ -35,9 +35,9 @@
  * is final.
  */
 const audit = require('../../shared/audit');
-const { accountName } = require('../../shared/rating-name');
+const { accountName } = require('../../shared/officer-name');
 const { validationError, conflict, notFound } = require('../../shared/errors');
-const { dmy, isoDay } = require('./drafting.format');
+const { dmy, isoDay } = require('./appointment.format');
 const repo = require('./cycle.repo');
 
 const FLOWS = new Map();
@@ -60,13 +60,13 @@ const flowOf = (key) => {
 
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const who = (row, alias) => (row[`${alias}_username`] ? accountName({
-  rating_surname: row[`${alias}_surname`], rating_first_name: row[`${alias}_first_name`], rating_middle_name: row[`${alias}_middle_name`],
-  rating_rate_name: row[`${alias}_rate_name`], username: row[`${alias}_username`],
+  officer_surname: row[`${alias}_surname`], officer_first_name: row[`${alias}_first_name`], officer_middle_name: row[`${alias}_middle_name`],
+  officer_rank_name: row[`${alias}_rank_name`], officer_rank_code: row[`${alias}_rank_code`], username: row[`${alias}_username`],
 }) : '');
 
-function batchCode(flowKey, { branch = null, specialisation = null, rate = null } = {}) {
+function batchCode(flowKey, { branch = null, specialisation = null, rank = null } = {}) {
   const part = (v) => (v ? String(v).trim().toUpperCase() : 'ALL');
-  return `${flowKey}-${part(branch)}-${part(specialisation)}-${part(rate)}`;
+  return `${flowKey}-${part(branch)}-${part(specialisation)}-${part(rank)}`;
 }
 const numberOf = (code, sequence) => `${code}-${String(sequence).padStart(6, '0')}`;
 
@@ -83,8 +83,8 @@ function shapeBatch(b) {
     branch: b.branch_name || 'All',
     specialisationId: b.specialisation_id,
     specialisation: b.specialisation_name || 'All',
-    rateId: b.rate_id,
-    rate: b.rate_name || 'All',
+    rankId: b.rank_id,
+    rank: b.rank_name || 'All',
     initiatedAt: b.initiated_at,
     initiatedBy: who(b, 'ini'),
     closedAt: b.closed_at,
@@ -106,12 +106,12 @@ async function previewBatch(flow, code) {
   return { batchNumber: numberOf(code, await repo.peekSequence(code)), existing: false, batchId: null };
 }
 
-async function openOrCreateBatch(tx, actor, flow, { code, branchId = null, specialisationId = null, rateId = null }) {
+async function openOrCreateBatch(tx, actor, flow, { code, branchId = null, specialisationId = null, rankId = null }) {
   const conn = tx.connection;
   const open = await repo.openBatchForCode(flow.key, code, conn);
   if (open) return { batch: open, created: false };
   const sequence = await repo.nextSequence(code, conn);
-  const id = await repo.insertBatch({ flow: flow.key, batchNumber: numberOf(code, sequence), code, sequence, branchId, specialisationId, rateId, userId: actor.userId }, conn);
+  const id = await repo.insertBatch({ flow: flow.key, batchNumber: numberOf(code, sequence), code, sequence, branchId, specialisationId, rankId, userId: actor.userId }, conn);
   const batch = await repo.batchRaw(id, conn);
   await audit.record(tx, actor, { action: 'INSERT', table: 'batches', recordId: batch.batch_number, after: batch });
   return { batch, created: true };
@@ -154,15 +154,15 @@ function shapeApproval(a) {
 }
 
 /**
- * One row per department with live rows in the flow's open batches: total, the rate groups (every rate in
- * rank order, from the Rates table), how many have no target, status (approved when every row is), and the
+ * One row per department with live rows in the flow's open batches: total, the rank groups (every rank in
+ * rank order, from the Ranks table), how many have no target, status (approved when every row is), and the
  * latest approval.
  */
 async function departments(flow, { specialisationId = null } = {}) {
-  const [list, counts, rates] = await Promise.all([
+  const [list, counts, ranks] = await Promise.all([
     repo.departments(flow, { specialisationId }),
-    repo.departmentRateCounts(flow, { specialisationId }),
-    repo.rates(),
+    repo.departmentRankCounts(flow, { specialisationId }),
+    repo.ranks(),
   ]);
   const out = [];
   for (const d of list) {
@@ -177,7 +177,7 @@ async function departments(flow, { specialisationId = null } = {}) {
       status: Number(d.waiting) === 0 ? 'approved' : 'waiting',
       partly: Number(d.waiting) > 0 && Number(d.waiting) < Number(d.total) && !!approval,
       approval,
-      rateGroups: rates.map((r) => ({ rateId: r.id, code: r.code || r.name, name: r.name, count: Number((mine.find((c) => c.rate_id === r.id) || {}).n || 0) })),
+      rankGroups: ranks.map((r) => ({ rankId: r.id, code: r.code || r.name, name: r.name, count: Number((mine.find((c) => c.rank_id === r.id) || {}).n || 0) })),
     });
   }
   return out;
@@ -189,7 +189,7 @@ async function approveDepartment(tx, actor, flow, specialisationId, body = {}) {
   const name = String(body.name || '').trim();
   const appointment = String(body.appointment || '').trim();
   if (!rank) errors.rank = 'Choose the approving rank.';
-  else if (Array.isArray(flow.ranks) && !flow.ranks.includes(rank)) errors.rank = 'Choose a rank from the list.';
+  else if (Array.isArray(flow.approverRanks) && !flow.approverRanks.includes(rank)) errors.rank = 'Choose a rank from the list.';
   if (!name) errors.name = 'Enter the name of the approving officer.';
   else if (name.length > 150) errors.name = 'Use at most 150 characters.';
   if (!appointment) errors.appointment = 'Enter the appointment.';
@@ -198,10 +198,10 @@ async function approveDepartment(tx, actor, flow, specialisationId, body = {}) {
 
   const conn = tx.connection;
   const rows = await repo.departmentRowsForUpdate(flow, specialisationId, conn);
-  if (!rows.length) throw conflict(`This department has no ratings in an open ${flow.noun} batch to approve.`, 'NOTHING_TO_APPROVE');
+  if (!rows.length) throw conflict(`This department has no officers in an open ${flow.noun} batch to approve.`, 'NOTHING_TO_APPROVE');
   const missing = rows.filter((r) => r[flow.target] === null || r[flow.target] === undefined).length;
   if (missing) {
-    throw conflict(`${plural(missing, 'rating has', 'ratings have')} no ${flow.targetLabel}. Finish the review before approving.`, 'TARGET_MISSING');
+    throw conflict(`${plural(missing, 'officer has', 'officers have')} no ${flow.targetLabel}. Finish the review before approving.`, 'TARGET_MISSING');
   }
   const replaced = rows.some((r) => r.approval_id);
   const approvalId = await repo.insertApproval({ flow: flow.key, specialisationId, rank, name, appointment, userId: actor.userId }, conn);
@@ -211,17 +211,17 @@ async function approveDepartment(tx, actor, flow, specialisationId, body = {}) {
     await audit.record(tx, actor, { action: 'UPDATE', table: flow.rowsTable, recordId: `${r.service_number}:${r.id}`, before: r, after: await repo.rowRaw(flow, r.id, conn) });
   }
   for (const batchId of new Set(rows.map((r) => r.batch_id))) await refreshStatus(tx, actor, flow, batchId);
-  return { approval: shapeApproval(await repo.findApproval(approvalId, conn)), ratings: rows.length, replaced };
+  return { approval: shapeApproval(await repo.findApproval(approvalId, conn)), officers: rows.length, replaced };
 }
 
 /** Whether a batch can be closed, and why not. */
 async function readiness(flow, batchId, conn = null) {
   const c = await repo.batchCounts(flow, batchId, conn);
-  const depts = (await repo.batchDepartments(flow, batchId, conn)).map((d) => ({ specialisationId: d.id, department: d.name || 'No specialisation', ratings: Number(d.n), approved: Number(d.waiting) === 0 }));
+  const depts = (await repo.batchDepartments(flow, batchId, conn)).map((d) => ({ specialisationId: d.id, department: d.name || 'No specialisation', officers: Number(d.n), approved: Number(d.waiting) === 0 }));
   const waiting = depts.filter((d) => !d.approved).map((d) => d.department);
   const problems = [
-    c.live ? '' : 'The batch has no ratings.',
-    c.missing ? `${plural(c.missing, 'rating has', 'ratings have')} no ${flow.targetLabel}.` : '',
+    c.live ? '' : 'The batch has no officers.',
+    c.missing ? `${plural(c.missing, 'officer has', 'officers have')} no ${flow.targetLabel}.` : '',
     waiting.length ? `Not yet approved: ${waiting.join(', ')}.` : '',
   ].filter(Boolean);
   return { live: c.live, missing: c.missing, withTarget: c.live - c.missing, departments: depts, approvedDepartments: depts.length - waiting.length, problems, ready: problems.length === 0 };
@@ -256,7 +256,7 @@ async function closeBatch(tx, actor, flow, batchId, { authority, closeDate, toda
     await repo.setRowStatus(flow, r.id, flow.closedStatus, conn);
     await audit.record(tx, actor, { action: 'UPDATE', table: flow.rowsTable, recordId: `${r.service_number}:${r.id}`, before: r, after: await repo.rowRaw(flow, r.id, conn) });
   }
-  return { batch: shapeBatch(await repo.findBatch(batchId, conn)), ratings: rows.length };
+  return { batch: shapeBatch(await repo.findBatch(batchId, conn)), officers: rows.length };
 }
 
 module.exports = {

@@ -10,7 +10,7 @@ const BLUE = '#0074a8';
 const STRIPE = '#f5f7f9';
 const argb = (hex) => `FF${hex.slice(1).toUpperCase()}`;
 const d = (v) => formatDisplayDate(v) || '-';
-const nameOf = (c) => `${c.rate ? `${c.rate} ` : ''}${c.name}`;
+const nameOf = (c) => `${c.rank ? `${c.rank} ` : ''}${c.name}`;
 const f = (label, value, kind) => (kind ? { label, value, kind } : { label, value });
 const SIGNED = [{ role: 'Prepared By' }, { role: 'Director of Personnel (Navy)' }];
 const STATUS = { pending: 'Pending', concluded: 'Concluded', cancelled: 'Cancelled' };
@@ -24,7 +24,7 @@ async function pendingListPdf({ rows, offence, search, generatedBy }) {
     table: {
       dense: true,
       columns: [
-        { label: 'Case', key: 'caseNumber', kind: 'code', w: '9%' }, { label: 'Official No', key: 'serviceNumber', kind: 'code', w: '7%' },
+        { label: 'Case', key: 'caseNumber', kind: 'code', w: '9%' }, { label: 'Service No', key: 'serviceNumber', kind: 'code', w: '7%' },
         { label: 'Name', key: 'who', kind: 'name', w: '15%' }, { label: 'Ship', key: 'ship', w: '10%' }, { label: 'Offence', key: 'offence', w: '13%' },
         { label: 'Incident', key: 'incidentDate', kind: 'date', w: '8%' }, { label: 'What Happened', key: 'what', w: '24%' }, { label: 'Reported By', key: 'reportedBy' },
       ],
@@ -40,11 +40,11 @@ async function reportPdf({ rows, labels, generatedBy }) {
     title: 'DISCIPLINARY REPORT',
     generatedBy,
     subtitle: `Period ${labels.period}`,
-    facts: [f('Period', labels.period), f('Offence', labels.offence), f('Sanction', labels.sanction), f('Ship', labels.ship), f('Rate', labels.rate), f('Cases', String(rows.length))],
+    facts: [f('Period', labels.period), f('Offence', labels.offence), f('Sanction', labels.sanction), f('Ship', labels.ship), f('Rank', labels.rank), f('Cases', String(rows.length))],
     table: {
       dense: true,
       columns: [
-        { label: 'Case', key: 'caseNumber', kind: 'code', w: '8%' }, { label: 'Official No', key: 'serviceNumber', kind: 'code', w: '7%' },
+        { label: 'Case', key: 'caseNumber', kind: 'code', w: '8%' }, { label: 'Service No', key: 'serviceNumber', kind: 'code', w: '7%' },
         { label: 'Name', key: 'who', kind: 'name', w: '13%' }, { label: 'Ship', key: 'ship', w: '8%' }, { label: 'Offence', key: 'offence', w: '11%' },
         { label: 'Incident', key: 'incidentDate', kind: 'date', w: '7%' }, { label: 'Decided', key: 'decisionDate', kind: 'date', w: '7%' },
         { label: 'Sanction', key: 'sanction', w: '10%' }, { label: 'Decision', key: 'decision', w: '15%' }, { label: 'Authority', key: 'authority' },
@@ -76,7 +76,7 @@ async function caseSheetPdf({ c, generatedBy }) {
     generatedBy,
     ref: c.caseNumber,
     subtitle: status,
-    rating: [f('Official No', c.serviceNumber, 'code'), f('Name', c.name.toUpperCase()), f('Rate', c.rate), f('Ship', c.ship)],
+    officer: [f('Service No', c.serviceNumber, 'code'), f('Name', c.name.toUpperCase()), f('Rank', c.rank), f('Ship', c.ship)],
     particulars,
     decision,
     corrections: {
@@ -92,17 +92,17 @@ async function caseSheetPdf({ c, generatedBy }) {
 
 async function reportWorkbook({ rows, labels, generatedBy }) {
   const wb = new ExcelJS.Workbook();
-  wb.creator = generatedBy || 'CIRERMS';
+  wb.creator = generatedBy || 'NAVALPERS';
   const ws = wb.addWorksheet('Disciplinary Report');
   ws.addRow(['Disciplinary Report']).font = { bold: true, size: 14 };
-  ws.addRow([`Period: ${labels.period}`, `Offence: ${labels.offence}`, `Sanction: ${labels.sanction}`, `Ship: ${labels.ship}`, `Rate: ${labels.rate}`, `Cases: ${rows.length}`]);
+  ws.addRow([`Period: ${labels.period}`, `Offence: ${labels.offence}`, `Sanction: ${labels.sanction}`, `Ship: ${labels.ship}`, `Rank: ${labels.rank}`, `Cases: ${rows.length}`]);
   ws.addRow([]);
-  const head = ws.addRow(['Case', 'Official No', 'Name', 'Rate', 'Ship', 'Offence', 'Incident Date', 'What Happened', 'Reported By', 'Decision Date', 'Sanction', 'Decision', 'Authority']);
+  const head = ws.addRow(['Case', 'Service No', 'Name', 'Rank', 'Ship', 'Offence', 'Incident Date', 'What Happened', 'Reported By', 'Decision Date', 'Sanction', 'Decision', 'Authority']);
   head.eachCell((cell) => {
     cell.font = { bold: true, color: { argb: argb(STRIPE) } };
     cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: argb(BLUE) } };
   });
-  rows.forEach((c) => ws.addRow([c.caseNumber, c.serviceNumber, c.name, c.rate, c.ship, c.offence, d(c.incidentDate), c.what, c.reportedBy, d(c.decisionDate), c.sanction, c.decision, c.authority]));
+  rows.forEach((c) => ws.addRow([c.caseNumber, c.serviceNumber, c.name, c.rank, c.ship, c.offence, d(c.incidentDate), c.what, c.reportedBy, d(c.decisionDate), c.sanction, c.decision, c.authority]));
   [14, 14, 30, 24, 22, 30, 14, 44, 30, 14, 20, 44, 28].forEach((w, i) => { ws.getColumn(i + 1).width = w; });
   ws.views = [{ state: 'frozen', ySplit: 4 }];
   return Buffer.from(await wb.xlsx.writeBuffer());

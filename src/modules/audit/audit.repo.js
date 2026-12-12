@@ -1,7 +1,7 @@
 'use strict';
 
 const db = require('../../db');
-const { NAME_COLUMNS, NAME_JOINS } = require('../../shared/rating-name');
+const { NAME_COLUMNS, NAME_JOINS } = require('../../shared/officer-name');
 
 const escapeLike = (s) => String(s).replace(/[\\%_]/g, (c) => `\\${c}`);
 

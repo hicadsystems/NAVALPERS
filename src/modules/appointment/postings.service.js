@@ -1,38 +1,38 @@
 'use strict';
 
 /*
- * The posting move: the one way a rating changes ship. Drafting's Update WEF calls it; Special Drafting
- * (WP11) calls it the same way. Given a rating, a ship, a WEF and an authority:
+ * The posting move: the one way an officer changes ship. Appointment's Update New Appointment calls it; Provisional Appointment
+ * (WP11) calls it the same way. Given an officer, a ship, a WEF and an authority:
  *
- *   - a WEF today or earlier moves the rating now: the open posting ends the day before the WEF, a new
- *     posting starts on the WEF at the ship, carrying the ship's Command, the rating's Branch, the authority and the
- *     Active status (rating_drafting; the record's Drafting tab shows it and the
+ *   - a WEF today or earlier moves the officer now: the open posting ends the day before the WEF, a new
+ *     posting starts on the WEF at the ship, carrying the ship's Command, the officer's Branch, the authority and the
+ *     Active status (officer_appointment; the record's Appointment tab shows it and the
  *     current ship follows, as it is the open posting);
  *   - a WEF after today is Scheduled (src/shared/scheduled, kind 'posting'): nothing changes yet; the
- *     record's Drafting tab shows "Drafted to X wef dd/mm/yyyy" with Scheduled, and the server makes the
+ *     record's Appointment tab shows "Appointed to X wef dd/mm/yyyy" with Scheduled, and the server makes the
  *     same move on that date (at most an hour after midnight, or on its next start).
  *
- *   const postings = require('../drafting/postings.service');
+ *   const postings = require('../appointment/postings.service');
  *   const r = await postings.move(tx, actor, {
  *     serviceNumber: 'B0539', shipId: 4, wef: '2026-12-01', authority: 'NHQ/NP/DOD/135/2026',
- *     remarks: 'optional; default "Drafted under <authority>"', source: { table: 'special_drafts', id: 12 },
+ *     remarks: 'optional; default "Appointed under <authority>"', source: { table: 'provisional_appointments', id: 12 },
  *   });
  *   // r = { status: 'reported', postingId, ship } or { status: 'scheduled', scheduledId, ship }
- *   postings.onSource('special_drafts', {                 // what to do to your record when a scheduled move is made
+ *   postings.onSource('provisional_appointments', {                 // what to do to your record when a scheduled move is made
  *     applied: async (tx, { sourceId, postingId, wef, actor }) => {},
  *     cancelled: async (tx, { sourceId, reason, actor }) => {},
  *   });
  *   await postings.scheduledFor('B0539')                  // [{ id, shipId, ship, wef, authority }] still to come
  *
- * Refused (422, with the field): a rating that is not current, a ship that does not exist, the ship the rating
+ * Refused (422, with the field): an officer that is not current, a ship that does not exist, the ship the officer
  * is already on, and a WEF on or before the day the current posting began. A move inside the caller's
- * transaction is audited (rating_drafting UPDATE and INSERT, or the scheduled change).
+ * transaction is audited (officer_appointment UPDATE and INSERT, or the scheduled change).
  */
 const audit = require('../../shared/audit');
 const scheduled = require('../../shared/scheduled');
 const { validationError, AppError } = require('../../shared/errors');
 const { parseIsoDate } = require('../../shared/dates');
-const { dmy, todayIso, addDays } = require('./drafting.format');
+const { dmy, todayIso, addDays } = require('./appointment.format');
 const repo = require('./postings.repo');
 
 const SOURCES = new Map();
@@ -44,40 +44,40 @@ function onSource(table, hooks) {
 const fullName = (r) => [r.surname, r.first_name, r.middle_name].filter(Boolean).join(' ');
 const refuse = (field, message) => validationError(message, { [field]: message });
 
-/** Checks a move against the rating's current state; returns what the move needs. */
+/** Checks a move against the officer's current state; returns what the move needs. */
 async function check(conn, { serviceNumber, shipId, wef }, { lock = false } = {}) {
   const p = parseIsoDate(wef);
   if (!wef || !p.valid || !p.value) throw refuse('wef', 'Enter the WEF date as dd/mm/yyyy.');
-  const rating = await repo.rating(serviceNumber, conn, lock);
-  if (!rating) throw refuse('serviceNumber', 'That rating was not found.');
-  if (rating.status !== 'current') throw refuse('serviceNumber', `${fullName(rating)} has left the service and cannot be moved.`);
+  const officer = await repo.officer(serviceNumber, conn, lock);
+  if (!officer) throw refuse('serviceNumber', 'That officer was not found.');
+  if (officer.status !== 'current') throw refuse('serviceNumber', `${fullName(officer)} has left the service and cannot be moved.`);
   const ship = shipId ? await repo.ship(shipId, conn) : null;
   if (!ship) throw refuse('shipId', 'Choose a ship or unit from the list.');
   const open = await repo.openPostings(serviceNumber, conn, lock);
   const current = open[0] || null;
-  if (current && current.ship_id === ship.id) throw refuse('shipId', `${fullName(rating)} is already on ${ship.name}.`);
+  if (current && current.ship_id === ship.id) throw refuse('shipId', `${fullName(officer)} is already on ${ship.name}.`);
   const latestStart = open.reduce((m, x) => (x.start_date && x.start_date > m ? x.start_date : m), '');
   if (latestStart && p.value <= latestStart) {
-    throw refuse('wef', `The WEF must be after ${dmy(latestStart)}, when ${fullName(rating)} joined ${current ? current.ship_name : 'the current ship'}.`);
+    throw refuse('wef', `The WEF must be after ${dmy(latestStart)}, when ${fullName(officer)} joined ${current ? current.ship_name : 'the current ship'}.`);
   }
-  return { rating, ship, open, wef: p.value };
+  return { officer, ship, open, wef: p.value };
 }
 
 /** Ends the open postings the day before the WEF and opens the new one on it. */
 async function applyNow(tx, actor, { serviceNumber, shipId, wef, authority, remarks }) {
   const conn = tx.connection;
-  const { rating, ship, open, wef: day } = await check(conn, { serviceNumber, shipId, wef }, { lock: true });
+  const { officer, ship, open, wef: day } = await check(conn, { serviceNumber, shipId, wef }, { lock: true });
   for (const o of open) {
     await repo.endPosting(o.id, addDays(day, -1), conn);
-    await audit.record(tx, actor, { action: 'UPDATE', table: 'rating_drafting', recordId: `${serviceNumber}:${o.id}`, before: o, after: await repo.postingRaw(o.id, conn) });
+    await audit.record(tx, actor, { action: 'UPDATE', table: 'officer_appointment', recordId: `${serviceNumber}:${o.id}`, before: o, after: await repo.postingRaw(o.id, conn) });
   }
   const postingId = await repo.insertPosting({
-    serviceNumber, shipId: ship.id, rateId: rating.rate_id, startDate: day,
-    // the new ship's Command, the rating's Branch, the batch's authority (or the signal) and the Active status
-    branchId: rating.branch_id, commandId: ship.command_id, authority: (authority || '').slice(0, 150), exitTypeId: await repo.activeExitTypeId(conn),
-    remarks: (remarks || (authority ? `Drafted under ${authority}` : '')).slice(0, 500), userId: actor.userId,
+    serviceNumber, shipId: ship.id, rankId: officer.rank_id, startDate: day,
+    // the new ship's Command, the officer's Branch, the batch's authority (or the signal) and the Active status
+    branchId: officer.branch_id, commandId: ship.command_id, authority: (authority || '').slice(0, 150), exitTypeId: await repo.activeExitTypeId(conn),
+    remarks: (remarks || (authority ? `Appointed under ${authority}` : '')).slice(0, 500), userId: actor.userId,
   }, conn);
-  await audit.record(tx, actor, { action: 'INSERT', table: 'rating_drafting', recordId: `${serviceNumber}:${postingId}`, after: await repo.postingRaw(postingId, conn) });
+  await audit.record(tx, actor, { action: 'INSERT', table: 'officer_appointment', recordId: `${serviceNumber}:${postingId}`, after: await repo.postingRaw(postingId, conn) });
   return { postingId, ship: ship.name };
 }
 
@@ -110,9 +110,9 @@ scheduled.register('posting', {
   },
 });
 
-/** The moves still to come for a rating, oldest first. */
+/** The moves still to come for an officer, oldest first. */
 async function scheduledFor(serviceNumber) {
-  const list = await scheduled.forRating(serviceNumber, 'posting');
+  const list = await scheduled.forOfficer(serviceNumber, 'posting');
   const names = await repo.shipNames([...new Set(list.map((c) => c.payload.shipId).filter(Boolean))]);
   return list.map((c) => ({
     id: c.id,

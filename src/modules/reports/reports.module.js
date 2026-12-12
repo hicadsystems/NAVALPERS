@@ -2,16 +2,16 @@
 
 /*
  * Reports (WP9): six read-only pages. Screen ids as in public/js/core/nav.js; each needs view only.
- *   reports.ship-history        Ship History Report: a ship and a period, the ratings posted to it (workbook)
- *   reports.all-personnel       All Personnel: the Ratings Report with its filters (screen, PDF, workbook)
- *   reports.disposition         Disposition Report: where the current ratings serve, by ship or unit and rate
- *   reports.nominal-roll        Nominal Roll: the ratings serving on a ship or unit, or on every ship of a command
+ *   reports.ship-history        Ship History Report: a ship and a period, the officers posted to it (workbook)
+ *   reports.all-personnel       All Personnel: the Officers Report with its filters (screen, PDF, workbook)
+ *   reports.disposition         Disposition Report: where the current officers serve, by ship or unit and rank
+ *   reports.nominal-roll        Nominal Roll: the officers serving on a ship or unit, or on every ship of a command
  *   reports.manning-state       Manning State: every ship's manning requirement against who is aboard
- *   reports.retirement-forecast Retirement Forecast: who becomes due for discharge in the next 6, 12 or 24 months
+ *   reports.retirement-forecast Retirement Forecast: who becomes due for retirement in the next 6, 12 or 24 months
  */
 module.exports = {
   key: 'reports',
-  label: 'Reports',
+  label: 'Report',
   basePath: '/api/reports',
   routes: './reports.routes',
   order: 160,

@@ -1,22 +1,22 @@
 'use strict';
 
 /*
- * Advancement Processing: the rules of the cycle (docs/legacy/advancement.md; PLAN 9a decisions 2, 3, 5, 7).
+ * Promotion: the rules of the cycle (docs/legacy/promotion.md; PLAN 9a decisions 2, 3, 5, 7).
  *
- *   Rates due for Advancement   who is due (reads only); a batch is made only by createBatch
- *   Advancement Review          a batch's rows: Set New Rate (the next rate only), Not Recommended, Remove, Add, Clear
- *   Approval                    per department, totals by new rate (WP7a's cycle.service)
+ *   List Of Officers Due   who is due (reads only); a batch is made only by createBatch
+ *   Update of List          a batch's rows: Set New Rank (the next rank only), Not Recommended, Remove, Add, Clear
+ *   Approval                    per department, totals by new rank (WP7a's cycle.service)
  *   Close                       one batch, fully approved, final (cycle.service)
- *   Board Returns Update        the board date per rating or for the batch: the new rate applies (rates.service),
+ *   Report For Board        the board date per officer or for the batch: the new rank applies (ranks.service),
  *                               now, or scheduled for a later date
- *   Report on Promoted Rates    every batch with its total and promoted; a batch's ratings
- *   Upload Advanced Rates       advancement.upload.js
+ *   Update New Promotions    every batch with its total and promoted; a batch's officers
+ *   Excel Upload       promotion.upload.js
  *
- * The batch, approval and close parts are WP7a's (src/modules/drafting/cycle.service.js), flow DOA. Who is due
- * is a placeholder rule with its numbers in the settings table (advancement.due_months and the two month
- * bands): a current rating with at least advancement.due_months whole months in the current rate, not
- * already in the top rate. It does not read appraisal grades or disciplinary cases (the real rules are not
- * known); a rating's pending cases are shown as information only. A rating whose advancement is not finished
+ * The batch, approval and close parts are WP7a's (src/modules/appointment/cycle.service.js), flow DOA. Who is due
+ * is a placeholder rule with its numbers in the settings table (promotion.due_months and the two month
+ * bands): a current officer with at least promotion.due_months whole months in the current rank, not
+ * already in the top rank. It does not read appraisal grades or disciplinary cases (the real rules are not
+ * known); an officer's pending cases are shown as information only. An officer whose promotion is not finished
  * (a live row of an open batch, or of a closed batch waiting for its board date or scheduled) is shown with
  * its batch and left out of a new one. A user tied to a specialisation (their department) sees only that
  * department's due list, batches and approval.
@@ -26,22 +26,22 @@ const audit = require('../../shared/audit');
 const settings = require('../../shared/settings');
 const { validationError, conflict, notFound, forbidden } = require('../../shared/errors');
 const { parseIsoDate } = require('../../shared/dates');
-const { dmy, todayIso, addDays } = require('../drafting/drafting.format');
-const cycle = require('../drafting/cycle.service');
-const rates = require('./rates.service');
-const repo = require('./advancement.repo');
+const { dmy, todayIso, addDays } = require('../appointment/appointment.format');
+const cycle = require('../appointment/cycle.service');
+const ranks = require('./ranks.service');
+const repo = require('./promotion.repo');
 
-const RANKS = ['S/LT', 'LT', 'LTCDR', 'CDR', 'CAPT', 'CDRE', 'R/ADM', 'ADM'];
+const APPROVER_RANKS = ['S/LT', 'LT', 'LTCDR', 'CDR', 'CAPT', 'CDRE', 'R/ADM', 'ADM'];
 const BOARD_MAX_DAYS = 365;
 
 const FLOW = cycle.registerFlow('DOA', {
-  rowsTable: 'advancement_rows',
-  target: 'new_rate_id',
-  targetLabel: 'new rate',
+  rowsTable: 'promotion_rows',
+  target: 'new_rank_id',
+  targetLabel: 'new rank',
   closedStatus: 'awaiting_board',
-  noun: 'advancement',
-  ranks: RANKS,
-  rateColumn: 'new_rate_id', // the approval's totals are by new rate
+  noun: 'promotion',
+  approverRanks: APPROVER_RANKS,
+  rankColumn: 'new_rank_id', // the approval's totals are by new rank
 });
 
 const text = (v) => (v === undefined || v === null ? '' : String(v).trim());
@@ -63,12 +63,12 @@ function monthsBetween(from, to) {
 }
 
 // ---- the due rule (settings) ----------------------------------------------------------
-const RULE_KEYS = ['advancement.due_months', 'advancement.band_green_to', 'advancement.band_amber_to'];
+const RULE_KEYS = ['promotion.due_months', 'promotion.band_green_to', 'promotion.band_amber_to'];
 async function rule() {
   const s = await settings.numbers(RULE_KEYS);
-  return { dueMonths: s['advancement.due_months'], greenTo: s['advancement.band_green_to'], amberTo: s['advancement.band_amber_to'] };
+  return { dueMonths: s['promotion.due_months'], greenTo: s['promotion.band_green_to'], amberTo: s['promotion.band_amber_to'] };
 }
-/** The pill tone for months in rate: under the due month neutral, then green, amber, red. */
+/** The pill tone for months in rank: under the due month neutral, then green, amber, red. */
 const band = (m, r) => (m === null || m === undefined || m < r.dueMonths ? 'neutral' : m <= r.greenTo ? 'success' : m <= r.amberTo ? 'warning' : 'error');
 
 /** A department-tied user may only work on their own department. */
@@ -79,43 +79,43 @@ function checkDepartment(scope, specialisationId, what = 'batch') {
   }
 }
 
-/** The next rate up (rank order, Rates sort_order), from a list of rates; null for the top rate. */
-function nextOf(list, rateId) {
-  const cur = list.find((r) => r.id === rateId);
+/** The next rank up (rank order, Ranks sort_order), from a list of ranks; null for the top rank. */
+function nextOf(list, rankId) {
+  const cur = list.find((r) => r.id === rankId);
   if (!cur) return null;
   return list.filter((r) => r.sort_order > cur.sort_order && r.is_active !== 0).sort((a, b) => a.sort_order - b.sort_order || a.id - b.id)[0] || null;
 }
-const shortRate = (r) => (r ? r.code || r.name : '');
+const shortRank = (r) => (r ? r.code || r.name : '');
 
 // ---- options -----------------------------------------------------------------------------
 async function options(user) {
   const o = await repo.options();
   const scope = scopeOf(user);
-  const top = o.rates.reduce((m, r) => Math.max(m, r.sort_order), -Infinity);
+  const top = o.ranks.reduce((m, r) => Math.max(m, r.sort_order), -Infinity);
   return {
-    rates: o.rates.map((x) => ({ id: x.id, name: x.name, code: x.code, active: !!x.is_active, top: x.sort_order === top })),
+    ranks: o.ranks.map((x) => ({ id: x.id, name: x.name, code: x.code, active: !!x.is_active, top: x.sort_order === top })),
     branches: o.branches.map((x) => ({ id: x.id, name: x.name, code: x.code, active: !!x.is_active })),
     specialisations: o.specialisations.map((x) => ({ id: x.id, name: x.name, code: x.code, active: !!x.is_active })),
-    ranks: RANKS,
+    approverRanks: APPROVER_RANKS,
     department: scope.specialisationId ? (o.specialisations.find((x) => x.id === scope.specialisationId) || { id: scope.specialisationId, name: '' }) : null,
     rule: await rule(),
     today: todayIso(),
   };
 }
 
-// ---- 1. Rates due for Advancement ---------------------------------------------------------
+// ---- 1. List Of Officers Due ---------------------------------------------------------
 function shapeDue(r, rl) {
   const months = num(r.months);
   return {
-    serviceNumber: r.service_number, name: nameOf(r), rate: r.rate_name || '', rateCode: r.rate_code || r.rate_name || '', sex: r.gender || '',
+    serviceNumber: r.service_number, name: nameOf(r), rank: r.rank_name || '', rankCode: r.rank_code || r.rank_name || '', sex: r.gender || '',
     branch: r.branch_name || '', specialisationId: r.specialisation_id, specialisation: r.specialisation_name || '',
-    age: num(r.age), los: num(r.los), rateSince: r.rate_since, months, band: band(months, rl),
+    age: num(r.age), los: num(r.los), rankSince: r.rank_since, months, band: band(months, rl),
     inBatch: r.in_batch || '', inBatchId: r.in_batch_id || null, pendingCases: Number(r.pending_cases || 0),
   };
 }
 
 async function dueFilters(q, scope) {
-  const f = { branchId: idOrNull(q.branchId), specialisationId: idOrNull(q.specialisationId), rateId: idOrNull(q.rateId) };
+  const f = { branchId: idOrNull(q.branchId), specialisationId: idOrNull(q.specialisationId), rankId: idOrNull(q.rankId) };
   if (scope.specialisationId) {
     if (f.specialisationId && f.specialisationId !== scope.specialisationId) throw forbidden('You may only propose your own department.');
     f.specialisationId = scope.specialisationId;
@@ -131,19 +131,19 @@ async function listDue(q = {}, user) {
   return { items: r.items.map((x) => shapeDue(x, rl)), summary: { due: r.total, inBatch: r.inBatch, toAdd: r.total - r.inBatch, dueMonths: rl.dueMonths }, meta: meta(r.total, page, pageSize) };
 }
 
-/** The batch code and labels for the filters: DOA-<branch>-<specialisation>-<rate> (codes, ALL for All). */
+/** The batch code and labels for the filters: DOA-<branch>-<specialisation>-<rank> (codes, ALL for All). */
 async function codeFor(f, conn = null) {
   const branch = f.branchId ? await repo.refRow('ref_branch', f.branchId, conn) : null;
   const spec = f.specialisationId ? await repo.refRow('ref_specialisation', f.specialisationId, conn) : null;
-  const rate = f.rateId ? await repo.refRow('ref_rate', f.rateId, conn) : null;
+  const rank = f.rankId ? await repo.refRow('ref_rank', f.rankId, conn) : null;
   const errors = {};
   if (f.branchId && !branch) errors.branchId = 'Choose a branch from the list.';
   if (f.specialisationId && !spec) errors.specialisationId = 'Choose a specialisation from the list.';
-  if (f.rateId && !rate) errors.rateId = 'Choose a rate from the list.';
+  if (f.rankId && !rank) errors.rankId = 'Choose a rank from the list.';
   if (Object.keys(errors).length) throw validationError('Check the filters.', errors);
   return {
-    code: cycle.batchCode('DOA', { branch: branch && (branch.code || branch.name), specialisation: spec && (spec.code || spec.name), rate: rate && (rate.code || rate.name) }),
-    labels: { branch: branch ? branch.name : 'All branches', specialisation: spec ? spec.name : 'All specialisations', rate: rate ? rate.name : 'All rates' },
+    code: cycle.batchCode('DOA', { branch: branch && (branch.code || branch.name), specialisation: spec && (spec.code || spec.name), rank: rank && (rank.code || rank.name) }),
+    labels: { branch: branch ? branch.name : 'All branches', specialisation: spec ? spec.name : 'All specialisations', rank: rank ? rank.name : 'All ranks' },
   };
 }
 
@@ -166,28 +166,28 @@ async function createBatch(body = {}, user, actor) {
     if (!fresh.length) {
       throw conflict('Nobody on this list can be added: everyone due is already in a batch, or nobody is due. Review that batch, or change the filters.', 'NOTHING_TO_ADD');
     }
-    const { batch, created } = await cycle.openOrCreateBatch(tx, actor, FLOW, { code, branchId: f.branchId, specialisationId: f.specialisationId, rateId: f.rateId });
+    const { batch, created } = await cycle.openOrCreateBatch(tx, actor, FLOW, { code, branchId: f.branchId, specialisationId: f.specialisationId, rankId: f.rankId });
     for (const r of fresh) await addRowFor(tx, actor, batch.id, r);
     await cycle.refreshStatus(tx, actor, FLOW, batch.id);
     return { batch: await cycle.getBatch(FLOW, batch.id, conn), added: fresh.length, created };
   });
 }
 
-/** Adds a rating (a due-list row) to a batch, or takes a not-recommended row of it back in. */
+/** Adds an officer (a due-list row) to a batch, or takes a not-recommended row of it back in. */
 async function addRowFor(tx, actor, batchId, r) {
   const conn = tx.connection;
   const x = {
-    batchId, serviceNumber: r.service_number, rateId: r.rate_id, specialisationId: r.specialisation_id, rateSince: r.rate_since,
+    batchId, serviceNumber: r.service_number, rankId: r.rank_id, specialisationId: r.specialisation_id, rankSince: r.rank_since,
     months: num(r.months), userId: actor.userId,
   };
-  const old = await repo.rowOfRating(batchId, r.service_number, conn);
+  const old = await repo.rowOfOfficer(batchId, r.service_number, conn);
   if (old) {
     await repo.resetRow(old.id, x, conn);
-    await audit.record(tx, actor, { action: 'UPDATE', table: 'advancement_rows', recordId: `${r.service_number}:${old.id}`, before: old, after: await repo.rowRaw(old.id, conn) });
+    await audit.record(tx, actor, { action: 'UPDATE', table: 'promotion_rows', recordId: `${r.service_number}:${old.id}`, before: old, after: await repo.rowRaw(old.id, conn) });
     return old.id;
   }
   const id = await repo.insertRow(x, conn);
-  await audit.record(tx, actor, { action: 'INSERT', table: 'advancement_rows', recordId: `${r.service_number}:${id}`, after: await repo.rowRaw(id, conn) });
+  await audit.record(tx, actor, { action: 'INSERT', table: 'promotion_rows', recordId: `${r.service_number}:${id}`, after: await repo.rowRaw(id, conn) });
   return id;
 }
 
@@ -195,7 +195,7 @@ async function addRowFor(tx, actor, batchId, r) {
 function shapeBatchSummary(b) {
   return {
     ...cycle.shapeBatch(b),
-    live: Number(b.live || 0), withRate: Number(b.with_rate || 0), dated: Number(b.dated || 0), advanced: Number(b.advanced || 0),
+    live: Number(b.live || 0), withRank: Number(b.with_rank || 0), dated: Number(b.dated || 0), promoted: Number(b.promoted || 0),
     scheduled: Number(b.scheduled || 0), awaiting: Number(b.awaiting || 0), notRecommended: Number(b.not_recommended || 0),
   };
 }
@@ -226,18 +226,18 @@ async function getBatch(id, user) {
   return b;
 }
 
-function shapeRow(x, rl, rateList) {
+function shapeRow(x, rl, rankList) {
   const live = x.status === 'proposed' || x.status === 'not_recommended' || x.status === 'awaiting_board';
-  const months = live ? num(x.months_now) : monthsBetween(x.rate_since, x.board_date);
-  const next = x.status === 'proposed' ? nextOf(rateList, x.rate_id) : null;
+  const months = live ? num(x.months_now) : monthsBetween(x.rank_since, x.board_date);
+  const next = x.status === 'proposed' ? nextOf(rankList, x.rank_id) : null;
   return {
     id: x.id, batchId: x.batch_id, batchNumber: x.batch_number, batchStatus: x.batch_status,
-    serviceNumber: x.service_number, name: nameOf(x), rate: x.rate_name || '', rateCode: x.rate_code || x.rate_name || '', sex: x.gender || '',
+    serviceNumber: x.service_number, name: nameOf(x), rank: x.rank_name || '', rankCode: x.rank_code || x.rank_name || '', sex: x.gender || '',
     branch: x.branch_name || '', specialisationId: x.specialisation_id, specialisation: x.specialisation_name || '',
-    age: num(x.age), los: num(x.los), rateSince: x.rate_since, months, band: band(months, rl),
-    nowRateCode: x.now_rate_code || x.now_rate_name || '', rateChanged: x.status === 'proposed' && x.now_rate_id !== x.rate_id,
-    newRateId: x.new_rate_id, newRate: x.new_rate_name || '', newRateCode: x.new_rate_code || x.new_rate_name || '',
-    nextRateId: next ? next.id : null, nextRate: next ? next.name : '', nextRateCode: shortRate(next),
+    age: num(x.age), los: num(x.los), rankSince: x.rank_since, months, band: band(months, rl),
+    nowRankCode: x.now_rank_code || x.now_rank_name || '', rankChanged: x.status === 'proposed' && x.now_rank_id !== x.rank_id,
+    newRankId: x.new_rank_id, newRank: x.new_rank_name || '', newRankCode: x.new_rank_code || x.new_rank_name || '',
+    nextRankId: next ? next.id : null, nextRank: next ? next.name : '', nextRankCode: shortRank(next),
     remark: x.remark || '', status: x.status, pendingCases: Number(x.pending_cases || 0),
     notRecommended: x.status === 'not_recommended' ? { reason: x.not_recommended_reason, at: x.not_recommended_at, by: cycle.who(x, 'nr') } : null,
     approval: x.approval_id ? { rank: x.approver_rank, name: x.approver_name, appointment: x.approval_appointment, approvedAt: x.approved_at } : null,
@@ -247,7 +247,7 @@ function shapeRow(x, rl, rateList) {
 
 async function shapeRows(items) {
   const rl = await rule();
-  const list = await repo.rates();
+  const list = await repo.ranks();
   return items.map((x) => shapeRow(x, rl, list));
 }
 
@@ -265,9 +265,9 @@ async function listRows(batchId, q = {}, user) {
 /** A row of an open batch, locked, with its batch checked. */
 async function lockOpenRow(tx, batchId, rowId, user) {
   const b = await loadBatch(batchId, user, tx.connection);
-  if (b.status === 'closed') throw conflict(`${b.batchNumber} is closed. A closed batch is final; a correction is made on the rating's record.`, 'BATCH_CLOSED');
+  if (b.status === 'closed') throw conflict(`${b.batchNumber} is closed. A closed batch is final; a correction is made on the officer's record.`, 'BATCH_CLOSED');
   const row = await repo.rowRaw(rowId, tx.connection, true);
-  if (!row || row.batch_id !== b.id) throw notFound('That rating is not in this batch.', 'ROW_NOT_FOUND');
+  if (!row || row.batch_id !== b.id) throw notFound('That officer is not in this batch.', 'ROW_NOT_FOUND');
   return { b, row };
 }
 
@@ -276,27 +276,27 @@ async function rowResult(rowId, conn) {
   return x ? (await shapeRows([x]))[0] : null;
 }
 
-/** Set New Rate: the next rate in rank order, no choice (decision 2); optional remarks. */
-async function setNewRate(batchId, rowId, body, user, actor) {
+/** Set New Rank: the next rank in rank order, no choice (decision 2); optional remarks. */
+async function setNewRank(batchId, rowId, body, user, actor) {
   const remark = text(body.remark);
   if (remark.length > 250) throw validationError('Check the highlighted fields.', { remark: 'Use at most 250 characters.' });
   return db.transaction(async (tx) => {
     const conn = tx.connection;
     const { row } = await lockOpenRow(tx, batchId, rowId, user);
-    if (row.status !== 'proposed') throw conflict('This rating is not recommended. Remove the row, or add the rating again.', 'ROW_NOT_RECOMMENDED');
-    const basic = await repo.ratingBasic(row.service_number, conn);
-    if (basic.rate_id !== row.rate_id) {
-      const old = await repo.refRow('ref_rate', row.rate_id, conn);
-      throw conflict(`${nameOf(basic)} is now ${basic.rate_code || basic.rate_name}, no longer ${shortRate(old)}. Remove the row and add the rating again.`, 'RATE_CHANGED');
+    if (row.status !== 'proposed') throw conflict('This officer is not recommended. Remove the row, or add the officer again.', 'ROW_NOT_RECOMMENDED');
+    const basic = await repo.officerBasic(row.service_number, conn);
+    if (basic.rank_id !== row.rank_id) {
+      const old = await repo.refRow('ref_rank', row.rank_id, conn);
+      throw conflict(`${nameOf(basic)} is now ${basic.rank_code || basic.rank_name}, no longer ${shortRank(old)}. Remove the row and add the officer again.`, 'RANK_CHANGED');
     }
-    const next = nextOf(await repo.rates(conn), row.rate_id);
-    if (!next) throw conflict(`${nameOf(basic)} is in the top rate and cannot be advanced.`, 'TOP_RATE');
-    if (body.newRateId !== undefined && body.newRateId !== null && body.newRateId !== '' && idOrNull(body.newRateId) !== next.id) {
-      throw validationError('A rating advances one rate at a time.', { newRateId: `A rating advances one rate at a time: the new rate is ${next.name}.` });
+    const next = nextOf(await repo.ranks(conn), row.rank_id);
+    if (!next) throw conflict(`${nameOf(basic)} is in the top rank and cannot be promoted.`, 'TOP_RANK');
+    if (body.newRankId !== undefined && body.newRankId !== null && body.newRankId !== '' && idOrNull(body.newRankId) !== next.id) {
+      throw validationError('An officer is promoted one rank at a time.', { newRankId: `An officer is promoted one rank at a time: the new rank is ${next.name}.` });
     }
-    const changed = row.new_rate_id !== next.id;
-    await repo.setNewRate(rowId, { newRateId: next.id, remark }, conn);
-    await audit.record(tx, actor, { action: 'UPDATE', table: 'advancement_rows', recordId: `${row.service_number}:${rowId}`, before: row, after: await repo.rowRaw(rowId, conn) });
+    const changed = row.new_rank_id !== next.id;
+    await repo.setNewRank(rowId, { newRankId: next.id, remark }, conn);
+    await audit.record(tx, actor, { action: 'UPDATE', table: 'promotion_rows', recordId: `${row.service_number}:${rowId}`, before: row, after: await repo.rowRaw(rowId, conn) });
     const reapprove = changed ? await cycle.clearApproval(tx, actor, FLOW, rowId) : false;
     await cycle.refreshStatus(tx, actor, FLOW, row.batch_id);
     return { row: await rowResult(rowId, conn), reapprove };
@@ -310,9 +310,9 @@ async function notRecommend(batchId, rowId, body, user, actor) {
   return db.transaction(async (tx) => {
     const conn = tx.connection;
     const { row } = await lockOpenRow(tx, batchId, rowId, user);
-    if (row.status !== 'proposed') throw conflict('This rating is already not recommended.', 'ROW_NOT_RECOMMENDED');
+    if (row.status !== 'proposed') throw conflict('This officer is already not recommended.', 'ROW_NOT_RECOMMENDED');
     await repo.notRecommend(rowId, { reason, userId: actor.userId }, conn);
-    await audit.record(tx, actor, { action: 'UPDATE', table: 'advancement_rows', recordId: `${row.service_number}:${rowId}`, before: row, after: await repo.rowRaw(rowId, conn) });
+    await audit.record(tx, actor, { action: 'UPDATE', table: 'promotion_rows', recordId: `${row.service_number}:${rowId}`, before: row, after: await repo.rowRaw(rowId, conn) });
     await cycle.refreshStatus(tx, actor, FLOW, row.batch_id);
     return { row: await rowResult(rowId, conn) };
   });
@@ -322,7 +322,7 @@ async function removeRow(batchId, rowId, user, actor) {
   return db.transaction(async (tx) => {
     const { row } = await lockOpenRow(tx, batchId, rowId, user);
     await repo.deleteRow(rowId, tx.connection);
-    await audit.record(tx, actor, { action: 'DELETE', table: 'advancement_rows', recordId: `${row.service_number}:${rowId}`, before: row });
+    await audit.record(tx, actor, { action: 'DELETE', table: 'promotion_rows', recordId: `${row.service_number}:${rowId}`, before: row });
     await cycle.refreshStatus(tx, actor, FLOW, row.batch_id);
     return { id: rowId, serviceNumber: row.service_number };
   });
@@ -336,33 +336,33 @@ async function clearBatch(batchId, user, actor) {
     const rows = await repo.rowsOfBatch(batchId, conn);
     for (const row of rows) {
       await repo.deleteRow(row.id, conn);
-      await audit.record(tx, actor, { action: 'DELETE', table: 'advancement_rows', recordId: `${row.service_number}:${row.id}`, before: row });
+      await audit.record(tx, actor, { action: 'DELETE', table: 'promotion_rows', recordId: `${row.service_number}:${row.id}`, before: row });
     }
     await cycle.refreshStatus(tx, actor, FLOW, batchId);
     return { removed: rows.length };
   });
 }
 
-/** Add Personnel: any current rating not in the top rate and not already in a batch, whatever its months in rate. */
+/** Add Personnel: any current officer not in the top rank and not already in a batch, whatever its months in rank. */
 async function addPersonnel(batchId, body, user, actor) {
   const sn = text(body.serviceNumber);
-  if (!sn) throw validationError('Choose the rating.', { serviceNumber: 'Choose the rating.' });
+  if (!sn) throw validationError('Choose the officer.', { serviceNumber: 'Choose the officer.' });
   return db.transaction(async (tx) => {
     const conn = tx.connection;
     const b = await loadBatch(batchId, user, conn);
     if (b.status === 'closed') throw conflict(`${b.batchNumber} is closed. A closed batch is final.`, 'BATCH_CLOSED');
-    const basic = await repo.ratingBasic(sn, conn);
+    const basic = await repo.officerBasic(sn, conn);
     const refuse = (m) => validationError(m, { serviceNumber: m });
-    if (!basic) throw refuse('That rating was not found.');
+    if (!basic) throw refuse('That officer was not found.');
     const who = nameOf(basic);
     if (basic.status !== 'current') throw refuse(`${who} has left the service and cannot be added.`);
     const scope = scopeOf(user);
     if (scope.specialisationId && basic.specialisation_id !== scope.specialisationId) throw refuse(`${who} is in another department.`);
-    const pend = await repo.pendingAdvanceOf(sn, conn);
+    const pend = await repo.pendingPromoteOf(sn, conn);
     if (pend && pend.batch_id === b.id) throw refuse(`${who} is already in this batch.`);
     if (pend) throw refuse(`${who} is already in batch ${pend.batch_number}.`);
-    if (!nextOf(await repo.rates(conn), basic.rate_id)) throw refuse(`${who} is in the top rate and cannot be advanced.`);
-    const r = await repo.ratingForAdvance(sn, todayIso(), conn);
+    if (!nextOf(await repo.ranks(conn), basic.rank_id)) throw refuse(`${who} is in the top rank and cannot be promoted.`);
+    const r = await repo.officerForPromote(sn, todayIso(), conn);
     const id = await addRowFor(tx, actor, b.id, r);
     await cycle.refreshStatus(tx, actor, FLOW, b.id);
     return { row: await rowResult(id, conn) };
@@ -409,7 +409,7 @@ async function closeBatch(batchId, body, user, actor) {
   return db.transaction((tx) => cycle.closeBatch(tx, actor, FLOW, batchId, { authority: body.authority, closeDate: p.value, today: todayIso() }));
 }
 
-// ---- 5. Board Returns Update -----------------------------------------------------------------------
+// ---- 5. Report For Board -----------------------------------------------------------------------
 function boardDate(raw) {
   const p = parseIsoDate(text(raw));
   if (!text(raw) || !p.valid || !p.value) throw validationError('Check the highlighted fields.', { date: 'Enter the board approval date as dd/mm/yyyy.' });
@@ -423,14 +423,14 @@ async function loadClosedBatch(batchId, user, conn) {
   return b;
 }
 
-async function advanceRow(tx, actor, b, row, date) {
+async function promoteRow(tx, actor, b, row, date) {
   const conn = tx.connection;
-  const r = await rates.advance(tx, actor, {
-    serviceNumber: row.service_number, fromRateId: row.rate_id, toRateId: row.new_rate_id, date, authority: b.authority,
-    source: { table: 'advancement_rows', id: row.id },
+  const r = await ranks.promote(tx, actor, {
+    serviceNumber: row.service_number, fromRankId: row.rank_id, toRankId: row.new_rank_id, date, authority: b.authority,
+    source: { table: 'promotion_rows', id: row.id },
   });
-  await repo.setBoard(row.id, { status: r.status, date, advancementId: r.advancementId || null, scheduledId: r.scheduledId || null, userId: actor.userId }, conn);
-  await audit.record(tx, actor, { action: 'UPDATE', table: 'advancement_rows', recordId: `${row.service_number}:${row.id}`, before: row, after: await repo.rowRaw(row.id, conn) });
+  await repo.setBoard(row.id, { status: r.status, date, promotionId: r.promotionId || null, scheduledId: r.scheduledId || null, userId: actor.userId }, conn);
+  await audit.record(tx, actor, { action: 'UPDATE', table: 'promotion_rows', recordId: `${row.service_number}:${row.id}`, before: row, after: await repo.rowRaw(row.id, conn) });
   return r;
 }
 
@@ -440,11 +440,11 @@ async function setRowBoard(batchId, rowId, body, user, actor) {
     const conn = tx.connection;
     const b = await loadClosedBatch(batchId, user, conn);
     const row = await repo.rowRaw(rowId, conn, true);
-    if (!row || row.batch_id !== b.id) throw notFound('That rating is not in this batch.', 'ROW_NOT_FOUND');
-    if (row.status !== 'awaiting_board') throw conflict('This rating\'s board date is already set.', 'BOARD_DATE_SET');
+    if (!row || row.batch_id !== b.id) throw notFound('That officer is not in this batch.', 'ROW_NOT_FOUND');
+    if (row.status !== 'awaiting_board') throw conflict('This officer\'s board date is already set.', 'BOARD_DATE_SET');
     try {
-      const r = await advanceRow(tx, actor, b, row, date);
-      return { status: r.status, rate: r.rate, date, row: await rowResult(rowId, conn) };
+      const r = await promoteRow(tx, actor, b, row, date);
+      return { status: r.status, rank: r.rank, date, row: await rowResult(rowId, conn) };
     } catch (err) {
       if (err.fields && !err.fields.date) throw validationError(err.message, { date: err.message });
       throw err;
@@ -452,52 +452,52 @@ async function setRowBoard(batchId, rowId, body, user, actor) {
   });
 }
 
-/** Set Date for Batch: every rating still waiting gets the date; dates already entered stay. */
+/** Set Date for Batch: every officer still waiting gets the date; dates already entered stay. */
 async function setBatchBoard(batchId, body, user, actor) {
   const date = boardDate(body.date);
   return db.transaction(async (tx) => {
     const conn = tx.connection;
     const b = await loadClosedBatch(batchId, user, conn);
     const rows = await repo.awaitingRows(b.id, conn);
-    if (!rows.length) throw validationError('Every rating in this batch already has its board date.', { date: 'Every rating in this batch already has its board date.' });
-    const out = { advanced: 0, scheduled: 0 };
+    if (!rows.length) throw validationError('Every officer in this batch already has its board date.', { date: 'Every officer in this batch already has its board date.' });
+    const out = { promoted: 0, scheduled: 0 };
     for (const row of rows) {
       try {
-        const r = await advanceRow(tx, actor, b, row, date);
+        const r = await promoteRow(tx, actor, b, row, date);
         out[r.status] += 1;
       } catch (err) {
         if (err.fields) {
-          const who = await repo.ratingBasic(row.service_number, conn);
-          const m = `${who ? nameOf(who) : row.service_number}: ${err.message} Enter the dates one by one for ratings like this. Nothing was saved.`;
+          const who = await repo.officerBasic(row.service_number, conn);
+          const m = `${who ? nameOf(who) : row.service_number}: ${err.message} Enter the dates one by one for officers like this. Nothing was saved.`;
           throw validationError(m, { date: m });
         }
         throw err;
       }
     }
-    return { ...out, ratings: rows.length, date };
+    return { ...out, officers: rows.length, date };
   });
 }
 
-// a scheduled rate change made on its date: the row is advanced; one that could not be made waits again
-rates.onSource('advancement_rows', {
-  async applied(tx, { sourceId, advancementId, actor }) {
+// a scheduled rank change made on its date: the row is promoted; one that could not be made waits again
+ranks.onSource('promotion_rows', {
+  async applied(tx, { sourceId, promotionId, actor }) {
     const before = await repo.rowRaw(sourceId, tx.connection, true);
     if (!before) return;
-    await repo.markAdvanced(sourceId, advancementId, tx.connection);
-    await audit.record(tx, actor, { action: 'UPDATE', table: 'advancement_rows', recordId: `${before.service_number}:${sourceId}`, before, after: await repo.rowRaw(sourceId, tx.connection) });
+    await repo.markPromoted(sourceId, promotionId, tx.connection);
+    await audit.record(tx, actor, { action: 'UPDATE', table: 'promotion_rows', recordId: `${before.service_number}:${sourceId}`, before, after: await repo.rowRaw(sourceId, tx.connection) });
   },
   async cancelled(tx, { sourceId, actor }) {
     const before = await repo.rowRaw(sourceId, tx.connection, true);
     if (!before || before.status !== 'scheduled') return;
     await repo.markBackToAwaiting(sourceId, tx.connection);
-    await audit.record(tx, actor, { action: 'UPDATE', table: 'advancement_rows', recordId: `${before.service_number}:${sourceId}`, before, after: await repo.rowRaw(sourceId, tx.connection) });
+    await audit.record(tx, actor, { action: 'UPDATE', table: 'promotion_rows', recordId: `${before.service_number}:${sourceId}`, before, after: await repo.rowRaw(sourceId, tx.connection) });
   },
 });
 
-// ---- 6. Report on Promoted Rates ----------------------------------------------------------------------
+// ---- 6. Update New Promotions ----------------------------------------------------------------------
 function reportFilters(q, user) {
   return {
-    branchId: idOrNull(q.branchId), rateId: idOrNull(q.rateId), signal: text(q.signal).slice(0, 100), batch: text(q.batch).slice(0, 48),
+    branchId: idOrNull(q.branchId), rankId: idOrNull(q.rankId), signal: text(q.signal).slice(0, 100), batch: text(q.batch).slice(0, 48),
     specialisationId: scopeOf(user).specialisationId,
   };
 }
@@ -525,13 +525,13 @@ async function batchForPrint(batchId, user) {
 }
 
 async function scheduledFor(serviceNumber) {
-  return rates.scheduledFor(serviceNumber);
+  return ranks.scheduledFor(serviceNumber);
 }
 
 module.exports = {
-  FLOW, RANKS, rule, band, options, nextOf, monthsBetween, nameOf,
+  FLOW, APPROVER_RANKS, rule, band, options, nextOf, monthsBetween, nameOf,
   listDue, previewBatch, createBatch,
-  listBatches, getBatch, listRows, setNewRate, notRecommend, removeRow, clearBatch, addPersonnel,
+  listBatches, getBatch, listRows, setNewRank, notRecommend, removeRow, clearBatch, addPersonnel,
   approvals, approvalRows, approve, openRowsForExport, closeBatch, setRowBoard, setBatchBoard,
   report, reportForPrint, batchForPrint, scheduledFor, plural,
 };

@@ -4,17 +4,17 @@
  * Reports (WP9): six read-only pages. Each page's filters are read, checked and turned into one query (reports.repo.js)
  * that feeds the page (25 a page), its PDF and its workbook, so the three never disagree. Nothing here writes.
  *
- *   Ship History         a ship and a period: the ratings posted to it, from the postings (workbook only)
- *   All Personnel        the Ratings Report: current, former or all, with the filters the old page had that work
- *   Disposition          where the current ratings serve, by ship or unit and rate
- *   Nominal Roll         the ratings serving now on one ship or unit, or on every ship of a command
- *   Manning State        every ship's manning requirement against who is aboard (Drafting's own count)
- *   Retirement Forecast  who becomes due for discharge in the next 6, 12 or 24 months (Discharge's own rule)
+ *   Ship History         a ship and a period: the officers posted to it, from the postings (workbook only)
+ *   All Personnel        the Officers Report: current, former or all, with the filters the old page had that work
+ *   Disposition          where the current officers serve, by ship or unit and rank
+ *   Nominal Roll         the officers serving now on one ship or unit, or on every ship of a command
+ *   Manning State        every ship's manning requirement against who is aboard (Appointment's own count)
+ *   Retirement Forecast  who becomes due for retirement in the next 6, 12 or 24 months (Retirement's own rule)
  */
 const { validationError } = require('../../shared/errors');
 const { parseIsoDate } = require('../../shared/dates');
-const { dmy, isoDay, todayIso } = require('../drafting/drafting.format');
-const dischargeService = require('../discharge/discharge.service');
+const { dmy, isoDay, todayIso } = require('../appointment/appointment.format');
+const retirementService = require('../retirement/retirement.service');
 const repo = require('./reports.repo');
 
 const PAGE_SIZE = 25;
@@ -26,7 +26,7 @@ const idOrNull = (v) => { const n = Number.parseInt(v, 10); return Number.isFini
 const pageOf = (q) => Math.max(1, Number.parseInt(q.page, 10) || 1);
 const meta = (total, page, pageSize = PAGE_SIZE) => ({ total, page, pageSize, totalPages: Math.max(1, Math.ceil(total / pageSize)) });
 const nameOf = (r) => [String(r.surname || '').toUpperCase(), r.first_name, r.middle_name].filter(Boolean).join(' ');
-const rateOf = (r) => r.rate_code || r.rate_name || '';
+const rankOf = (r) => r.rank_code || r.rank_name || '';
 const sexOf = (g) => (g ? String(g)[0].toUpperCase() : '');
 const yearsMonths = (m) => (m === null || m === undefined ? '' : `${Math.floor(m / 12)} yr ${m % 12} mo`);
 
@@ -53,7 +53,7 @@ async function options() {
     ships: o.ships.map((s) => ({ id: s.id, name: s.name, type: s.type, commandId: s.command_id, active: !!s.is_active })),
     commands: act(o.commands),
     branches: act(o.branches),
-    rates: o.rates.map((x) => ({ id: x.id, name: x.name, code: x.code })),
+    ranks: o.ranks.map((x) => ({ id: x.id, name: x.name, code: x.code })),
     specialisations: act(o.specialisations),
     areas: act(o.areas),
     staffBranches: act(o.staffBranches),
@@ -61,9 +61,9 @@ async function options() {
     states: act(o.states),
     zones: act(o.zones),
     sorts: [
-      { value: 'number', label: 'Official Number' }, { value: 'name', label: 'Name' }, { value: 'dob', label: 'Date of Birth' },
+      { value: 'number', label: 'Service Number' }, { value: 'name', label: 'Name' }, { value: 'dob', label: 'Date of Birth' },
       { value: 'branch', label: 'Branch' }, { value: 'ship', label: 'Ship or Unit' }, { value: 'specialisation', label: 'Specialisation' },
-      { value: 'rate', label: 'Rate (Highest First)' }, { value: 'seniority', label: 'Seniority Date' }, { value: 'state', label: 'State' },
+      { value: 'rank', label: 'Rank (Highest First)' }, { value: 'seniority', label: 'Seniority Date' }, { value: 'state', label: 'State' },
     ],
     today: todayIso(),
   };
@@ -94,8 +94,8 @@ function shapePosting(x) {
     id: x.id,
     serviceNumber: x.service_number,
     name: nameOf(x),
-    rate: x.rate_name || '',
-    rateCode: x.rate_code || x.rate_name || '',
+    rank: x.rank_name || '',
+    rankCode: x.rank_code || x.rank_name || '',
     specialisation: x.specialisation_name || '',
     from: x.start_date || '',
     to: x.end_date || '',
@@ -148,7 +148,7 @@ function personFilters(q) {
   if (sort && !repo.PERSON_SORT_KEYS.includes(sort)) throw validationError('Choose a sort from the list.', { sort: 'Choose a sort from the list.' });
   return {
     status: status || 'all',
-    rateId: idOrNull(q.rateId),
+    rankId: idOrNull(q.rankId),
     branchId: idOrNull(q.branchId),
     commandId: idOrNull(q.commandId),
     shipId: idOrNull(q.shipId),
@@ -167,8 +167,8 @@ function shapePerson(x) {
     name: nameOf(x),
     surname: String(x.surname || '').toUpperCase(),
     firstName: [x.first_name, x.middle_name].filter(Boolean).join(' '),
-    rate: x.rate_name || '',
-    rateCode: x.rate_code || x.rate_name || '',
+    rank: x.rank_name || '',
+    rankCode: x.rank_code || x.rank_name || '',
     status: x.status,
     sex: x.gender || '',
     branch: x.branch_name || '',
@@ -200,16 +200,16 @@ async function personnelForPrint(q = {}, kind = 'pdf') {
   const f = personFilters(q);
   const r = await repo.personnel(f, { pageSize: 0 });
   printLimit(r.total, kind);
-  const [rate, branch, command, ship, staffBranch, specialisation, entryMode, state, zone] = await Promise.all([
-    labelOf('ref_rate', f.rateId), labelOf('ref_branch', f.branchId), labelOf('ref_command', f.commandId), labelOf('ref_ship', f.shipId),
+  const [rank, branch, command, ship, staffBranch, specialisation, entryMode, state, zone] = await Promise.all([
+    labelOf('ref_rank', f.rankId), labelOf('ref_branch', f.branchId), labelOf('ref_command', f.commandId), labelOf('ref_ship', f.shipId),
     labelOf('ref_staff_branch', f.staffBranchId), labelOf('ref_specialisation', f.specialisationId), labelOf('ref_entry_mode', f.entryModeId),
     labelOf('ref_state', f.stateId), labelOf('ref_geo_political_zone', f.zoneId),
   ]);
   return {
     items: r.items.map(shapePerson),
     total: r.total,
-    filters: { status: STATUS_TEXT[f.status], rate, branch, command, ship, staffBranch, specialisation, entryMode, state, zone },
-    subtitle: [STATUS_TEXT[f.status] === 'All' ? 'Current and former ratings' : `${STATUS_TEXT[f.status]} ratings`, command === 'All' ? '' : command].filter(Boolean).join(', '),
+    filters: { status: STATUS_TEXT[f.status], rank, branch, command, ship, staffBranch, specialisation, entryMode, state, zone },
+    subtitle: [STATUS_TEXT[f.status] === 'All' ? 'Current and former officers' : `${STATUS_TEXT[f.status]} officers`, command === 'All' ? '' : command].filter(Boolean).join(', '),
   };
 }
 
@@ -221,22 +221,22 @@ function dispositionFilters(q) {
   return { commandId: idOrNull(q.commandId), areaId: idOrNull(q.areaId), specialisationId: idOrNull(q.specialisationId) };
 }
 
-/** The ships (or units) with their counts by rate, in name order, with the figures of the whole selection. */
+/** The ships (or units) with their counts by rank, in name order, with the figures of the whole selection. */
 async function dispositionAll(f) {
-  const [rows, rates] = await Promise.all([repo.dispositionCounts(f), repo.allRates()]);
+  const [rows, ranks] = await Promise.all([repo.dispositionCounts(f), repo.allRanks()]);
   const byShip = new Map();
   for (const x of rows) {
     const key = x.ship_id === null ? 0 : x.ship_id;
     if (!byShip.has(key)) byShip.set(key, { shipId: x.ship_id, ship: x.ship_name || 'No ship or unit recorded', type: x.ship_type || '', total: 0, counts: new Map() });
     const s = byShip.get(key);
     s.total += Number(x.n);
-    s.counts.set(x.rate_id, (s.counts.get(x.rate_id) || 0) + Number(x.n));
+    s.counts.set(x.rank_id, (s.counts.get(x.rank_id) || 0) + Number(x.n));
   }
   const unrated = (s) => s.total - [...s.counts.entries()].reduce((a, [id, n]) => a + (id === null ? 0 : n), 0);
   const ships = [...byShip.values()].map((s) => ({
     shipId: s.shipId, ship: s.ship, type: s.type, total: s.total,
-    rates: rates.map((r) => ({ rateId: r.id, code: r.code || r.name, name: r.name, count: s.counts.get(r.id) || 0 })),
-    noRate: unrated(s),
+    ranks: ranks.map((r) => ({ rankId: r.id, code: r.code || r.name, name: r.name, count: s.counts.get(r.id) || 0 })),
+    noRank: unrated(s),
   }));
   const max = Math.max(1, ...ships.map((s) => s.total));
   ships.forEach((s) => { s.share = Math.round((s.total / max) * 100); });
@@ -246,9 +246,9 @@ async function dispositionAll(f) {
     ships,
     summary: {
       ships: ships.length,
-      ratings: total,
+      officers: total,
       largest: largest ? largest.ship : '',
-      byRate: rates.map((r) => ({ rateId: r.id, code: r.code || r.name, name: r.name, count: ships.reduce((a, s) => a + (s.rates.find((x) => x.rateId === r.id) || { count: 0 }).count, 0) })),
+      byRank: ranks.map((r) => ({ rankId: r.id, code: r.code || r.name, name: r.name, count: ships.reduce((a, s) => a + (s.ranks.find((x) => x.rankId === r.id) || { count: 0 }).count, 0) })),
     },
   };
 }
@@ -263,7 +263,7 @@ async function disposition(q = {}) {
 async function dispositionForPrint(q = {}, kind = 'pdf') {
   const f = dispositionFilters(q);
   const r = await dispositionAll(f);
-  printLimit(r.summary.ratings, kind);
+  printLimit(r.summary.officers, kind);
   const rows = await repo.dispositionRows(f);
   const [command, area, specialisation] = await Promise.all([
     labelOf('ref_command', f.commandId), labelOf('ref_mother_base', f.areaId), labelOf('ref_specialisation', f.specialisationId),
@@ -275,7 +275,7 @@ async function dispositionForPrint(q = {}, kind = 'pdf') {
     ships: r.ships,
     rows: rows.map((x) => ({
       serviceNumber: x.service_number, surname: String(x.surname || '').toUpperCase(), firstName: [x.first_name, x.middle_name].filter(Boolean).join(' '),
-      rateCode: rateOf(x), sex: sexOf(x.gender), specialisation: x.specialisation_name || '', ship: x.ship_name || 'No ship or unit recorded',
+      rankCode: rankOf(x), sex: sexOf(x.gender), specialisation: x.specialisation_name || '', ship: x.ship_name || 'No ship or unit recorded',
       areaOffice: x.area_name || '', command: x.command_name || '', wef: x.wef || '',
     })),
   };
@@ -286,7 +286,7 @@ async function dispositionForPrint(q = {}, kind = 'pdf') {
 // =====================================================================================================
 
 function rollFilters(q) {
-  const f = { commandId: idOrNull(q.commandId), shipId: idOrNull(q.shipId), branchId: idOrNull(q.branchId), rateId: idOrNull(q.rateId), today: todayIso() };
+  const f = { commandId: idOrNull(q.commandId), shipId: idOrNull(q.shipId), branchId: idOrNull(q.branchId), rankId: idOrNull(q.rankId), today: todayIso() };
   if (!f.shipId && !f.commandId) {
     const msg = 'Choose a ship or unit, or a command.';
     throw validationError(msg, { shipId: msg, commandId: msg });
@@ -298,8 +298,8 @@ function shapeRoll(x) {
   return {
     serviceNumber: x.service_number,
     name: nameOf(x),
-    rate: x.rate_name || '',
-    rateCode: x.rate_code || x.rate_name || '',
+    rank: x.rank_name || '',
+    rankCode: x.rank_code || x.rank_name || '',
     sex: x.gender || '',
     branch: x.branch_name || '',
     specialisation: x.specialisation_name || '',
@@ -312,11 +312,11 @@ function shapeRoll(x) {
   };
 }
 
-/** The rate groups of the roll, highest rate first, with how many are in each. */
-async function rollGroups(byRate) {
-  const rates = await repo.allRates();
-  return rates.slice().reverse()
-    .map((r) => ({ rateId: r.id, code: r.code || r.name, name: r.name, count: Number((byRate.find((x) => x.rate_id === r.id) || {}).n || 0) }))
+/** The rank groups of the roll, highest rank first, with how many are in each. */
+async function rollGroups(byRank) {
+  const ranks = await repo.allRanks();
+  return ranks.slice().reverse()
+    .map((r) => ({ rankId: r.id, code: r.code || r.name, name: r.name, count: Number((byRank.find((x) => x.rank_id === r.id) || {}).n || 0) }))
     .filter((g) => g.count > 0);
 }
 
@@ -324,7 +324,7 @@ async function nominalRoll(q = {}) {
   const f = rollFilters(q);
   const page = pageOf(q);
   const r = await repo.nominalRoll(f, { page, pageSize: PAGE_SIZE });
-  return { items: r.items.map(shapeRoll), summary: { total: r.total, groups: await rollGroups(r.byRate) }, meta: meta(r.total, page) };
+  return { items: r.items.map(shapeRoll), summary: { total: r.total, groups: await rollGroups(r.byRank) }, meta: meta(r.total, page) };
 }
 
 async function nominalRollForPrint(q = {}, kind = 'pdf') {
@@ -332,8 +332,8 @@ async function nominalRollForPrint(q = {}, kind = 'pdf') {
   const probe = await repo.nominalRoll(f, { page: 1, pageSize: 1 });
   printLimit(probe.total, kind);
   const r = await repo.nominalRoll(f, { pageSize: 0 });
-  const [ship, command, branch, rate] = await Promise.all([
-    labelOf('ref_ship', f.shipId), labelOf('ref_command', f.commandId), labelOf('ref_branch', f.branchId), labelOf('ref_rate', f.rateId),
+  const [ship, command, branch, rank] = await Promise.all([
+    labelOf('ref_ship', f.shipId), labelOf('ref_command', f.commandId), labelOf('ref_branch', f.branchId), labelOf('ref_rank', f.rankId),
   ]);
   const items = r.items.map(shapeRoll);
   // the command a single ship belongs to, for the heading
@@ -344,10 +344,10 @@ async function nominalRollForPrint(q = {}, kind = 'pdf') {
     command: f.commandId ? command : (shipCommand === 'All' ? '' : shipCommand),
     singleShip: !!f.shipId,
     branch,
-    rate,
+    rank,
     items,
     total: r.total,
-    groups: await rollGroups(r.byRate),
+    groups: await rollGroups(r.byRank),
   };
 }
 
@@ -361,13 +361,13 @@ const stateOf = (d) => (d < 0 ? 'short' : d > 0 ? 'over' : 'exact');
 function manningFilters(q) {
   const shortOnly = text(q.short).toLowerCase();
   return {
-    commandId: idOrNull(q.commandId), shipId: idOrNull(q.shipId), rateId: idOrNull(q.rateId), specialisationId: idOrNull(q.specialisationId),
+    commandId: idOrNull(q.commandId), shipId: idOrNull(q.shipId), rankId: idOrNull(q.rankId), specialisationId: idOrNull(q.specialisationId),
     shortOnly: shortOnly === '1' || shortOnly === 'true' || shortOnly === 'yes',
   };
 }
 
 /**
- * One row per ship with its totals and its lines. "Borne" is Drafting's own aboard count (the same query as Update
+ * One row per ship with its totals and its lines. "Borne" is Appointment's own aboard count (the same query as Update
  * Manning Requirement, so the two pages cannot disagree); a ship is short when it bears fewer than it requires.
  */
 async function manningShips(f) {
@@ -380,7 +380,7 @@ async function manningShips(f) {
     s.required += Number(m.quantity);
     s.borne += borne;
     s.lines.push({
-      rateId: m.rate_id, rate: m.rate_name, rateCode: m.rate_code || m.rate_name, specialisationId: m.specialisation_id, specialisation: m.specialisation_name,
+      rankId: m.rank_id, rank: m.rank_name, rankCode: m.rank_code || m.rank_name, specialisationId: m.specialisation_id, specialisation: m.specialisation_name,
       required: Number(m.quantity), borne, difference: borne - Number(m.quantity), state: stateOf(borne - Number(m.quantity)),
     });
   }
@@ -410,13 +410,13 @@ async function manningStateForPrint(q = {}, kind = 'pdf') {
   const ships = await manningShips(f);
   const lineCount = ships.reduce((a, s) => a + s.lines.length, 0);
   printLimit(lineCount, kind);
-  const [ship, command, rate, specialisation] = await Promise.all([
-    labelOf('ref_ship', f.shipId, ''), labelOf('ref_command', f.commandId, ''), labelOf('ref_rate', f.rateId, ''), labelOf('ref_specialisation', f.specialisationId, ''),
+  const [ship, command, rank, specialisation] = await Promise.all([
+    labelOf('ref_ship', f.shipId, ''), labelOf('ref_command', f.commandId, ''), labelOf('ref_rank', f.rankId, ''), labelOf('ref_specialisation', f.specialisationId, ''),
   ]);
   // the Manning Requirement Report's own label for what is covered
   const label = (ship || (command ? `${command}, every ship or unit` : 'All')) + (f.shortOnly ? ' (short only)' : '');
-  const lines = ships.flatMap((s) => s.lines.map((l) => ({ ship: s.ship, shipId: s.shipId, rateCode: l.rateCode, rate: l.rate, specialisation: l.specialisation, required: l.required, aboard: l.borne, difference: l.difference })));
-  return { label, ships, lines, command, rate, specialisation, shortOnly: f.shortOnly, asAt: todayIso() };
+  const lines = ships.flatMap((s) => s.lines.map((l) => ({ ship: s.ship, shipId: s.shipId, rankCode: l.rankCode, rank: l.rank, specialisation: l.specialisation, required: l.required, aboard: l.borne, difference: l.difference })));
+  return { label, ships, lines, command, rank, specialisation, shortOnly: f.shortOnly, asAt: todayIso() };
 }
 
 // =====================================================================================================
@@ -428,10 +428,10 @@ const PERIODS = [6, 12, 24];
 async function forecastFilters(q) {
   const months = q.months === undefined || q.months === '' ? 12 : Number.parseInt(q.months, 10);
   if (!PERIODS.includes(months)) throw validationError('Choose 6, 12 or 24 months.', { months: 'Choose 6, 12 or 24 months.' });
-  const rule = await dischargeService.rule();
+  const rule = await retirementService.rule();
   return {
-    months, today: todayIso(), ageDue: rule['discharge.age_due'], serviceDue: rule['discharge.service_due'],
-    branchId: idOrNull(q.branchId), rateId: idOrNull(q.rateId), shipId: idOrNull(q.shipId),
+    months, today: todayIso(), ageDue: rule['retirement.age_due'], serviceDue: rule['retirement.service_due'],
+    branchId: idOrNull(q.branchId), rankId: idOrNull(q.rankId), shipId: idOrNull(q.shipId),
   };
 }
 
@@ -446,8 +446,8 @@ function shapeForecast(x, f) {
   return {
     serviceNumber: x.service_number,
     name: nameOf(x),
-    rate: x.rate_name || '',
-    rateCode: x.rate_code || x.rate_name || '',
+    rank: x.rank_name || '',
+    rankCode: x.rank_code || x.rank_name || '',
     ship: x.ship_name || '',
     dueOn: due,
     why,
@@ -481,10 +481,10 @@ async function retirementForecastForPrint(q = {}, kind = 'pdf') {
   const probe = await repo.forecast(f, { page: 1, pageSize: 1 });
   printLimit(probe.total, kind);
   const [r, dueToday] = await Promise.all([repo.forecast(f, { pageSize: 0 }), repo.dueToday(f)]);
-  const [branch, rate, ship] = await Promise.all([labelOf('ref_branch', f.branchId), labelOf('ref_rate', f.rateId), labelOf('ref_ship', f.shipId)]);
+  const [branch, rank, ship] = await Promise.all([labelOf('ref_branch', f.branchId), labelOf('ref_rank', f.rankId), labelOf('ref_ship', f.shipId)]);
   const labels = quarterLabels(r.quarters.length);
   return {
-    asAt: f.today, months: f.months, ageDue: f.ageDue, serviceDue: f.serviceDue, branch, rate, ship, dueToday, total: r.total,
+    asAt: f.today, months: f.months, ageDue: f.ageDue, serviceDue: f.serviceDue, branch, rank, ship, dueToday, total: r.total,
     quarters: r.quarters.map((count, i) => ({ label: labels[i], count })),
     items: r.items.map((x) => shapeForecast(x, f)),
   };
