@@ -3270,7 +3270,7 @@
     if (!editing && !open.length) { d2Dialog({ title: 'Record Appraisal', size: 'md', rows: [], alert: notice('error', 'circle-alert', '<b>No period is open.</b> Appraisals can only be recorded in an open period. Add one on Appraisal Period Setup.'), acts: lbtn('career/periods', 'Appraisal Period Setup', 'calendar') }); return; }
     LD1.pick = (sn) => { const box = document.querySelector('#d3-found'); if (!box) return; const o = bySn(sn); box.innerHTML = o ? officerStrip(o) + ld2AtTime(o, periodByName(dv('period')) || p0, null) : ''; };
     const who = editing || r0 ? officerStrip(r, editing ? periodPill(p0) : '') + ld2AtTime(r, p0, a)
-      : fld('Officer', ld1OfficerSel('ld1-officer', current()), 'ld1-officer', { hint: 'Search by Service No or name. Only a current officer is appraised.' }) + '<div id="d3-found"></div>';
+      : fld('Officer', ld1OfficerSel('ld1-officer', current()), 'ld1-officer', { hint: 'Search by Service No or name. Only a current officer is appraised.' }) + '<div id="d3-found" class="min-w-0"></div>';
     d2Form({ title: editing ? 'Edit Appraisal' : 'Record Appraisal', size: 'lg', submit: editing ? 'Save Changes' : 'Record Appraisal', icon: 'check',
       body: who + (editing ? `<div class="grid grid-cols-2 gap-4 phone:grid-cols-1"><div class="rounded-card border border-border/70 p-3 text-sm"><span class="${LABEL}">Period</span><b>${esc(p0.name)}</b></div><div class="rounded-card border border-border/70 p-3 text-sm"><span class="${LABEL}">Appraisal No</span><b>${esc(a.no)}</b></div></div>` : fld('Period', sel('period', open.map((p) => p.name), p0.name, '-- Select Period --'), 'period', { hint: 'Only open periods are listed.' }))
         + grid2(fld('Character', sel('char', GRADE_LIST('Character'), editing ? gradeLabel(a.char) : '', '-- Select Character --'), 'char', { hint: 'A to F' }) + fld('Efficiency', sel('eff', GRADE_LIST('Efficiency'), editing ? gradeLabel(a.eff, 'Efficiency') : '', '-- Select Efficiency --'), 'eff', { hint: 'A to D. Both scales come from Static Tables, Appraisal Ratings.' })
@@ -4217,7 +4217,7 @@
         + (why ? `<div class="mt-2">${notice('error', 'circle-alert', esc(why))}</div>` : m < ld2Due(r.rank) ? `<div class="mt-2">${notice('info', 'info', `${esc(fullName(r))} is not yet due (${ld2Due(r.rank)} months in rank). The reason goes on the board list.`)}</div>` : '');
     };
     d1Form({ title: 'Add Personnel', size: 'md', submit: 'Add to Batch', icon: 'user-plus',
-      body: fld('Officer', ld1OfficerSel('ld1-officer', current().filter((r) => ld2Fits(b, r) && !b.rows.some((x) => x.sn === r.sn && !x.rejected))), 'ld1-officer', { hint: 'Search by Service No or name. Only officers of the batch\'s rank, branch and specialisation are listed, and none already in it.' }) + '<div id="d1-found"></div>'
+      body: fld('Officer', ld1OfficerSel('ld1-officer', current().filter((r) => ld2Fits(b, r) && !b.rows.some((x) => x.sn === r.sn && !x.rejected))), 'ld1-officer', { hint: 'Search by Service No or name. Only officers of the batch\'s rank, branch and specialisation are listed, and none already in it.' }) + '<div id="d1-found" class="min-w-0"></div>'
         + fld('Reason', sel('reason', LD2_REASONS, '', '-- Select Reason --'), 'reason') + fld('Remarks', ta('remark', '', 'Required when the reason is Other', 100), 'remark', { opt: true }),
       onSubmit: () => {
         const r = bySn(dv('ld1-officer')); const why = ld2Refuse(b, r); const reason = dv('reason'); const remark = dv('remark'); const errors = {};
@@ -4256,12 +4256,12 @@
   function ld2BoardList(b) {
     d1Pdf({ title: 'Promotion Board List', file: `Promotion Board List ${b.no}.pdf`, meta: [['Batch Number', b.no], ['Current Rank', b.rank === 'All' ? 'All' : b.rank], ['Branch', b.branch === 'All' ? 'All' : b.branch], ['Initiated By', b.by], ['Date', fmt(b.init)], ['Officers', String(liveN(b))]],
       cols: ['Service No', 'Name', 'Specialisation', 'Current Rank', 'Seniority Date', 'Months', 'New Rank', 'Reason', 'Remarks'],
-      rows: rowsOf(b).map((x) => Object.assign([x.sn, upperName(x.r), x.r.spec, short(x.r.rank), fmt(x.r.rankSince), String(rankMo(x.r)), x.rejected ? 'NOT RECOMMENDED' : short(x.to), x.rejected ? x.rejected : x.reason || 'Due', x.remark || '-'], { struck: !!x.rejected })),
+      rows: rowsOf(b).map((x) => Object.assign([x.sn, upperName(x.r), x.r.spec, short(x.r.rank), fmt(x.r.rankSince), String(rankMo(x.r)), short(x.to), x.rejected ? 'Not Recommended' : x.reason || 'Due', x.rejected || x.remark || '-'], { struck: !!x.rejected })),
       note: 'Each officer goes to the next rank once the board approves it. Officers added to the batch carry their reason; officers struck out are not recommended.', sign: ['Personnel Officer', 'Chief of Naval Personnel'] });
   }
   function ld2Summary(list, one) {
     const rows = list.flatMap((b) => [Object.assign([], { group: `${b.no} · ${b.signal ? `Signal Code ${b.signal}, closed ${fmt(b.closed)}` : 'Open: no Signal Code yet'} · ${reportedN(b)} of ${liveN(b)} promoted` })]
-      .concat(rowsOf(b).map((x) => Object.assign([x.sn, upperName(x.r), x.r.spec || '-', short(x.from), x.rejected ? 'NOT RECOMMENDED' : x.to ? short(x.to) : '-', x.date ? fmt(x.date) : x.rejected ? '-' : 'Pending', x.rejected || x.remark || '-'], { struck: !!x.rejected }))));
+      .concat(rowsOf(b).map((x) => Object.assign([x.sn, upperName(x.r), x.r.spec || '-', short(x.from), x.to ? short(x.to) : '-', x.date ? fmt(x.date) : x.rejected ? '-' : 'Pending', x.rejected ? `Not recommended: ${x.rejected}` : x.remark || '-'], { struck: !!x.rejected }))));
     d1Pdf({ title: 'Promotion Summary Report', file: one ? `Promotion Summary Report ${one.no}.pdf` : 'Promotion Summary Report.pdf',
       meta: one ? [['Batch Number', one.no], ['Signal Code', one.signal || '-'], ['Status', one.status === 'open' ? 'Open' : 'Closed'], ['Current Rank', one.rank === 'All' ? 'All' : one.rank], ['Date Closed', one.closed ? fmt(one.closed) : '-'], ['Promoted', `${reportedN(one)} of ${liveN(one)}`]]
         : [['Batches', String(list.length)], ['Officers', String(list.reduce((n, b) => n + liveN(b), 0))], ['Promoted', String(list.reduce((n, b) => n + reportedN(b), 0))]],

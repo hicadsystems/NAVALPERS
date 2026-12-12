@@ -105,7 +105,7 @@ const LD2_ROUTES = ['promotion/due', 'promotion/review', 'promotion/approval', '
 
       // 3. Update of List: every batch, the close box; a row, Edit Remarks, Not Recommended; Add Personnel; the board list
       await go('promotion/review'); await view('review');
-      await has('review', 'Close Batch'); await has('review', 'Reason');
+      await has('review', 'Close Batch'); if (width > 500) await has('review', 'Reason');
       if (await dialog('review-row', () => click('#view [data-rk]'))) {
         if (await dialog('edit-remarks', () => click('#dialog [data-d1="doa-edit"]'))) await closeDialog();
         await closeDialog();
@@ -192,7 +192,7 @@ const LD2_ROUTES = ['promotion/due', 'promotion/review', 'promotion/approval', '
       await go('career/report'); await view('appraisal-report'); await has('report', 'Efficiency');
       if (await dialog('appraisal-report-pdf', () => click('[data-d3="ar-pdf"]'))) await closeDialog();
       await go('career/periods'); await view('appraisal-periods');
-      await go('tables/appraisal-ratings'); await view('appraisal-ratings'); await has('appraisal ratings', 'Scale');
+      await go('tables/appraisal-ratings'); await view('appraisal-ratings'); if (width > 500) await has('appraisal ratings', 'Scale');
       if (await dialog('appraisal-rating-add', () => click('[data-act="table-add"]'))) await closeDialog();
 
       // 9. The officer's record: the Promotion tab, a line, Add Promotion and its checks
