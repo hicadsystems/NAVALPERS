@@ -23,13 +23,13 @@
         "label": "Signal Code",
         "key": "signal",
         "kind": "code",
-        "w": "17%"
+        "w": "21%"
       },
       {
         "label": "Batch Number",
         "key": "no",
         "kind": "code",
-        "w": "22%"
+        "w": "25%"
       },
       {
         "label": "Branch",
@@ -39,24 +39,24 @@
       {
         "label": "Rank",
         "key": "rank",
-        "w": "7%"
+        "w": "6%"
       },
       {
         "label": "Status",
         "key": "status",
-        "w": "8%"
+        "w": "7%"
       },
       {
         "label": "Total",
         "key": "total",
         "kind": "num",
-        "w": "7%"
+        "w": "6%"
       },
       {
         "label": "Reported",
         "key": "done",
         "kind": "num",
-        "w": "9%"
+        "w": "7%"
       },
       {
         "label": "Date Closed",

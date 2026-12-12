@@ -4719,7 +4719,7 @@
 
   // ---- Excel Upload (decision 10): Navpers's template, keyed by Svc_No ----
   const UP_COLS = ['SN', 'Name', 'Rank', 'Sex', 'Svc_No', 'Present_Appt', 'DOJ', 'Authority', 'New_Appt', 'WEF', 'REMARKS'];
-  const upPool = () => current().filter((r) => r !== me && !inOpenBatch('DOD', r.sn) && !r.sched);
+  const upPool = () => current().filter((r) => r !== me && !inOpenBatch('DOD', r.sn) && !r.sched && !PA.some((x) => x.sn === r.sn));
   function upIssues() {
     const p = upPool(); const sn = (i) => p[i % p.length].sn; const rr = (i) => p[i % p.length];
     const batch = openBatches('DOD').find((b) => liveN(b)); const inB = batch ? batch.rows.find((x) => !x.rejected).sn : sn(20);

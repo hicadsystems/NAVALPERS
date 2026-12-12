@@ -24,13 +24,13 @@
         "label": "Batch",
         "key": "batch",
         "kind": "code",
-        "w": "12%"
+        "w": "14%"
       },
       {
         "label": "Name",
         "key": "name",
         "kind": "name",
-        "w": "14%"
+        "w": "12%"
       },
       {
         "label": "Rank",
@@ -41,13 +41,13 @@
         "label": "Sex",
         "key": "sex",
         "kind": "ctr",
-        "w": "4%"
+        "w": "3%"
       },
       {
         "label": "Service No",
         "key": "sn",
         "kind": "code",
-        "w": "7%"
+        "w": "6%"
       },
       {
         "label": "Present Ship",
@@ -64,7 +64,7 @@
         "label": "Signal Code",
         "key": "sig",
         "kind": "code",
-        "w": "12%"
+        "w": "14%"
       },
       {
         "label": "Appointed To",
@@ -74,7 +74,7 @@
       {
         "label": "Appointed As",
         "key": "as",
-        "w": "12%"
+        "w": "11%"
       },
       {
         "label": "WEF",
@@ -101,7 +101,7 @@
         "batch": "APPT-SM-ALL-ALL-000005",
         "name": "MOHAMMED Grace Ifeanyi",
         "rank": "CAPT",
-        "sex": "M",
+        "sex": "F",
         "sn": "NN/0392",
         "from": "NNS PATHFINDER",
         "doj": "2025-03-25",
@@ -114,7 +114,7 @@
         "batch": "APPT-SM-ALL-ALL-000006",
         "name": "CHUKWU Victor Dauda",
         "rank": "SLT",
-        "sex": "F",
+        "sex": "M",
         "sn": "NN/0406",
         "from": "NNS THUNDER",
         "doj": "2024-03-24",
@@ -179,7 +179,7 @@
         "batch": "APPT-SM-ALL-ALL-000005",
         "name": "SANI Ime Friday",
         "rank": "MID",
-        "sex": "F",
+        "sex": "M",
         "sn": "NN/0460",
         "from": "NNS QUORRA",
         "doj": "2025-04-26",
@@ -231,7 +231,7 @@
         "batch": "Provisional",
         "name": "LAWAL Grace Dauda",
         "rank": "LT",
-        "sex": "M",
+        "sex": "F",
         "sn": "NN/0511",
         "from": "NNS SAPELE",
         "doj": "2025-10-09",
@@ -244,7 +244,7 @@
         "batch": "APPT-SM-ALL-ALL-000004",
         "name": "AMADI Chidi Abdul",
         "rank": "CDR",
-        "sex": "F",
+        "sex": "M",
         "sn": "NN/0523",
         "from": "NNS SAPELE",
         "doj": "2024-10-04",
@@ -309,7 +309,7 @@
         "batch": "Provisional",
         "name": "GARBA Umar Olusegun",
         "rank": "LT",
-        "sex": "F",
+        "sex": "M",
         "sn": "NN/0578",
         "from": "NNS UNITY",
         "doj": "2025-09-27",
@@ -348,7 +348,7 @@
         "batch": "APPT-SM-ALL-ALL-000006",
         "name": "OKONKWO Grace Peter",
         "rank": "SLT",
-        "sex": "M",
+        "sex": "F",
         "sn": "NN/0623",
         "from": "NNS LANA",
         "doj": "2024-03-22",
@@ -374,7 +374,7 @@
         "batch": "APPT-SM-ALL-ALL-000005",
         "name": "BELLO Bright Ifeanyi",
         "rank": "SLT",
-        "sex": "F",
+        "sex": "M",
         "sn": "NN/0645",
         "from": "NNS ARADU",
         "doj": "2024-03-01",
@@ -439,7 +439,7 @@
         "batch": "APPT-SM-ALL-ALL-000004",
         "name": "ABUBAKAR Umar Michael",
         "rank": "CDRE",
-        "sex": "F",
+        "sex": "M",
         "sn": "NN/0687",
         "from": "NNS LANA",
         "doj": "2025-06-20",
@@ -569,7 +569,7 @@
         "batch": "APPT-SM-ALL-ALL-000005",
         "name": "SANI Danladi Dauda",
         "rank": "CAPT",
-        "sex": "F",
+        "sex": "M",
         "sn": "NN/0799",
         "from": "NNS QUORRA",
         "doj": "2025-10-22",
@@ -634,7 +634,7 @@
         "batch": "APPT-SM-ALL-ALL-000004",
         "name": "AMADI Chinedu Ade",
         "rank": "CDR",
-        "sex": "F",
+        "sex": "M",
         "sn": "NN/0845",
         "from": "NNS THUNDER",
         "doj": "2024-03-02",
@@ -660,7 +660,7 @@
         "batch": "APPT-SM-ALL-ALL-000006",
         "name": "ONYEKACHI Grace Abdul",
         "rank": "CDRE",
-        "sex": "M",
+        "sex": "F",
         "sn": "NN/0857",
         "from": "NNS LANA",
         "doj": "2024-02-06",
@@ -699,7 +699,7 @@
         "batch": "Provisional",
         "name": "GARBA Effiong Ifeanyi",
         "rank": "CDRE",
-        "sex": "F",
+        "sex": "M",
         "sn": "NN/0877",
         "from": "NNS DELTA",
         "doj": "2025-07-01",

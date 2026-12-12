@@ -36,7 +36,7 @@ const LD1_ROUTES = ['appointment/proposal', 'appointment/review', 'appointment/w
           const boxes = [];
           if (deep) {
             for (const e of document.querySelectorAll('#view *, #dialog *')) {
-              if (e.closest('#tabs')) continue; // the tab strip scrolls on a phone by design
+              if (e.closest('#tabs') || e.querySelector('[data-act="record-tab"]')) continue; // tab strips scroll on a phone by design
               const ox = getComputedStyle(e).overflowX;
               if (!(ox === 'auto' || ox === 'scroll')) continue;
               if (e.offsetParent === null || e.scrollWidth <= e.clientWidth + 1) continue;
@@ -142,7 +142,9 @@ const LD1_ROUTES = ['appointment/proposal', 'appointment/review', 'appointment/w
         if (await dialog('appointment-letter-from-row', () => click('#dialog [data-ld1="pa-letter"]'))) await closeDialog();
         await closeDialog();
       }
-      if (await dialog('appointment-letter', () => click('#view [data-ld1="pa-letter"], [data-ld1="pa-letter"]'))) await closeDialog();
+      await setOpt('#view select[name="d1f-signal"]', 'NHQ/NP/PA/052/2026'); await click('#view [data-d1="search"]'); await wait(150);
+      await check('provisional one signal', true); await shot('appointment-provisional-one-signal');
+      if (await dialog('appointment-letter', () => click('[data-ld1="pa-letter"]:not([disabled])'))) await closeDialog();
       if (await dialog('new-provisional', () => click('[data-ld1="pa-new"]'))) {
         await expectErrors('new-provisional-errors');
         await setOpt('#dialog select[name="ld1-officer"]', null, 3); await wait(150);

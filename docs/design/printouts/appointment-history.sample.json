@@ -24,28 +24,28 @@
         "label": "Batch Number",
         "key": "no",
         "kind": "code",
-        "w": "22%"
+        "w": "23%"
       },
       {
         "label": "Signal Code",
         "key": "auth",
         "kind": "code",
-        "w": "19%"
+        "w": "23%"
       },
       {
         "label": "Old Ship",
         "key": "old",
-        "w": "15%"
+        "w": "14%"
       },
       {
         "label": "New Ship",
         "key": "neu",
-        "w": "15%"
+        "w": "14%"
       },
       {
         "label": "Appointed As",
         "key": "as",
-        "w": "17%"
+        "w": "15%"
       },
       {
         "label": "Date Reported",
