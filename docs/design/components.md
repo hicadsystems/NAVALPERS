@@ -1,4 +1,4 @@
-# CIRERMS components
+# NAVALPERS components
 
 The shared pieces the screens are built from. They are ES modules in `public/js/ui/`, one per file, each
 ported from `docs/design/demo-src.html` and drawn only with the theme tokens. Every file starts with a
@@ -33,7 +33,7 @@ button({ label, icon, iconAfter, variant, href, onClick, type, ariaLabel, classN
 buttonClass('outline')                       // the class string, for templates
 actionGroup([btnA, btnB], { stackOnPhone })  // a wrapping row; stackOnPhone stacks the buttons full width on a phone
 
-button({ label: 'New Rating', icon: 'user-plus', variant: 'primary', href: '#ratings/new' });
+button({ label: 'New Officer', icon: 'user-plus', variant: 'primary', href: '#officers/new' });
 button({ icon: 'download', ariaLabel: 'Export', variant: 'outline' }); // icon only
 ```
 
@@ -47,26 +47,26 @@ On a phone, buttons are 44 px tall.
 pageHeader({ title, subtitle, actions, phoneActions })
 // phoneActions: 'stretch' (default, the buttons share the full width) | 'hide'
 
-pageHeader({ title: 'Current Ratings', subtitle: 'Serving ratings on the nominal roll',
+pageHeader({ title: 'Current Officers', subtitle: 'Serving officers on the nominal roll',
   actions: [exportBtn, newBtn], phoneActions: 'hide' });
 ```
 
 The subtitle is hidden on phones. Each screen draws its own page header (the titles and subtitles are in
 `core/nav.js` `PAGES`).
 
-## Rating search select
+## Officer search select
 
-`ui/rating-search.js`
+`ui/officer-search.js`
 
 ```js
-ratingSearch({ name, status, account, value, onChange, placeholder, ariaLabel, disabled, className })
+officerSearch({ name, status, account, value, onChange, placeholder, ariaLabel, disabled, className })
 // status: 'current' | 'former' | 'all' (default); account: 'with' | 'without'
-// the element has .value (official number), .rating, .set(), .clear(), .input and fires `change`
+// the element has .value (Service Number), .officer, .set(), .clear(), .input and fires `change`
 
-field({ label: 'Rating', control: ratingSearch({ name: 'serviceNumber', status: 'current' }) });
+field({ label: 'Officer', control: officerSearch({ name: 'serviceNumber', status: 'current' }) });
 ```
 
-The one way to pick a rating. From 2 characters it suggests ratings by official number or name (10 at a time, the
+The one way to pick an officer. From 2 characters it suggests officers by Service Number or name (10 at a time, the
 next 10 on scroll) in a list drawn over the page, so it works inside dialogs and bottom sheets. Up, Down, Enter and
 Escape work; each suggestion is a 44 px touch row on a phone.
 
@@ -77,7 +77,7 @@ Escape work; each suggestion is a 44 px touch row on a phone.
 ```js
 card({ title, actions, body, padded = true, className, as = 'section' })
 
-card({ title: 'Recently Enlisted', actions: [button({ label: 'View All', variant: 'ghost', href: '#ratings/current' })],
+card({ title: 'Recently Enlisted', actions: [button({ label: 'View All', variant: 'ghost', href: '#officers/current' })],
   body: list, padded: false });
 ```
 
@@ -89,7 +89,7 @@ card({ title: 'Recently Enlisted', actions: [button({ label: 'View All', variant
 statTile({ label, value, icon, tone, foot })   // tone: 'primary' | 'destructive' | 'secondary' | 'brand'
 
 const t = statTile({ label: 'Members', value: 33, icon: 'users', tone: 'primary',
-  foot: [h('a', { href: '#ratings/current' }, [h('b', { className: 'text-foreground', text: '25' }), ' current'])] });
+  foot: [h('a', { href: '#officers/current' }, [h('b', { className: 'text-foreground', text: '25' }), ' current'])] });
 t.setValue(34);
 ```
 
@@ -193,8 +193,8 @@ dlg.setFooter([
 `ui/confirm.js`
 
 ```js
-if (await confirmDialog({ title: 'Delete Rating', message: 'This removes the record and all its tabs.',
-  confirmLabel: 'Delete Rating', danger: true })) { ... }
+if (await confirmDialog({ title: 'Delete Officer', message: 'This removes the record and all its tabs.',
+  confirmLabel: 'Delete Officer', danger: true })) { ... }
 ```
 
 ## Menu
@@ -218,7 +218,7 @@ attachMenu(exportBtn, [
 `ui/toast.js`
 
 ```js
-toast('Rating saved.');                       // tone: 'success' (default) | 'error' | 'info' | 'warning'
+toast('Officer saved.');                       // tone: 'success' (default) | 'error' | 'info' | 'warning'
 toast(err.message, 'error', { timeout: 0 });  // 4200 ms by default (errors 6000); 0 keeps it until its X is pressed
 ```
 
@@ -249,17 +249,17 @@ hands a PDF to it, so every place that opened a PDF does too.
 
 ```js
 const tb = toolbar({
-  search: { placeholder: 'Official No or name', name: 'q' },
-  filters: [{ name: 'rate', label: 'Rates', options: rates, placeholder: 'All Rates', width: 'w-56' }],
-  noun: ['rating', 'ratings'],
+  search: { placeholder: 'Service No or name', name: 'q' },
+  filters: [{ name: 'rank', label: 'Ranks', options: ranks, placeholder: 'All Ranks', width: 'w-56' }],
+  noun: ['officer', 'officers'],
   actions: [],
   onChange: (values) => list.reload({ resetPage: true }),   // search is debounced 300 ms
 });
-tb.el; tb.values(); tb.setCount(meta.total); tb.setOptions('rate', rates);
+tb.el; tb.values(); tb.setCount(meta.total); tb.setOptions('rank', ranks);
 ```
 
 On a phone the filters fold into a **Filter** button that opens a sheet. Changes apply at once, and
-**Show Ratings** closes the sheet.
+**Show Officers** closes the sheet.
 
 ## List view
 
@@ -269,15 +269,15 @@ page-size picker. It shows a table on desktop and cards on a phone.
 ```js
 const list = listView({
   columns: [
-    { key: 'service_number', label: 'Official No' },
+    { key: 'service_number', label: 'Service No' },
     { key: 'name', label: 'Name', render: (r) => `${r.surname} ${r.first_name}` },
-    { key: 'rate_name', label: 'Rate' },
+    { key: 'rank_name', label: 'Rank' },
   ],
-  load: ({ page, pageSize }) => api.get(`/api/ratings?status=current&page=${page}&pageSize=${pageSize}&${filters}`),
+  load: ({ page, pageSize }) => api.get(`/api/officers?status=current&page=${page}&pageSize=${pageSize}&${filters}`),
   card: { avatar: (r) => `${r.surname} ${r.first_name}`, subtitle: (r) => `${r.service_number} · ${r.current_ship || '-'}` },
   rowKey: (r) => r.service_number,
   onPick: (r) => openRecord(r),
-  empty: { icon: 'search', title: 'No Ratings Found' },
+  empty: { icon: 'search', title: 'No Officers Found' },
   onLoaded: ({ meta }) => tb.setCount(meta.total),
 });
 list.el; list.reload({ resetPage: true }); list.setPage(2); list.rows(); list.meta(); list.setPicked(key);
@@ -303,8 +303,8 @@ automatically), in a dialog from 761 to 1279 px, and in a bottom sheet on a phon
 ```js
 const view = listRecordView({
   list: { columns, load, card, rowKey, empty, onLoaded },     // listView options; onPick is taken over
-  renderRecord: async (row) => ratingCard(row),                // node or promise of one
-  recordTitle: (row, { phone }) => (phone ? 'Rating' : fullName(row)),
+  renderRecord: async (row) => officerCard(row),                // node or promise of one
+  recordTitle: (row, { phone }) => (phone ? 'Officer' : fullName(row)),
   size: 'md',
 });
 view.el; view.list; view.reload({ resetPage: true }); view.pick(row); view.destroy();
@@ -335,7 +335,7 @@ scrollRow(h('div', { className: 'flex gap-2 overflow-x-auto' }, chips));
 
 ## Stepper
 
-`ui/stepper.js`: New Rating's four steps. Keep all the steps' fields in the form and show only the
+`ui/stepper.js`: New Officer's four steps. Keep all the steps' fields in the form and show only the
 current one, so moving between steps keeps what was typed.
 
 ```js
@@ -345,7 +345,7 @@ s.el; s.set(2); s.current();
 
 ## Completeness bar
 
-`ui/progress.js`: red below 50%, amber to 79%, green from 80% (`.cirerms-progress-*`, `data-level`).
+`ui/progress.js`: red below 50%, amber to 79%, green from 80% (`.navalpers-progress-*`, `data-level`).
 
 ```js
 const bar = completeness({ percent: 70 });   // "Record 70% complete", in the record head's band
@@ -366,21 +366,21 @@ levelFor(64);                                 // 'mid'
 
 ## Screen parts
 
-Pieces of the Ratings screens, in `public/js/sections/`, shared by the record, My Details and New Rating.
+Pieces of the Officers screens, in `public/js/sections/`, shared by the record, My Details and New Officer.
 
 | Name | File | What it is |
 |---|---|---|
-| `SECTIONS`, `sectionFields(section, lookups, values)`, `readForm(form)`, `displayRows(section, r)`, `wireCascades(scope, lookups)`, `dateField(name, value)` | `rating-fields.js` | The rating's own fields in their four sections (Basic Details, Contact, Health, Official): the New Rating steps, the record's Edit dialogs and its read-only cards all come from this one catalogue. `wireCascades` links Religion to Denomination and State to Local Government |
-| `CHILD_TABS`, `childPanel({ serviceNumber, tab, rows, rating, readOnly, lookups, onChange })` | `rating-children.js` | The record's list tabs (Next of Kin as cards with photos, Drafting as a timeline, the rest as tables) with Add and Edit in a dialog and Delete after a confirm |
-| `documentsBlock({ serviceNumber, readOnly, onCount })` | `rating-documents-block.js` | Category chips with counts, the file list and its preview, Upload Document. Used by the record's Documents tab and the Documents screen |
-| `openNewRating({ onClose })`, `newRatingButton()`, `photoPicker()`, `uploadPassport(serviceNumber, file)` | `rating-new.js` | The New Rating dialog: the four steps in one form, the passport photo uploaded after the rating is created |
-| `mountRatingRecord`, `mountMyDetails`, `photoAvatar(r, size)` | `rating-record.js` | The record (head row, completeness bar, ten tabs) and My Details, the same record read-only |
-| `shortRate(rate)`, `personName(r)`, `ratingName(r)` | `rating-names.js` | How a rating is named on screen, the same everywhere |
+| `SECTIONS`, `sectionFields(section, lookups, values)`, `readForm(form)`, `displayRows(section, r)`, `wireCascades(scope, lookups)`, `dateField(name, value)` | `officer-fields.js` | The officer's own fields in their four sections (Basic Details, Contact, Health, Official): the New Officer steps, the record's Edit dialogs and its read-only cards all come from this one catalogue. `wireCascades` links Religion to Denomination and State to Local Government |
+| `CHILD_TABS`, `childPanel({ serviceNumber, tab, rows, officer, readOnly, lookups, onChange })` | `officer-children.js` | The record's list tabs (Next of Kin as cards with photos, Appointment as a timeline, the rest as tables) with Add and Edit in a dialog and Delete after a confirm |
+| `documentsBlock({ serviceNumber, readOnly, onCount })` | `officer-documents-block.js` | Category chips with counts, the file list and its preview, Upload Document. Used by the record's Documents tab and the Documents screen |
+| `openNewOfficer({ onClose })`, `newOfficerButton()`, `photoPicker()`, `uploadPassport(serviceNumber, file)` | `officer-new.js` | The New Officer dialog: the four steps in one form, the passport photo uploaded after the officer is created |
+| `mountOfficerRecord`, `mountMyDetails`, `photoAvatar(r, size)` | `officer-record.js` | The record (head row, completeness bar, ten tabs) and My Details, the same record read-only |
+| `shortRank(rank)`, `personName(r)`, `officerName(r)` | `officer-names.js` | How an officer is named on screen, the same everywhere |
 
 ```js
-import { openNewRating } from './rating-new.js';
-newRatingButton();                      // the page header's New Rating button
-openNewRating();                        // what #ratings/new and the phone's floating button do
+import { openNewOfficer } from './officer-new.js';
+newOfficerButton();                      // the page header's New Officer button
+openNewOfficer();                        // what #officers/new and the phone's floating button do
 ```
 
 ## Core helpers
