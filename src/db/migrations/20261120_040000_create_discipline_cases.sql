@@ -1,13 +1,13 @@
 -- UP
--- Disciplinary Action (WP4). A case is opened against a current rating (pending), then concluded
+-- Disciplinary Action (WP4). A case is opened against a current officer (pending), then concluded
 -- with a decision date, sanction, decision and authority, or cancelled with a reason. Nothing is
--- deleted. The rate and ship are those the rating had when the case was opened. A concluded case is
+-- deleted. The rank and ship are those the officer had when the case was opened. A concluded case is
 -- final apart from a correction, which keeps the before and after of each changed field.
 CREATE TABLE discipline_cases (
   id             INT UNSIGNED NOT NULL AUTO_INCREMENT,
   case_number    VARCHAR(12)  NOT NULL,
   service_number VARCHAR(20)  NOT NULL,
-  rate_id        INT UNSIGNED NULL,
+  rank_id        INT UNSIGNED NULL,
   ship_id        INT UNSIGNED NULL,
   incident_date  DATE         NOT NULL,
   offence_id     INT UNSIGNED NOT NULL,
@@ -30,11 +30,11 @@ CREATE TABLE discipline_cases (
   created_by     INT UNSIGNED NULL,
   PRIMARY KEY (id),
   UNIQUE KEY uq_discipline_cases_number (case_number),
-  KEY ix_discipline_cases_rating (service_number, status),
+  KEY ix_discipline_cases_officer (service_number, status),
   KEY ix_discipline_cases_status (status, incident_date),
   KEY ix_discipline_cases_decided (status, decision_date),
-  CONSTRAINT fk_discipline_cases_rating   FOREIGN KEY (service_number) REFERENCES ratings (service_number) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT fk_discipline_cases_rate     FOREIGN KEY (rate_id)      REFERENCES ref_rate (id),
+  CONSTRAINT fk_discipline_cases_officer   FOREIGN KEY (service_number) REFERENCES officers (service_number) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT fk_discipline_cases_rank     FOREIGN KEY (rank_id)      REFERENCES ref_rank (id),
   CONSTRAINT fk_discipline_cases_ship     FOREIGN KEY (ship_id)      REFERENCES ref_ship (id),
   CONSTRAINT fk_discipline_cases_offence  FOREIGN KEY (offence_id)   REFERENCES ref_disciplinary_offence (id),
   CONSTRAINT fk_discipline_cases_sanction FOREIGN KEY (sanction_id)  REFERENCES ref_disciplinary_sanction (id),

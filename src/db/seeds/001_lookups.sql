@@ -33,7 +33,7 @@ INSERT IGNORE INTO ref_blood_genotype (name, sort_order) VALUES
   ('AA', 1), ('AS', 2), ('SS', 3), ('AC', 4), ('SC', 5);
 
 INSERT IGNORE INTO ref_document_category (code, name, sort_order) VALUES
-  ('DRAFTING',     'Drafting', 1),
+  ('APPOINTMENT',     'Appointment', 1),
   ('CERTIFICATE',  'Certificate', 2),
   ('REQUEST_FORM', 'Request Forms', 3),
   ('EMOLUMENT',    'Emolument / Re-engage Forms', 4),
@@ -43,20 +43,17 @@ INSERT IGNORE INTO ref_document_category (code, name, sort_order) VALUES
 -- ============================================================================
 -- Placeholder naval & demographic lookups (replace when official lists arrive)
 -- ============================================================================
-INSERT IGNORE INTO ref_rate (name, sort_order) VALUES
-  ('Ordinary Seaman (OS)', 1),
-  ('Able Seaman (AB)', 2),
-  ('Leading Seaman (LS)', 3),
-  ('Petty Officer (PO)', 4),
-  ('Chief Petty Officer (CPO)', 5),
-  ('Warrant Officer (WO)', 6),
-  ('Master Warrant Officer (MWO)', 7),
-  ('Navy Warrant Officer (NWO)', 8);
-
-INSERT IGNORE INTO ref_title (name, sort_order) VALUES
-  ('OS', 1), ('AB', 2), ('LS', 3), ('PO', 4),
-  ('CPO', 5), ('WO', 6), ('MWO', 7), ('NWO', 8),
-  ('Mr', 9), ('Mrs', 10), ('Miss', 11);
+INSERT IGNORE INTO ref_rank (name, code, sort_order) VALUES
+  ('Midshipman', 'MID', 1),
+  ('Sub-Lieutenant', 'SLT', 2),
+  ('Lieutenant', 'LT', 3),
+  ('Lieutenant Commander', 'LCDR', 4),
+  ('Commander', 'CDR', 5),
+  ('Captain', 'CAPT', 6),
+  ('Commodore', 'CDRE', 7),
+  ('Rear Admiral', 'RADM', 8),
+  ('Vice Admiral', 'VADM', 9),
+  ('Admiral', 'ADM', 10);
 
 INSERT IGNORE INTO ref_religion_denomination (religion_id, name, sort_order)
 SELECT id, 'Catholic', 1 FROM ref_religion WHERE name = 'Christianity'

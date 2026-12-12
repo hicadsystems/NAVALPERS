@@ -6,13 +6,13 @@
 -- (src/modules/tables) requires them where the specification says so. A foreign key is declared for
 -- every link: the in-use check on delete reads them from information_schema.
 
--- Branch: the code goes in the drafting and advancement batch numbers (DOD-SM-...)
+-- Branch: the code goes in the appointment and promotion batch numbers (DOD-SM-...)
 ALTER TABLE ref_branch
   ADD COLUMN code VARCHAR(2) NULL AFTER name,
   ADD UNIQUE KEY uq_ref_branch_code (code);
 
--- Exit Type: the code (A, M and C kept a rating current), the flag that decides Current or Former, and
--- Death (Discharge shows the death documents only for an exit type marked Death)
+-- Exit Type: the code (A, M and C kept an officer current), the flag that decides Current or Former, and
+-- Death (Retirement shows the death documents only for an exit type marked Death)
 ALTER TABLE ref_exit_type
   ADD COLUMN code VARCHAR(2) NULL AFTER name,
   ADD COLUMN keeps_current TINYINT(1) NOT NULL DEFAULT 0 AFTER code,
@@ -31,7 +31,7 @@ ALTER TABLE ref_next_of_kin_type
   ADD COLUMN code VARCHAR(5) NULL AFTER name,
   ADD UNIQUE KEY uq_ref_next_of_kin_type_code (code);
 
--- Staff Branch: the rating form's list follows the chosen Command
+-- Staff Branch: the officer form's list follows the chosen Command
 ALTER TABLE ref_staff_branch
   ADD COLUMN code       VARCHAR(20)  NULL AFTER name,
   ADD COLUMN command_id INT UNSIGNED NULL AFTER code,
@@ -41,7 +41,7 @@ ALTER TABLE ref_staff_branch
   ADD CONSTRAINT fk_ref_staff_branch_command FOREIGN KEY (command_id) REFERENCES ref_command (id);
 
 -- Specialisation: the code goes in the batch numbers; the specialisation is the department whose
--- approval Drafting and Advancement ask for
+-- approval Appointment and Promotion ask for
 ALTER TABLE ref_specialisation
   ADD COLUMN code               VARCHAR(15) NULL AFTER name,
   ADD COLUMN second_description VARCHAR(20) NULL AFTER code,
@@ -54,20 +54,18 @@ ALTER TABLE ref_ship
   ADD COLUMN description VARCHAR(150) NULL AFTER command_id,
   ADD CONSTRAINT fk_ref_ship_command FOREIGN KEY (command_id) REFERENCES ref_command (id);
 
--- States: the rating form fills the geo-political zone from the chosen state
+-- States: the officer form fills the geo-political zone from the chosen state
 ALTER TABLE ref_state
   ADD COLUMN code VARCHAR(5) NULL AFTER name,
   ADD COLUMN geo_political_zone_id INT UNSIGNED NULL AFTER code,
   ADD UNIQUE KEY uq_ref_state_code (code),
   ADD CONSTRAINT fk_ref_state_zone FOREIGN KEY (geo_political_zone_id) REFERENCES ref_geo_political_zone (id);
 
-ALTER TABLE ref_title
-  ADD COLUMN description VARCHAR(50) NULL AFTER name;
-
--- Rates (no screen, seeded): the code, and sort_order is the rank order (lowest rate first)
-ALTER TABLE ref_rate
+-- Rank (the Static Tables' Rank page: one list, the old Rates list and Title table merged): the code, and
+-- sort_order is the rank order (lowest rank first)
+ALTER TABLE ref_rank
   ADD COLUMN code VARCHAR(5) NULL AFTER name,
-  ADD UNIQUE KEY uq_ref_rate_code (code);
+  ADD UNIQUE KEY uq_ref_rank_code (code);
 
 -- Appraisal Ratings: Code, Grade, lowest and highest score (0 to 100; no two grades overlap, checked by the engine)
 CREATE TABLE ref_appraisal_rating (
@@ -134,7 +132,7 @@ CREATE TABLE ref_institution (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Training: a course and who may attend it (PLAN 9c decision 4). branch_id and
--- specialisation_id NULL mean Any; no row in ref_training_rate means every rate.
+-- specialisation_id NULL mean Any; no row in ref_training_rank means every rank.
 CREATE TABLE ref_training (
   id                INT UNSIGNED      NOT NULL AUTO_INCREMENT,
   code              VARCHAR(10)       NULL,
@@ -157,38 +155,37 @@ CREATE TABLE ref_training (
   CONSTRAINT fk_ref_training_specialisation FOREIGN KEY (specialisation_id) REFERENCES ref_specialisation (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE ref_training_rate (
+CREATE TABLE ref_training_rank (
   training_id INT UNSIGNED NOT NULL,
-  rate_id     INT UNSIGNED NOT NULL,
-  PRIMARY KEY (training_id, rate_id),
-  CONSTRAINT fk_ref_training_rate_training FOREIGN KEY (training_id) REFERENCES ref_training (id) ON DELETE CASCADE,
-  CONSTRAINT fk_ref_training_rate_rate     FOREIGN KEY (rate_id)     REFERENCES ref_rate (id)
+  rank_id     INT UNSIGNED NOT NULL,
+  PRIMARY KEY (training_id, rank_id),
+  CONSTRAINT fk_ref_training_rank_training FOREIGN KEY (training_id) REFERENCES ref_training (id) ON DELETE CASCADE,
+  CONSTRAINT fk_ref_training_rank_rank     FOREIGN KEY (rank_id)     REFERENCES ref_rank (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- The rating's Education and Training entries point at the tables (an existing entry keeps its text
+-- The officer's Education and Training entries point at the tables (an existing entry keeps its text
 -- until the import maps it; the record still shows the name)
-ALTER TABLE rating_education
+ALTER TABLE officer_education
   ADD COLUMN institution_id INT UNSIGNED NULL AFTER institution,
-  ADD CONSTRAINT fk_rating_education_institution FOREIGN KEY (institution_id) REFERENCES ref_institution (id);
+  ADD CONSTRAINT fk_officer_education_institution FOREIGN KEY (institution_id) REFERENCES ref_institution (id);
 
-ALTER TABLE rating_training
+ALTER TABLE officer_training
   ADD COLUMN institution_id     INT UNSIGNED NULL AFTER institution,
   ADD COLUMN training_course_id INT UNSIGNED NULL AFTER institution_id,
-  ADD CONSTRAINT fk_rating_training_institution FOREIGN KEY (institution_id) REFERENCES ref_institution (id),
-  ADD CONSTRAINT fk_rating_training_course FOREIGN KEY (training_course_id) REFERENCES ref_training (id);
+  ADD CONSTRAINT fk_officer_training_institution FOREIGN KEY (institution_id) REFERENCES ref_institution (id),
+  ADD CONSTRAINT fk_officer_training_course FOREIGN KEY (training_course_id) REFERENCES ref_training (id);
 
 -- DOWN
-ALTER TABLE rating_training DROP FOREIGN KEY fk_rating_training_course, DROP FOREIGN KEY fk_rating_training_institution,
+ALTER TABLE officer_training DROP FOREIGN KEY fk_officer_training_course, DROP FOREIGN KEY fk_officer_training_institution,
   DROP COLUMN training_course_id, DROP COLUMN institution_id;
-ALTER TABLE rating_education DROP FOREIGN KEY fk_rating_education_institution, DROP COLUMN institution_id;
-DROP TABLE ref_training_rate;
+ALTER TABLE officer_education DROP FOREIGN KEY fk_officer_education_institution, DROP COLUMN institution_id;
+DROP TABLE ref_training_rank;
 DROP TABLE ref_training;
 DROP TABLE ref_institution;
 DROP TABLE ref_disciplinary_sanction;
 DROP TABLE ref_disciplinary_offence;
 DROP TABLE ref_appraisal_rating;
-ALTER TABLE ref_rate DROP INDEX uq_ref_rate_code, DROP COLUMN code;
-ALTER TABLE ref_title DROP COLUMN description;
+ALTER TABLE ref_rank DROP INDEX uq_ref_rank_code, DROP COLUMN code;
 ALTER TABLE ref_state DROP FOREIGN KEY fk_ref_state_zone, DROP INDEX uq_ref_state_code, DROP COLUMN geo_political_zone_id, DROP COLUMN code;
 ALTER TABLE ref_ship DROP FOREIGN KEY fk_ref_ship_command, DROP COLUMN description, DROP COLUMN command_id, DROP COLUMN type;
 ALTER TABLE ref_specialisation DROP INDEX uq_ref_specialisation_code, DROP COLUMN second_description, DROP COLUMN code;

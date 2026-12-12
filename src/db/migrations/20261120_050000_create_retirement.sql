@@ -1,8 +1,8 @@
 -- UP
--- Discharge Administration (WP5).
--- A proposal contains one row per rating. Closed rows apply the exit immediately; future exits
+-- Exit / Retirement (WP5).
+-- A proposal contains one row per officer. Closed rows apply the exit immediately; future exits
 -- are kept in scheduled_changes and applied by the shared scheduled-change worker.
-CREATE TABLE discharge_proposals (
+CREATE TABLE retirement_proposals (
   id               INT UNSIGNED NOT NULL AUTO_INCREMENT,
   proposal_number  VARCHAR(20)  NOT NULL,
   proposed_by      INT UNSIGNED NULL,
@@ -11,12 +11,12 @@ CREATE TABLE discharge_proposals (
   updated_at       DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   created_by       INT UNSIGNED NULL,
   PRIMARY KEY (id),
-  UNIQUE KEY uq_discharge_proposal_number (proposal_number),
-  KEY ix_discharge_proposal_date (proposed_at),
-  CONSTRAINT fk_discharge_proposal_user FOREIGN KEY (proposed_by) REFERENCES users (id) ON DELETE SET NULL
+  UNIQUE KEY uq_retirement_proposal_number (proposal_number),
+  KEY ix_retirement_proposal_date (proposed_at),
+  CONSTRAINT fk_retirement_proposal_user FOREIGN KEY (proposed_by) REFERENCES users (id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE discharge_rows (
+CREATE TABLE retirement_rows (
   id                    INT UNSIGNED NOT NULL AUTO_INCREMENT,
   proposal_id           INT UNSIGNED NOT NULL,
   service_number        VARCHAR(20)  NOT NULL,
@@ -37,16 +37,16 @@ CREATE TABLE discharge_rows (
   updated_at            DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   created_by            INT UNSIGNED NULL,
   PRIMARY KEY (id),
-  UNIQUE KEY uq_discharge_row_proposal_rating (proposal_id, service_number),
-  KEY ix_discharge_row_rating_status (service_number, status),
-  KEY ix_discharge_row_status (status),
-  CONSTRAINT fk_discharge_row_proposal FOREIGN KEY (proposal_id) REFERENCES discharge_proposals (id) ON DELETE CASCADE,
-  CONSTRAINT fk_discharge_row_rating FOREIGN KEY (service_number) REFERENCES ratings (service_number) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT fk_discharge_row_exit_type FOREIGN KEY (exit_type_id) REFERENCES ref_exit_type (id),
-  CONSTRAINT fk_discharge_row_closed_by FOREIGN KEY (closed_by) REFERENCES users (id) ON DELETE SET NULL
+  UNIQUE KEY uq_retirement_row_proposal_officer (proposal_id, service_number),
+  KEY ix_retirement_row_officer_status (service_number, status),
+  KEY ix_retirement_row_status (status),
+  CONSTRAINT fk_retirement_row_proposal FOREIGN KEY (proposal_id) REFERENCES retirement_proposals (id) ON DELETE CASCADE,
+  CONSTRAINT fk_retirement_row_officer FOREIGN KEY (service_number) REFERENCES officers (service_number) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT fk_retirement_row_exit_type FOREIGN KEY (exit_type_id) REFERENCES ref_exit_type (id),
+  CONSTRAINT fk_retirement_row_closed_by FOREIGN KEY (closed_by) REFERENCES users (id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE discharge_reengagements (
+CREATE TABLE retirement_reengagements (
   id              INT UNSIGNED NOT NULL AUTO_INCREMENT,
   proposal_id     INT UNSIGNED NOT NULL,
   service_number  VARCHAR(20)  NOT NULL,
@@ -57,13 +57,13 @@ CREATE TABLE discharge_reengagements (
   created_at      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   created_by      INT UNSIGNED NULL,
   PRIMARY KEY (id),
-  UNIQUE KEY uq_discharge_reengagement_row (proposal_id, service_number),
-  KEY ix_discharge_reengagement_rating (service_number, reengage_date),
-  CONSTRAINT fk_discharge_reengagement_proposal FOREIGN KEY (proposal_id) REFERENCES discharge_proposals (id) ON DELETE CASCADE,
-  CONSTRAINT fk_discharge_reengagement_rating FOREIGN KEY (service_number) REFERENCES ratings (service_number) ON DELETE CASCADE ON UPDATE CASCADE
+  UNIQUE KEY uq_retirement_reengagement_row (proposal_id, service_number),
+  KEY ix_retirement_reengagement_officer (service_number, reengage_date),
+  CONSTRAINT fk_retirement_reengagement_proposal FOREIGN KEY (proposal_id) REFERENCES retirement_proposals (id) ON DELETE CASCADE,
+  CONSTRAINT fk_retirement_reengagement_officer FOREIGN KEY (service_number) REFERENCES officers (service_number) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE discharge_uploads (
+CREATE TABLE retirement_uploads (
   id             INT UNSIGNED NOT NULL AUTO_INCREMENT,
   file_name      VARCHAR(255) NOT NULL,
   source_row_number INT UNSIGNED NOT NULL,
@@ -79,14 +79,14 @@ CREATE TABLE discharge_uploads (
   imported_at    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   created_at     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
-  KEY ix_discharge_upload_rating (service_number),
-  CONSTRAINT fk_discharge_upload_proposal FOREIGN KEY (proposal_id) REFERENCES discharge_proposals (id) ON DELETE SET NULL,
-  CONSTRAINT fk_discharge_upload_row FOREIGN KEY (row_id) REFERENCES discharge_rows (id) ON DELETE SET NULL,
-  CONSTRAINT fk_discharge_upload_user FOREIGN KEY (imported_by) REFERENCES users (id) ON DELETE SET NULL
+  KEY ix_retirement_upload_officer (service_number),
+  CONSTRAINT fk_retirement_upload_proposal FOREIGN KEY (proposal_id) REFERENCES retirement_proposals (id) ON DELETE SET NULL,
+  CONSTRAINT fk_retirement_upload_row FOREIGN KEY (row_id) REFERENCES retirement_rows (id) ON DELETE SET NULL,
+  CONSTRAINT fk_retirement_upload_user FOREIGN KEY (imported_by) REFERENCES users (id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- DOWN
-DROP TABLE discharge_uploads;
-DROP TABLE discharge_reengagements;
-DROP TABLE discharge_rows;
-DROP TABLE discharge_proposals;
+DROP TABLE retirement_uploads;
+DROP TABLE retirement_reengagements;
+DROP TABLE retirement_rows;
+DROP TABLE retirement_proposals;

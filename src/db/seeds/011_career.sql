@@ -1,67 +1,67 @@
--- Naval Character Assessment (WP12): the roles and their grants, two accounts, and demo data so every page has
+-- Career & Advancement (WP12): the roles and their grants, two accounts, and demo data so every page has
 -- something: four appraisal periods (three closed, one open), appraisals in each (grades from the Appraisal Ratings
--- table), one appraisal that was edited (with its change in the audit trail) and one that was cancelled, and ratings
+-- table), one appraisal that was edited (with its change in the audit trail) and one that was cancelled, and officers
 -- still to be appraised in the open period. Safe to rerun.
--- Demo accounts (password Admin@123, as HICO001), each belonging to a rating: B1201 (Naval Assessment: records,
--- edits and reads, cannot cancel or manage periods), B1202 (Naval Assessment Officer: also cancels appraisals and
+-- Demo accounts (password Admin@123, as HICO001), each belonging to an officer: B1201 (Career & Advancement: records,
+-- edits and reads, cannot cancel or manage periods), B1202 (Career & Advancement Officer: also cancels appraisals and
 -- adds, edits and closes periods).
 
 -- ---- roles ----
 INSERT IGNORE INTO roles (name, description, full_access) VALUES
-  ('Naval Assessment', 'Initiates and edits appraisals and reads the Report on Appraisal and the Appraisal Periods', 0),
-  ('Naval Assessment Officer', 'Everything Naval Assessment does, and cancels appraisals and adds, edits and closes appraisal periods', 0);
+  ('Career & Advancement', 'Initiates and edits appraisals and reads the Appraisal Report and the Appraisal Periods', 0),
+  ('Career & Advancement Officer', 'Everything Career & Advancement does, and cancels appraisals and adds, edits and closes appraisal periods', 0);
 
 INSERT IGNORE INTO role_privileges (role_id, privilege_id)
 SELECT r.id, p.id FROM roles r JOIN privileges p ON (p.screen, p.action) IN (
-       ('dashboard.home', 'view'), ('ratings.list', 'view'), ('ratings.edit', 'view'), ('ratings.my-details', 'view'),
-       ('appraisal.periods', 'view'),
-       ('appraisal.grading', 'view'), ('appraisal.grading', 'add'), ('appraisal.grading', 'edit'),
-       ('appraisal.report', 'view'))
- WHERE r.name = 'Naval Assessment';
+       ('dashboard.home', 'view'), ('officers.list', 'view'), ('officers.edit', 'view'), ('officers.my-details', 'view'),
+       ('career.periods', 'view'),
+       ('career.grading', 'view'), ('career.grading', 'add'), ('career.grading', 'edit'),
+       ('career.report', 'view'))
+ WHERE r.name = 'Career & Advancement';
 
 INSERT IGNORE INTO role_privileges (role_id, privilege_id)
 SELECT r.id, p.id FROM roles r JOIN privileges p ON (p.screen, p.action) IN (
-       ('dashboard.home', 'view'), ('ratings.list', 'view'), ('ratings.edit', 'view'), ('ratings.my-details', 'view'),
-       ('appraisal.periods', 'view'), ('appraisal.periods', 'add'), ('appraisal.periods', 'edit'),
-       ('appraisal.grading', 'view'), ('appraisal.grading', 'add'), ('appraisal.grading', 'edit'), ('appraisal.grading', 'delete'),
-       ('appraisal.report', 'view'))
- WHERE r.name = 'Naval Assessment Officer';
+       ('dashboard.home', 'view'), ('officers.list', 'view'), ('officers.edit', 'view'), ('officers.my-details', 'view'),
+       ('career.periods', 'view'), ('career.periods', 'add'), ('career.periods', 'edit'),
+       ('career.grading', 'view'), ('career.grading', 'add'), ('career.grading', 'edit'), ('career.grading', 'delete'),
+       ('career.report', 'view'))
+ WHERE r.name = 'Career & Advancement Officer';
 
--- ---- demo ratings (every account belongs to one) ----
-INSERT IGNORE INTO ratings (service_number, status, rate_id, surname, first_name, middle_name, gender_id, date_of_birth,
+-- ---- demo officers (every account belongs to one) ----
+INSERT IGNORE INTO officers (service_number, status, rank_id, surname, first_name, middle_name, gender_id, date_of_birth,
   branch_id, command_id, seniority_date, entry_mode_id, date_employed, specialisation_id)
-SELECT v.sn, 'current', (SELECT id FROM ref_rate WHERE code = v.rate), v.sur, v.fst, v.mid,
+SELECT v.sn, 'current', (SELECT id FROM ref_rank WHERE code = v.rnk), v.sur, v.fst, v.mid,
        (SELECT id FROM ref_gender WHERE name = v.sex), v.dob,
        (SELECT id FROM ref_branch WHERE code = v.br), (SELECT id FROM ref_command WHERE name = 'Western Naval Command'),
        DATE_SUB(CURDATE(), INTERVAL v.mo MONTH),
        (SELECT id FROM ref_entry_mode WHERE name = 'Regular Recruitment'), v.emp,
        (SELECT id FROM ref_specialisation WHERE code = v.spec)
   FROM (
-            SELECT 'B1201' AS sn, 'PO' AS rate, 'ADEBAYO' AS sur, 'FUNMILAYO' AS fst, 'ESTHER' AS mid, 'Female' AS sex, '1988-02-14' AS dob, 'SM' AS br, 'NAV' AS spec, 44 AS mo, '2009-03-16' AS emp
-  UNION ALL SELECT 'B1202', 'CPO', 'EZEKIEL',  'SAMUEL',   'DAUDA',    'Male',   '1982-09-03', 'ED', 'WRT', 62, '2003-07-21'
-  UNION ALL SELECT 'B1211', 'AB',  'OGUNLEYE', 'FEMI',     'TOBI',     'Male',   '1994-05-11', 'SM', 'GUN', 30, '2015-02-09'
-  UNION ALL SELECT 'B1212', 'LS',  'UMAR',     'HADIZA',   'AISHA',    'Female', '1992-12-01', 'LG', 'STS', 34, '2013-06-24'
-  UNION ALL SELECT 'B1213', 'PO',  'NNAJI',    'CHIDI',    'EMEKA',    'Male',   '1987-07-19', 'ME', 'MPR', 52, '2008-10-13'
-  UNION ALL SELECT 'B1214', 'AB',  'BASSEY',   'INIOBONG', 'EFFIONG',  'Male',   '1996-01-28', 'SM', 'NAV', 20, '2017-05-15'
-  UNION ALL SELECT 'B1215', 'LS',  'LAWAL',    'SULAIMON', 'KUNLE',    'Male',   '1991-03-30', 'IT', 'ICT', 38, '2012-09-03'
-  UNION ALL SELECT 'B1216', 'OS',  'EZE',      'CHINEDU',  'PAUL',     'Male',   '1998-10-06', 'LG', 'STS', 16, '2019-04-22'
-  UNION ALL SELECT 'B1217', 'AB',  'OKAFOR',   'NKECHI',   'JOY',      'Female', '1995-08-17', 'SM', 'GUN', 26, '2016-01-18'
-  UNION ALL SELECT 'B1218', 'LS',  'SALIU',    'RAMAT',    'ZAINAB',   'Female', '1993-04-09', 'LG', 'STS', 40, '2012-11-26'
-  UNION ALL SELECT 'B1219', 'PO',  'OGBU',     'UCHE',     'MARTINS',  'Male',   '1989-06-23', 'ME', 'HMT', 46, '2010-02-08'
-  UNION ALL SELECT 'B1220', 'AB',  'AJAYI',    'SEUN',     'TIMOTHY',  'Male',   '1997-02-12', 'SM', 'NAV', 18, '2018-08-27'
-  UNION ALL SELECT 'B1221', 'AB',  'ITA',      'EKEMINI',  'UDO',       'Male',   '1996-11-04', 'SM', 'GUN', 22, '2017-03-13'
-  UNION ALL SELECT 'B1222', 'LS',  'MOHAMMED', 'BINTA',    'HAUWA',    'Female', '1992-05-26', 'LG', 'STS', 33, '2014-01-20'
-  UNION ALL SELECT 'B1223', 'PO',  'AGU',      'IFEANYI',  'CHARLES',  'Male',   '1986-09-15', 'ME', 'MPR', 58, '2007-06-04'
-  UNION ALL SELECT 'B1224', 'AB',  'ADELEKE',  'KAYODE',   'DARE',     'Male',   '1995-12-22', 'IT', 'ICT', 24, '2016-10-10'
+            SELECT 'B1201' AS sn, 'LCDR' AS rnk, 'ADEBAYO' AS sur, 'FUNMILAYO' AS fst, 'ESTHER' AS mid, 'Female' AS sex, '1988-02-14' AS dob, 'SM' AS br, 'NAV' AS spec, 44 AS mo, '2009-03-16' AS emp
+  UNION ALL SELECT 'B1202', 'CDR', 'EZEKIEL',  'SAMUEL',   'DAUDA',    'Male',   '1982-09-03', 'ED', 'WRT', 62, '2003-07-21'
+  UNION ALL SELECT 'B1211', 'SLT',  'OGUNLEYE', 'FEMI',     'TOBI',     'Male',   '1994-05-11', 'SM', 'GUN', 30, '2015-02-09'
+  UNION ALL SELECT 'B1212', 'LT',  'UMAR',     'HADIZA',   'AISHA',    'Female', '1992-12-01', 'LG', 'STS', 34, '2013-06-24'
+  UNION ALL SELECT 'B1213', 'LCDR',  'NNAJI',    'CHIDI',    'EMEKA',    'Male',   '1987-07-19', 'ME', 'MPR', 52, '2008-10-13'
+  UNION ALL SELECT 'B1214', 'SLT',  'BASSEY',   'INIOBONG', 'EFFIONG',  'Male',   '1996-01-28', 'SM', 'NAV', 20, '2017-05-15'
+  UNION ALL SELECT 'B1215', 'LT',  'LAWAL',    'SULAIMON', 'KUNLE',    'Male',   '1991-03-30', 'IT', 'ICT', 38, '2012-09-03'
+  UNION ALL SELECT 'B1216', 'MID',  'EZE',      'CHINEDU',  'PAUL',     'Male',   '1998-10-06', 'LG', 'STS', 16, '2019-04-22'
+  UNION ALL SELECT 'B1217', 'SLT',  'OKAFOR',   'NKECHI',   'JOY',      'Female', '1995-08-17', 'SM', 'GUN', 26, '2016-01-18'
+  UNION ALL SELECT 'B1218', 'LT',  'SALIU',    'RAMAT',    'ZAINAB',   'Female', '1993-04-09', 'LG', 'STS', 40, '2012-11-26'
+  UNION ALL SELECT 'B1219', 'LCDR',  'OGBU',     'UCHE',     'MARTINS',  'Male',   '1989-06-23', 'ME', 'HMT', 46, '2010-02-08'
+  UNION ALL SELECT 'B1220', 'SLT',  'AJAYI',    'SEUN',     'TIMOTHY',  'Male',   '1997-02-12', 'SM', 'NAV', 18, '2018-08-27'
+  UNION ALL SELECT 'B1221', 'SLT',  'ITA',      'EKEMINI',  'UDO',       'Male',   '1996-11-04', 'SM', 'GUN', 22, '2017-03-13'
+  UNION ALL SELECT 'B1222', 'LT',  'MOHAMMED', 'BINTA',    'HAUWA',    'Female', '1992-05-26', 'LG', 'STS', 33, '2014-01-20'
+  UNION ALL SELECT 'B1223', 'LCDR',  'AGU',      'IFEANYI',  'CHARLES',  'Male',   '1986-09-15', 'ME', 'MPR', 58, '2007-06-04'
+  UNION ALL SELECT 'B1224', 'SLT',  'ADELEKE',  'KAYODE',   'DARE',     'Male',   '1995-12-22', 'IT', 'ICT', 24, '2016-10-10'
   ) v;
 
 INSERT IGNORE INTO users (username, password_hash, role_id, service_number, email, phone, specialisation_id, is_active) VALUES
-  ('B1201', '$2a$10$DPILpLh/fazxj74u1LMyd.vUIgQbxiAqrYUXzz8C9DZpgh2bJhT42', (SELECT id FROM roles WHERE name = 'Naval Assessment'), 'B1201', 'f.adebayo@navy.mil.ng', '08031120101', NULL, 1),
-  ('B1202', '$2a$10$DPILpLh/fazxj74u1LMyd.vUIgQbxiAqrYUXzz8C9DZpgh2bJhT42', (SELECT id FROM roles WHERE name = 'Naval Assessment Officer'), 'B1202', 's.ezekiel@navy.mil.ng', '08031120102', NULL, 1);
+  ('B1201', '$2a$10$DPILpLh/fazxj74u1LMyd.vUIgQbxiAqrYUXzz8C9DZpgh2bJhT42', (SELECT id FROM roles WHERE name = 'Career & Advancement'), 'B1201', 'f.adebayo@navy.mil.ng', '08031120101', NULL, 1),
+  ('B1202', '$2a$10$DPILpLh/fazxj74u1LMyd.vUIgQbxiAqrYUXzz8C9DZpgh2bJhT42', (SELECT id FROM roles WHERE name = 'Career & Advancement Officer'), 'B1202', 's.ezekiel@navy.mil.ng', '08031120102', NULL, 1);
 
--- ---- postings: each rating on a ship (the open posting), so the ship at the time of an appraisal is known ----
-INSERT INTO rating_drafting (service_number, ship_id, rate_id, start_date, end_date, remarks)
-SELECT v.sn, (SELECT id FROM ref_ship WHERE name = v.ship), r.rate_id, DATE_SUB(CURDATE(), INTERVAL v.mo MONTH), NULL, v.note
+-- ---- postings: each officer on a ship (the open posting), so the ship at the time of an appraisal is known ----
+INSERT INTO officer_appointment (service_number, ship_id, rank_id, start_date, end_date, remarks)
+SELECT v.sn, (SELECT id FROM ref_ship WHERE name = v.ship), r.rank_id, DATE_SUB(CURDATE(), INTERVAL v.mo MONTH), NULL, v.note
   FROM (
             SELECT 'B1201' AS sn, 'NHQ ABUJA' AS ship, 44 AS mo, 'Personnel office' AS note
   UNION ALL SELECT 'B1202', 'NHQ ABUJA',      62, 'Personnel office'
@@ -80,8 +80,8 @@ SELECT v.sn, (SELECT id FROM ref_ship WHERE name = v.ship), r.rate_id, DATE_SUB(
   UNION ALL SELECT 'B1223', 'NNS JUBILEE',    21, 'Engine room'
   UNION ALL SELECT 'B1224', 'NNS THUNDER',     9, 'Communications'
   ) v
-  JOIN ratings r ON r.service_number = v.sn
- WHERE NOT EXISTS (SELECT 1 FROM rating_drafting d WHERE d.service_number = v.sn);
+  JOIN officers r ON r.service_number = v.sn
+ WHERE NOT EXISTS (SELECT 1 FROM officer_appointment d WHERE d.service_number = v.sn);
 
 -- ---- the periods: three closed, the current half-year open ----
 INSERT IGNORE INTO appraisal_periods (name, start_date, end_date, status, closed_at, closed_by) VALUES
@@ -91,13 +91,13 @@ INSERT IGNORE INTO appraisal_periods (name, start_date, end_date, status, closed
   ('2026 Second Half', '2026-07-01', '2026-12-31', 'open', NULL, NULL);
 
 -- ---- the appraisals ----
--- n numbers the ratings 1 to 14 (B1211 to B1224), k the period (1 oldest to 4 the open one). The grades, remarks,
--- COs and directors follow fixed patterns, so the demo has every grade. A closed period misses some ratings (they
+-- n numbers the officers 1 to 14 (B1211 to B1224), k the period (1 oldest to 4 the open one). The grades, remarks,
+-- COs and directors follow fixed patterns, so the demo has every grade. A closed period misses some officers (they
 -- joined late or were on course); the open period holds the first ten, and the last four are still to be appraised.
 -- B1213 and the cancelled B1224 are made below.
-INSERT INTO appraisals (period_id, service_number, rate_id, ship_id, character_grade_id, efficiency_grade_id, remark, co_name,
+INSERT INTO appraisals (period_id, service_number, rank_id, ship_id, character_grade_id, efficiency_grade_id, remark, co_name,
                         director_name, director_date, status, active_slot, created_at, created_by)
-SELECT p.id, r.service_number, r.rate_id,
+SELECT p.id, r.service_number, r.rank_id,
        (SELECT id FROM ref_ship WHERE name = IF(t.k <= 2, v.ship_before, v.ship_now)),
        (SELECT id FROM ref_appraisal_rating WHERE code = SUBSTRING('ABBCABCDBCEBCAD', 1 + MOD(v.n * 7 + t.k * 3, 15), 1)),
        (SELECT id FROM ref_appraisal_rating WHERE code = SUBSTRING('BACBCBDCABCEBCB', 1 + MOD(v.n * 7 + t.k * 3 + v.n, 15), 1)),
@@ -107,7 +107,7 @@ SELECT p.id, r.service_number, r.rate_id,
          'Good team member who needs closer supervision on paperwork.',
          'Outstanding performance during the fleet exercise.',
          'Meets the standard. Punctuality has improved this period.',
-         'Shows initiative and sets a good example to junior ratings.',
+         'Shows initiative and sets a good example to junior officers.',
          'Capable but inconsistent; counselled on timekeeping.',
          ''), ''),
        ELT(1 + MOD(v.n + t.k, 6), 'CDR A. DANJUMA', 'CAPT O. ADEWALE', 'CDR I. OKEKE', 'CAPT S. BASSEY', 'CDR T. LAWAL', 'LT CDR E. NWACHUKWU'),
@@ -132,7 +132,7 @@ SELECT p.id, r.service_number, r.rate_id,
   UNION ALL SELECT 13, 'B1223', 'NNS PROSPERITY', 'NNS JUBILEE'
   UNION ALL SELECT 14, 'B1224', 'NNS JUBILEE',    'NNS THUNDER'
   ) v
-  JOIN ratings r ON r.service_number = v.sn
+  JOIN officers r ON r.service_number = v.sn
   JOIN (SELECT 1 AS k, '2025 First Half' AS pname UNION ALL SELECT 2, '2025 Second Half'
         UNION ALL SELECT 3, '2026 First Half' UNION ALL SELECT 4, '2026 Second Half') t
   JOIN appraisal_periods p ON p.name = t.pname
@@ -140,14 +140,14 @@ SELECT p.id, r.service_number, r.rate_id,
    AND NOT EXISTS (SELECT 1 FROM appraisals x WHERE x.period_id = p.id AND x.service_number = r.service_number);
 
 -- the cancelled appraisal: entered against B1224 by mistake in the open period (B1224 can be appraised again)
-INSERT INTO appraisals (period_id, service_number, rate_id, ship_id, character_grade_id, efficiency_grade_id, remark, co_name,
+INSERT INTO appraisals (period_id, service_number, rank_id, ship_id, character_grade_id, efficiency_grade_id, remark, co_name,
                         status, active_slot, cancelled_reason, cancelled_at, cancelled_by, created_at, created_by)
-SELECT p.id, r.service_number, r.rate_id, (SELECT id FROM ref_ship WHERE name = 'NNS THUNDER'),
+SELECT p.id, r.service_number, r.rank_id, (SELECT id FROM ref_ship WHERE name = 'NNS THUNDER'),
        (SELECT id FROM ref_appraisal_rating WHERE code = 'D'), (SELECT id FROM ref_appraisal_rating WHERE code = 'D'),
-       'Entered against the wrong rating.', 'CDR A. DANJUMA',
-       'cancelled', NULL, 'Entered against the wrong rating; recorded again under the correct Official No.',
+       'Entered against the wrong officer.', 'CDR A. DANJUMA',
+       'cancelled', NULL, 'Entered against the wrong officer; recorded again under the correct Service No.',
        DATE_SUB(NOW(), INTERVAL 5 DAY), (SELECT id FROM users WHERE username = 'B1202'), DATE_SUB(NOW(), INTERVAL 6 DAY), (SELECT id FROM users WHERE username = 'B1201')
-  FROM ratings r JOIN appraisal_periods p ON p.name = '2026 Second Half'
+  FROM officers r JOIN appraisal_periods p ON p.name = '2026 Second Half'
  WHERE r.service_number = 'B1224'
    AND NOT EXISTS (SELECT 1 FROM appraisals x WHERE x.period_id = p.id AND x.service_number = r.service_number);
 

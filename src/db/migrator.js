@@ -8,7 +8,7 @@ const db = require('./index');
 
 const MIGRATIONS_DIR = path.join(__dirname, 'migrations');
 const SEEDS_DIR = path.join(__dirname, 'seeds');
-const LOCK_NAME = `cirerms_migrate_${config.db.database}`.slice(0, 64);
+const LOCK_NAME = `navalpers_migrate_${config.db.database}`.slice(0, 64);
 const LOCK_TIMEOUT_SECONDS = 10;
 
 function computeChecksum(rawContent) {

@@ -87,7 +87,7 @@ CREATE TABLE ref_tribe (
   UNIQUE KEY uq_ref_tribe_name (name)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE ref_rate (
+CREATE TABLE ref_rank (
   id         INT UNSIGNED NOT NULL AUTO_INCREMENT,
   name       VARCHAR(150) NOT NULL,
   sort_order INT          NOT NULL DEFAULT 0,
@@ -96,19 +96,7 @@ CREATE TABLE ref_rate (
   updated_at DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   created_by INT UNSIGNED NULL,
   PRIMARY KEY (id),
-  UNIQUE KEY uq_ref_rate_name (name)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE ref_title (
-  id         INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  name       VARCHAR(150) NOT NULL,
-  sort_order INT          NOT NULL DEFAULT 0,
-  is_active  TINYINT(1)   NOT NULL DEFAULT 1,
-  created_at DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  created_by INT UNSIGNED NULL,
-  PRIMARY KEY (id),
-  UNIQUE KEY uq_ref_title_name (name)
+  UNIQUE KEY uq_ref_rank_name (name)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE ref_ship (
@@ -361,8 +349,7 @@ DROP TABLE ref_exit_type;
 DROP TABLE ref_next_of_kin_type;
 DROP TABLE ref_language;
 DROP TABLE ref_ship;
-DROP TABLE ref_title;
-DROP TABLE ref_rate;
+DROP TABLE ref_rank;
 DROP TABLE ref_tribe;
 DROP TABLE ref_local_government;
 DROP TABLE ref_state;

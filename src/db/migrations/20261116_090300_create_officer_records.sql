@@ -1,5 +1,5 @@
 -- UP
-CREATE TABLE rating_next_of_kin (
+CREATE TABLE officer_next_of_kin (
   id                  INT UNSIGNED NOT NULL AUTO_INCREMENT,
   service_number      VARCHAR(20)  NOT NULL,
   first_name          VARCHAR(100) NOT NULL,
@@ -10,12 +10,12 @@ CREATE TABLE rating_next_of_kin (
   updated_at          DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   created_by          INT UNSIGNED NULL,
   PRIMARY KEY (id),
-  KEY ix_rating_next_of_kin_sn (service_number),
-  CONSTRAINT fk_rating_next_of_kin_rating FOREIGN KEY (service_number) REFERENCES ratings (service_number) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT fk_rating_next_of_kin_type FOREIGN KEY (next_of_kin_type_id) REFERENCES ref_next_of_kin_type (id)
+  KEY ix_officer_next_of_kin_sn (service_number),
+  CONSTRAINT fk_officer_next_of_kin_officer FOREIGN KEY (service_number) REFERENCES officers (service_number) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT fk_officer_next_of_kin_type FOREIGN KEY (next_of_kin_type_id) REFERENCES ref_next_of_kin_type (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE rating_spouse (
+CREATE TABLE officer_spouse (
   id             INT UNSIGNED NOT NULL AUTO_INCREMENT,
   service_number VARCHAR(20)  NOT NULL,
   name           VARCHAR(200) NOT NULL,
@@ -25,11 +25,11 @@ CREATE TABLE rating_spouse (
   updated_at     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   created_by     INT UNSIGNED NULL,
   PRIMARY KEY (id),
-  KEY ix_rating_spouse_sn (service_number),
-  CONSTRAINT fk_rating_spouse_rating FOREIGN KEY (service_number) REFERENCES ratings (service_number) ON DELETE CASCADE ON UPDATE CASCADE
+  KEY ix_officer_spouse_sn (service_number),
+  CONSTRAINT fk_officer_spouse_officer FOREIGN KEY (service_number) REFERENCES officers (service_number) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE rating_children (
+CREATE TABLE officer_children (
   id             INT UNSIGNED NOT NULL AUTO_INCREMENT,
   service_number VARCHAR(20)  NOT NULL,
   name           VARCHAR(200) NOT NULL,
@@ -39,16 +39,16 @@ CREATE TABLE rating_children (
   updated_at     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   created_by     INT UNSIGNED NULL,
   PRIMARY KEY (id),
-  KEY ix_rating_children_sn (service_number),
-  CONSTRAINT fk_rating_children_rating FOREIGN KEY (service_number) REFERENCES ratings (service_number) ON DELETE CASCADE ON UPDATE CASCADE
+  KEY ix_officer_children_sn (service_number),
+  CONSTRAINT fk_officer_children_officer FOREIGN KEY (service_number) REFERENCES officers (service_number) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE rating_advancement (
+CREATE TABLE officer_promotion (
   id             INT UNSIGNED NOT NULL AUTO_INCREMENT,
   service_number VARCHAR(20)  NOT NULL,
   start_date     DATE         NULL,
   end_date       DATE         NULL,
-  rate_id        INT UNSIGNED NOT NULL,
+  rank_id        INT UNSIGNED NOT NULL,
   decoration     VARCHAR(150) NULL,
   authority      VARCHAR(150) NULL,
   gcbno          VARCHAR(50)  NULL,
@@ -56,16 +56,16 @@ CREATE TABLE rating_advancement (
   updated_at     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   created_by     INT UNSIGNED NULL,
   PRIMARY KEY (id),
-  KEY ix_rating_advancement_sn (service_number, start_date),
-  CONSTRAINT fk_rating_advancement_rating FOREIGN KEY (service_number) REFERENCES ratings (service_number) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT fk_rating_advancement_rate FOREIGN KEY (rate_id) REFERENCES ref_rate (id)
+  KEY ix_officer_promotion_sn (service_number, start_date),
+  CONSTRAINT fk_officer_promotion_officer FOREIGN KEY (service_number) REFERENCES officers (service_number) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT fk_officer_promotion_rank FOREIGN KEY (rank_id) REFERENCES ref_rank (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE rating_drafting (
+CREATE TABLE officer_appointment (
   id             INT UNSIGNED NOT NULL AUTO_INCREMENT,
   service_number VARCHAR(20)  NOT NULL,
   ship_id        INT UNSIGNED NOT NULL,
-  rate_id        INT UNSIGNED NULL,
+  rank_id        INT UNSIGNED NULL,
   start_date     DATE         NULL,
   end_date       DATE         NULL,
   remarks        VARCHAR(500) NULL,
@@ -73,14 +73,14 @@ CREATE TABLE rating_drafting (
   updated_at     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   created_by     INT UNSIGNED NULL,
   PRIMARY KEY (id),
-  KEY ix_rating_drafting_sn (service_number, start_date),
-  KEY ix_rating_drafting_ship (ship_id),
-  CONSTRAINT fk_rating_drafting_rating FOREIGN KEY (service_number) REFERENCES ratings (service_number) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT fk_rating_drafting_ship FOREIGN KEY (ship_id) REFERENCES ref_ship (id),
-  CONSTRAINT fk_rating_drafting_rate FOREIGN KEY (rate_id) REFERENCES ref_rate (id)
+  KEY ix_officer_appointment_sn (service_number, start_date),
+  KEY ix_officer_appointment_ship (ship_id),
+  CONSTRAINT fk_officer_appointment_officer FOREIGN KEY (service_number) REFERENCES officers (service_number) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT fk_officer_appointment_ship FOREIGN KEY (ship_id) REFERENCES ref_ship (id),
+  CONSTRAINT fk_officer_appointment_rank FOREIGN KEY (rank_id) REFERENCES ref_rank (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE rating_training (
+CREATE TABLE officer_training (
   id             INT UNSIGNED NOT NULL AUTO_INCREMENT,
   service_number VARCHAR(20)  NOT NULL,
   institution    VARCHAR(200) NOT NULL,
@@ -92,11 +92,11 @@ CREATE TABLE rating_training (
   updated_at     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   created_by     INT UNSIGNED NULL,
   PRIMARY KEY (id),
-  KEY ix_rating_training_sn (service_number, start_date),
-  CONSTRAINT fk_rating_training_rating FOREIGN KEY (service_number) REFERENCES ratings (service_number) ON DELETE CASCADE ON UPDATE CASCADE
+  KEY ix_officer_training_sn (service_number, start_date),
+  CONSTRAINT fk_officer_training_officer FOREIGN KEY (service_number) REFERENCES officers (service_number) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE rating_education (
+CREATE TABLE officer_education (
   id             INT UNSIGNED NOT NULL AUTO_INCREMENT,
   service_number VARCHAR(20)  NOT NULL,
   start_date     DATE         NULL,
@@ -108,11 +108,11 @@ CREATE TABLE rating_education (
   updated_at     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   created_by     INT UNSIGNED NULL,
   PRIMARY KEY (id),
-  KEY ix_rating_education_sn (service_number, start_date),
-  CONSTRAINT fk_rating_education_rating FOREIGN KEY (service_number) REFERENCES ratings (service_number) ON DELETE CASCADE ON UPDATE CASCADE
+  KEY ix_officer_education_sn (service_number, start_date),
+  CONSTRAINT fk_officer_education_officer FOREIGN KEY (service_number) REFERENCES officers (service_number) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE rating_language (
+CREATE TABLE officer_language (
   id             INT UNSIGNED NOT NULL AUTO_INCREMENT,
   service_number VARCHAR(20)  NOT NULL,
   language_id    INT UNSIGNED NOT NULL,
@@ -123,12 +123,12 @@ CREATE TABLE rating_language (
   updated_at     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   created_by     INT UNSIGNED NULL,
   PRIMARY KEY (id),
-  UNIQUE KEY uq_rating_language (service_number, language_id),
-  CONSTRAINT fk_rating_language_rating FOREIGN KEY (service_number) REFERENCES ratings (service_number) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT fk_rating_language_language FOREIGN KEY (language_id) REFERENCES ref_language (id)
+  UNIQUE KEY uq_officer_language (service_number, language_id),
+  CONSTRAINT fk_officer_language_officer FOREIGN KEY (service_number) REFERENCES officers (service_number) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT fk_officer_language_language FOREIGN KEY (language_id) REFERENCES ref_language (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE rating_documents (
+CREATE TABLE officer_documents (
   id             INT UNSIGNED NOT NULL AUTO_INCREMENT,
   service_number VARCHAR(20)  NOT NULL,
   category_id    INT UNSIGNED NOT NULL,
@@ -140,18 +140,18 @@ CREATE TABLE rating_documents (
   updated_at     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   created_by     INT UNSIGNED NULL,
   PRIMARY KEY (id),
-  KEY ix_rating_documents_sn (service_number, category_id),
-  CONSTRAINT fk_rating_documents_rating FOREIGN KEY (service_number) REFERENCES ratings (service_number) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT fk_rating_documents_category FOREIGN KEY (category_id) REFERENCES ref_document_category (id)
+  KEY ix_officer_documents_sn (service_number, category_id),
+  CONSTRAINT fk_officer_documents_officer FOREIGN KEY (service_number) REFERENCES officers (service_number) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT fk_officer_documents_category FOREIGN KEY (category_id) REFERENCES ref_document_category (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- DOWN
-DROP TABLE rating_documents;
-DROP TABLE rating_language;
-DROP TABLE rating_education;
-DROP TABLE rating_training;
-DROP TABLE rating_drafting;
-DROP TABLE rating_advancement;
-DROP TABLE rating_children;
-DROP TABLE rating_spouse;
-DROP TABLE rating_next_of_kin;
+DROP TABLE officer_documents;
+DROP TABLE officer_language;
+DROP TABLE officer_education;
+DROP TABLE officer_training;
+DROP TABLE officer_appointment;
+DROP TABLE officer_promotion;
+DROP TABLE officer_children;
+DROP TABLE officer_spouse;
+DROP TABLE officer_next_of_kin;
