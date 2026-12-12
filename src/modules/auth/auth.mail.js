@@ -2,7 +2,7 @@
 
 /* The e-mail that carries a Forgot Password code: plain words, the code large, no link. */
 
-const NAME = 'NAVALPERS, Nigerian Navy';
+const NAME = 'NAVPERS, Nigerian Navy';
 
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -10,7 +10,7 @@ function escapeHtml(s) {
 
 /** { subject, text, html } for the code e-mailed to an account. */
 function resetMail({ serviceNumber, code, minutes }) {
-  const subject = 'Your NAVALPERS code';
+  const subject = 'Your NAVPERS code';
   const text = [
     `A request was made to reset the password of Service Number ${serviceNumber}.`,
     '',

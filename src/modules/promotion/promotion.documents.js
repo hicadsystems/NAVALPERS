@@ -117,7 +117,7 @@ function head(ws, labels) {
 /** A batch's officers (Update of List and a batch of Update New Promotions, Export Excel). */
 async function batchWorkbook({ b, rows, generatedBy }) {
   const wb = new ExcelJS.Workbook();
-  wb.creator = generatedBy || 'NAVALPERS';
+  wb.creator = generatedBy || 'NAVPERS';
   const ws = wb.addWorksheet('Promotion');
   ws.addRow([`Promotion ${b.batchNumber}`]).font = { bold: true, size: 14 };
   ws.addRow([`Branch: ${b.branch}`, `Specialisation: ${b.specialisation}`, `Rank: ${b.rank}`, `Status: ${STATUS[b.status] || b.status}`, `Authority: ${b.authority || '-'}`, `Printed: ${dmy(todayIso())}`]);
@@ -135,7 +135,7 @@ async function batchWorkbook({ b, rows, generatedBy }) {
 /** The live rows of the open batches by department (Approval and Close, Export Excel). */
 async function departmentsWorkbook({ rows, department, generatedBy }) {
   const wb = new ExcelJS.Workbook();
-  wb.creator = generatedBy || 'NAVALPERS';
+  wb.creator = generatedBy || 'NAVPERS';
   const ws = wb.addWorksheet('Promotion by Department');
   ws.addRow(['Promotion by Department']).font = { bold: true, size: 14 };
   ws.addRow([`Department: ${department}`, `Officers: ${rows.length}`, `Printed: ${dmy(todayIso())}`]);
@@ -153,7 +153,7 @@ async function departmentsWorkbook({ rows, department, generatedBy }) {
 /** Update New Promotions, Export Excel: the batches of the filters. */
 async function reportWorkbook({ items, generatedBy }) {
   const wb = new ExcelJS.Workbook();
-  wb.creator = generatedBy || 'NAVALPERS';
+  wb.creator = generatedBy || 'NAVPERS';
   const ws = wb.addWorksheet('Promoted Ranks');
   ws.addRow(['Update New Promotions']).font = { bold: true, size: 14 };
   ws.addRow([`Batches: ${items.length}`, `Printed: ${dmy(todayIso())}`]);

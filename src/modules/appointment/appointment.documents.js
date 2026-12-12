@@ -85,7 +85,7 @@ const STATUS_ROW = { proposed: 'Proposed', not_recommended: 'Not Recommended', a
 
 async function batchWorkbook({ b, rows, generatedBy }) {
   const wb = new ExcelJS.Workbook();
-  wb.creator = generatedBy || 'NAVALPERS';
+  wb.creator = generatedBy || 'NAVPERS';
   const ws = wb.addWorksheet('Appointment');
   ws.addRow([`Appointment ${b.batchNumber}`]).font = { bold: true, size: 14 };
   ws.addRow([`Branch: ${b.branch}`, `Specialisation: ${b.specialisation}`, `Rank: ${b.rank}`, `Status: ${STATUS[b.status] || b.status}`, `Printed: ${dmy(todayIso())}`]);
@@ -107,7 +107,7 @@ async function batchWorkbook({ b, rows, generatedBy }) {
 /** The live rows of the open batches by department (Approval and Close Appointment, Export Excel). */
 async function departmentsWorkbook({ rows, department, generatedBy }) {
   const wb = new ExcelJS.Workbook();
-  wb.creator = generatedBy || 'NAVALPERS';
+  wb.creator = generatedBy || 'NAVPERS';
   const ws = wb.addWorksheet('Appointment by Department');
   ws.addRow(['Appointment by Department']).font = { bold: true, size: 14 };
   ws.addRow([`Department: ${department}`, `Officers: ${rows.length}`, `Printed: ${dmy(todayIso())}`]);

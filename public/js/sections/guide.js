@@ -23,7 +23,7 @@ const downloadPdf = () => openBookChoice();
 function header() {
   return pageHeader({
     title: 'User Guide',
-    subtitle: 'How to use NAVALPERS, with only the parts your role uses. Press Ctrl+H on any page to open it beside your work.',
+    subtitle: 'How to use NAVPERS, with only the parts your role uses. Press Ctrl+H on any page to open it beside your work.',
     actions: [button({ label: 'Download PDF', icon: 'download', variant: 'primary', onClick: downloadPdf })],
   });
 }

@@ -47,7 +47,7 @@ async function reportPdf(r, generatedBy) {
 /** The same report as a workbook: the filters, the grade counts, then one row for each appraisal. */
 async function reportExcel(r, generatedBy) {
   const wb = new ExcelJS.Workbook();
-  wb.creator = generatedBy || 'NAVALPERS';
+  wb.creator = generatedBy || 'NAVPERS';
   const ws = wb.addWorksheet('Appraisal Report');
   ws.addRow(['Appraisal Report']).font = { bold: true, size: 14 };
   ws.addRow([`Period: ${r.filters.period}`, `Ship: ${r.filters.ship}`, `Rank: ${r.filters.rank}`, `Branch: ${r.filters.branch}`, `Grade: ${r.filters.grade}`, `Appraisals: ${r.summary.appraisals}`]);

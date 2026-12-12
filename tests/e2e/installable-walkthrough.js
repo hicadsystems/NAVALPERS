@@ -78,7 +78,7 @@ async function manifestAndServer(browser) {
   const res = await context.request.get(`${BASE}/manifest.webmanifest`);
   check(res.status() === 200 && /^application\/manifest\+json/.test(res.headers()['content-type'] || ''), 'the manifest is served as application/manifest+json');
   const m = await res.json();
-  check(m.name === 'NAVALPERS' && m.short_name === 'NAVALPERS' && !!m.description, 'name, short name and description');
+  check(m.name === 'NAVPERS' && m.short_name === 'NAVPERS' && !!m.description, 'name, short name and description');
   check(m.start_url === '/app.html' && m.scope === '/' && m.display === 'standalone', 'start_url /app.html, scope /, display standalone');
   check(/^#[0-9a-f]{6}$/i.test(m.theme_color) && /^#[0-9a-f]{6}$/i.test(m.background_color), 'theme_color and background_color are set');
   const purposes = new Set();
@@ -192,7 +192,7 @@ async function layout(browser, viewport, theme) {
   await page.evaluate(async () => { (await navigator.serviceWorker.getRegistration()).update(); });
   const banner = page.locator('#update-banner');
   await banner.waitFor({ timeout: 15000 });
-  check(/A new version of NAVALPERS is ready\./.test(await banner.textContent()) && await banner.getByRole('button', { name: 'Reload' }).isVisible(), `${label}: a new version shows the update banner with Reload`);
+  check(/A new version of NAVPERS is ready\./.test(await banner.textContent()) && await banner.getByRole('button', { name: 'Reload' }).isVisible(), `${label}: a new version shows the update banner with Reload`);
   await shot(page, `update-banner-${viewport.width}-${theme}`);
   await page.waitForTimeout(800);
   check(await page.evaluate(() => window.__same === true), `${label}: the page did not reload by itself`);
@@ -213,7 +213,7 @@ async function layout(browser, viewport, theme) {
   await context.setOffline(true);
   await page.locator('#offline-banner').waitFor({ timeout: 5000 });
   const ob = await page.locator('#offline-banner').textContent();
-  check(/You are offline\. NAVALPERS needs the server; your work is not saved until you are back online\./.test(ob), `${label}: going offline shows the offline banner`);
+  check(/You are offline\. NAVPERS needs the server; your work is not saved until you are back online\./.test(ob), `${label}: going offline shows the offline banner`);
   const pos = await page.evaluate(() => {
     const b = document.getElementById('offline-banner').getBoundingClientRect();
     const r = document.getElementById('rail');
@@ -227,12 +227,12 @@ async function layout(browser, viewport, theme) {
     const { api } = await import('/js/core/api.js');
     try { await api.get('/api/officers?status=current'); return 'no error'; } catch (e) { return `${e.status}|${e.code}|${e.message}`; }
   });
-  check(msg === '0|NETWORK|NAVALPERS cannot reach the server. Check your connection and try again.', `${label}: an unreachable server gives the plain message, not "Failed to fetch"`, msg);
+  check(msg === '0|NETWORK|NAVPERS cannot reach the server. Check your connection and try again.', `${label}: an unreachable server gives the plain message, not "Failed to fetch"`, msg);
   state.quiet = true;
   await page.evaluate(() => { window.location.hash = '#officers/current'; });
   await page.locator('#app-main p:visible', { hasText: 'Could Not Load the List' }).first().waitFor({ timeout: 10000 });
   const body = await page.locator('#app-main').textContent();
-  check(!/No Officers Found/.test(body) && /NAVALPERS cannot reach the server/.test(body), `${label}: the list shows the error state, never "No Officers Found"`, body.slice(0, 200));
+  check(!/No Officers Found/.test(body) && /NAVPERS cannot reach the server/.test(body), `${label}: the list shows the error state, never "No Officers Found"`, body.slice(0, 200));
   const toastText = await page.locator('#toast-root').textContent().catch(() => '');
   check(!/Failed to fetch/.test(toastText + body) && /cannot reach the server/.test(toastText), `${label}: the toast reads the plain message`, toastText);
   await shot(page, `offline-in-app-${viewport.width}-${theme}`);
@@ -248,7 +248,7 @@ async function layout(browser, viewport, theme) {
   const offline = page.locator('main h1', { hasText: 'You Are Offline' });
   await offline.waitFor({ timeout: 10000 });
   const text = await page.locator('main').textContent();
-  check(/NAVALPERS needs a connection to the server\. Check your network and try again\./.test(text), `${label}: with the network cut a page load shows the offline page`);
+  check(/NAVPERS needs a connection to the server\. Check your network and try again\./.test(text), `${label}: with the network cut a page load shows the offline page`);
   const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
   check(theme === 'dark' ? /rgb\(20, 29, 48\)|rgb\(1[0-9], \d+, \d+\)/.test(bg) : /rgb\(2[45]\d/.test(bg), `${label}: the offline page follows ${theme} mode`, bg);
   const wide = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

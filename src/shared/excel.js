@@ -53,7 +53,7 @@ function styleHeaderRow(row, fillArgb = 'FF0074A8') {
  */
 async function buildBatchTemplateWorkbook(lookups) {
   const wb = new ExcelJS.Workbook();
-  wb.creator = 'Nigerian Navy NAVALPERS';
+  wb.creator = 'Nigerian Navy NAVPERS';
   wb.created = new Date();
 
   const sheet = wb.addWorksheet('Officers Batch Upload', {
@@ -83,9 +83,9 @@ async function buildBatchTemplateWorkbook(lookups) {
 
   const notes = [
     ['Compulsory Fields (*)', 'Service Number, Surname, First Name, Rank, and Gender must be filled on every row. A Service Number is NN/ and four digits (NN/1234).'],
-    ['Duplicate Service Numbers', 'Rows whose Service Number already exists in NAVALPERS (or repeats earlier in the file) are skipped safely and reported.'],
+    ['Duplicate Service Numbers', 'Rows whose Service Number already exists in NAVPERS (or repeats earlier in the file) are skipped safely and reported.'],
     ['Dates', 'Enter dates strictly as YYYY-MM-DD (e.g. 1994-06-21). Leave unknown optional dates blank — never enter 0001-01-01.'],
-    ['Current Ship', 'Optional. When filled with a valid Ship name, NAVALPERS creates an active Appointment record automatically.'],
+    ['Current Ship', 'Optional. When filled with a valid Ship name, NAVPERS creates an active Appointment record automatically.'],
     ['Example Row', 'NN/1234 | NWACHUKWU | EMEKA | CHIDI | Lieutenant Commander | LCDR | Male | 1993-05-14 | Married | Christianity | Igbo | Enugu | Enugu North | South East | 08031234567 | e.nwachukwu@navy.mil.ng | Navy Town, Ojo | Seaman | Western Naval Command | NNS BEECROFT (Apapa) | NNS KADA | Regular Recruitment | 2014-08-01 | 2023-07-01 | Navigation'],
     ['', ''],
     ['Valid Ranks', (lookups.ranks || []).map((r) => r.name).join(' | ')],
@@ -286,7 +286,7 @@ function mapRowsForExport(status, rows) {
 
 async function buildOfficersExcelBuffer(status, rows) {
   const wb = new ExcelJS.Workbook();
-  wb.creator = 'Nigerian Navy NAVALPERS';
+  wb.creator = 'Nigerian Navy NAVPERS';
   wb.created = new Date();
 
   const sheetName = status === 'former' ? 'Former Officers' : 'Current Officers';

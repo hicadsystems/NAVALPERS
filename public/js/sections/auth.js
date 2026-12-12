@@ -41,7 +41,7 @@ if (year) year.textContent = String(new Date().getFullYear());
 // ---- the three screens of the card ----
 
 const SCREENS = {
-  signin: { form, icon: 'circle-user', title: 'Welcome Back', lead: 'Sign in to NAVALPERS, the Nigerian Navy officers records.', focus: usernameInput },
+  signin: { form, icon: 'circle-user', title: 'Welcome Back', lead: 'Sign in to NAVPERS, the Nigerian Navy officers records.', focus: usernameInput },
   forgot: { form: forgotForm, icon: 'key-round', title: 'Forgot Password', lead: 'Enter your Service Number and we will e-mail you a one-time code.', focus: forgotInput },
   reset: { form: resetForm, icon: 'key-round', title: 'Reset Your Password', lead: 'Type the code from the e-mail and choose a new password.', focus: $('reset-code') },
 };

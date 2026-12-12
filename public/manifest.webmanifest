@@ -1,13 +1,13 @@
 {
-  "name": "NAVALPERS",
-  "short_name": "NAVALPERS",
+  "name": "NAVPERS",
+  "short_name": "NAVPERS",
   "description": "The Nigerian Navy officers' personnel system: personal records, appointment, promotion, career, discipline, exit and retirement, and reports.",
   "id": "/app.html",
   "start_url": "/app.html",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
-  "theme_color": "#0074a8",
+  "theme_color": "#00a89e",
   "background_color": "#faf9f0",
   "icons": [
     { "src": "/assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },

@@ -84,7 +84,7 @@ Everything except the Service Number, Surname and First Name can be added later 
 | **Date of Birth** | dd/mm/yyyy | No |
 | **Rank** | From the list | No |
 
-If the page says the **Service Number already exists in NAVALPERS**, an officer with that number is on file. Check the number. Search for the officer in [Current Officers List](#officers/current) and open it instead.
+If the page says the **Service Number already exists in NAVPERS**, an officer with that number is on file. Check the number. Search for the officer in [Current Officers List](#officers/current) and open it instead.
 
 ## The Officer's Record {#ratings-record screen=officers.edit}
 

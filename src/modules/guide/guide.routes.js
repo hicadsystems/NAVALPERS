@@ -53,7 +53,7 @@ router.get('/book', asyncHandler(async (req, res) => {
   const pdf = await buildBook(req.user, { device, theme });
   res.set({
     'Content-Type': 'application/pdf',
-    'Content-Disposition': `inline; filename="NAVALPERS-User-Guide-${device}-${theme}.pdf"`,
+    'Content-Disposition': `inline; filename="NAVPERS-User-Guide-${device}-${theme}.pdf"`,
     'Cache-Control': 'private, no-store',
     'X-Content-Type-Options': 'nosniff',
   });

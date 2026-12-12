@@ -5,7 +5,7 @@
  * column is never narrower than its longest word.
  *
  *   facts(rows, { columns, className })
- *     rows      [[label, value], ...]; value is text or a node; empty values show "N/A"
+ *     rows      [[label, value], ...]; value is text or a node; empty values (and the "-" placeholder) show "N/A"
  *     columns   kept so old calls still work; the rows are always one column.
  *               For two panels side by side use factPanels().
  *
@@ -15,7 +15,7 @@
  */
 import { cx, h } from './html.js';
 
-const empty = (v) => v === null || v === undefined || v === '';
+const empty = (v) => v === null || v === undefined || v === '' || v === '-';
 
 // a label as text and break opportunities: the browser may also break after a slash
 const labelNodes = (label) => String(label ?? '').split(/(?<=\/)/).flatMap((part, i) => (i ? [document.createElement('wbr'), part] : [part]));

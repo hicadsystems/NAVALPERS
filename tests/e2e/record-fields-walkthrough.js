@@ -11,7 +11,7 @@
  *
  * BASE changes the address; SHOTS=<dir> saves screenshots there. It reads .env for the database (the audit
  * trail, the rows behind the screens) and makes one posting move in this process (the Appointment module's own
- * move), to see what a posting NAVALPERS makes itself carries. Exits non-zero when a check fails; browser errors
+ * move), to see what a posting NAVPERS makes itself carries. Exits non-zero when a check fails; browser errors
  * fail the run; the run fails over five minutes.
  *
  * Through the API as the Administrator: the required fields and the errors under them, the Local Government
@@ -146,11 +146,11 @@ async function apiRules(browser, db) {
   check(empty.status === 422 && need.every((k) => empty.body.error.fields && empty.body.error.fields[k]), 'Next of Kin: First Name, Last Name, Full Address, Relationship, Mobile Number and Email Address are required', JSON.stringify(empty.body && empty.body.error.fields));
   const badMail = await api(page, 'POST', `${base}/next-of-kin`, { first_name: 'Ada', last_name: 'Obi', full_address: '1 Road', next_of_kin_type_id: rel.id, mobile_number: '08031112222', email_address: 'nope' });
   check(badMail.status === 422 && badMail.body.error.fields.email_address, 'Next of Kin: an e-mail address must look like one');
-  const badType = await api(page, 'POST', `${base}/next-of-kin`, { first_name: 'Ada', last_name: 'Obi', full_address: '1 Road', next_of_kin_type_id: rel.id, mobile_number: '08031112222', email_address: 'a@navalpers.example', kin_type: 'Third' });
+  const badType = await api(page, 'POST', `${base}/next-of-kin`, { first_name: 'Ada', last_name: 'Obi', full_address: '1 Road', next_of_kin_type_id: rel.id, mobile_number: '08031112222', email_address: 'a@navpers.example', kin_type: 'Third' });
   check(badType.status === 422 && badType.body.error.fields.kin_type, 'Next of Kin: the type is Main or Alternate');
   const nok = await api(page, 'POST', `${base}/next-of-kin`, {
     first_name: 'okeke', last_name: 'ADA nwosu', full_address: '9 Orji Street, Owerri', next_of_kin_type_id: rel.id, kin_type: 'Main',
-    mobile_number: '08031112222', home_number: '08041113333', email_address: 'okeke.nwosu@navalpers.example', place_of_work: 'Imo State Secretariat',
+    mobile_number: '08031112222', home_number: '08041113333', email_address: 'okeke.nwosu@navpers.example', place_of_work: 'Imo State Secretariat',
   });
   check(nok.status === 200 || nok.status === 201, 'Next of Kin: a full record is saved', JSON.stringify(nok.body).slice(0, 200));
   const row = (nok.body.data.items || [])[0] || {};
@@ -159,7 +159,7 @@ async function apiRules(browser, db) {
   const [[audited]] = await db.query("SELECT changes FROM audit_trail WHERE table_name = 'officer_next_of_kin' AND action = 'INSERT' AND record_id = ? ORDER BY id DESC LIMIT 1", [`${SN}:${row.id}`]);
   const fields = (typeof audited.changes === 'string' ? JSON.parse(audited.changes) : audited.changes).map((c) => c.field);
   check(['full_address', 'home_number', 'email_address', 'place_of_work', 'kin_type'].every((f) => fields.includes(f)), 'Next of Kin: the audit trail keeps each new field', fields.join(', '));
-  const upd = await api(page, 'PUT', `${base}/next-of-kin/${row.id}`, { first_name: 'okeke', last_name: 'ADA nwosu', full_address: '12 Orji Street, Owerri', next_of_kin_type_id: rel.id, mobile_number: '08031112222', email_address: 'okeke.nwosu@navalpers.example' });
+  const upd = await api(page, 'PUT', `${base}/next-of-kin/${row.id}`, { first_name: 'okeke', last_name: 'ADA nwosu', full_address: '12 Orji Street, Owerri', next_of_kin_type_id: rel.id, mobile_number: '08031112222', email_address: 'okeke.nwosu@navpers.example' });
   check(upd.status === 200, 'Next of Kin: an edit is saved');
   const [[auditedU]] = await db.query("SELECT changes FROM audit_trail WHERE table_name = 'officer_next_of_kin' AND action = 'UPDATE' AND record_id = ? ORDER BY id DESC LIMIT 1", [`${SN}:${row.id}`]);
   const changed = (typeof auditedU.changes === 'string' ? JSON.parse(auditedU.changes) : auditedU.changes).find((c) => c.field === 'full_address');
@@ -185,7 +185,7 @@ async function apiRules(browser, db) {
   check(badDob.status === 422 && badDob.body.error.fields.date_of_birth, 'Children: a date that is not real is refused');
   const born = `${new Date().getFullYear() - 6}-04-01`;
   const ch = await api(page, 'POST', `${base}/children`, {
-    name: 'Obinna eze', gender_id: male.id, date_of_birth: born, phone_number: '08051112222', email_address: 'obinna@navalpers.example', street: '4 Park Avenue', town: 'GRA',
+    name: 'Obinna eze', gender_id: male.id, date_of_birth: born, phone_number: '08051112222', email_address: 'obinna@navpers.example', street: '4 Park Avenue', town: 'GRA',
     state_id: enugu.id, local_government_id: enuguLga.id, po_box: 'PMB 12', school: 'Corona School', office_address: '', occupation: 'Pupil',
   });
   const chRow = (ch.body.data.items || [])[0] || {};
@@ -206,13 +206,13 @@ async function apiRules(browser, db) {
   const badBranch = await api(page, 'POST', `${base}/appointment`, { ship_id: ship.id, branch_id: 999999 });
   check(badBranch.status === 422 && badBranch.body.error.fields.branch_id, 'Appointment: a Branch that is not in the table is refused');
 
-  // a posting NAVALPERS makes itself
+  // a posting NAVPERS makes itself
   const postings = require('../../src/modules/appointment/postings.service');
   const appDb = require('../../src/db');
   const [[other]] = await db.query("SELECT s.id, s.command_id FROM ref_ship s WHERE s.name = 'NNS DELTA'");
   const moved = await appDb.transaction((tx) => postings.move(tx, { userId: 1, username: 'HICO001', ip: '127.0.0.1' }, { serviceNumber: SN, shipId: other.id, wef: new Date().toISOString().slice(0, 10), authority: 'NHQ/NP/DOD/77/2026' }));
   const [[made]] = await db.query('SELECT * FROM officer_appointment WHERE id = ?', [moved.postingId]);
-  check(moved.status === 'reported' && made.command_id === other.command_id && made.branch_id === officer.branch_id && made.authority === 'NHQ/NP/DOD/77/2026' && made.exit_type_id === active.id, "a posting NAVALPERS makes: the new ship's Command, the officer's Branch, the authority, Active", JSON.stringify(made));
+  check(moved.status === 'reported' && made.command_id === other.command_id && made.branch_id === officer.branch_id && made.authority === 'NHQ/NP/DOD/77/2026' && made.exit_type_id === active.id, "a posting NAVPERS makes: the new ship's Command, the officer's Branch, the authority, Active", JSON.stringify(made));
   await appDb.close && appDb.close().catch(() => {});
 
   // the dossier printout
@@ -230,7 +230,7 @@ async function apiRules(browser, db) {
   if (text) {
     const has = (s) => text.replace(/\s+/g, ' ').includes(s);
     check(has('9 Orji Street') || has('12 Orji Street'), 'the dossier shows the next of kin address');
-    check(has('okeke.nwosu@navalpers.example') && has('Imo State Secretariat') || has('Place of Work'), 'the dossier shows the next of kin e-mail and place of work');
+    check(has('okeke.nwosu@navpers.example') && has('Imo State Secretariat') || has('Place of Work'), 'the dossier shows the next of kin e-mail and place of work');
     check(has('4 Park Avenue') && has('PMB 12'), 'the dossier shows the spouse address and P.O. box');
     check(has('Corona School') && has('Pupil'), "the dossier shows a child's school and occupation");
     check(has('Operation Pulo Shield Medal') && has('NHQ/NP/DOD/204/2021') && has('Decoration/Award') && has('NHQ/NP/DOD/77/2026'), 'the dossier shows the posting authority, decoration and status');
@@ -291,7 +291,7 @@ async function screens(browser, db) {
   await choose(page, 'next_of_kin_type_id', 'Mother');
   await dlg.locator('[name="mobile_number"]').fill('08051234567');
   await dlg.locator('[name="home_number"]').fill('08061234567');
-  await dlg.locator('[name="email_address"]').fill('chidi.nwankwo@navalpers.example');
+  await dlg.locator('[name="email_address"]').fill('chidi.nwankwo@navpers.example');
   await dlg.locator('[name="place_of_work"]').fill('Ariaria Market, Aba');
   await dlg.locator('[name="full_address"]').fill('21 Ukegbu Road, Aba');
   await shot(page, 'nok-add');
@@ -305,7 +305,7 @@ async function screens(browser, db) {
   await dlg.waitFor();
   await settle(dlg);
   const details = await dlg.innerText();
-  check(['Full Address', '21 Ukegbu Road, Aba', 'Home Number', '08061234567', 'Place of Work', 'Ariaria Market, Aba', 'chidi.nwankwo@navalpers.example', 'Mother'].every((t) => details.includes(t)), 'Next of Kin: View Details shows every field');
+  check(['Full Address', '21 Ukegbu Road, Aba', 'Home Number', '08061234567', 'Place of Work', 'Ariaria Market, Aba', 'chidi.nwankwo@navpers.example', 'Mother'].every((t) => details.includes(t)), 'Next of Kin: View Details shows every field');
   await shot(page, 'nok-details');
   await dlg.getByRole('button', { name: 'Edit' }).click();
   dlg = dialogOf(page);

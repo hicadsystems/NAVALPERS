@@ -1,6 +1,6 @@
 # Writing the User Guide
 
-The User Guide is read inside NAVALPERS (account menu, **User Guide**; `Ctrl+H` on a desktop) and downloaded as a PDF book. Its
+The User Guide is read inside NAVPERS (account menu, **User Guide**; `Ctrl+H` on a desktop) and downloaded as a PDF book. Its
 source is this folder: one Markdown file for each chapter and its pictures. The server reads the files, cuts them to what the
 signed-in person's privileges allow, and sends only that to the page, the panel, the search, the pictures and the book. This
 page is for whoever writes a chapter, a person or a program.
@@ -115,7 +115,7 @@ Rules for a picture:
 
 ## Writing for the reader
 
-- Write for Navy staff who have never used NAVALPERS. Say where to go, what to press and what they will see.
+- Write for Navy staff who have never used NAVPERS. Say where to go, what to press and what they will see.
 - One action in a step. Name the button and where it is ("at the top right").
 - Say what each message means and what to do about it, using the message's own words in bold.
 - Plain words, short sentences, no dashes, dates as dd/mm/yyyy, screens named as they read.

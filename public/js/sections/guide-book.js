@@ -47,7 +47,7 @@ export function openBookChoice() {
       onClick: () => {
         const { device: d, theme: t } = chosen;
         dlg.close();
-        openPdfPreview({ url: `/api/guide/book?device=${d}&theme=${t}`, title: 'User Guide', filename: `NAVALPERS-User-Guide-${d}-${t}.pdf` });
+        openPdfPreview({ url: `/api/guide/book?device=${d}&theme=${t}`, title: 'User Guide', filename: `NAVPERS-User-Guide-${d}-${t}.pdf` });
       },
     }),
   ]);

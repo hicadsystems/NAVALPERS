@@ -37,7 +37,7 @@ function sheet(wb, name, title, lines, headers, widths) {
   ws.views = [{ state: 'frozen', ySplit: 4 }];
   return ws;
 }
-const workbook = (generatedBy) => { const wb = new ExcelJS.Workbook(); wb.creator = generatedBy || 'NAVALPERS'; return wb; };
+const workbook = (generatedBy) => { const wb = new ExcelJS.Workbook(); wb.creator = generatedBy || 'NAVPERS'; return wb; };
 const buffer = async (wb) => Buffer.from(await wb.xlsx.writeBuffer());
 
 // ---- 1. Ship History: the printout and the workbook ----------------------------------------------------------------

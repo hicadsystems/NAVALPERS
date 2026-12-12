@@ -207,7 +207,7 @@ async function main() {
   check(bySearch.status === 200 && bySearch.body.data.length === 10, 'the officer search select takes NN/00 and gives its ten suggestions');
   check(bySearch.body.data.every((x) => /^NN\/00/.test(x.serviceNumber)), 'every suggestion starts with NN/00');
   const dossier = await fileOf(page, '/api/officers/NN%2F0005/pdf');
-  check(dossier.status === 200 && dossier.head === '%PDF' && /filename="NAVALPERS_Dossier_NN-0005\.pdf"/.test(dossier.disposition), 'the dossier PDF has no "/" in its name', dossier.disposition);
+  check(dossier.status === 200 && dossier.head === '%PDF' && /filename="NAVPERS_Dossier_NN-0005\.pdf"/.test(dossier.disposition), 'the dossier PDF has no "/" in its name', dossier.disposition);
   const tab = await fileOf(page, '/api/officers/NN%2F0005/tabs/appointment/pdf');
   check(tab.status === 200 && tab.head === '%PDF' && !/filename="[^"]*\//.test(tab.disposition) && /NN-0005/.test(tab.disposition), 'a record tab’s PDF has no "/" in its name', tab.disposition);
   const details = await fileOf(page, '/api/retirement/service-details/NN%2F0065/pdf');
@@ -273,7 +273,7 @@ async function main() {
         print.click(),
       ]);
       if (response) {
-        check(response.status() === 200 && /NN-0005/.test(response.headers()['content-disposition'] || ''), `${label}: the dossier preview opens and is named NAVALPERS_Dossier_NN-0005.pdf`, response.headers()['content-disposition']);
+        check(response.status() === 200 && /NN-0005/.test(response.headers()['content-disposition'] || ''), `${label}: the dossier preview opens and is named NAVPERS_Dossier_NN-0005.pdf`, response.headers()['content-disposition']);
         await p.waitForTimeout(1200);
         await shot(p, `${tag}-printout`);
       }

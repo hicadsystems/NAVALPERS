@@ -210,8 +210,8 @@ const LONG = new Set(['Reported By', 'What Happened', 'Decision', 'Reason']);
 
 function correctionsBlock(c) {
   if (!c.corrections || !c.corrections.length) return null;
-  return h('div', { className: 'mt-4 border-t border-border pt-3', dataset: { corrections: '' } }, [
-    h('div', { className: 'mb-2 text-2xs font-semibold uppercase tracking-wider text-muted-foreground', text: 'Corrections' }),
+  return h('div', { className: 'mt-6', dataset: { corrections: '' } }, [
+    h('div', { className: 'mb-2 flex min-h-9 items-center border-b border-border pb-1' }, h('h3', { className: 'text-sm font-semibold text-brand', text: 'Corrections' })),
     h('ol', { className: 'space-y-2' }, c.corrections.map((k) => h('li', { className: 'rounded-card border border-border bg-subtle/60 p-3 text-sm' }, [
       h('div', { className: 'flex flex-wrap items-center gap-2' }, [h('b', { text: fmt(k.at) }), h('span', { className: 'text-xs text-muted-foreground', text: k.by ? `by ${k.by}` : '' })]),
       h('p', { className: 'mt-1 break-words', text: k.reason }),

@@ -27,7 +27,7 @@ export async function mountOfficersDocuments(outlet, { params = {} } = {}) {
   let block = null;
 
   outlet.replaceChildren(
-    pageHeader({ title: 'Documents', subtitle: 'Navpers files by service number' }),
+    pageHeader({ title: 'Documents', subtitle: 'NAVPERS files by service number' }),
     h('div', { className: 'mb-4 flex flex-wrap items-end gap-3' }, [h('div', { className: 'w-96 phone:w-full' }, [h('span', { className: LABEL, text: 'Officer' }), picker]), chosen]),
     body,
   );

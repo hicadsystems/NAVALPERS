@@ -182,7 +182,7 @@ function styleHead(row) {
 async function template() {
   const shipList = await repo.ships();
   const wb = new ExcelJS.Workbook();
-  wb.creator = 'NAVALPERS';
+  wb.creator = 'NAVPERS';
   const ws = wb.addWorksheet('Provisional Appointments');
   ws.columns = COLUMNS.map((c) => ({ header: c.header, key: c.key, width: c.width }));
   styleHead(ws.getRow(1));
@@ -214,7 +214,7 @@ async function template() {
 
 async function errorsWorkbook(result) {
   const wb = new ExcelJS.Workbook();
-  wb.creator = 'NAVALPERS';
+  wb.creator = 'NAVPERS';
   const ws = wb.addWorksheet('Rows Not Ready');
   ws.columns = [{ header: 'Row', width: 8 }, { header: 'Service No', width: 14 }, { header: 'Field', width: 16 }, { header: 'Result', width: 10 }, { header: 'Problem', width: 70 }];
   styleHead(ws.getRow(1));

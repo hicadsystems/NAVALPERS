@@ -92,7 +92,7 @@ function drawChrome(path) {
   renderModuleTabs(info);
   renderPhone(info);
   showGuideBack(path);
-  document.title = info ? `${info.title} · NAVALPERS` : 'NAVALPERS';
+  document.title = info ? `${info.title} · NAVPERS` : 'NAVPERS';
   const page = document.getElementById('page');
   if (page) page.scrollTop = 0;
 }

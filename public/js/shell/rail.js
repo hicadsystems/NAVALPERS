@@ -84,10 +84,10 @@ export function renderRail(info) {
 
   rail.className = cx('flex flex-none flex-col bg-gradient-to-b from-sidebar to-sidebar-deep text-sidebar-foreground transition-all phone:hidden', c ? 'w-rail-collapsed' : 'w-rail');
 
-  const brand = h('a', { href: `#${homeHref() || 'dashboard'}`, className: cx('flex flex-none items-center gap-2.5 pb-3 pt-4', c ? 'justify-center px-0' : 'px-3.5'), 'aria-label': 'NAVALPERS Home', dataset: { tip: 'Dashboard' } }, [
+  const brand = h('a', { href: `#${homeHref() || 'dashboard'}`, className: cx('flex flex-none items-center gap-2.5 pb-3 pt-4', c ? 'justify-center px-0' : 'px-3.5'), 'aria-label': 'NAVPERS Home', dataset: { tip: 'Dashboard' } }, [
     h('span', { className: 'flex h-11 w-11 flex-none items-center justify-center rounded-full bg-background p-0.5 shadow-md ring-2 ring-sidebar-foreground/30' }, h('img', { src: '/assets/navy-logo.png', alt: '', className: 'h-10 w-10 object-contain' })),
     c ? null : h('span', { className: 'min-w-0 leading-tight' }, [
-      h('b', { className: 'block text-base font-bold tracking-wide', text: 'NAVALPERS' }),
+      h('b', { className: 'block text-base font-bold tracking-wide', text: 'NAVPERS' }),
       h('span', { className: 'block text-2xs text-sidebar-muted', text: 'Nigerian Navy Officers' }),
     ]),
   ]);

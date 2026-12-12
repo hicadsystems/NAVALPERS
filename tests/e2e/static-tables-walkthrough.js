@@ -981,7 +981,7 @@ async function printListPreview(browser, viewport, theme) {
   check(painted > 500, 'Print List: the page has text on it', `${painted}`);
   const download = page.waitForEvent('download');
   await dialogOf(page).getByRole('button', { name: 'Download PDF' }).click();
-  check(/^NAVALPERS_states_list\.pdf$/.test((await download).suggestedFilename()), 'Print List: Download PDF saves the file under its name');
+  check(/^NAVPERS_states_list\.pdf$/.test((await download).suggestedFilename()), 'Print List: Download PDF saves the file under its name');
   await dialogOf(page).getByRole('button', { name: 'Print', exact: true }).click();
   await page.locator('[data-pdf-print-frame]').waitFor({ state: 'attached' });
   const printed = await page.evaluate(() => document.querySelector('[data-pdf-print-frame]').contentDocument.images.length);

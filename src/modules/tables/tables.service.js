@@ -266,7 +266,7 @@ async function printList(slug, query = {}, generatedBy = '') {
     table: { columns, rows: shaped },
   };
   const buffer = await renderPdf('static-table-list', data);
-  return { buffer, fileName: `NAVALPERS_${slug}_list.pdf` };
+  return { buffer, fileName: `NAVPERS_${slug}_list.pdf` };
 }
 
 module.exports = { printList, getMeta, list, get, create, update, remove, PAGE_SIZE };

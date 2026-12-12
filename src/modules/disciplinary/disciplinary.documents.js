@@ -92,7 +92,7 @@ async function caseSheetPdf({ c, generatedBy }) {
 
 async function reportWorkbook({ rows, labels, generatedBy }) {
   const wb = new ExcelJS.Workbook();
-  wb.creator = generatedBy || 'NAVALPERS';
+  wb.creator = generatedBy || 'NAVPERS';
   const ws = wb.addWorksheet('Disciplinary Report');
   ws.addRow(['Disciplinary Report']).font = { bold: true, size: 14 };
   ws.addRow([`Period: ${labels.period}`, `Offence: ${labels.offence}`, `Sanction: ${labels.sanction}`, `Ship: ${labels.ship}`, `Rank: ${labels.rank}`, `Cases: ${rows.length}`]);
