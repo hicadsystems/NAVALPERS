@@ -92,8 +92,7 @@ Where `docs/legacy/differences.md` leaves a choice open and `docs/PLAN.md` secti
 8. **Training entry** adds Country, Qualification and **Decoration/Award** (text, up to 50). The same training with
    the same start date twice for one officer is refused.
 9. **Next of kin** gets **Date of Birth**; **Spouse** gets **Date of Birth** and **Date of Marriage** (none in the
-   future; marriage not before the officer's sixteenth birthday is not checked: dates only). The rule "at most two,
-   the first is Main" stays as NAVALPERS has it.
+   future). The rule "at most two, the first is Main" stays as NAVALPERS has it.
 10. **RTD Officers** list keeps Exit Date and Exit Reason and adds **Exit Type** (its name).
 11. **The profile printout.** NAVALPERS's Personnel Details printout becomes the **Nigerian Navy Officers Profile**:
     Service Number, Rank, Surname, Other Names, Initials; Ship/Establishment, Branch, Status, Awards, Commission Type,
@@ -238,8 +237,8 @@ the audit trail (field by field).
 7. Check that Appointment, Promotion and Reports still read the appointment history as before (the lead's modules
    read the same table).
 8. `README.md`, `CONVENTIONS.md`, the Personal Records chapter of the user guide (text only); `npm run guide:check`.
-9. Add each new field to `docs/legacy/import-map.md`? **No**: that is WP0's map. List the new columns against their
-   Navpers columns in your report note instead (column names only, never a record).
+9. `docs/legacy/import-map.md` is WP0's map: leave it. List the new columns against their Navpers columns in your
+   report note instead (column names only, never a record).
 
 ### Check
 
