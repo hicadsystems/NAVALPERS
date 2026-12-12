@@ -4,27 +4,6 @@
   "generatedAt": "2026-11-18T10:42:00",
   "ref": "NHQ/NP/PA/052/2026",
   "letterDate": "2026-11-18",
-  "subtitle": "Provisional appointments on one signal",
-  "facts": [
-    {
-      "label": "Signal Code",
-      "value": "NHQ/NP/PA/052/2026",
-      "kind": "code"
-    },
-    {
-      "label": "Officers",
-      "value": "6"
-    },
-    {
-      "label": "Date",
-      "value": "2026-11-18",
-      "kind": "date"
-    },
-    {
-      "label": "Prepared By",
-      "value": "LCDR OKONKWO Chukwuemeka"
-    }
-  ],
   "table": {
     "dense": true,
     "columns": [

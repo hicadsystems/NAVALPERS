@@ -3518,7 +3518,7 @@
     const status = (b, x) => (x.rejected ? `<span class="${pill.error}">Not recommended</span>` : isSched(x) ? `<span class="${pill.info}">Scheduled</span>` : x.wef ? `<span class="${pill.success}">Reported</span>` : b.status === 'closed' ? `<span class="${pill.warning}">Awaiting WEF</span>` : `<span class="${pill.info}">Proposed</span>`);
     let body;
     if (!r) body = `<div class="${CARD}">${emptyBox('history', 'Choose an Officer', 'Search by Service No or name. The officer\'s batches and provisional appointments are listed here.')}</div>`;
-    else body = `<section class="${CARD} mb-4 flex flex-wrap items-center gap-4 p-4">${avatar(r, 'h-12 w-12 text-base')}<div class="min-w-0 flex-1"><div class="text-base font-semibold">${esc(fullName(r))}</div><div class="text-sm text-muted-foreground">${r.sn} · ${esc(r.rank)} · ${esc(r.status === 'current' ? r.ship : `Left ${fmt(r.exitDate)}`)}</div></div><a href="#officers/edit/${encodeURIComponent(r.sn)}" class="${btn.outline}">${ic('id-card')}Open Record</a></section>`
+    else body = `<section class="${CARD} mb-4 flex flex-wrap items-center gap-4 p-4">${avatar(r, 'h-12 w-12 text-base')}<div class="min-w-0 flex-1"><div class="text-base font-semibold">${esc(fullName(r))}</div><div class="text-sm text-muted-foreground">${r.sn} · ${esc(r.rank)} · ${esc(r.status === 'current' ? r.ship : `Left ${fmt(r.exitDate)}`)}</div></div><a href="#officers/edit/${encodeURIComponent(r.sn)}" class="${btn.outline} phone:w-full">${ic('id-card')}Open Record</a></section>`
       + d1Table('history', rows, {
         cols: [['Batch or Signal', ({ b }) => esc(b.no) + subl(esc(b.signal || '-'))], ['New Ship', ({ x }) => (x.to ? `<b class="font-medium">${esc(x.to)}</b>` + subl(esc(ld1As(x) || '-')) : '-')], ['Date Reported', ({ x }) => (x.wef ? fmt(x.wef) : '-')], ['Status', ({ b, x }) => status(b, x)]],
         title: ({ b }) => b.no, all: ({ b, x }) => [['Batch Number', esc(b.no)], ['Signal Code', esc(b.signal || '-')], ['Old Ship', esc(x.from || '-')], ['New Ship', esc(x.to || '-')], ['Appointed As', esc(ld1As(x) || '-')], b.pa ? ['Deployment/Vice', esc(x.vice || '-')] : ['Remark', esc(x.remark || '-')], ['Date Reported', x.wef ? fmt(x.wef) : '-'], ['Status', status(b, x) + (x.rejected ? subl(esc(x.rejected)) : '')]],
@@ -4522,7 +4522,7 @@
 
   // ---- the officer search select (decision 4): every officer is picked from one searchable list ----
   const LD1 = { pick: null };
-  const ld1OfficerSel = (name, list, chosen = '') => `<select name="${name}" aria-label="Officer"><option value="">-- Select Officer --</option>${list.map((r) => `<option value="${esc(r.sn)}"${r.sn === chosen ? ' selected' : ''}>${esc(`${r.sn} · ${short(r.rank)} ${fullName(r)}`)}</option>`).join('')}</select>`;
+  const ld1OfficerSel = (name, list, chosen = '') => `<select name="${name}" aria-label="Officer"><option value="">-- Select Officer --</option>${list.map((r) => `<option value="${esc(r.sn)}"${r.sn === chosen ? ' selected' : ''}>${esc(`${r.sn} · ${fullName(r)}`)}</option>`).join('')}</select>`;
   document.addEventListener('change', (e) => {
     const n = e.target.getAttribute && e.target.getAttribute('name'); if (!n || !n.startsWith('ld1-')) return;
     if (n === 'ld1-officer' && LD1.pick) LD1.pick(e.target.value);

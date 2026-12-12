@@ -552,7 +552,7 @@ notice says the values are placeholders until Hicad gives the rules (decisions 2
 | `appointment-report-batch.hbs` (title *Batch/Signal Content*) | a batch, *Print Batch Content* | Signal Code fact; service no, name, rank, old and New Ship, Appointed As, date reported |
 | `appointment-report-all.hbs` | Report, *Print Report* | period, signal, count; the eleven columns of decision 11, provisional rows marked *Provisional* |
 | `appointment-history.hbs` | Appointment History, *Print PDF* | batch number (or *Provisional*), Signal Code, old ship, New Ship, Appointed As, date reported |
-| `appointment-letter.hbs` (replaces `provisional-appointment-form` and `provisional-appointment-letter`) | Provisional Appointment, *Appointment Letter* | one letter for **every provisional appointment on one Signal Code**: the signal, then service no, name, rank, sex, present ship, months, Appointed To, Appointed As, Deployment/Vice, WEF; landscape |
+| `appointment-letter.hbs` (replaces `provisional-appointment-form` and `provisional-appointment-letter`) | Provisional Appointment, *Appointment Letter* | one letter for **every provisional appointment on one Signal Code**: the signal and date, the letter's two paragraphs around the table of service no, name, rank, sex, present ship, months, Appointed To, Appointed As, Deployment/Vice, WEF; landscape |
 
 ### Choices LD1 made where nothing was decided (the owner can change any)
 
