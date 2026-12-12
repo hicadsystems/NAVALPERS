@@ -1,0 +1,77 @@
+/*
+ * The NAVPERS look (package DX): the demo's colour tokens, the only place a colour value lives in the demo.
+ * build-demo.js puts this file after the project's own tokens (public/css/input.css), so every token named
+ * here replaces the app's value in the demo; the tokens not named here are the app's, checked against these
+ * surfaces and kept. T1 copies these values into input.css.
+ *
+ * Light is the live Navpers system's teal (the owner's screenshot, 12/12/2026); dark is "Teal Night", a deep
+ * teal that goes with it. Ratios are WCAG 2 contrast, computed: AA is 4.5:1 for body text, 3:1 for large or
+ * bold text and for focus rings. Pairs under AA are the owner's colours, marked "under AA".
+ */
+:root {
+  --ring: 0 140 132;                    /* #008c84: focus ring and focused field border. 3.91:1 on background */
+
+  --primary: 0 168 158;                 /* #00a89e: the main action, the live sidebar's teal */
+  --primary-hover: 0 140 132;           /* #008c84 */
+  /* --primary-foreground stays on-fill: 2.80:1 on primary, 3.91:1 on primary-hover (under AA; was 2.60 and 3.35) */
+
+  --sidebar: 0 168 158;                 /* #00a89e: the live system's sidebar. sidebar-foreground 2.80:1 (under AA, the owner's colour) */
+  --sidebar-deep: 0 140 132;            /* #008c84: where the sidebar's gradient ends (and the phone header's). sidebar-foreground 3.91:1 */
+  --sidebar-muted: 225 241 232;         /* #e1f1e8: the group labels, on-fill at 90% on sidebar. 2.53:1 on sidebar, 3.53:1 on sidebar-deep (under AA). Not the live rose #d19196 (1.16:1) */
+  /* --sidebar-primary stays #02a9f4 */
+  --sidebar-accent: 2 169 244;          /* #02a9f4: the current item's pill, as in the live system (the rail draws it with sidebar-accent). 1.13:1 against the sidebar: told apart by its hue and shadow */
+  --sidebar-accent-foreground: var(--on-fill); /* the white (ivory) menu text: 2.49:1 on the pill (under AA, the owner's colour) */
+
+  --brand: 0 117 110;                   /* #00756e: accent text, links, panel headings, selected tab and chip. 5.27:1 on background, 4.60:1 on muted, 4.62:1 on canvas-to */
+  --brand-fill: 0 140 132;              /* #008c84: avatar and icon-badge gradients, light end. on-fill initials 3.91:1 */
+  --brand-deep: 0 99 93;                /* #00635d: their dark end. on-fill 6.75:1 */
+  /* --brand-foreground stays on-fill: 5.27:1 on brand */
+  /* --scrollbar and --scrollbar-hover follow --sidebar and --sidebar-deep */
+}
+
+:root[data-theme="dark"] {
+  --background: 17 33 31;               /* #11211f: cards, bars, fields */
+  --foreground: 230 242 240;            /* #e6f2f0: text. 14.53:1 on background, 13.14:1 on popover, 12.01:1 on muted, 16.08:1 on canvas-via */
+  --card: 17 33 31;                     /* #11211f */
+  --card-foreground: 230 242 240;       /* 14.53:1 */
+  --popover: 22 42 39;                  /* #162a27: menus, dropdown lists, dialogs, one step up */
+  --popover-foreground: 230 242 240;    /* 13.14:1 */
+  --canvas-from: 7 15 14;               /* #070f0e: page gradient, top left */
+  --canvas-via: 11 22 21;               /* #0b1615 */
+  --canvas-to: 15 45 42;                /* #0f2d2a: bottom right, a teal glow */
+  --muted: 27 49 46;                    /* #1b312e: tracks, chips, table heads */
+  --muted-foreground: 147 179 174;      /* #93b3ae: 7.37:1 on background, 6.10:1 on muted, 6.67:1 on popover, 6.51:1 on canvas-to */
+  --subtle: 20 39 36;                   /* #142724: hover rows */
+  --border: 36 64 60;                   /* #24403c */
+  --input: 46 82 77;                    /* #2e524d */
+  --ring: 60 198 186;                   /* #3cc6ba: 7.91:1 on background */
+  --on-fill: 230 242 240;               /* #e6f2f0 */
+
+  --primary: 31 181 168;                /* #1fb5a8 */
+  --primary-hover: 44 199 185;          /* #2cc7b9 */
+  --primary-foreground: 4 32 29;        /* #04201d: dark text, 6.70:1 on primary, 8.11:1 on hover */
+  /* --secondary stays #4d9be0: links 5.61:1 on background */
+  --secondary-foreground: 4 32 29;      /* 5.76:1 on secondary */
+  /* --destructive stays #e0625d: 4.82:1 as text on background */
+  --destructive-foreground: 4 32 29;    /* 4.94:1 on destructive */
+  /* success, warning, info and error keep their values: 9.12, 10.22, 8.69 and 6.93:1 as text on background, as before on their soft fills */
+
+  --sidebar: 11 61 58;                  /* #0b3d3a */
+  --sidebar-deep: 7 43 41;              /* #072b29 */
+  --sidebar-foreground: 230 242 240;    /* 10.51:1 on sidebar, 13.21:1 on sidebar-deep */
+  --sidebar-muted: 143 207 201;         /* #8fcfc9: 6.85:1 on sidebar */
+  --sidebar-accent: 2 169 244;          /* #02a9f4: the same pill as in light. 4.58:1 against the sidebar */
+  --sidebar-accent-foreground: 4 32 29; /* #04201d: dark text, 6.49:1 on the pill */
+  --sidebar-primary: 2 169 244;         /* #02a9f4: the same pill as in light */
+  --sidebar-primary-foreground: 4 32 29; /* 6.49:1 */
+  --sidebar-hover: rgb(230 242 240 / 0.07);
+  --sidebar-border: rgb(230 242 240 / 0.10);
+
+  --brand: 60 198 186;                  /* #3cc6ba: 7.91:1 on background, 6.54:1 on muted, 8.75:1 on canvas-via */
+  --brand-foreground: 4 32 29;          /* 8.12:1 on brand */
+  --brand-fill: 23 117 110;             /* #17756e: on-fill initials 4.81:1 here, 7.53:1 at the deep end */
+  --brand-deep: 14 85 80;               /* #0e5550 */
+
+  --scrollbar: rgb(42 157 147);         /* #2a9d93: the teal, lifted for the dark page */
+  --scrollbar-hover: rgb(60 198 186);
+}

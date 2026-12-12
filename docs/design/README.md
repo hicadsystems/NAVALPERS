@@ -905,7 +905,7 @@ proposal, Process and Add Officer; nothing blocks (decision 24).
 | **Data Processing** | D2's *Proposals* view: the open proposals, progress, the officers; **Process**, **Re-engage**, **Remove**, Open Record; **Add Officer** | Its own page. Add Officer uses the **officer search select** (decision 4) over every current officer not in a proposal or retired, with the officer's strip, a notice when not due (a medical discharge or a death is not tied to the due list), the pending case and a running re-engagement |
 | **Retirement List** (new; Navpers's *Discharge list*) | filters (Service No or Name, Proposal, Status, Exit Type, Rank), three figures (Waiting to Close, Retired and Scheduled, Re-engaged), every processed officer: **Processed** (exit type set, not closed), **Scheduled**, **Closed**, **Re-engaged**; a row opens the officer with Open Record, **Process** (when waiting) and its form (Retirement Routine or Re-engagement Verification); **Export Excel** | new (decision 21) |
 | **Retirement Report** | D2's Discharge Report under its new name: filters, three figures, the list, **Print PDF**, **Export Excel**; the dialog and the PDF give the Date of Commission and the years of service at the exit date | name and words |
-| **Excel Upload** | Download Template (**Template Columns** lists NAVALPERS's six columns, each with Navpers's header as its alias, and Navpers's seven other headers and what is done with them), Choose File (five demo files: NAVALPERS's template, Navpers's sheet, an empty sheet, an older sheet with unknown headers, a CSV), Review (ready, warnings, skipped, errors; the problems, in row order) and **Import** | Navpers's 13 headers read as aliases (decision 23): `svcno`, `exittype`, `WEF`, `authority`, `approvedby`, `comment` stand for the template's columns; `name`, `title`, `sex`, `presentship`, `DOJ` and `entrymode` are checked against the record and only warn; `dischargeid` labels the row in the problems. An exit date before the Date of Commission is an error. The import makes a new proposal and closes each ready row in it (a later exit date is scheduled) |
+| **Excel Upload** | Download Template (**Template Columns** lists NAVPERS's six columns, each with the old NAVPERS sheet's header as its alias, and the old sheet's seven other headers and what is done with them), Choose File (five demo files: NAVPERS's template, the old NAVPERS sheet, an empty sheet, an older sheet with unknown headers, a CSV), Review (ready, warnings, skipped, errors; the problems, in row order) and **Import** | Navpers's 13 headers read as aliases (decision 23): `svcno`, `exittype`, `WEF`, `authority`, `approvedby`, `comment` stand for the template's columns; `name`, `title`, `sex`, `presentship`, `DOJ` and `entrymode` are checked against the record and only warn; `dischargeid` labels the row in the problems. An exit date before the Date of Commission is an error. The import makes a new proposal and closes each ready row in it (a later exit date is scheduled) |
 | **Print Service Details** | the officer search select (current and former officers), the officer's strip and facts, then two printouts: **Service Details** (new, with the **Rank History**, decision 24) and the **Nigerian Navy Officers Profile** (SD1's) | D2's partial-match search gave way to the officer search select |
 | **Verification Forms** | the officer search select, then Re-engagement Verification, Retirement Routine and Engagement Form, each a preview, with the state of each | as D2, with the officer search select; the forms give the Date of Commission and Years of Service |
 
@@ -992,11 +992,110 @@ Sub-Lieutenant, so its rank history has no line before then (the demo, and the `
   reads the same rule.
 - Years of service count from the Date of Commission (decision 1), the Date Enlisted when there is none.
 - New screens `retirement.due` and `retirement.list`; the Retirement Report replaces the Discharge Report's words.
-- Excel Upload reads NAVALPERS's six columns or Navpers's 13 headers by header name (aliases), keyed by Service No / `svcno`.
+- Excel Upload reads NAVPERS's six columns or the old NAVPERS sheet's 13 headers by header name (aliases), keyed by Service No / `svcno`.
 - The Service Details printout is new; the app's own templates (`src/templates/printouts`) still hold D2's verification forms and
   retirement report with Date Employed: LB3 takes them from here.
 - The user manual (`docs/manual/discharge.md`) still opens `#retirement/process` as List Of Officers Due and names the Discharge
   Report; it is updated with the build.
+
+## The NAVPERS look (package DX)
+
+The owner's decisions of 12/12/2026 (`docs/PLAN.md` section 9, `docs/waves/wave-2x-navpers-look.md`), drawn in the demo
+for review; merging DX is the approval, and T1 brings the same values and names into the app.
+
+### The colours
+
+The demo's colour values are in **`navpers-tokens.css`**, which `build-demo.js` puts after the project's own tokens
+(`public/css/input.css`), so every token it names replaces the app's value in the demo and every other token is the
+app's. No colour is written in the markup. T1 copies these values into `input.css` with their notes. Ratios are WCAG 2
+contrast, computed (AA: 4.5:1 for text, 3:1 for large or bold text and focus rings); text on a coloured fill is
+`on-fill` (ivory `#faf9f0` in light, `#e6f2f0` in dark), never white.
+
+Light, the live Navpers system's teal:
+
+| Token | Value | Contrast |
+|---|---|---|
+| `--sidebar` | `#00a89e` (the live sidebar) | on-fill text 2.80:1, under AA: the owner's colour, as the live system draws it |
+| `--sidebar-deep` | `#008c84` (the sidebar's and the phone header's gradient end) | on-fill 3.91:1 |
+| `--sidebar-muted` | `#e1f1e8` (on-fill at 90% on the teal: the group labels) | 2.53:1 on sidebar, 3.53:1 on sidebar-deep, under AA. Not the live rose `#d19196` (1.16:1) |
+| `--sidebar-accent` | `#02a9f4` (the current item's pill, as in the live system; the rail draws it with `sidebar-accent`, `--sidebar-primary` keeps the same value) | the white (on-fill) menu text 2.49:1, under AA, as live; 1.13:1 against the teal, told apart by its hue and shadow |
+| `--brand` | `#00756e` (accent text, links, panel headings, the selected tab, chip and bottom-bar item) | 5.27:1 on background, 4.60:1 on muted, 4.62:1 on canvas-to |
+| `--brand-fill` / `--brand-deep` | `#008c84` / `#00635d` (avatars, icon badges) | on-fill initials 3.91:1 / 6.75:1 |
+| `--primary` / `--primary-hover` | `#00a89e` / `#008c84` (the main action, the sidebar's teal) | on-fill 2.80:1 / 3.91:1, under AA (was 2.60 / 3.35) |
+| `--ring` | `#008c84` (focus ring and focused field) | 3.91:1 on background |
+| `--scrollbar` | follows `--sidebar` and `--sidebar-deep` | |
+
+Unchanged in light: the ivory surfaces and the page gradient, text and secondary text (13.91:1 and 4.91:1), borders,
+the blue `--secondary` (Print, links in tables), destructive, the status pairs on their soft fills (4.53 to 4.57:1)
+and the completeness meter: none loses contrast against the teal.
+
+Dark, **Teal Night** (in place of Navy Night):
+
+| Token | Value | Contrast |
+|---|---|---|
+| `--sidebar` / `--sidebar-deep` | `#0b3d3a` / `#072b29` | foreground 10.51:1 / 13.21:1 |
+| `--sidebar-muted` | `#8fcfc9` | 6.85:1 on sidebar |
+| `--sidebar-accent` (the current item's pill) and `--sidebar-primary` | `#02a9f4`, the same pill as in light, with dark text `#04201d` | 6.49:1; 4.58:1 against the sidebar |
+| page canvas | `#070f0e` to `#0b1615` to `#0f2d2a` (a teal glow at the bottom right) | |
+| `--background`, `--card` / `--popover` | `#11211f` / `#162a27` | |
+| `--muted` / `--subtle` | `#1b312e` / `#142724` | |
+| `--border` / `--input` | `#24403c` / `#2e524d` | |
+| `--foreground`, `--on-fill` | `#e6f2f0` | 14.53:1 on background, 13.14:1 on popover, 12.01:1 on muted |
+| `--muted-foreground` | `#93b3ae` | 7.37:1 on background, 6.10:1 on muted, 6.67:1 on popover |
+| `--brand` | `#3cc6ba`, with dark text `#04201d` on a brand fill | 7.91:1 on background, 6.54:1 on muted; 8.12:1 |
+| `--brand-fill` / `--brand-deep` | `#17756e` / `#0e5550` | on-fill initials 4.81:1 / 7.53:1 |
+| `--primary` / `--primary-hover` | `#1fb5a8` / `#2cc7b9`, with dark text `#04201d` | 6.70:1 / 8.11:1 |
+| `--ring` | `#3cc6ba` | 7.91:1 on background |
+| `--scrollbar` / hover | `#2a9d93` / `#3cc6ba` | |
+| dark text on `--secondary` and `--destructive` | `#04201d` | 5.76:1 and 4.94:1 |
+
+Unchanged in dark, checked on `#11211f`: `--secondary` `#4d9be0` (links 5.61:1), `--destructive` `#e0625d` (4.82:1 as
+text), success, warning, info and error (9.12, 10.22, 8.69 and 6.93:1 as text; as before on their own soft fills), the
+meter and the shadows.
+
+**The sign-in page keeps its sky and sea** in both modes; only its name changes. Its accent (the icon badge, the Sign
+In button, focus rings) stays the blue `#2563eb` to `#1e40af`: shown beside a teal accent in `docs/reports/DX.md`,
+the blue reads as part of the sea and the sky, so it is kept.
+
+### The name
+
+The name people see is **NAVPERS**: the page title (`<page> · NAVPERS`, and the demo's own tab "NAVPERS Layout Demo"),
+the sidebar header and its Home label, the sign-in page, the printout previews' footer (`NAVPERS · HICO001`) and file
+names (`NAVPERS_` and the name, spaces as underscores, as the app names a download), the printouts' header
+("NIGERIAN NAVY — NAVPERS") and footer ("RESTRICTED — Nigerian Navy NAVPERS"), the sample e-mail addresses
+(`@navpers.example`), and the Excel Upload pages: "NAVPERS's template" or sheet, and on Exit / Retirement, where two
+layouts are read, "the old NAVPERS sheet" for the 13 headers of the old system's sheet. The demo has no install,
+update or offline messages (the app's are T1's). NAVALPERS stays only in identifiers nobody sees
+(`navalpers-theme`, `.navalpers-scroll`, the completeness bar's classes, the demo lock's storage key).
+
+### Details dialogs
+
+Every read-only details dialog and sheet now draws its details as the app's `facts` (`js/ui/facts.js`): the label on
+the left in normal case, the value on the right, a divider under each row, "N/A" when empty; on a wide dialog with
+sections, the app's `factPanels`, two panels side by side with brand-coloured headings, stacked on a phone. The demo
+has the same two helpers (`facts`, `factPanels`, beside `dl`, which now draws through `facts`). Forms are unchanged,
+and so are the printout previews (paper, in the printouts' own look) and the dashboard's tiles.
+
+- **Officers lists** (Current and Former): the officer beside the list and in the phone sheet.
+- **Every list's View Details** (the shared row dialog): List Of Officers Due, Movement Of Officers, reports, the
+  Excel Upload results of every module, Promotion's and Career & Advancement's lists, and the rest.
+- **The officer's record**: each list tab's entry (Next of Kin, Spouse, Children, Appointment, Promotion, Training,
+  Education and the others).
+- **Static Tables**: a row. **Manage Users**: a user. **Audit Trail**: a row (the changes table stays below).
+- **Appointment and Promotion**: Create Batch, a department's dialog (two panels: Department, and Ranks or New
+  Ranks), Close Batch, and the batch's facts on Movement Of Officers, Update New Appointment, the batch report, Update
+  of List and Report For Board (two panels: Batch and Progress, or Batch and Authority once closed, as the app's
+  `batchFacts`).
+- **Provisional Appointment**: the appointment (two panels: Officer and Appointment) and the officer's facts on the
+  form.
+- **Disciplinary Action**: a case (panels Case, Offence and, once concluded, Decision; then Corrections under a
+  brand-coloured heading) and the officer dialogs of Initiate Incident.
+- **Career & Advancement**: an appraisal (panels Officer and Appraisal; Changes under a brand-coloured heading), an
+  appraisal period, and the officer's rank, appointment and ship at the time on Appraisal Input.
+- **Exit / Retirement**: a due officer, Create Proposal, a proposal's officer (panels Officer and Proposal), a
+  Retirement List and Retirement Report row, and the officer's facts on Print Service Details and Verification Forms.
+- **Ten Appointments Report**: an officer (panels Officer and Service, then the appointments under a brand-coloured
+  heading).
 
 ## Printouts (package D4)
 
@@ -1007,9 +1106,9 @@ the same templates, partials, stylesheet, fonts and helpers; nothing is fetched 
 
 ### The house style
 
-**Kept as the app drew it before WP13** (pdfkit, since removed): the Navy crest at the top left; "NIGERIAN NAVY — NAVALPERS" in bold dark ink with the
+**Kept as the app drew it before WP13** (pdfkit, since removed): the Navy crest at the top left; "NIGERIAN NAVY — NAVPERS" in bold dark ink with the
 system name under it in muted ink; the title in navy, bold, with an optional subtitle on the right under it; a navy rule; the footer on every page, "RESTRICTED —
-Nigerian Navy NAVALPERS | Generated by: <name> | <date and time>" at the left and "Page X of Y" at the right, small and muted (Chromium's PDF footer template, so it is on
+Nigerian Navy NAVPERS | Generated by: <name> | <date and time>" at the left and "Page X of Y" at the right, small and muted (Chromium's PDF footer template, so it is on
 every page); the colours navy `#0074a8`, teal `#1caf9a`, dark ink `#1d2939`, muted ink `#556070`, border `#d3d7db`, stripe `#f5f7f9`, the table header text navy over a navy line (no fill, per the owner's review).
 
 **Copied from NAVY-PAYROLL**: the crest watermark (`body::before`, fixed, full page height, centred, `opacity: 0.02`, behind the text), the faint blue page

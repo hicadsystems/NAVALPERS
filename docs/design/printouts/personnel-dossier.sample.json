@@ -131,7 +131,7 @@
     },
     {
       "label": "Email Address",
-      "value": "e.bassey@navalpers.example"
+      "value": "e.bassey@navpers.example"
     },
     {
       "label": "Home Address",
@@ -360,7 +360,7 @@
         "dob": "1976-07-19",
         "dom": "2006-04-22",
         "p": "0806 410 2251",
-        "e": "i.bassey@navalpers.example"
+        "e": "i.bassey@navpers.example"
       },
       {
         "r": "Child",
