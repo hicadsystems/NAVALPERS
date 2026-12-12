@@ -1,11 +1,11 @@
 /*
- * pwa: CIRERMS as an installed app (the manifest, public/manifest.webmanifest, and the service worker, public/sw.js).
+ * pwa: NAVALPERS as an installed app (the manifest, public/manifest.webmanifest, and the service worker, public/sw.js).
  *
  *   registerServiceWorker()  registers the worker; when a new version is waiting it shows the update banner
  *   canInstall()             true while the browser offers installation (beforeinstallprompt) and the app is not installed
  *   promptInstall()          asks the browser to show its install question
  *
- * The banner ("A new version of CIRERMS is ready." with Reload) never reloads by itself, so nobody loses what they are
+ * The banner ("A new version of NAVALPERS is ready." with Reload) never reloads by itself, so nobody loses what they are
  * typing: Reload activates the waiting worker, and the page reloads once it has taken over.
  * An offline banner ("You are offline. ...") shows while the browser is offline and goes when it is back online.
  * Loaded by both pages (js/sections/app-shell.js and auth.js), as early as possible so the install offer is not missed.
@@ -20,7 +20,7 @@ const standalone = () =>
   (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
 
 window.addEventListener('beforeinstallprompt', (event) => {
-  event.preventDefault(); // CIRERMS offers it from the account menu instead
+  event.preventDefault(); // NAVALPERS offers it from the account menu instead
   deferred = event;
 });
 window.addEventListener('appinstalled', () => { deferred = null; });
@@ -75,7 +75,7 @@ function showUpdateBanner(worker) {
   }, [icon('refresh-cw'), 'Reload']);
   bannerIn('update-banner', [
     icon('info', 'icon flex-none text-info'),
-    h('span', { className: 'min-w-0 flex-1 leading-relaxed', text: 'A new version of CIRERMS is ready.' }),
+    h('span', { className: 'min-w-0 flex-1 leading-relaxed', text: 'A new version of NAVALPERS is ready.' }),
     reload,
   ]);
 }
@@ -85,7 +85,7 @@ function showOffline() {
   if (offlineBanner || document.getElementById('offline-banner')) return;
   offlineBanner = bannerIn('offline-banner', [
     icon('wifi-off', 'icon flex-none text-warning'),
-    h('span', { className: 'min-w-0 flex-1 leading-relaxed', text: 'You are offline. CIRERMS needs the server; your work is not saved until you are back online.' }),
+    h('span', { className: 'min-w-0 flex-1 leading-relaxed', text: 'You are offline. NAVALPERS needs the server; your work is not saved until you are back online.' }),
   ]).wrap;
 }
 function hideOffline() {

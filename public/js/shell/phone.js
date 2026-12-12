@@ -1,11 +1,11 @@
 /*
  * phone chrome (760 px and below): the header (crest, or a back arrow on a
- * record; the title; search; account), the bottom bar (Home, Ratings,
+ * record; the title; search; account), the bottom bar (Home, Officers,
  * Documents, My Details, More), the More sheet of every module as tiles, and
- * the New Rating button bottom right on the ratings lists.
+ * the New Officer button bottom right on the officers lists.
  *
  *   renderPhone(info)   openMore()
- *   setPhoneTitle(text)   a record page names its rating once it has loaded
+ *   setPhoneTitle(text)   a record page names its officer once it has loaded
  */
 import { AREAS, BOTTOM, PAGES, bottomKeyFor, matchPattern } from '../core/nav.js';
 import { can, pageAllowed, moduleVisible, moduleHref } from '../core/access.js';
@@ -53,7 +53,7 @@ function renderHeader(info) {
   attachMenu(account, accountItems, { variant: 'account', title: user.fullName || user.username || 'Account', subtitle: `${user.username || ''} · ${roleLabel(user)}` });
   header.replaceChildren(
     lead,
-    h('span', { id: 'phone-title', className: 'min-w-0 flex-1 truncate px-1 text-base font-semibold', text: info ? info.short : 'CIRERMS' }),
+    h('span', { id: 'phone-title', className: 'min-w-0 flex-1 truncate px-1 text-base font-semibold', text: info ? info.short : 'NAVALPERS' }),
     search,
     account
   );
@@ -80,7 +80,7 @@ function renderBottom(info) {
 
   const fab = document.getElementById('fab');
   if (fab) {
-    const show = info && can('ratings.new', 'add') && ['ratings/current', 'ratings/former', 'ratings/new'].includes(info.path);
+    const show = info && can('officers.new', 'add') && ['officers/current', 'officers/former', 'officers/new'].includes(info.path);
     fab.classList.toggle('hidden', !show);
     fab.classList.toggle('flex', !!show);
   }

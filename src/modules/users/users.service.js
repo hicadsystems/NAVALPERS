@@ -3,9 +3,9 @@
 const db = require('../../db');
 const audit = require('../../shared/audit');
 const password = require('../../shared/password');
-const { accountName, accountInitials } = require('../../shared/rating-name');
+const { accountName, accountInitials } = require('../../shared/officer-name');
 const usersRepo = require('./users.repo');
-const { passportPhotoUrl } = require('../../shared/rating-photo');
+const { passportPhotoUrl } = require('../../shared/officer-photo');
 const { validationError, notFound, conflict } = require('../../shared/errors');
 
 const PAGE_SIZE = 25;
@@ -21,7 +21,7 @@ function toDto(r) {
   return {
     id: r.id,
     username: r.username,
-    fullName: accountName(r), // from the account's rating
+    fullName: accountName(r), // from the account's officer
     initials: accountInitials(r),
     passportPhotoUrl: passportPhotoUrl(r.service_number, r.passport_photo_path),
     roleId: r.role_id,
@@ -80,19 +80,19 @@ async function meta() {
   };
 }
 
-/** Finds one account by user name or official number, for Manage Password. */
+/** Finds one account by user name or service number, for Manage Password. */
 async function lookup(term) {
   const t = text(term, 50);
-  if (!t) throw validationError('Enter an official number or user name.', { q: 'Enter an official number or user name.' });
+  if (!t) throw validationError('Enter a service number or user name.', { q: 'Enter a service number or user name.' });
   const row = await usersRepo.findByLogin(t);
-  if (!row) throw notFound(`No account has the official number or user name "${t}".`, 'ACCOUNT_NOT_FOUND');
+  if (!row) throw notFound(`No account has the service number or user name "${t}".`, 'ACCOUNT_NOT_FOUND');
   return toDto(row);
 }
 
 /**
  * Checks and cleans the fields of an add or an edit; `current` is the account being edited. Every account
- * belongs to a rating: on an add the official number is required, the rating must exist and have no account
- * yet, and it becomes the user name. On an edit the rating (and so the user name) is fixed.
+ * belongs to an officer: on an add the service number is required, the officer must exist and have no account
+ * yet, and it becomes the user name. On an edit the officer (and so the user name) is fixed.
  */
 async function parseFields(body, { current = null } = {}, conn = null) {
   const errors = {};
@@ -106,12 +106,12 @@ async function parseFields(body, { current = null } = {}, conn = null) {
 
   if (!current) {
     if (!f.serviceNumber) {
-      errors.serviceNumber = 'Find the rating this account is for.';
-    } else if (!(await usersRepo.findRating(f.serviceNumber, conn))) {
-      errors.serviceNumber = 'No rating has this official number.';
+      errors.serviceNumber = 'Find the officer this account is for.';
+    } else if (!(await usersRepo.findOfficer(f.serviceNumber, conn))) {
+      errors.serviceNumber = 'No officer has this service number.';
     } else {
       const holder = await usersRepo.findByServiceNumber(f.serviceNumber, conn);
-      if (holder) errors.serviceNumber = `This rating already has the account ${holder.username}.`;
+      if (holder) errors.serviceNumber = `This officer already has the account ${holder.username}.`;
     }
   }
   if (!f.roleId) errors.roleId = 'Choose a role.';
@@ -130,14 +130,14 @@ async function parseFields(body, { current = null } = {}, conn = null) {
     const e = validationError(dup ? errors.serviceNumber : 'Check the highlighted fields.', errors);
     if (dup) {
       e.status = 409;
-      e.code = 'RATING_HAS_ACCOUNT';
+      e.code = 'OFFICER_HAS_ACCOUNT';
     }
     throw e;
   }
   return f;
 }
 
-/** Ratings to start an account from (official number or name), each with the account it already has. */
+/** Officers to start an account from (service number or name), each with the account it already has. */
 /** Adds an account with a random one-time password, returned once and kept nowhere in clear. */
 async function create(body, actor) {
   const oneTime = password.generateOneTime();

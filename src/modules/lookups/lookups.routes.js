@@ -9,14 +9,14 @@ const { asyncHandler } = require('../../shared/errors');
 const router = express.Router();
 
 router.use(requireAuth);
-// the dropdown lists are read by every ratings screen, My Details included
+// the dropdown lists are read by every officers screen, My Details included
 router.use(requireAnyPrivilege([
-  ['ratings.list', 'view'],
-  ['ratings.new', 'add'],
-  ['ratings.edit', 'view'],
-  ['ratings.upload', 'view'],
-  ['ratings.documents', 'view'],
-  ['ratings.my-details', 'view'],
+  ['officers.list', 'view'],
+  ['officers.new', 'add'],
+  ['officers.edit', 'view'],
+  ['officers.upload', 'view'],
+  ['officers.documents', 'view'],
+  ['officers.my-details', 'view'],
 ]));
 
 router.get(

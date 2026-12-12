@@ -26,7 +26,7 @@ async function dueIds(today, limit = 500, conn = null) {
   return rows.map((r) => r.id);
 }
 
-async function forRating(serviceNumber, kind = null, conn = null) {
+async function forOfficer(serviceNumber, kind = null, conn = null) {
   const rows = await db.query(
     `SELECT * FROM scheduled_changes WHERE service_number = ? AND status = 'scheduled'${kind ? ' AND kind = ?' : ''}
       ORDER BY effective_date ASC, id ASC`, kind ? [serviceNumber, kind] : [serviceNumber], conn);
@@ -39,4 +39,4 @@ async function finish(id, status, outcome, conn) {
     [status, outcome ? String(outcome).slice(0, 255) : null, status, id], conn);
 }
 
-module.exports = { insert, find, dueIds, forRating, finish, raw: find };
+module.exports = { insert, find, dueIds, forOfficer, finish, raw: find };

@@ -42,10 +42,10 @@ CREATE TABLE role_privileges (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='The privileges each role holds.';
 
 -- The two roles of the old system the app relies on (system-admin.md 3.4): the administrator
--- (every privilege) and the rating (View My Details only).
+-- (every privilege) and the officer (View My Details only).
 INSERT INTO roles (name, description, full_access) VALUES
   ('Administrator', 'Full access to every module and screen', 1),
-  ('Rating', 'A rating signing in to see their own service record (View My Details)', 0);
+  ('Officer', 'An officer signing in to see their own service record (View My Details)', 0);
 
 -- DOWN
 DROP TABLE role_privileges;

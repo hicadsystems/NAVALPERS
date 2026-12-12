@@ -6,14 +6,14 @@
  * module. A manifest:
  *
  *   module.exports = {
- *     key: 'drafting',                 // the folder name
- *     label: 'Drafting',               // the module's name in the privilege catalogue
- *     basePath: '/api/drafting',       // where its router is mounted
- *     routes: './drafting.routes',     // its router, relative to the manifest
+ *     key: 'appointment',                 // the folder name
+ *     label: 'Appointment',               // the module's name in the privilege catalogue
+ *     basePath: '/api/appointment',       // where its router is mounted
+ *     routes: './appointment.routes',     // its router, relative to the manifest
  *     order: 100,                      // optional: mount and catalogue order (lower first)
  *     public: false,                   // optional: true only for routes that guard themselves (auth)
  *     privileges: [                    // the screens (ids from public/js/core/nav.js) and actions
- *       { screen: 'drafting.proposal', label: 'Print Draft Proposal', actions: ['view', 'add'] },
+ *       { screen: 'appointment.proposal', label: 'List Of Officers Due', actions: ['view', 'add'] },
  *     ],
  *   };
  *

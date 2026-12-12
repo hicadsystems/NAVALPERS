@@ -19,7 +19,7 @@ import { card } from '../ui/card.js';
 import { button } from '../ui/button.js';
 import { facts } from '../ui/facts.js';
 import { field, setFieldErrors, clearFieldErrors } from '../ui/field.js';
-import { ratingSearch } from '../ui/rating-search.js';
+import { officerSearch } from '../ui/officer-search.js';
 import { confirmDialog } from '../ui/confirm.js';
 import { toast } from '../ui/toast.js';
 import { accountHead, showOneTimePassword, stamp } from './admin-common.js';
@@ -28,10 +28,10 @@ export function mountAdminPassword(outlet, { info } = {}) {
   const canReset = can('admin.password', 'edit');
   const me = getUser() || {};
 
-  // Every account belongs to a rating and its user name is the rating's official number: pick a rating that has an account
-  const input = ratingSearch({ name: 'q', account: 'with', ariaLabel: 'Official Number or Name', placeholder: 'Official number or name' });
+  // Every account belongs to an officer and its user name is the officer's service number: pick an officer that has an account
+  const input = officerSearch({ name: 'q', account: 'with', ariaLabel: 'Service Number or Name', placeholder: 'Service number or name' });
   const form = h('form', { className: 'grid gap-4', novalidate: true, autocomplete: 'off' }, [
-    field({ label: 'Rating', control: input, hint: 'Only ratings that have an account are listed.' }),
+    field({ label: 'Officer', control: input, hint: 'Only officers that have an account are listed.' }),
   ]);
   const result = h('div', { className: 'mt-5 border-t border-border/70 pt-5', dataset: { result: '' }, 'aria-live': 'polite' });
   result.hidden = true;
@@ -82,7 +82,7 @@ export function mountAdminPassword(outlet, { info } = {}) {
     result.replaceChildren(...[
       accountHead(u),
       h('div', { className: 'mt-4' }, facts([
-        ['Official Number', u.serviceNumber || 'None'],
+        ['Service Number', u.serviceNumber || 'None'],
         ['Role', u.role],
         ['Last Sign In', stamp(u.lastLoginAt)],
         ['Password', u.mustChangePassword ? 'Must be chosen at next sign-in' : 'Chosen by the person'],

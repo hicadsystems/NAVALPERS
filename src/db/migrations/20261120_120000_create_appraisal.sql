@@ -1,5 +1,5 @@
 -- UP
--- Naval Character Assessment (WP12): Appraisal Periods, Recommendation and Grading, Report on Appraisal.
+-- Career & Advancement (WP12): Appraisal Periods, Appraisal Input, Appraisal Report.
 -- PLAN 9e decisions 5 to 8; docs/design/README.md, D3 section. The grades are the Appraisal Ratings static table
 -- (ref_appraisal_rating): an appraisal holds one Character grade and one Efficiency grade from it.
 
@@ -24,16 +24,16 @@ CREATE TABLE appraisal_periods (
   CONSTRAINT fk_appraisal_periods_created_by FOREIGN KEY (created_by) REFERENCES users (id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- An appraisal: one rating, one period. rate_id and ship_id are the rating's rate and ship at the time it was
+-- An appraisal: one officer, one period. rank_id and ship_id are the officer's rank and ship at the time it was
 -- initiated (the report and the lists show those, not today's). status: active, or cancelled (with the reason,
 -- who and when: nothing is deleted outright). active_slot is 1 while the appraisal is active and NULL once it is
--- cancelled, so the unique key allows one active appraisal per rating per period and any number of cancelled ones
--- (the rating may be appraised again after a cancel). The director's name and date go together or are both empty.
+-- cancelled, so the unique key allows one active appraisal per officer per period and any number of cancelled ones
+-- (the officer may be appraised again after a cancel). The director's name and date go together or are both empty.
 CREATE TABLE appraisals (
   id                  INT UNSIGNED NOT NULL AUTO_INCREMENT,
   period_id           INT UNSIGNED NOT NULL,
   service_number      VARCHAR(20)  NOT NULL,
-  rate_id             INT UNSIGNED NULL,
+  rank_id             INT UNSIGNED NULL,
   ship_id             INT UNSIGNED NULL,
   character_grade_id  INT UNSIGNED NOT NULL,
   efficiency_grade_id INT UNSIGNED NOT NULL,
@@ -51,12 +51,12 @@ CREATE TABLE appraisals (
   created_by          INT UNSIGNED NULL,
   PRIMARY KEY (id),
   UNIQUE KEY uq_appraisals_one_active (period_id, service_number, active_slot),
-  KEY ix_appraisals_rating (service_number, status),
+  KEY ix_appraisals_officer (service_number, status),
   KEY ix_appraisals_period (period_id, status),
   KEY ix_appraisals_created (created_at),
   CONSTRAINT fk_appraisals_period FOREIGN KEY (period_id) REFERENCES appraisal_periods (id),
-  CONSTRAINT fk_appraisals_rating FOREIGN KEY (service_number) REFERENCES ratings (service_number) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT fk_appraisals_rate FOREIGN KEY (rate_id) REFERENCES ref_rate (id),
+  CONSTRAINT fk_appraisals_officer FOREIGN KEY (service_number) REFERENCES officers (service_number) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT fk_appraisals_rank FOREIGN KEY (rank_id) REFERENCES ref_rank (id),
   CONSTRAINT fk_appraisals_ship FOREIGN KEY (ship_id) REFERENCES ref_ship (id),
   CONSTRAINT fk_appraisals_character FOREIGN KEY (character_grade_id) REFERENCES ref_appraisal_rating (id),
   CONSTRAINT fk_appraisals_efficiency FOREIGN KEY (efficiency_grade_id) REFERENCES ref_appraisal_rating (id),

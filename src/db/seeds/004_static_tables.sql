@@ -5,13 +5,13 @@
 -- is left as it is: each UPDATE applies only while its row still has no code (or, for ships, no
 -- command), and sets the flags with the code in the same statement, so nothing depends on timestamps.
 
--- Branch codes (the drafting and advancement batch numbers use them: DOD-SM-...)
+-- Branch codes (the appointment and promotion batch numbers use them: DOD-SM-...)
 UPDATE ref_branch t JOIN (SELECT 'Seaman' AS c0, 'SM' AS c1 UNION ALL SELECT 'Marine Engineering', 'ME' UNION ALL SELECT 'Weapon Engineering', 'WE' UNION ALL SELECT 'Logistics', 'LG' UNION ALL SELECT 'Medical', 'MD' UNION ALL SELECT 'Information Technology', 'IT' UNION ALL SELECT 'Education', 'ED' UNION ALL SELECT 'Naval Police', 'NP' UNION ALL SELECT 'Music', 'MU' UNION ALL SELECT 'Physical Training', 'PT') m ON m.c0 = t.name COLLATE utf8mb4_unicode_ci
    SET t.code = m.c1
  WHERE t.code IS NULL;
 
--- Exit Types: codes, the flag that keeps a rating Current, and Death (the deceased exit type). The old codes A, M and C kept a
--- rating current; their meaning beyond that is not in the repository, so they are named by their code.
+-- Exit Types: codes, the flag that keeps an officer Current, and Death (the deceased exit type). The old codes A, M and C kept a
+-- officer current; their meaning beyond that is not in the repository, so they are named by their code.
 INSERT IGNORE INTO ref_exit_type (name, code, keeps_current, sort_order) VALUES
   ('Serving (A)', 'A', 1, 100), ('Serving (M)', 'M', 1, 101), ('Serving (C)', 'C', 1, 102);
 UPDATE ref_exit_type t JOIN (SELECT 'DECEASED' AS c0, 'DE' AS c1 UNION ALL SELECT 'DISCHARGED', 'DS' UNION ALL SELECT 'DISMISSED', 'DM' UNION ALL SELECT 'MEDICAL DISCHARGE', 'MD' UNION ALL SELECT 'RETIRED', 'RT' UNION ALL SELECT 'VOLUNTARY DISCHARGE', 'VD') m ON m.c0 = t.name COLLATE utf8mb4_unicode_ci
@@ -23,7 +23,7 @@ UPDATE ref_entry_mode t JOIN (SELECT 'Regular Recruitment' AS c0, 'RECR' AS c1 U
    SET t.code = m.c1, t.is_active = IF(m.c1 = 'SPORT', 0, t.is_active)
  WHERE t.code IS NULL;
 
--- Relationship: the demo's list beside the two types the demo ratings use, with codes
+-- Relationship: the demo's list beside the two types the demo officers use, with codes
 INSERT IGNORE INTO ref_next_of_kin_type (name, sort_order) VALUES
   ('Spouse', 3), ('Father', 4), ('Mother', 5), ('Son', 6), ('Daughter', 7), ('Brother', 8),
   ('Sister', 9), ('Uncle', 10), ('Aunt', 11), ('Cousin', 12), ('Guardian', 13);
@@ -31,7 +31,7 @@ UPDATE ref_next_of_kin_type t JOIN (SELECT 'Primary' AS c0, 'PRIM' AS c1 UNION A
    SET t.code = m.c1
  WHERE t.code IS NULL;
 
--- Staff Branch: code and command (the rating form's Staff Branch list follows the chosen Command)
+-- Staff Branch: code and command (the officer form's Staff Branch list follows the chosen Command)
 UPDATE ref_staff_branch t JOIN (SELECT 'Personnel (Navpers)' AS c0, 'NAVPERS' AS c1, 'Naval Headquarters' AS c2 UNION ALL SELECT 'Operations', 'OPS', 'Naval Headquarters' UNION ALL SELECT 'Administration', 'ADMIN', 'Naval Headquarters' UNION ALL SELECT 'Logistics', 'LOG', 'Logistics Command' UNION ALL SELECT 'Training', 'TRG', 'Naval Training Command' UNION ALL SELECT 'Accounts & Budget', 'ACCTS', 'Naval Headquarters' UNION ALL SELECT 'Fleet Maintenance', 'FLTMT', 'Western Naval Command') m ON m.c0 = t.name COLLATE utf8mb4_unicode_ci
    SET t.code = m.c1, t.command_id = (SELECT id FROM ref_command WHERE name = m.c2)
  WHERE t.code IS NULL;
@@ -46,21 +46,10 @@ UPDATE ref_ship t JOIN (SELECT 'NNS ARADU' AS c0, 'Sea' AS c1, 'Western Naval Co
    SET t.type = m.c1, t.command_id = (SELECT id FROM ref_command WHERE name = m.c2)
  WHERE t.command_id IS NULL;
 
--- States: code and geo-political zone (the rating form fills the zone from the state)
+-- States: code and geo-political zone (the officer form fills the zone from the state)
 UPDATE ref_state t JOIN (SELECT 'Abia' AS c0, 'AB' AS c1, 'South East' AS c2 UNION ALL SELECT 'Anambra', 'AN', 'South East' UNION ALL SELECT 'Ebonyi', 'EB', 'South East' UNION ALL SELECT 'Enugu', 'EN', 'South East' UNION ALL SELECT 'Imo', 'IM', 'South East' UNION ALL SELECT 'Adamawa', 'AD', 'North East' UNION ALL SELECT 'Bauchi', 'BA', 'North East' UNION ALL SELECT 'Borno', 'BO', 'North East' UNION ALL SELECT 'Gombe', 'GO', 'North East' UNION ALL SELECT 'Taraba', 'TA', 'North East' UNION ALL SELECT 'Yobe', 'YO', 'North East' UNION ALL SELECT 'Akwa Ibom', 'AK', 'South South' UNION ALL SELECT 'Bayelsa', 'BY', 'South South' UNION ALL SELECT 'Cross River', 'CR', 'South South' UNION ALL SELECT 'Delta', 'DE', 'South South' UNION ALL SELECT 'Edo', 'ED', 'South South' UNION ALL SELECT 'Rivers', 'RI', 'South South' UNION ALL SELECT 'Benue', 'BE', 'North Central' UNION ALL SELECT 'FCT - Abuja', 'FC', 'North Central' UNION ALL SELECT 'Kogi', 'KO', 'North Central' UNION ALL SELECT 'Kwara', 'KW', 'North Central' UNION ALL SELECT 'Nasarawa', 'NA', 'North Central' UNION ALL SELECT 'Niger', 'NI', 'North Central' UNION ALL SELECT 'Plateau', 'PL', 'North Central' UNION ALL SELECT 'Ekiti', 'EK', 'South West' UNION ALL SELECT 'Lagos', 'LA', 'South West' UNION ALL SELECT 'Ogun', 'OG', 'South West' UNION ALL SELECT 'Ondo', 'ON', 'South West' UNION ALL SELECT 'Osun', 'OS', 'South West' UNION ALL SELECT 'Oyo', 'OY', 'South West' UNION ALL SELECT 'Jigawa', 'JI', 'North West' UNION ALL SELECT 'Kaduna', 'KD', 'North West' UNION ALL SELECT 'Kano', 'KN', 'North West' UNION ALL SELECT 'Katsina', 'KT', 'North West' UNION ALL SELECT 'Kebbi', 'KE', 'North West' UNION ALL SELECT 'Sokoto', 'SO', 'North West' UNION ALL SELECT 'Zamfara', 'ZA', 'North West') m ON m.c0 = t.name COLLATE utf8mb4_unicode_ci
    SET t.code = m.c1, t.geo_political_zone_id = (SELECT id FROM ref_geo_political_zone WHERE name = m.c2)
  WHERE t.code IS NULL;
-
--- Title descriptions
-UPDATE ref_title t JOIN (SELECT 'OS' AS c0, 'Ordinary Seaman' AS c1 UNION ALL SELECT 'AB', 'Able Seaman' UNION ALL SELECT 'LS', 'Leading Seaman' UNION ALL SELECT 'PO', 'Petty Officer' UNION ALL SELECT 'CPO', 'Chief Petty Officer' UNION ALL SELECT 'WO', 'Warrant Officer' UNION ALL SELECT 'MWO', 'Master Warrant Officer' UNION ALL SELECT 'NWO', 'Navy Warrant Officer' UNION ALL SELECT 'Mr', 'Mister' UNION ALL SELECT 'Mrs', 'Missus' UNION ALL SELECT 'Miss', 'Miss') m ON m.c0 = t.name COLLATE utf8mb4_unicode_ci
-   SET t.description = m.c1
- WHERE t.description IS NULL;
-
--- Rates (no screen): the code, and sort_order is the rank order, lowest rate first (it decides the next rate
--- in Advancement and the rate groups in approval totals)
-UPDATE ref_rate t JOIN (SELECT 'Ordinary Seaman (OS)' AS c0, 'OS' AS c1, 1 AS c2 UNION ALL SELECT 'Able Seaman (AB)', 'AB', 2 UNION ALL SELECT 'Leading Seaman (LS)', 'LS', 3 UNION ALL SELECT 'Petty Officer (PO)', 'PO', 4 UNION ALL SELECT 'Chief Petty Officer (CPO)', 'CPO', 5 UNION ALL SELECT 'Warrant Officer (WO)', 'WO', 6 UNION ALL SELECT 'Master Warrant Officer (MWO)', 'MWO', 7 UNION ALL SELECT 'Navy Warrant Officer (NWO)', 'NWO', 8) m ON m.c0 = t.name COLLATE utf8mb4_unicode_ci
-   SET t.code = COALESCE(t.code, m.c1), t.sort_order = m.c2
- WHERE 1 = 1;
 
 -- Appraisal Ratings
 INSERT IGNORE INTO ref_appraisal_rating (code, name, score_low, score_high, sort_order) VALUES
@@ -88,7 +77,7 @@ INSERT IGNORE INTO ref_disciplinary_sanction (name, severity, sort_order) VALUES
   ('Stoppage of leave', 'Minor', 4),
   ('Fine', 'Major', 5),
   ('Detention', 'Major', 6),
-  ('Reduction in rate', 'Major', 7),
+  ('Reduction in rank', 'Major', 7),
   ('Dismissal', 'Major', 8);
 
 -- Institutions
@@ -100,11 +89,11 @@ INSERT IGNORE INTO ref_institution (code, name, location, type, sort_order) VALU
   ('FEDPOLYOKO', 'Federal Polytechnic, Oko', 'Anambra', 'Polytechnic', 5),
   ('UNILAG', 'University of Lagos', 'Lagos', 'University', 6);
 
--- Training courses: who may attend (branch and specialisation empty = any, no rates = every rate)
+-- Training courses: who may attend (branch and specialisation empty = any, no ranks = every rank)
 INSERT IGNORE INTO ref_training (code, name, qualification, institution_id, weeks, branch_id, specialisation_id, sort_order)
 SELECT 'BSM', 'Basic Seamanship', 'Certificate in Seamanship', (SELECT id FROM ref_institution WHERE name = 'NAVTRAC Ebute-Ero'), 26, NULL, NULL, 1
-UNION ALL SELECT 'LRC', 'Leading Rate Course', 'Leading Rate Certificate', (SELECT id FROM ref_institution WHERE name = 'NNS Quorra'), 12, NULL, NULL, 2
-UNION ALL SELECT 'POC', 'Petty Officer Course', 'Petty Officer Certificate', (SELECT id FROM ref_institution WHERE name = 'NNS Quorra'), 16, NULL, NULL, 3
+UNION ALL SELECT 'JSC', 'Junior Staff Course', 'Junior Staff Certificate', (SELECT id FROM ref_institution WHERE name = 'NNS Quorra'), 12, NULL, NULL, 2
+UNION ALL SELECT 'LCC', 'Lieutenant Commander Course', 'Lieutenant Commander Certificate', (SELECT id FROM ref_institution WHERE name = 'NNS Quorra'), 16, NULL, NULL, 3
 UNION ALL SELECT 'MEA', 'Marine Engineering Artificer', 'Artificer Diploma', (SELECT id FROM ref_institution WHERE name = 'Naval Engineering College'), 52,
   (SELECT id FROM ref_branch WHERE name = 'Marine Engineering'), NULL, 4
 UNION ALL SELECT 'GUN', 'Gunnery Course', 'Gunnery Certificate', (SELECT id FROM ref_institution WHERE name = 'NNS Quorra'), 10,
@@ -114,13 +103,13 @@ UNION ALL SELECT 'NAVB', 'Navigation Basic', 'Basic Navigation Certificate', (SE
   NULL, (SELECT id FROM ref_specialisation WHERE name = 'Navigation'), 7
 UNION ALL SELECT 'ICTF', 'ICT Fundamentals', 'ICT Certificate', (SELECT id FROM ref_institution WHERE name = 'NAVTRAC Ebute-Ero'), 6, NULL, NULL, 8;
 
--- Rates: Basic Seamanship is for OS, Leading Rate for AB, Petty Officer for LS, Gunnery for AB to PO;
--- the others are open to every rate (no rows)
-INSERT IGNORE INTO ref_training_rate (training_id, rate_id)
-SELECT t.id, r.id FROM ref_training t JOIN ref_rate r ON r.code = 'OS' WHERE t.name = 'Basic Seamanship'
-UNION ALL SELECT t.id, r.id FROM ref_training t JOIN ref_rate r ON r.code = 'AB' WHERE t.name = 'Leading Rate Course'
-UNION ALL SELECT t.id, r.id FROM ref_training t JOIN ref_rate r ON r.code = 'LS' WHERE t.name = 'Petty Officer Course'
-UNION ALL SELECT t.id, r.id FROM ref_training t JOIN ref_rate r ON r.code IN ('AB', 'LS', 'PO') WHERE t.name = 'Gunnery Course';
+-- Ranks: Basic Seamanship is for MID, Junior Staff for SLT, Lieutenant Commander for LT, Gunnery for SLT to LCDR;
+-- the others are open to every rank (no rows)
+INSERT IGNORE INTO ref_training_rank (training_id, rank_id)
+SELECT t.id, r.id FROM ref_training t JOIN ref_rank r ON r.code = 'MID' WHERE t.name = 'Basic Seamanship'
+UNION ALL SELECT t.id, r.id FROM ref_training t JOIN ref_rank r ON r.code = 'SLT' WHERE t.name = 'Junior Staff Course'
+UNION ALL SELECT t.id, r.id FROM ref_training t JOIN ref_rank r ON r.code = 'LT' WHERE t.name = 'Lieutenant Commander Course'
+UNION ALL SELECT t.id, r.id FROM ref_training t JOIN ref_rank r ON r.code IN ('SLT', 'LT', 'LCDR') WHERE t.name = 'Gunnery Course';
 
 -- The old system's StaticTables role: the whole Static Tables block (system-admin.md 3.4). It gets
 -- view, add, edit and delete on each of the 16 tables; the Administrator gets them from the privilege sync.

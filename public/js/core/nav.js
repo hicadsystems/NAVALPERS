@@ -18,27 +18,27 @@
  */
 
 /*
- * The 16 Static Tables, in the demo's order: the route tables/<slug>, the tab's label, the page title
- * and the privilege screen tables.<slug>. The same slugs and labels are in
+ * The 16 Static Tables, in the live Navpers menu's order: the route tables/<slug>, the tab's label, the page
+ * title and the privilege screen tables.<slug>. The same slugs and labels are in
  * src/modules/tables/tables.config.js (the columns and rules live there).
  */
 export const TABLES = [
-  { slug: 'appraisal-ratings', tab: 'Appraisal Ratings', title: 'Appraisal Ratings' },
+  { slug: 'rank', tab: 'Rank', title: 'Ranks' },
+  { slug: 'ships', tab: 'Ships/Establishments', title: 'Ships/Establishments' },
   { slug: 'branch', tab: 'Branch', title: 'Branches' },
+  { slug: 'staff-branch', tab: 'Staff Branch', title: 'Staff Branches' },
+  { slug: 'specialisation', tab: 'Specialisation', title: 'Specialisations' },
+  { slug: 'states', tab: 'States', title: 'States' },
+  { slug: 'local-government', tab: 'Local Government', title: 'Local Governments' },
+  { slug: 'institution', tab: 'Institution', title: 'Institutions' },
+  { slug: 'training', tab: 'Training', title: 'Training Courses' },
   { slug: 'exit-type', tab: 'Exit Type', title: 'Exit Types' },
   { slug: 'entry-mode', tab: 'Entry Mode', title: 'Entry Modes' },
-  { slug: 'offences', tab: 'Offences', title: 'Disciplinary Offences' },
-  { slug: 'sanctions', tab: 'Sanctions', title: 'Disciplinary Sanctions' },
-  { slug: 'institution', tab: 'Institution', title: 'Institutions' },
-  { slug: 'local-government', tab: 'Local Government', title: 'Local Governments' },
+  { slug: 'offences', tab: 'Disciplinary Offence', title: 'Disciplinary Offences' },
+  { slug: 'sanctions', tab: 'Disciplinary Sanction', title: 'Disciplinary Sanctions' },
   { slug: 'languages', tab: 'Languages', title: 'Languages' },
   { slug: 'relationship', tab: 'Relationship', title: 'Relationships' },
-  { slug: 'staff-branch', tab: 'Staff Branch', title: 'Staff Branches' },
-  { slug: 'specialisation', tab: 'Specialisation Area', title: 'Specialisation Areas' },
-  { slug: 'ships', tab: 'Ships', title: 'Ships and Bases' },
-  { slug: 'states', tab: 'States', title: 'States' },
-  { slug: 'title', tab: 'Title', title: 'Titles' },
-  { slug: 'training', tab: 'Training', title: 'Training Courses' },
+  { slug: 'appraisal-ratings', tab: 'Appraisal Ratings', title: 'Appraisal Ratings' },
 ];
 
 export const AREAS = [
@@ -54,18 +54,18 @@ export const AREAS = [
     label: 'Personnel',
     modules: [
       {
-        key: 'ratings',
-        label: 'Ratings Management',
-        short: 'Ratings',
+        key: 'officers',
+        label: 'Personal Records',
+        short: 'Officers',
         icon: 'users',
-        href: 'ratings/current',
-        // New Rating is a button on the lists, not a tab
+        href: 'officers/current',
+        // in the live Navpers menu's order; New Officer is a button on the lists, not a tab
         tabs: [
-          { route: 'ratings/current', label: 'Current', icon: 'users', screen: 'ratings.list' },
-          { route: 'ratings/former', label: 'Former', icon: 'history', screen: 'ratings.list' },
-          { route: 'ratings/upload', label: 'Batch Upload', icon: 'file-up', screen: 'ratings.upload' },
-          { route: 'ratings/documents', label: 'Documents', icon: 'folder-open', screen: 'ratings.documents' },
-          { route: 'ratings/my-details', label: 'My Details', icon: 'user-round', screen: 'ratings.my-details' },
+          { route: 'officers/my-details', label: 'Update My Details', icon: 'user-round', screen: 'officers.my-details' },
+          { route: 'officers/upload', label: 'Batch Upload', icon: 'file-up', screen: 'officers.upload' },
+          { route: 'officers/former', label: 'RTD Officers', icon: 'history', screen: 'officers.list' },
+          { route: 'officers/current', label: 'Current Officers List', icon: 'users', screen: 'officers.list' },
+          { route: 'officers/documents', label: 'View Document', icon: 'folder-open', screen: 'officers.documents' },
         ],
       },
     ],
@@ -75,50 +75,26 @@ export const AREAS = [
     label: 'Operations',
     modules: [
       {
-        key: 'drafting',
-        label: 'Drafting',
-        short: 'Drafting',
+        key: 'appointment',
+        label: 'Appointment',
+        short: 'Appointment',
         icon: 'briefcase',
-        href: 'drafting/manning',
-        // the draft cycle (WP7a) and its three reports (WP7b)
+        href: 'appointment/proposal',
+        // the live Navpers menu's pages (the appointment cycle of WP7a, its reports of WP7b, and the provisional
+        // appointments of WP11 outside the batch cycle), then the pages Navpers lacks or hides
         tabs: [
-          { route: 'drafting/manning', label: 'Update Manning Requirement', icon: 'ship', screen: 'drafting.manning' },
-          { route: 'drafting/proposal', label: 'Print Draft Proposal', icon: 'users', screen: 'drafting.proposal' },
-          { route: 'drafting/review', label: 'Review/Print Draft', icon: 'list', screen: 'drafting.review' },
-          { route: 'drafting/approval', label: 'Draft Approval', icon: 'shield-check', screen: 'drafting.approval' },
-          { route: 'drafting/close', label: 'Close Draft', icon: 'lock', screen: 'drafting.close' },
-          { route: 'drafting/wef', label: 'Update WEF', icon: 'calendar', screen: 'drafting.wef' },
-          { route: 'drafting/batches', label: 'Batch/Signal Content', icon: 'file-text', screen: 'drafting.batches' },
-          { route: 'drafting/history', label: 'Rate DOD History', icon: 'history', screen: 'drafting.history' },
-          { route: 'drafting/report', label: 'Draft Report', icon: 'clipboard-check', screen: 'drafting.report' },
-        ],
-      },
-      {
-        key: 'special-drafting',
-        label: 'Special Drafting',
-        short: 'Special',
-        icon: 'anchor',
-        href: 'special-drafting/proposal',
-        // special drafts outside the batch cycle (WP11)
-        tabs: [
-          { route: 'special-drafting/proposal', label: 'Special Draft Proposal', icon: 'users', screen: 'special-drafting.proposal' },
-          { route: 'special-drafting/report', label: 'Special Draft Report', icon: 'file-text', screen: 'special-drafting.report' },
-          { route: 'special-drafting/upload', label: 'Upload Draft', icon: 'file-up', screen: 'special-drafting.upload' },
-        ],
-      },
-      {
-        key: 'training-drafting',
-        label: 'Training Drafting',
-        short: 'Training',
-        icon: 'graduation-cap',
-        href: 'training/process',
-        // the training draft (WP6)
-        tabs: [
-          { route: 'training/process', label: 'Process Training Draft', icon: 'graduation-cap', screen: 'training.process' },
-          { route: 'training/review', label: 'Training Review', icon: 'list', screen: 'training.review' },
-          { route: 'training/history', label: 'Update Training History', icon: 'history', screen: 'training.history' },
-          { route: 'training/reports', label: 'Reports', icon: 'file-text', screen: 'training.reports' },
-          { route: 'training/upload', label: 'Excel Upload', icon: 'file-up', screen: 'training.upload' },
+          { route: 'appointment/proposal', label: 'List Of Officers Due', icon: 'users', screen: 'appointment.proposal' },
+          { route: 'appointment/review', label: 'Movement Of Officers', icon: 'list', screen: 'appointment.review' },
+          { route: 'appointment/wef', label: 'Update New Appointment', icon: 'calendar', screen: 'appointment.wef' },
+          { route: 'appointment/provisional', label: 'Provisional Appointment', icon: 'anchor', screen: 'appointment.provisional' },
+          { route: 'appointment/upload', label: 'Excel Upload', icon: 'file-up', screen: 'appointment.upload' },
+          { route: 'appointment/batches', label: 'Batch/Signal Content', icon: 'file-text', screen: 'appointment.batches' },
+          { route: 'appointment/report', label: 'Report', icon: 'clipboard-check', screen: 'appointment.report' },
+          { route: 'appointment/provisional-report', label: 'Provisional Appointment Report', icon: 'printer', screen: 'appointment.provisional-report' },
+          { route: 'appointment/manning', label: 'Update Manning Requirement', icon: 'ship', screen: 'appointment.manning' },
+          { route: 'appointment/approval', label: 'Approval', icon: 'shield-check', screen: 'appointment.approval' },
+          { route: 'appointment/close', label: 'Close', icon: 'lock', screen: 'appointment.close' },
+          { route: 'appointment/history', label: 'Appointment History', icon: 'history', screen: 'appointment.history' },
         ],
       },
     ],
@@ -128,33 +104,33 @@ export const AREAS = [
     label: 'Records',
     modules: [
       {
-        key: 'advancement',
-        label: 'Advancement Processing',
-        short: 'Advance',
+        key: 'promotion',
+        label: 'Promotion',
+        short: 'Promotion',
         icon: 'trending-up',
-        href: 'advancement/due',
-        // the advancement cycle (WP8)
+        href: 'promotion/due',
+        // the promotion cycle (WP8): the live Navpers menu's pages, then Approval and Close
         tabs: [
-          { route: 'advancement/due', label: 'Rates due for Advancement', icon: 'users', screen: 'advancement.due' },
-          { route: 'advancement/review', label: 'Advancement Review', icon: 'list', screen: 'advancement.review' },
-          { route: 'advancement/approval', label: 'Approval', icon: 'shield-check', screen: 'advancement.approval' },
-          { route: 'advancement/close', label: 'Close', icon: 'lock', screen: 'advancement.close' },
-          { route: 'advancement/board', label: 'Board Returns Update', icon: 'calendar', screen: 'advancement.board' },
-          { route: 'advancement/promoted', label: 'Report on Promoted Rates', icon: 'file-text', screen: 'advancement.promoted' },
-          { route: 'advancement/upload', label: 'Upload Advanced Rates', icon: 'file-up', screen: 'advancement.upload' },
+          { route: 'promotion/due', label: 'List Of Officers Due', icon: 'users', screen: 'promotion.due' },
+          { route: 'promotion/review', label: 'Update of List', icon: 'list', screen: 'promotion.review' },
+          { route: 'promotion/board', label: 'Report For Board', icon: 'calendar', screen: 'promotion.board' },
+          { route: 'promotion/promoted', label: 'Update New Promotions', icon: 'file-text', screen: 'promotion.promoted' },
+          { route: 'promotion/upload', label: 'Excel Upload', icon: 'file-up', screen: 'promotion.upload' },
+          { route: 'promotion/approval', label: 'Approval', icon: 'shield-check', screen: 'promotion.approval' },
+          { route: 'promotion/close', label: 'Close', icon: 'lock', screen: 'promotion.close' },
         ],
       },
       {
-        key: 'assessment',
-        label: 'Naval Character Assessment',
-        short: 'Assess',
+        key: 'career',
+        label: 'Career & Advancement',
+        short: 'Career',
         icon: 'clipboard-check',
-        href: 'assessment/grading',
+        href: 'career/grading',
         // appraisals (WP12)
         tabs: [
-          { route: 'assessment/grading', label: 'Recommendation and Grading', icon: 'clipboard-check', screen: 'appraisal.grading' },
-          { route: 'assessment/report', label: 'Report on Appraisal', icon: 'file-text', screen: 'appraisal.report' },
-          { route: 'assessment/periods', label: 'Appraisal Periods', icon: 'calendar', screen: 'appraisal.periods' },
+          { route: 'career/grading', label: 'Appraisal Input', icon: 'clipboard-check', screen: 'career.grading' },
+          { route: 'career/report', label: 'Appraisal Report', icon: 'file-text', screen: 'career.report' },
+          { route: 'career/periods', label: 'Appraisal Period Setup', icon: 'calendar', screen: 'career.periods' },
         ],
       },
       {
@@ -171,17 +147,17 @@ export const AREAS = [
         ],
       },
       {
-        key: 'discharge',
-        label: 'Discharge Administration',
-        short: 'Discharge',
+        key: 'retirement',
+        label: 'Exit / Retirement',
+        short: 'Retirement',
         icon: 'door-open',
-        href: 'discharge/process',
+        href: 'retirement/process',
         tabs: [
-          { route: 'discharge/process', label: 'Process Discharge', icon: 'door-open', screen: 'discharge.process' },
-          { route: 'discharge/service', label: 'Print Service Details', icon: 'printer', screen: 'discharge.service' },
-          { route: 'discharge/forms', label: 'Verification Forms', icon: 'clipboard-check', screen: 'discharge.forms' },
-          { route: 'discharge/report', label: 'Discharge Report', icon: 'chart-column', screen: 'discharge.report' },
-          { route: 'discharge/upload', label: 'Upload Discharge', icon: 'upload', screen: 'discharge.upload' },
+          { route: 'retirement/process', label: 'List Of Officers Due', icon: 'door-open', screen: 'retirement.process' },
+          { route: 'retirement/service', label: 'Print Service Details', icon: 'printer', screen: 'retirement.service' },
+          { route: 'retirement/forms', label: 'Verification Forms', icon: 'clipboard-check', screen: 'retirement.forms' },
+          { route: 'retirement/report', label: 'Discharge Report', icon: 'chart-column', screen: 'retirement.report' },
+          { route: 'retirement/upload', label: 'Excel Upload', icon: 'upload', screen: 'retirement.upload' },
         ],
       },
     ],
@@ -191,18 +167,18 @@ export const AREAS = [
     label: 'Administration',
     modules: [
       // one tab and page per table (TABLES below); each is its own privilege, screen tables.<slug>
-      { key: 'tables', label: 'Static Tables', short: 'Tables', icon: 'database', href: 'tables/appraisal-ratings', tabs: [] },
+      { key: 'tables', label: 'Static Tables', short: 'Tables', icon: 'database', href: 'tables/rank', tabs: [] },
       {
         key: 'reports',
-        label: 'Reports',
-        short: 'Reports',
+        label: 'Report',
+        short: 'Report',
         icon: 'chart-column',
-        href: 'reports/ship-history',
-        // read-only reports (WP9)
+        href: 'reports/all-personnel',
+        // read-only reports (WP9), the live Navpers menu's first
         tabs: [
-          { route: 'reports/ship-history', label: 'Ship History', icon: 'ship', screen: 'reports.ship-history' },
           { route: 'reports/all-personnel', label: 'All Personnel', icon: 'users', screen: 'reports.all-personnel' },
           { route: 'reports/disposition', label: 'Disposition', icon: 'anchor', screen: 'reports.disposition' },
+          { route: 'reports/ship-history', label: 'Ship History', icon: 'ship', screen: 'reports.ship-history' },
           { route: 'reports/nominal-roll', label: 'Nominal Roll', icon: 'list', screen: 'reports.nominal-roll' },
           { route: 'reports/manning-state', label: 'Manning State', icon: 'clipboard-check', screen: 'reports.manning-state' },
           { route: 'reports/retirement-forecast', label: 'Retirement Forecast', icon: 'calendar', screen: 'reports.retirement-forecast' },
@@ -253,86 +229,78 @@ export function findModule(key) {
  *             and extra options for it. The shell imports it when the page opens.
  */
 export const PAGES = [
-  { pattern: 'dashboard', module: 'dashboard', title: 'Dashboard', subtitle: 'Ratings at a glance', short: 'Home', screen: 'dashboard.home', view: { file: 'dashboard.js', mount: 'mountDashboard' } },
-  { pattern: 'ratings/current', module: 'ratings', tab: 'ratings/current', title: 'Current Ratings', subtitle: 'Serving ratings on the nominal roll', screen: 'ratings.list', view: { file: 'ratings-list.js', mount: 'mountRatingsList', props: { status: 'current' } } },
-  { pattern: 'ratings/former', module: 'ratings', tab: 'ratings/former', title: 'Former Ratings', subtitle: 'Retired and discharged ratings', screen: 'ratings.list', view: { file: 'ratings-list.js', mount: 'mountRatingsList', props: { status: 'former' } } },
-  // the New Rating dialog over the current list (the list's header: infoFrom)
-  { pattern: 'ratings/new', module: 'ratings', tab: 'ratings/current', title: 'New Rating', subtitle: 'Serving ratings on the nominal roll', screen: 'ratings.new', action: 'add', view: { file: 'ratings-list.js', mount: 'mountRatingsList', props: { status: 'current', openNew: true, infoFrom: 'ratings/current' } } },
+  { pattern: 'dashboard', module: 'dashboard', title: 'Dashboard', subtitle: 'Officers at a glance', short: 'Home', screen: 'dashboard.home', view: { file: 'dashboard.js', mount: 'mountDashboard' } },
+  { pattern: 'officers/current', module: 'officers', tab: 'officers/current', title: 'Current Officers List', subtitle: 'Serving officers on the nominal roll', screen: 'officers.list', view: { file: 'officers-list.js', mount: 'mountOfficersList', props: { status: 'current' } } },
+  { pattern: 'officers/former', module: 'officers', tab: 'officers/former', title: 'Former Officers List', subtitle: 'RTD officers: retired, discharged or otherwise gone from the service', screen: 'officers.list', view: { file: 'officers-list.js', mount: 'mountOfficersList', props: { status: 'former' } } },
+  // the New Officer dialog over the current list (the list's header: infoFrom)
+  { pattern: 'officers/new', module: 'officers', tab: 'officers/current', title: 'New Officer', subtitle: 'Serving officers on the nominal roll', screen: 'officers.new', action: 'add', view: { file: 'officers-list.js', mount: 'mountOfficersList', props: { status: 'current', openNew: true, infoFrom: 'officers/current' } } },
   {
-    pattern: 'ratings/edit/:serviceNumber',
-    module: 'ratings',
-    tab: 'ratings/current',
-    title: (p) => `Rating ${p.serviceNumber}`,
+    pattern: 'officers/edit/:serviceNumber',
+    module: 'officers',
+    tab: 'officers/current',
+    title: (p) => `Officer ${p.serviceNumber}`,
     short: (p) => p.serviceNumber,
-    subtitle: 'The rating’s service record',
-    back: 'ratings/current',
-    screen: 'ratings.edit',
-    view: { file: 'rating-record.js', mount: 'mountRatingRecord' },
+    subtitle: 'The officer’s service record',
+    back: 'officers/current',
+    screen: 'officers.edit',
+    view: { file: 'officer-record.js', mount: 'mountOfficerRecord' },
   },
-  { pattern: 'ratings/upload', module: 'ratings', tab: 'ratings/upload', title: 'Batch Upload', subtitle: 'Add many ratings from one workbook', screen: 'ratings.upload', view: { file: 'ratings-upload.js', mount: 'mountRatingsUpload' } },
-  { pattern: 'ratings/documents', module: 'ratings', tab: 'ratings/documents', title: 'Documents', subtitle: 'Navpers files by service number', short: 'Documents', screen: 'ratings.documents', view: { file: 'ratings-documents.js', mount: 'mountRatingsDocuments' } },
+  { pattern: 'officers/upload', module: 'officers', tab: 'officers/upload', title: 'Batch Upload', subtitle: 'Add many officers from one workbook', screen: 'officers.upload', view: { file: 'officers-upload.js', mount: 'mountOfficersUpload' } },
+  { pattern: 'officers/documents', module: 'officers', tab: 'officers/documents', title: 'Documents', subtitle: 'Navpers files by service number', short: 'Documents', screen: 'officers.documents', view: { file: 'officers-documents.js', mount: 'mountOfficersDocuments' } },
   {
-    pattern: 'ratings/documents/:serviceNumber',
-    module: 'ratings',
-    tab: 'ratings/documents',
+    pattern: 'officers/documents/:serviceNumber',
+    module: 'officers',
+    tab: 'officers/documents',
     title: 'Documents',
     subtitle: 'Navpers files by service number',
     short: 'Documents',
-    screen: 'ratings.documents',
-    view: { file: 'ratings-documents.js', mount: 'mountRatingsDocuments' },
+    screen: 'officers.documents',
+    view: { file: 'officers-documents.js', mount: 'mountOfficersDocuments' },
   },
-  { pattern: 'ratings/my-details', module: 'ratings', tab: 'ratings/my-details', title: 'My Details', subtitle: 'Your service record', short: 'My Details', screen: 'ratings.my-details', view: { file: 'rating-record.js', mount: 'mountMyDetails' } },
+  { pattern: 'officers/my-details', module: 'officers', tab: 'officers/my-details', title: 'My Details', subtitle: 'Your service record', short: 'My Details', screen: 'officers.my-details', view: { file: 'officer-record.js', mount: 'mountMyDetails' } },
   // the User Guide: open to every signed-in person (`open`); the server cuts what it sends to their privileges
-  { pattern: 'guide', title: 'User Guide', subtitle: 'How to use CIRERMS', short: 'User Guide', screen: 'guide', open: true, view: { file: 'guide.js', mount: 'mountGuide' } },
-  { pattern: 'guide/:section', title: 'User Guide', subtitle: 'How to use CIRERMS', short: 'User Guide', screen: 'guide', open: true, view: { file: 'guide.js', mount: 'mountGuide' } },
-  // Drafting (WP7a): the draft cycle, each page needs view
-  { pattern: 'drafting/manning', module: 'drafting', tab: 'drafting/manning', title: 'Update Manning Requirement', subtitle: 'What each ship or unit needs, and who is aboard now. It advises; it never blocks a draft', short: 'Manning', screen: 'drafting.manning', view: { file: 'drafting.js', mount: 'mountManning' } },
-  { pattern: 'drafting/proposal', module: 'drafting', tab: 'drafting/proposal', title: 'Print Draft Proposal', subtitle: 'Ratings due for a draft; make a batch of them for review', short: 'Draft Proposal', screen: 'drafting.proposal', view: { file: 'drafting.js', mount: 'mountProposal' } },
-  { pattern: 'drafting/review', module: 'drafting', tab: 'drafting/review', title: 'Review/Print Draft', subtitle: 'Choose where each rating is drafted to', short: 'Review Draft', screen: 'drafting.review', view: { file: 'drafting.js', mount: 'mountReview' } },
-  { pattern: 'drafting/approval', module: 'drafting', tab: 'drafting/approval', title: 'Draft Approval', subtitle: 'Approve each department\u2019s draft before its batch is closed', short: 'Draft Approval', screen: 'drafting.approval', view: { file: 'drafting.js', mount: 'mountApproval' } },
-  { pattern: 'drafting/close', module: 'drafting', tab: 'drafting/close', title: 'Close Draft', subtitle: 'Close a reviewed and approved draft with its authority', short: 'Close Draft', screen: 'drafting.close', view: { file: 'drafting.js', mount: 'mountClose' } },
-  { pattern: 'drafting/wef', module: 'drafting', tab: 'drafting/wef', title: 'Update WEF', subtitle: 'Date each posting: the rating moves to the new ship from that date', short: 'Update WEF', screen: 'drafting.wef', view: { file: 'drafting.js', mount: 'mountWef' } },
-  // Drafting reports (WP7b): read-only, each page needs view
-  { pattern: 'drafting/batches', module: 'drafting', tab: 'drafting/batches', title: 'Batch/Signal Content', subtitle: 'Every draft batch, its authority and how many have reported', short: 'Batches', screen: 'drafting.batches', view: { file: 'drafting-reports.js', mount: 'mountBatches' } },
-  { pattern: 'drafting/batches/:id', module: 'drafting', tab: 'drafting/batches', title: 'Batch Contents', subtitle: 'The ratings in one draft batch', short: 'Batch', back: 'drafting/batches', screen: 'drafting.batches', view: { file: 'drafting-reports.js', mount: 'mountBatchContent' } },
-  { pattern: 'drafting/history', module: 'drafting', tab: 'drafting/history', title: 'Rate DOD History', subtitle: 'Every draft a rating has been through', short: 'DOD History', screen: 'drafting.history', view: { file: 'drafting-reports.js', mount: 'mountHistory' } },
-  { pattern: 'drafting/report', module: 'drafting', tab: 'drafting/report', title: 'Draft Report', subtitle: 'Every posting that has reported, by WEF', short: 'Draft Report', screen: 'drafting.report', view: { file: 'drafting-reports.js', mount: 'mountDraftReport' } },
-  // Advancement Processing (WP8): the advancement cycle, each page needs view
-  { pattern: 'advancement/due', module: 'advancement', tab: 'advancement/due', title: 'Rates due for Advancement', subtitle: 'Ratings due for the next rate; make a batch of them for review', short: 'Rates Due', screen: 'advancement.due', view: { file: 'advancement.js', mount: 'mountDue' } },
-  { pattern: 'advancement/review', module: 'advancement', tab: 'advancement/review', title: 'Advancement Review', subtitle: 'Set each rating\u2019s next rate, or mark it not recommended', short: 'Review', screen: 'advancement.review', view: { file: 'advancement.js', mount: 'mountReview' } },
-  { pattern: 'advancement/approval', module: 'advancement', tab: 'advancement/approval', title: 'Approval', subtitle: 'Approve each department\u2019s advancement list before its batch is closed', short: 'Approval', screen: 'advancement.approval', view: { file: 'advancement.js', mount: 'mountApproval' } },
-  { pattern: 'advancement/close', module: 'advancement', tab: 'advancement/close', title: 'Close', subtitle: 'Close a reviewed and approved advancement batch with its authority', short: 'Close', screen: 'advancement.close', view: { file: 'advancement.js', mount: 'mountClose' } },
-  { pattern: 'advancement/board', module: 'advancement', tab: 'advancement/board', title: 'Board Returns Update', subtitle: 'Enter the date the board approved each advancement', short: 'Board Returns', screen: 'advancement.board', view: { file: 'advancement.js', mount: 'mountBoard' } },
-  { pattern: 'advancement/promoted', module: 'advancement', tab: 'advancement/promoted', title: 'Report on Promoted Rates', subtitle: 'Every advancement batch, its authority and how many were promoted', short: 'Promoted Rates', screen: 'advancement.promoted', view: { file: 'advancement.js', mount: 'mountPromoted' } },
-  { pattern: 'advancement/promoted/:batchId', module: 'advancement', tab: 'advancement/promoted', title: 'Report on Promoted Rates', subtitle: 'A batch and its ratings', short: 'Batch', back: 'advancement/promoted', screen: 'advancement.promoted', view: { file: 'advancement.js', mount: 'mountPromotedBatch' } },
-  { pattern: 'advancement/upload', module: 'advancement', tab: 'advancement/upload', title: 'Upload Advanced Rates', subtitle: 'Load past advancements for ratings from a workbook', short: 'Upload', screen: 'advancement.upload', view: { file: 'advancement.js', mount: 'mountUpload' } },
+  { pattern: 'guide', title: 'User Guide', subtitle: 'How to use NAVALPERS', short: 'User Guide', screen: 'guide', open: true, view: { file: 'guide.js', mount: 'mountGuide' } },
+  { pattern: 'guide/:section', title: 'User Guide', subtitle: 'How to use NAVALPERS', short: 'User Guide', screen: 'guide', open: true, view: { file: 'guide.js', mount: 'mountGuide' } },
+  // Appointment (WP7a): the appointment cycle, each page needs view
+  { pattern: 'appointment/manning', module: 'appointment', tab: 'appointment/manning', title: 'Update Manning Requirement', subtitle: 'What each ship or unit needs, and who is aboard now. It advises; it never blocks an appointment', short: 'Manning', screen: 'appointment.manning', view: { file: 'appointment.js', mount: 'mountManning' } },
+  { pattern: 'appointment/proposal', module: 'appointment', tab: 'appointment/proposal', title: 'List Of Officers Due', subtitle: 'Officers due for an appointment; make a batch of them for review', short: 'Officers Due', screen: 'appointment.proposal', view: { file: 'appointment.js', mount: 'mountProposal' } },
+  { pattern: 'appointment/review', module: 'appointment', tab: 'appointment/review', title: 'Movement Of Officers', subtitle: 'Choose where each officer is appointed to', short: 'Movement', screen: 'appointment.review', view: { file: 'appointment.js', mount: 'mountReview' } },
+  { pattern: 'appointment/approval', module: 'appointment', tab: 'appointment/approval', title: 'Approval', subtitle: 'Approve each department\u2019s appointment before its batch is closed', short: 'Approval', screen: 'appointment.approval', view: { file: 'appointment.js', mount: 'mountApproval' } },
+  { pattern: 'appointment/close', module: 'appointment', tab: 'appointment/close', title: 'Close', subtitle: 'Close a reviewed and approved appointment batch with its authority', short: 'Close', screen: 'appointment.close', view: { file: 'appointment.js', mount: 'mountClose' } },
+  { pattern: 'appointment/wef', module: 'appointment', tab: 'appointment/wef', title: 'Update New Appointment', subtitle: 'Date each posting: the officer moves to the new ship from that date', short: 'Update New Appointment', screen: 'appointment.wef', view: { file: 'appointment.js', mount: 'mountWef' } },
+  // Appointment reports (WP7b): read-only, each page needs view
+  { pattern: 'appointment/batches', module: 'appointment', tab: 'appointment/batches', title: 'Batch/Signal Content', subtitle: 'Every appointment batch, its authority and how many have reported', short: 'Batches', screen: 'appointment.batches', view: { file: 'appointment-reports.js', mount: 'mountBatches' } },
+  { pattern: 'appointment/batches/:id', module: 'appointment', tab: 'appointment/batches', title: 'Batch Contents', subtitle: 'The officers in one appointment batch', short: 'Batch', back: 'appointment/batches', screen: 'appointment.batches', view: { file: 'appointment-reports.js', mount: 'mountBatchContent' } },
+  { pattern: 'appointment/history', module: 'appointment', tab: 'appointment/history', title: 'Appointment History', subtitle: 'Every appointment an officer has been through', short: 'History', screen: 'appointment.history', view: { file: 'appointment-reports.js', mount: 'mountHistory' } },
+  { pattern: 'appointment/report', module: 'appointment', tab: 'appointment/report', title: 'Appointment Report', subtitle: 'Every posting that has reported, by WEF', short: 'Appointment Report', screen: 'appointment.report', view: { file: 'appointment-reports.js', mount: 'mountAppointmentReport' } },
+  // Promotion (WP8): the promotion cycle, each page needs view
+  { pattern: 'promotion/due', module: 'promotion', tab: 'promotion/due', title: 'List Of Officers Due', subtitle: 'Officers due for the next rank; make a batch of them for review', short: 'Officers Due', screen: 'promotion.due', view: { file: 'promotion.js', mount: 'mountDue' } },
+  { pattern: 'promotion/review', module: 'promotion', tab: 'promotion/review', title: 'Update of List', subtitle: 'Set each officer\u2019s next rank, or mark it not recommended', short: 'Review', screen: 'promotion.review', view: { file: 'promotion.js', mount: 'mountReview' } },
+  { pattern: 'promotion/approval', module: 'promotion', tab: 'promotion/approval', title: 'Approval', subtitle: 'Approve each department\u2019s promotion list before its batch is closed', short: 'Approval', screen: 'promotion.approval', view: { file: 'promotion.js', mount: 'mountApproval' } },
+  { pattern: 'promotion/close', module: 'promotion', tab: 'promotion/close', title: 'Close', subtitle: 'Close a reviewed and approved promotion batch with its authority', short: 'Close', screen: 'promotion.close', view: { file: 'promotion.js', mount: 'mountClose' } },
+  { pattern: 'promotion/board', module: 'promotion', tab: 'promotion/board', title: 'Returns From Promotion Board', subtitle: 'Enter the date the board approved each promotion', short: 'Board Returns', screen: 'promotion.board', view: { file: 'promotion.js', mount: 'mountBoard' } },
+  { pattern: 'promotion/promoted', module: 'promotion', tab: 'promotion/promoted', title: 'Promotion Summary Report', subtitle: 'Every promotion batch, its authority and how many were promoted', short: 'Promotion Summary', screen: 'promotion.promoted', view: { file: 'promotion.js', mount: 'mountPromoted' } },
+  { pattern: 'promotion/promoted/:batchId', module: 'promotion', tab: 'promotion/promoted', title: 'Promotion Summary Report', subtitle: 'A batch and its officers', short: 'Batch', back: 'promotion/promoted', screen: 'promotion.promoted', view: { file: 'promotion.js', mount: 'mountPromotedBatch' } },
+  { pattern: 'promotion/upload', module: 'promotion', tab: 'promotion/upload', title: 'Upload Promotion', subtitle: 'Load past promotions for officers from a workbook', short: 'Upload', screen: 'promotion.upload', view: { file: 'promotion.js', mount: 'mountUpload' } },
   // Disciplinary Action (WP4): Initiate Incident needs add; the others need view
-  { pattern: 'disciplinary/initiate', module: 'disciplinary', tab: 'disciplinary/initiate', title: 'Initiate Incident', subtitle: 'Open a disciplinary case against a current rating', short: 'Initiate Incident', screen: 'disciplinary.initiate', action: 'add', view: { file: 'disciplinary.js', mount: 'mountInitiate' } },
+  { pattern: 'disciplinary/initiate', module: 'disciplinary', tab: 'disciplinary/initiate', title: 'Initiate Incident', subtitle: 'Open a disciplinary case against a current officer', short: 'Initiate Incident', screen: 'disciplinary.initiate', action: 'add', view: { file: 'disciplinary.js', mount: 'mountInitiate' } },
   { pattern: 'disciplinary/pending', module: 'disciplinary', tab: 'disciplinary/pending', title: 'Pending Cases', subtitle: 'Incidents waiting for a decision', short: 'Pending Cases', screen: 'disciplinary.pending', view: { file: 'disciplinary.js', mount: 'mountPending' } },
   { pattern: 'disciplinary/concluded', module: 'disciplinary', tab: 'disciplinary/concluded', title: 'Concluded Cases', subtitle: 'Cases with a decision; a mistake is changed with Correct', short: 'Concluded Cases', screen: 'disciplinary.concluded', view: { file: 'disciplinary.js', mount: 'mountConcluded' } },
-  { pattern: 'disciplinary/report', module: 'disciplinary', tab: 'disciplinary/report', title: 'Disciplinary Report', subtitle: 'Concluded cases by period, offence, sanction, ship and rate', short: 'Disciplinary Report', screen: 'disciplinary.report', view: { file: 'disciplinary.js', mount: 'mountReport' } },
-  // Discharge Administration (WP5): five pages
-  { pattern: 'discharge/process', module: 'discharge', tab: 'discharge/process', title: 'Process Discharge', subtitle: 'Create proposals and process, close, re-engage or remove ratings', short: 'Process', screen: 'discharge.process', view: { file: 'discharge.js', mount: 'mountProcess' } },
-  { pattern: 'discharge/service', module: 'discharge', tab: 'discharge/service', title: 'Print Service Details', subtitle: 'Find a current or former rating and print its personnel details', short: 'Service Details', screen: 'discharge.service', view: { file: 'discharge.js', mount: 'mountService' } },
-  { pattern: 'discharge/forms', module: 'discharge', tab: 'discharge/forms', title: 'Verification Forms', subtitle: 'Re-engagement, retirement and engagement verification forms', short: 'Forms', screen: 'discharge.forms', view: { file: 'discharge.js', mount: 'mountForms' } },
-  { pattern: 'discharge/report', module: 'discharge', tab: 'discharge/report', title: 'Discharge Report', subtitle: 'Closed discharges and re-engagements by date, exit type, rate and branch', short: 'Report', screen: 'discharge.report', view: { file: 'discharge.js', mount: 'mountReport' } },
-  { pattern: 'discharge/upload', module: 'discharge', tab: 'discharge/upload', title: 'Upload Discharge', subtitle: 'Check and import discharge rows from an Excel workbook', short: 'Upload', screen: 'discharge.upload', view: { file: 'discharge.js', mount: 'mountUpload' } },
-  // Special Drafting (WP11): special drafts outside the batch cycle, each page needs view
-  { pattern: 'special-drafting/proposal', module: 'special-drafting', tab: 'special-drafting/proposal', title: 'Special Draft Proposal', subtitle: 'Draft one rating outside the batch cycle, on a signal’s authority', short: 'Proposal', screen: 'special-drafting.proposal', view: { file: 'special-drafting.js', mount: 'mountProposal' } },
-  { pattern: 'special-drafting/report', module: 'special-drafting', tab: 'special-drafting/report', title: 'Special Draft Report', subtitle: 'Print the waiting drafts of a posting type on one form, and the forms already printed', short: 'Report', screen: 'special-drafting.report', view: { file: 'special-drafting.js', mount: 'mountReport' } },
-  { pattern: 'special-drafting/upload', module: 'special-drafting', tab: 'special-drafting/upload', title: 'Upload Draft', subtitle: 'Load special drafts for many ratings from a workbook', short: 'Upload', screen: 'special-drafting.upload', view: { file: 'special-drafting.js', mount: 'mountUpload' } },
-  // Naval Character Assessment (WP12): each page needs view
-  { pattern: 'assessment/grading', module: 'assessment', tab: 'assessment/grading', title: 'Recommendation and Grading', subtitle: 'Character and efficiency grades, one appraisal for each rating and period', short: 'Grading', screen: 'appraisal.grading', view: { file: 'appraisal.js', mount: 'mountGrading' } },
-  { pattern: 'assessment/report', module: 'assessment', tab: 'assessment/report', title: 'Report on Appraisal', subtitle: 'The appraisals of a period, with the grade counts', short: 'Report', screen: 'appraisal.report', view: { file: 'appraisal.js', mount: 'mountReport' } },
-  { pattern: 'assessment/periods', module: 'assessment', tab: 'assessment/periods', title: 'Appraisal Periods', subtitle: 'The periods appraisals are recorded in', short: 'Periods', screen: 'appraisal.periods', view: { file: 'appraisal.js', mount: 'mountPeriods' } },
-  // Training Drafting (WP6): Review and History also open on one batch (training/review/7)
-  { pattern: 'training/process', module: 'training-drafting', tab: 'training/process', title: 'Process Training Draft', subtitle: 'The open training batches', short: 'Process Training Draft', screen: 'training.process', view: { file: 'training.js', mount: 'mountProcess' } },
-  { pattern: 'training/review', module: 'training-drafting', tab: 'training/review', title: 'Training Review', subtitle: 'The ratings of an open batch', short: 'Training Review', screen: 'training.review', view: { file: 'training.js', mount: 'mountReview' } },
-  { pattern: 'training/review/:batchId', module: 'training-drafting', tab: 'training/review', title: 'Training Review', subtitle: 'The ratings of an open batch', short: 'Training Review', screen: 'training.review', view: { file: 'training.js', mount: 'mountReview' } },
-  { pattern: 'training/history', module: 'training-drafting', tab: 'training/history', title: 'Update Training History', subtitle: 'Who attended, and confirm the history', short: 'Update Training History', screen: 'training.history', view: { file: 'training.js', mount: 'mountHistory' } },
-  { pattern: 'training/history/:batchId', module: 'training-drafting', tab: 'training/history', title: 'Update Training History', subtitle: 'Who attended, and confirm the history', short: 'Update Training History', screen: 'training.history', view: { file: 'training.js', mount: 'mountHistory' } },
-  { pattern: 'training/reports', module: 'training-drafting', tab: 'training/reports', title: 'Training Reports', subtitle: 'Batches by training, month, year and number', short: 'Training Reports', screen: 'training.reports', view: { file: 'training.js', mount: 'mountReports' } },
-  { pattern: 'training/upload', module: 'training-drafting', tab: 'training/upload', title: 'Training Excel Upload', subtitle: 'Add Training entries to many records from one workbook', short: 'Training Excel Upload', screen: 'training.upload', view: { file: 'training.js', mount: 'mountUpload' } },
+  { pattern: 'disciplinary/report', module: 'disciplinary', tab: 'disciplinary/report', title: 'Disciplinary Report', subtitle: 'Concluded cases by period, offence, sanction, ship and rank', short: 'Disciplinary Report', screen: 'disciplinary.report', view: { file: 'disciplinary.js', mount: 'mountReport' } },
+  // Exit / Retirement (WP5): five pages
+  { pattern: 'retirement/process', module: 'retirement', tab: 'retirement/process', title: 'List Of Officers Due', subtitle: 'Create proposals and process, close, re-engage or remove officers', short: 'Process', screen: 'retirement.process', view: { file: 'retirement.js', mount: 'mountProcess' } },
+  { pattern: 'retirement/service', module: 'retirement', tab: 'retirement/service', title: 'Print Service Details', subtitle: 'Find a current or former officer and print their personnel details', short: 'Service Details', screen: 'retirement.service', view: { file: 'retirement.js', mount: 'mountService' } },
+  { pattern: 'retirement/forms', module: 'retirement', tab: 'retirement/forms', title: 'Verification Forms', subtitle: 'Re-engagement, retirement and engagement verification forms', short: 'Forms', screen: 'retirement.forms', view: { file: 'retirement.js', mount: 'mountForms' } },
+  { pattern: 'retirement/report', module: 'retirement', tab: 'retirement/report', title: 'Discharge Report', subtitle: 'Closed retirements and re-engagements by date, exit type, rank and branch', short: 'Report', screen: 'retirement.report', view: { file: 'retirement.js', mount: 'mountReport' } },
+  { pattern: 'retirement/upload', module: 'retirement', tab: 'retirement/upload', title: 'Upload RTD Officers', subtitle: 'Check and import retirement rows from an Excel workbook', short: 'Upload', screen: 'retirement.upload', view: { file: 'retirement.js', mount: 'mountUpload' } },
+  // Provisional Appointment, under Appointment (WP11): appointments outside the batch cycle, each page needs view
+  { pattern: 'appointment/provisional', module: 'appointment', tab: 'appointment/provisional', title: 'Provisional Appointment', subtitle: 'Appoint one officer outside the batch cycle, on a signal’s authority', short: 'Provisional', screen: 'appointment.provisional', view: { file: 'provisional-appointment.js', mount: 'mountProposal' } },
+  { pattern: 'appointment/provisional-report', module: 'appointment', tab: 'appointment/provisional-report', title: 'Provisional Appointment Report', subtitle: 'Print the waiting appointments of a posting type on one form, and the forms already printed', short: 'Provisional Report', screen: 'appointment.provisional-report', view: { file: 'provisional-appointment.js', mount: 'mountReport' } },
+  { pattern: 'appointment/upload', module: 'appointment', tab: 'appointment/upload', title: 'Excel Upload', subtitle: 'Load provisional appointments for many officers from a workbook', short: 'Upload', screen: 'appointment.upload', view: { file: 'provisional-appointment.js', mount: 'mountUpload' } },
+  // Career & Advancement (WP12): each page needs view
+  { pattern: 'career/grading', module: 'career', tab: 'career/grading', title: 'Appraisal Input', subtitle: 'Character and efficiency grades, one appraisal for each officer and period', short: 'Grading', screen: 'career.grading', view: { file: 'career.js', mount: 'mountGrading' } },
+  { pattern: 'career/report', module: 'career', tab: 'career/report', title: 'Appraisal Report', subtitle: 'The appraisals of a period, with the grade counts', short: 'Report', screen: 'career.report', view: { file: 'career.js', mount: 'mountReport' } },
+  { pattern: 'career/periods', module: 'career', tab: 'career/periods', title: 'Appraisal Period Setup', subtitle: 'The periods appraisals are recorded in', short: 'Periods', screen: 'career.periods', view: { file: 'career.js', mount: 'mountPeriods' } },
  ...TABLES.map((t) => ({
     pattern: `tables/${t.slug}`,
     module: 'tables',
@@ -344,12 +312,12 @@ export const PAGES = [
     view: { file: 'static-table.js', mount: 'mountStaticTable', props: { slug: t.slug } },
   })),
   // Reports (WP9): read-only, each page needs view
-  { pattern: 'reports/ship-history', module: 'reports', tab: 'reports/ship-history', title: 'Ship History Report', subtitle: 'Ratings posted to a ship over time', short: 'Ship History', screen: 'reports.ship-history', view: { file: 'reports.js', mount: 'mountShipHistory' } },
-  { pattern: 'reports/all-personnel', module: 'reports', tab: 'reports/all-personnel', title: 'All Personnel', subtitle: 'The Ratings Report, filtered your way', short: 'All Personnel', screen: 'reports.all-personnel', view: { file: 'reports.js', mount: 'mountAllPersonnel' } },
-  { pattern: 'reports/disposition', module: 'reports', tab: 'reports/disposition', title: 'Disposition Report', subtitle: 'Where ratings serve, by ship or unit and rate', short: 'Disposition', screen: 'reports.disposition', view: { file: 'reports.js', mount: 'mountDisposition' } },
-  { pattern: 'reports/nominal-roll', module: 'reports', tab: 'reports/nominal-roll', title: 'Nominal Roll', subtitle: 'The ratings serving now on a ship or unit, or on every ship of a command', short: 'Nominal Roll', screen: 'reports.nominal-roll', view: { file: 'reports.js', mount: 'mountNominalRoll' } },
+  { pattern: 'reports/ship-history', module: 'reports', tab: 'reports/ship-history', title: 'Ship History Report', subtitle: 'Officers posted to a ship over time', short: 'Ship History', screen: 'reports.ship-history', view: { file: 'reports.js', mount: 'mountShipHistory' } },
+  { pattern: 'reports/all-personnel', module: 'reports', tab: 'reports/all-personnel', title: 'All Personnel', subtitle: 'The Officers Report, filtered your way', short: 'All Personnel', screen: 'reports.all-personnel', view: { file: 'reports.js', mount: 'mountAllPersonnel' } },
+  { pattern: 'reports/disposition', module: 'reports', tab: 'reports/disposition', title: 'Disposition Report', subtitle: 'Where officers serve, by ship or unit and rank', short: 'Disposition', screen: 'reports.disposition', view: { file: 'reports.js', mount: 'mountDisposition' } },
+  { pattern: 'reports/nominal-roll', module: 'reports', tab: 'reports/nominal-roll', title: 'Nominal Roll', subtitle: 'The officers serving now on a ship or unit, or on every ship of a command', short: 'Nominal Roll', screen: 'reports.nominal-roll', view: { file: 'reports.js', mount: 'mountNominalRoll' } },
   { pattern: 'reports/manning-state', module: 'reports', tab: 'reports/manning-state', title: 'Manning State', subtitle: 'Every ship\u2019s manning requirement against who is aboard', short: 'Manning State', screen: 'reports.manning-state', view: { file: 'reports.js', mount: 'mountManningState' } },
-  { pattern: 'reports/retirement-forecast', module: 'reports', tab: 'reports/retirement-forecast', title: 'Retirement Forecast', subtitle: 'Who becomes due for discharge in the next 6, 12 or 24 months', short: 'Retirement', screen: 'reports.retirement-forecast', view: { file: 'reports.js', mount: 'mountRetirementForecast' } },
+  { pattern: 'reports/retirement-forecast', module: 'reports', tab: 'reports/retirement-forecast', title: 'Retirement Forecast', subtitle: 'Who becomes due for retirement in the next 6, 12 or 24 months', short: 'Retirement', screen: 'reports.retirement-forecast', view: { file: 'reports.js', mount: 'mountRetirementForecast' } },
   { pattern: 'admin/users', module: 'admin', tab: 'admin/users', title: 'Manage Users', subtitle: 'Accounts that can sign in', short: 'Users', screen: 'admin.users', view: { file: 'admin-users.js', mount: 'mountAdminUsers' } },
   { pattern: 'admin/roles', module: 'admin', tab: 'admin/roles', title: 'Manage Roles', subtitle: 'What each role may open and change', short: 'Roles', screen: 'admin.roles', view: { file: 'admin-roles.js', mount: 'mountAdminRoles' } },
   { pattern: 'admin/password', module: 'admin', tab: 'admin/password', title: 'Manage Password', subtitle: 'Reset a password for someone who cannot sign in', short: 'Password', screen: 'admin.password', view: { file: 'admin-password.js', mount: 'mountAdminPassword' } },
@@ -367,9 +335,9 @@ export const PAGES = [
 // the phone's bottom bar; an item shows when its page may be opened (More always shows)
 export const BOTTOM = [
   { key: 'dashboard', label: 'Home', icon: 'house', href: 'dashboard' },
-  { key: 'ratings', label: 'Ratings', icon: 'users', href: 'ratings/current' },
-  { key: 'documents', label: 'Documents', icon: 'folder-open', href: 'ratings/documents' },
-  { key: 'me', label: 'My Details', icon: 'user-round', href: 'ratings/my-details' },
+  { key: 'officers', label: 'Officers', icon: 'users', href: 'officers/current' },
+  { key: 'documents', label: 'Documents', icon: 'folder-open', href: 'officers/documents' },
+  { key: 'me', label: 'My Details', icon: 'user-round', href: 'officers/my-details' },
   { key: 'more', label: 'More', icon: 'layout-grid' },
 ];
 
@@ -380,7 +348,7 @@ export function parseHash(hash) {
   return { path, segments: path.split('/').filter(Boolean), query: Object.fromEntries(new URLSearchParams(queryPart || '')) };
 }
 
-/** Matches one pattern ("ratings/edit/:serviceNumber") against a path: its params, or null. */
+/** Matches one pattern ("officers/edit/:serviceNumber") against a path: its params, or null. */
 export function matchPattern(pattern, path) {
   const segments = String(path || '').split('/').filter(Boolean);
   const parts = pattern.split('/').filter(Boolean);
@@ -406,7 +374,7 @@ const resolve = (v, params) => (typeof v === 'function' ? v(params) : v);
 
 /**
  * Everything the shell needs to draw a page: its module, tabs, titles and back link.
- * `path` is the hash path ("ratings/edit/B0539").
+ * `path` is the hash path ("officers/edit/B0539").
  */
 export function describe(path) {
   const hit = matchPage(path);
@@ -424,7 +392,7 @@ export function describe(path) {
     tab: page.tab || null,
     title,
     subtitle: resolve(page.subtitle, params) || '',
-    short: resolve(page.short, params) || (mod && mod.key !== 'ratings' ? mod.label : mod ? mod.short : title),
+    short: resolve(page.short, params) || (mod && mod.key !== 'officers' ? mod.label : mod ? mod.short : title),
     back: page.back || null,
     screen: page.screen,
   };
@@ -434,8 +402,8 @@ export function describe(path) {
 export function bottomKeyFor(info) {
   if (!info) return 'more';
   if (info.path === 'dashboard') return 'dashboard';
-  if (info.tab === 'ratings/documents') return 'documents';
-  if (info.tab === 'ratings/my-details') return 'me';
-  if (info.module && info.module.key === 'ratings') return 'ratings';
+  if (info.tab === 'officers/documents') return 'documents';
+  if (info.tab === 'officers/my-details') return 'me';
+  if (info.module && info.module.key === 'officers') return 'officers';
   return 'more';
 }

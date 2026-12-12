@@ -1,7 +1,7 @@
 {
-  "name": "cirerms",
+  "name": "navalpers",
   "version": "1.0.0",
-  "description": "CIRERMS — Nigerian Navy Ratings HR Platform (Node/Express + Tailwind CSS + Vanilla JS SPA)",
+  "description": "NAVALPERS — Nigerian Navy Officers' Personnel System (Node/Express + Tailwind CSS + Vanilla JS SPA)",
   "private": true,
   "main": "src/server.js",
   "engines": {

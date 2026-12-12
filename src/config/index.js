@@ -40,12 +40,12 @@ const config = Object.freeze({
     port: toInt(process.env.DB_PORT, 3306),
     user: process.env.DB_USER || 'root',
     password: process.env.DB_PASSWORD || '',
-    database: process.env.DB_NAME || 'cirerms',
+    database: process.env.DB_NAME || 'navalpers',
     connectionLimit: toInt(process.env.DB_POOL_LIMIT, 10),
   }),
 
   jwt: Object.freeze({
-    secret: jwtSecret || 'cirerms-local-dev-secret-change-me',
+    secret: jwtSecret || 'navalpers-local-dev-secret-change-me',
     expiresIn: process.env.JWT_EXPIRES_IN || '8h',
   }),
 
@@ -65,7 +65,7 @@ const config = Object.freeze({
     smtpSecure: /^(1|true|yes)$/i.test((process.env.SMTP_SECURE || '').trim()),
     smtpUser: (process.env.SMTP_USER || '').trim(),
     smtpPassword: process.env.SMTP_PASSWORD || '',
-    from: (process.env.MAIL_FROM || '').trim() || 'CIRERMS <no-reply@cirerms.example>',
+    from: (process.env.MAIL_FROM || '').trim() || 'NAVALPERS <no-reply@navalpers.example>',
     dir: process.env.MAIL_DIR ? path.resolve(ROOT_DIR, process.env.MAIL_DIR) : path.join(ROOT_DIR, 'storage', 'mail'),
   }),
 

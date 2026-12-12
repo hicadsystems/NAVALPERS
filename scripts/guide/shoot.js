@@ -31,7 +31,7 @@ const lib = require('./lib');
 /* The demo accounts a picture can be taken as: its `as:`. They are the ones in README.md's demo credentials. */
 const ACCOUNTS = {
   admin: ['HICO001', 'Admin@123'],          // Administrator: every privilege
-  rating: ['B0539', 'Rating@123'],          // Rating: View My Details only
+  officer: ['B0539', 'Officer@123'],          // Officer: View My Details only
   records: ['HICO002', 'Officer@123'],      // Records Officer
   navigation: ['HICO003', 'Officer@123'],   // Records Officer tied to the Navigation specialisation
   clerk: ['B0541', 'Clerk@123'],            // Records Clerk
@@ -39,18 +39,16 @@ const ACCOUNTS = {
   tables: ['HICO005', 'Tables@123'],        // Static Tables
   discipline: ['B0575', 'Admin@123'],       // Disciplinary Actions
   initiator: ['B0588', 'Admin@123'],        // Disciplinary Initiator
-  discharge: ['B1000', 'Admin@123'],        // Discharge
-  drafting: ['B0705', 'Admin@123'],         // Drafting
-  'drafting-marine': ['B0706', 'Admin@123'], // Drafting, Marine Propulsion department
-  approver: ['B0707', 'Admin@123'],         // Drafting Approver
-  advancement: ['B0801', 'Admin@123'],      // Advancement
-  'advancement-approver': ['B0802', 'Admin@123'],
-  'advancement-gunnery': ['B0803', 'Admin@123'], // Advancement, Gunnery department
-  training: ['B0901', 'Admin@123'],         // Training
-  'training-viewer': ['B0902', 'Admin@123'],
-  special: ['B1101', 'Admin@123'],          // Special Drafting
+  retirement: ['B1000', 'Admin@123'],        // Retirement
+  appointment: ['B0705', 'Admin@123'],         // Appointment
+  'appointment-marine': ['B0706', 'Admin@123'], // Appointment, Marine Propulsion department
+  approver: ['B0707', 'Admin@123'],         // Appointment Approver
+  promotion: ['B0801', 'Admin@123'],      // Promotion
+  'promotion-approver': ['B0802', 'Admin@123'],
+  'promotion-gunnery': ['B0803', 'Admin@123'], // Promotion, Gunnery department
+  special: ['B1101', 'Admin@123'],          // Provisional Appointment
   'special-officer': ['B1102', 'Admin@123'],
-  appraisal: ['B1201', 'Admin@123'],        // Naval Assessment
+  appraisal: ['B1201', 'Admin@123'],        // Career & Advancement
   'appraisal-officer': ['B1202', 'Admin@123'],
   report: ['B1301', 'Admin@123'],           // Report
 };
@@ -108,7 +106,7 @@ async function login(origin, account) {
   const [username, password] = ACCOUNTS[account];
   const res = await fetch(`${origin}/api/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password }) });
   if (!res.ok) throw new Error(`${account} could not sign in (${res.status}): is the app running on a fresh seeded database?`);
-  const cookie = /cirerms_session=([^;]+)/.exec(res.headers.get('set-cookie') || '');
+  const cookie = /navalpers_session=([^;]+)/.exec(res.headers.get('set-cookie') || '');
   if (!cookie) throw new Error(`${account}: the sign-in set no session`);
   return decodeURIComponent(cookie[1]);
 }
@@ -610,11 +608,11 @@ async function takeDevice(browser, origin, shot, device) {
     locale: 'en-GB',
     timezoneId: 'Africa/Lagos',
     serviceWorkers: 'block',
-    storageState: session ? { cookies: [{ name: 'cirerms_session', value: session, domain: host, path: '/', httpOnly: true, secure: false, sameSite: 'Lax', expires: Math.floor(Date.now() / 1000) + 3600 }], origins: [] } : undefined,
+    storageState: session ? { cookies: [{ name: 'navalpers_session', value: session, domain: host, path: '/', httpOnly: true, secure: false, sameSite: 'Lax', expires: Math.floor(Date.now() / 1000) + 3600 }], origins: [] } : undefined,
   });
   try {
     await ctx.clock.setFixedTime(PICTURE_TIME);
-    await ctx.addInitScript(() => { try { window.localStorage.setItem('cirerms-theme', 'light'); } catch (_) { /* storage off */ } });
+    await ctx.addInitScript(() => { try { window.localStorage.setItem('navalpers-theme', 'light'); } catch (_) { /* storage off */ } });
     const page = await ctx.newPage();
     page.setDefaultTimeout(WAIT_MS);
     const requests = watchRequests(page);

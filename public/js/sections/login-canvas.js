@@ -63,7 +63,7 @@ function resize() {
     size: Math.random() * 1.2 + 0.3,
     base: Math.random() * 0.45 + 0.15,
     phase: Math.random() * Math.PI * 2,
-    rate: Math.random() * 0.0015 + 0.0005,
+    rank: Math.random() * 0.0015 + 0.0005,
   }));
 }
 
@@ -98,7 +98,7 @@ function draw(t) {
   // stars, at night only (by day their token's alpha is 0)
   if (paint.star.a > 0) {
     for (const s of stars) {
-      const twinkle = s.base * (0.6 + 0.4 * Math.sin(s.phase + t * s.rate));
+      const twinkle = s.base * (0.6 + 0.4 * Math.sin(s.phase + t * s.rank));
       ctx.fillStyle = rgba(paint.star, twinkle);
       ctx.beginPath();
       ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);

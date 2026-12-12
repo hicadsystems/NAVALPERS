@@ -184,8 +184,8 @@ function cover(model, info, crest) {
   return [
     centre([new ImageRun({ type: 'png', data: crest, transformation: { width: 150, height: 150 } })], 360, 1700),
     centre([new TextRun({ text: 'NIGERIAN NAVY', font: BODY, size: 28, bold: true, color: INK, characterSpacing: 60 })], 120),
-    centre([new TextRun({ text: 'CIRERMS', font: HEAD, size: 84, bold: true, color: NAVY, characterSpacing: 40 })], 60),
-    centre([new TextRun({ text: 'Centralised Integrated Ratings Electronic Records Management System', size: 19, color: MUTED })], 360),
+    centre([new TextRun({ text: 'NAVALPERS', font: HEAD, size: 84, bold: true, color: NAVY, characterSpacing: 40 })], 60),
+    centre([new TextRun({ text: 'Nigerian Navy Officers\u2019 Personnel System', size: 19, color: MUTED })], 360),
     new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 360 }, border: { bottom: { style: BorderStyle.SINGLE, size: 18, color: TEAL, space: 1 } }, indent: { left: 3400, right: 3400 }, children: [] }),
     centre([new TextRun({ text: 'Technical Handbook', font: HEAD, size: 46, bold: true, color: INK })], 60),
     centre([new TextRun({ text: 'Technical Guide · Runbooks · Worked Example', size: 22, color: MUTED })], 480),
@@ -221,7 +221,7 @@ async function buildWord(model, info, crestFile) {
       tabStops: [{ type: TabStopType.RIGHT, position: TEXT_W }],
       border: { top: { style: BorderStyle.SINGLE, size: 4, color: BORDER, space: 4 } },
       children: [
-        new TextRun({ text: `RESTRICTED — Nigerian Navy CIRERMS | Technical Handbook | ${info.date}`, size: 15, color: MUTED }),
+        new TextRun({ text: `RESTRICTED — Nigerian Navy NAVALPERS | Technical Handbook | ${info.date}`, size: 15, color: MUTED }),
         new TextRun({ children: ['\tPage ', PageNumber.CURRENT, ' of ', PageNumber.TOTAL_PAGES], size: 15, color: MUTED }),
       ],
     })],
@@ -229,8 +229,8 @@ async function buildWord(model, info, crestFile) {
 
   const page = { page: { size: { width: 11906, height: 16838 }, margin: { top: MARGIN, bottom: 1300, left: MARGIN, right: MARGIN, footer: 560 } } };
   const doc = new Document({
-    creator: 'CIRERMS',
-    title: 'CIRERMS Technical Handbook',
+    creator: 'NAVALPERS',
+    title: 'NAVALPERS Technical Handbook',
     description: 'Technical Guide, Runbooks and Worked Example',
     features: { updateFields: true },
     styles: {

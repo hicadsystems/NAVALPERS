@@ -7,10 +7,10 @@
  * module that is not public must carry one of these checks (the module loader refuses to
  * start otherwise). They run after requireAuth.
  *
- *   requirePrivilege('ratings.edit', 'edit')
- *   requireAnyPrivilege([['ratings.list', 'view'], ['ratings.documents', 'view']])
- *   requirePrivilege('ratings.edit', 'view', { own: isOwnRecord })
- *       also lets the request through when own(req) is true (a rating reading their own record)
+ *   requirePrivilege('officers.edit', 'edit')
+ *   requireAnyPrivilege([['officers.list', 'view'], ['officers.documents', 'view']])
+ *   requirePrivilege('officers.edit', 'view', { own: isOwnRecord })
+ *       also lets the request through when own(req) is true (an officer reading their own record)
  *
  * Missing the grant: 403 FORBIDDEN in the app's error shape. req.can(screen, action) answers
  * the same question inside a handler.

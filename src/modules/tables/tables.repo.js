@@ -15,7 +15,7 @@ const multis = (cfg) => cfg.columns.filter((c) => c.type === 'multi');
 
 /** SELECT list and joins for a table's rows: its columns, is_active and each ref's name. */
 function shape(cfg) {
-  const select = ['t.id', ...own(cfg).map((c) => `t.${q(c.key)}`), 't.sort_order', 't.is_active'];
+  const select = ['t.id', ...own(cfg).filter((c) => c.key !== 'sort_order').map((c) => `t.${q(c.key)}`), 't.sort_order', 't.is_active'];
   const joins = [];
   refs(cfg).forEach((c) => {
     select.push(`j_${c.key}.name AS ${q(`${stem(c.key)}_name`)}`);
@@ -59,7 +59,7 @@ async function count(cfg, { search, status }, conn = null) {
   return Number(rows[0].total);
 }
 
-async function ratesOf(cfg, column, ids, conn = null) {
+async function ranksOf(cfg, column, ids, conn = null) {
   const j = column.junction;
   if (!ids.length) return new Map();
   const rows = await db.query(
@@ -88,7 +88,7 @@ async function findById(cfg, id, conn = null, { lock = false } = {}) {
   const row = rows[0];
   if (!row) return null;
   for (const c of multis(cfg)) {
-    const picks = (await ratesOf(cfg, c, [row.id], conn)).get(row.id) || [];
+    const picks = (await ranksOf(cfg, c, [row.id], conn)).get(row.id) || [];
     row[c.key] = picks.map((p) => p.id);
     row[`${stem(c.key)}_names`] = picks.map((p) => p.name);
   }
@@ -109,10 +109,14 @@ async function nextSortOrder(cfg, conn = null) {
 
 async function insert(cfg, values, isActive, createdBy, conn = null) {
   const keys = own(cfg).map((c) => c.key);
-  const sortOrder = await nextSortOrder(cfg, conn);
+  // a table whose order is one of its columns (Rank) takes the order given; the others go last
+  if (!keys.includes('sort_order')) {
+    keys.push('sort_order');
+    values = { ...values, sort_order: await nextSortOrder(cfg, conn) };
+  }
   const res = await db.query(
-    `INSERT INTO ${q(cfg.table)} (${keys.map(q).join(', ')}, sort_order, is_active, created_by) VALUES (${keys.map(() => '?').join(', ')}, ?, ?, ?)`,
-    [...keys.map((k) => values[k]), sortOrder, isActive ? 1 : 0, createdBy || null],
+    `INSERT INTO ${q(cfg.table)} (${keys.map(q).join(', ')}, is_active, created_by) VALUES (${keys.map(() => '?').join(', ')}, ?, ?)`,
+    [...keys.map((k) => values[k]), isActive ? 1 : 0, createdBy || null],
     conn
   );
   return res.insertId;
@@ -151,7 +155,7 @@ async function findDuplicate(cfg, column, value, values, exceptId, conn = null) 
 
 /**
  * The places that refer to a row: every declared foreign key that points at this table, read from
- * information_schema (a cascading link, such as a course's rates, does not count: it goes with the row).
+ * information_schema (a cascading link, such as a course's ranks, does not count: it goes with the row).
  */
 async function referrers(cfg, conn = null) {
   return db.query(

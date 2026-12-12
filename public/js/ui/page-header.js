@@ -2,9 +2,9 @@
  * page header: a page's title, a one-line subtitle and its actions.
  *
  *   pageHeader({ title, subtitle, actions, phoneActions })
- *     actions        buttons on the right (New Rating, Export ...)
+ *     actions        buttons on the right (New Officer, Export ...)
  *     phoneActions   'stretch' (default: the buttons share the full width under the title)
- *                    | 'hide' (when the phone has its own way in, like the New Rating button bottom right)
+ *                    | 'hide' (when the phone has its own way in, like the New Officer button bottom right)
  *   Returns the element; its title is an <h1>.
  *
  * Phones: the title is a size smaller and the subtitle is hidden.

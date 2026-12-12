@@ -69,7 +69,7 @@ try {
   app.use('/vendor/pdfjs/build', express.static(path.join(pdfjsDir, 'build'), { maxAge: config.isProduction ? '1d' : 0 }));
   app.use('/vendor/pdfjs/standard_fonts', express.static(path.join(pdfjsDir, 'standard_fonts'), { maxAge: config.isProduction ? '1d' : 0 }));
 } catch (_) {
-  console.warn('[CIRERMS] pdfjs-dist is not installed: run npm install; the PDF preview needs it.');
+  console.warn('[NAVALPERS] pdfjs-dist is not installed: run npm install; the PDF preview needs it.');
 }
 
 // The service worker, with this deployment's version in it; never cached by the browser's HTTP cache

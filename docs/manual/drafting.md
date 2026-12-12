@@ -2,7 +2,7 @@
 title: Drafting
 summary: Move ratings between ships. Make a draft batch, review it, approve it, close it and date each posting.
 order: 30
-module: drafting
+module: appointment
 ---
 
 Drafting moves ratings from one ship or unit to another. The work goes through a cycle, one page for each stage:
@@ -17,30 +17,30 @@ Drafting moves ratings from one ship or unit to another. The work goes through a
 
 > **Important:** If your account is tied to a department, you see only that department's ratings, batches and approvals.
 
-## The Draft Cycle {#drafting-cycle needs="drafting.proposal view"}
+## The Draft Cycle {#drafting-cycle needs="appointment.proposal view"}
 
 The stages in order, from the first list to the last date.
 
-### Run a draft from start to end {#drafting-whole-cycle needs="drafting.proposal view"}
+### Run a draft from start to end {#drafting-whole-cycle needs="appointment.proposal view"}
 
-1. Open [Print Draft Proposal](#drafting/proposal) to see who is due.
-2. {needs="drafting.proposal add"} Press **Create Draft Batch** and confirm. See [Make a draft batch](#drafting-make-batch).
-3. Open [Review/Print Draft](#drafting/review).
-4. {needs="drafting.review edit"} Choose the proposed ship of each rating. See [Review a batch](#drafting-review-batch).
-5. {needs="drafting.approval approve"} Open [Draft Approval](#drafting/approval) and approve each department. See [Approve a department](#drafting-approve-department).
-6. {needs="drafting.close edit"} Open [Close Draft](#drafting/close) and close the batch with its authority. See [Close a batch](#drafting-close-batch).
-7. {needs="drafting.wef edit"} Open [Update WEF](#drafting/wef) and date each posting. See [Set the WEF](#drafting-set-wef).
-8. Open [Batch/Signal Content](#drafting/batches) to see how many ratings have reported.
+1. Open [Print Draft Proposal](#appointment/proposal) to see who is due.
+2. {needs="appointment.proposal add"} Press **Create Draft Batch** and confirm. See [Make a draft batch](#drafting-make-batch).
+3. Open [Review/Print Draft](#appointment/review).
+4. {needs="appointment.review edit"} Choose the proposed ship of each rating. See [Review a batch](#drafting-review-batch).
+5. {needs="appointment.approval approve"} Open [Draft Approval](#appointment/approval) and approve each department. See [Approve a department](#drafting-approve-department).
+6. {needs="appointment.close edit"} Open [Close Draft](#appointment/close) and close the batch with its authority. See [Close a batch](#drafting-close-batch).
+7. {needs="appointment.wef edit"} Open [Update WEF](#appointment/wef) and date each posting. See [Set the WEF](#drafting-set-wef).
+8. Open [Batch/Signal Content](#appointment/batches) to see how many ratings have reported.
 
-## Update Manning Requirement {#drafting-manning screen=drafting.manning}
+## Update Manning Requirement {#drafting-manning screen=appointment.manning}
 
 The manning requirement says how many ratings of each rate and specialisation a ship or unit needs. The page shows **Required**, **Aboard** (the ratings posted there now) and the **Difference**. It only advises. It never stops a draft.
 
 ![The manning requirement](shot:drafting-manning-list)
 
-### Add a requirement {#drafting-add-requirement needs="drafting.manning add"}
+### Add a requirement {#drafting-add-requirement needs="appointment.manning add"}
 
-1. Open [Update Manning Requirement](#drafting/manning).
+1. Open [Update Manning Requirement](#appointment/manning).
 2. Press **Add Requirement**.
 3. Choose the **Ship or Unit**, the **Rate** and the **Specialisation**.
 4. Type the **Quantity**, from 1 to 99.
@@ -48,27 +48,27 @@ The manning requirement says how many ratings of each rate and specialisation a 
 
 If the page says the requirement already exists, the ship has a line for that rate and specialisation. Edit that line instead.
 
-### Change or remove a requirement {#drafting-edit-requirement needs="drafting.manning edit"}
+### Change or remove a requirement {#drafting-edit-requirement needs="appointment.manning edit"}
 
 1. Press the line in the list.
 2. Press **Edit**, change the **Quantity** and save.
-3. {needs="drafting.manning delete"} Press **Delete** and confirm to remove the line.
+3. {needs="appointment.manning delete"} Press **Delete** and confirm to remove the line.
 
-### Print the requirement {#drafting-print-requirement needs="drafting.manning view"}
+### Print the requirement {#drafting-print-requirement needs="appointment.manning view"}
 
 1. Press **Print** at the top.
 2. Choose one ship or all ships.
 3. The Manning Requirement Report opens in the preview. Press **Download** or **Print**.
 
-## Print Draft Proposal {#drafting-proposal screen=drafting.proposal}
+## Print Draft Proposal {#drafting-proposal screen=appointment.proposal}
 
 This page lists the ratings who are due for a draft. A rating is due after a set number of months on a ship. The number is kept in [Settings](#admin/settings). The **On Ship** column shows the months, as a coloured pill: green is newly due, amber has waited longer and red is long overdue. The colours only guide your order of work.
 
 ![Ratings due for a draft](shot:drafting-proposal-list)
 
-### Make a draft batch {#drafting-make-batch needs="drafting.proposal add"}
+### Make a draft batch {#drafting-make-batch needs="appointment.proposal add"}
 
-1. Open [Print Draft Proposal](#drafting/proposal).
+1. Open [Print Draft Proposal](#appointment/proposal).
 2. Choose a **Branch**, **Specialisation** and **Rate** to narrow the list. Each has **All**. The list only reads.
 3. Read the line above the list, for example **63 ratings are due, 12 already in a batch**.
 4. Press **Create Draft Batch**.
@@ -81,28 +81,28 @@ If the page says **Nobody on this list can be added**, everyone due is already i
 
 ![The Create Draft Batch dialog](shot:drafting-create-batch)
 
-## Review/Print Draft {#drafting-review screen=drafting.review}
+## Review/Print Draft {#drafting-review screen=appointment.review}
 
 Here you choose where each rating goes. Pick a batch at the top. The page shows the batch, its progress and its ratings.
 
 ![Reviewing a batch](shot:drafting-review-page)
 
-### Review a batch {#drafting-review-batch needs="drafting.review view"}
+### Review a batch {#drafting-review-batch needs="appointment.review view"}
 
-1. Open [Review/Print Draft](#drafting/review).
+1. Open [Review/Print Draft](#appointment/review).
 2. Choose the batch in **Batch Number**.
 3. Read **Progress**. It says how many ratings have a proposed ship.
 4. Press a rating. Its dialog opens.
-5. {needs="drafting.review edit"} Press **Edit Posting**. Choose the proposed ship, the vice or deployment if it applies, and a remark. Press **Save**.
+5. {needs="appointment.review edit"} Press **Edit Posting**. Choose the proposed ship, the vice or deployment if it applies, and a remark. Press **Save**.
 6. Read **Manning at the Proposed Ship** in the dialog. It says, for example, **Needs 1, will have 1**. Beside the ship in the list, a pill says **Over by 1** or **Under by 1**. This advises only.
-7. {needs="drafting.review edit"} Press **Not Recommended** to hold a rating back. Type the **Reason**, then press **Not Recommended** again. The row is struck out and the Draft Form shows it struck out.
-8. {needs="drafting.review delete"} Press **Remove** to take the rating out of the batch.
+7. {needs="appointment.review edit"} Press **Not Recommended** to hold a rating back. Type the **Reason**, then press **Not Recommended** again. The row is struck out and the Draft Form shows it struck out.
+8. {needs="appointment.review delete"} Press **Remove** to take the rating out of the batch.
 
 If the page says **This rating is not recommended. Remove the row, or add the rating again.**, a rating you held back cannot be given a ship. Remove it, or add it again.
 
 ![A rating in the batch](shot:drafting-review-row)
 
-### Add a rating to a batch {#drafting-add-personnel needs="drafting.review add"}
+### Add a rating to a batch {#drafting-add-personnel needs="appointment.review add"}
 
 1. Press **Add Personnel**.
 2. Find the rating in **Rating**. Type two characters of the Official Number or name, then press the rating.
@@ -111,27 +111,27 @@ If the page says **This rating is not recommended. Remove the row, or add the ra
 
 A rating already in a batch cannot be added.
 
-### Print or export the draft {#drafting-print-draft needs="drafting.review view"}
+### Print or export the draft {#drafting-print-draft needs="appointment.review view"}
 
 1. Press **Print Draft** to open the Draft Form in the preview.
 2. Press **Export Excel** to save the batch as a workbook.
 
-### Clear a batch {#drafting-clear-batch needs="drafting.review delete"}
+### Clear a batch {#drafting-clear-batch needs="appointment.review delete"}
 
 1. Press **Clear Draft**.
 2. Read the question and confirm.
 
 > **Important:** Clear Draft removes every rating from the open batch. Use it only when the whole batch was made by mistake.
 
-## Draft Approval {#drafting-approval screen=drafting.approval}
+## Draft Approval {#drafting-approval screen=appointment.approval}
 
 Each department approves its own ratings. The page shows one row for each department with its total and its status, **Waiting** or **Approved**.
 
 ![Approval by department](shot:drafting-approval-list)
 
-### Approve a department {#drafting-approve-department needs="drafting.approval approve"}
+### Approve a department {#drafting-approve-department needs="appointment.approval approve"}
 
-1. Open [Draft Approval](#drafting/approval).
+1. Open [Draft Approval](#appointment/approval).
 2. Press the department. Its dialog shows the totals by rate and each rating with the ship.
 3. Press **Approve Department**.
 4. Type the **Approving Rank**, **Name** and **Appointment** of the officer who approves.
@@ -139,19 +139,19 @@ Each department approves its own ratings. The page shows one row for each depart
 
 If the page says **This department has no ratings in an open batch to approve**, there is nothing waiting for that department.
 
-### Export the approval lists {#drafting-export-approval needs="drafting.approval view"}
+### Export the approval lists {#drafting-export-approval needs="appointment.approval view"}
 
 1. Press **Export Excel All Departments** at the top, or **Export Excel** in a department's dialog.
 
-## Close Draft {#drafting-close screen=drafting.close}
+## Close Draft {#drafting-close screen=appointment.close}
 
 Closing ends the review. The page shows each batch and whether it is **Ready**. A batch is ready when every rating has a proposed ship and every department has approved.
 
 ![Batches ready to close](shot:drafting-close-list)
 
-### Close a batch {#drafting-close-batch needs="drafting.close edit"}
+### Close a batch {#drafting-close-batch needs="appointment.close edit"}
 
-1. Open [Close Draft](#drafting/close).
+1. Open [Close Draft](#appointment/close).
 2. Press a batch that says **Ready**. Its dialog shows the readiness checks.
 3. Press **Close Draft**.
 4. Type the **Authority**, the signal that authorises the draft. Each authority is used once.
@@ -164,15 +164,15 @@ If the page says **This batch cannot be closed yet**, the dialog lists what is m
 
 ![The close dialog](shot:drafting-close-dialog)
 
-## Update WEF {#drafting-wef screen=drafting.wef}
+## Update WEF {#drafting-wef screen=appointment.wef}
 
 WEF is the date a posting takes effect. A rating moves to the new ship on that date. A date today or earlier moves the rating at once. A later date is scheduled, and the system moves the rating on that day.
 
 ![Dating a batch's postings](shot:drafting-wef-list)
 
-### Set the WEF {#drafting-set-wef needs="drafting.wef edit"}
+### Set the WEF {#drafting-set-wef needs="appointment.wef edit"}
 
-1. Open [Update WEF](#drafting/wef).
+1. Open [Update WEF](#appointment/wef).
 2. Choose a closed batch in **Batch Number**.
 3. Press a rating.
 4. Press **Set WEF**, choose the date and save.
@@ -181,45 +181,45 @@ To date a whole department: press **Set WEF for Department**, choose the **Depar
 
 If the page says **This rating's WEF is already set**, it was dated before and is final.
 
-## Batch/Signal Content {#drafting-batches screen=drafting.batches}
+## Batch/Signal Content {#drafting-batches screen=appointment.batches}
 
 This page lists every draft batch with its signal code, its status and how many ratings have reported to the new ship.
 
 ![The batches](shot:drafting-batches-list)
 
-### Read a batch {#drafting-read-batch needs="drafting.batches view"}
+### Read a batch {#drafting-read-batch needs="appointment.batches view"}
 
-1. Open [Batch/Signal Content](#drafting/batches).
+1. Open [Batch/Signal Content](#appointment/batches).
 2. Narrow the list with **Branch**, **Rate**, **Signal Code** and **Batch No**.
 3. Press a batch to see its ratings with the old ship, the new ship and the date reported.
 4. Press **Print Draft Report** or **Export Excel** on that page.
 5. Press **Print Summary** or **Export Excel** on the list to take every batch you see.
 
-## Rate DOD History {#drafting-history screen=drafting.history}
+## Rate DOD History {#drafting-history screen=appointment.history}
 
 This page shows every draft of every rating, newest first, with the old and new ship, the date reported and the batch number.
 
-### Read a rating's drafts {#drafting-read-history needs="drafting.history view"}
+### Read a rating's drafts {#drafting-read-history needs="appointment.history view"}
 
-1. Open [Rate DOD History](#drafting/history).
+1. Open [Rate DOD History](#appointment/history).
 2. Type two characters of an Official Number or name in **Rating** and press the rating. The list shows only that rating.
 3. Clear the box to see everyone again.
 4. Press **Print PDF** or **Export Excel**.
 
 A date in the future reads **Scheduled**. A posting with no date yet reads **Pending**. If more than 2,000 drafts match, a message asks you to use the search first.
 
-## Draft Report {#drafting-report screen=drafting.report}
+## Draft Report {#drafting-report screen=appointment.report}
 
 The Draft Report lists every posting that has reported, by WEF.
 
-### Print the Draft Report {#drafting-print-report needs="drafting.report view"}
+### Print the Draft Report {#drafting-print-report needs="appointment.report view"}
 
-1. Open [Draft Report](#drafting/report).
+1. Open [Draft Report](#appointment/report).
 2. Choose a **Specialisation**, an **Authority**, and dates in **From** and **To**.
 3. Press **Print Report** for a PDF or **Export Excel** for a workbook.
 
 ```shot drafting-manning-list
-open: #drafting/manning
+open: #appointment/manning
 as: admin
 crop: #app-main
 height: 520
@@ -229,7 +229,7 @@ marks:
 ```
 
 ```shot drafting-proposal-list
-open: #drafting/proposal
+open: #appointment/proposal
 as: admin
 crop: #app-main
 height: 520
@@ -238,7 +238,7 @@ marks:
 ```
 
 ```shot drafting-create-batch
-open: #drafting/proposal
+open: #appointment/proposal
 as: admin
 do:
   - click: button "Create Draft Batch"
@@ -249,7 +249,7 @@ marks:
 ```
 
 ```shot drafting-review-page
-open: #drafting/review
+open: #appointment/review
 as: admin
 crop: #app-main
 height: 560
@@ -259,7 +259,7 @@ marks:
 ```
 
 ```shot drafting-review-row
-open: #drafting/review
+open: #appointment/review
 as: admin
 do:
   - click: css #app-main tbody tr, #app-main div.space-y-2 > button
@@ -271,21 +271,21 @@ marks:
 ```
 
 ```shot drafting-approval-list
-open: #drafting/approval
+open: #appointment/approval
 as: admin
 crop: #app-main
 height: 480
 ```
 
 ```shot drafting-close-list
-open: #drafting/close
+open: #appointment/close
 as: admin
 crop: #app-main
 height: 380
 ```
 
 ```shot drafting-close-dialog
-open: #drafting/close
+open: #appointment/close
 as: admin
 do:
   - click: text "DOD-ME-ALL-ALL-000001"
@@ -298,7 +298,7 @@ marks:
 ```
 
 ```shot drafting-wef-list
-open: #drafting/wef
+open: #appointment/wef
 as: admin
 crop: #app-main
 height: 520
@@ -307,7 +307,7 @@ marks:
 ```
 
 ```shot drafting-batches-list
-open: #drafting/batches
+open: #appointment/batches
 as: admin
 crop: #app-main
 height: 480

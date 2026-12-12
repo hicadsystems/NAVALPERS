@@ -3,7 +3,7 @@
  * /api/auth/me before the first page draws.
  *
  *   getUser()   { username, fullName, role, roleId, fullAccess, serviceNumber } or null
- *   roleLabel(user)   the role's name ('Administrator', 'Rating', ...)
+ *   roleLabel(user)   the role's name ('Administrator', 'Officer', ...)
  *   signOut()   ends the session on the server, signs out the other tabs and returns to the sign-in page
  *   accountItems()   the account menu, in three groups: View My Details (when allowed), Change Password, Lock Screen;
  *                    Dark Mode / Light Mode, User Guide, Download App (only when the browser offers it); Sign Out
@@ -37,7 +37,7 @@ export async function signOut() {
 
 export function accountItems() {
   return [
-    can('ratings.my-details') ? { label: 'View My Details', icon: 'user-round', href: '#ratings/my-details' } : null,
+    can('officers.my-details') ? { label: 'View My Details', icon: 'user-round', href: '#officers/my-details' } : null,
     { label: 'Change Password', icon: 'key-round', onSelect: () => openChangePassword() },
     { label: 'Lock Screen', icon: 'lock-keyhole', onSelect: () => lockScreen('manual') },
     { divider: true },

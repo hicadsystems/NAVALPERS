@@ -1,9 +1,9 @@
 'use strict';
 
 /*
- * Scheduled changes: a change to a rating that takes effect on a later date. Drafting (WP7a) schedules a
- * posting with a WEF after today; Discharge (WP5) will schedule a discharge with a later exit date the same
- * way. A change is a row of `scheduled_changes` (kind, rating, effective date, payload, the record it came
+ * Scheduled changes: a change to an officer that takes effect on a later date. Appointment (WP7a) schedules a
+ * posting with a WEF after today; Retirement (WP5) will schedule a retirement with a later exit date the same
+ * way. A change is a row of `scheduled_changes` (kind, officer, effective date, payload, the record it came
  * from); the server applies the ones that are due, at start and then every hour (so at most an hour after
  * midnight, and on the next start after the server was down), each in its own transaction through the
  * handler registered for its kind.
@@ -14,14 +14,14 @@
  *     cancelled: async (tx, change, reason, actor) => {},   // optional: it was cancelled or could not be made
  *   });
  *   const id = await scheduled.schedule(tx, actor, { kind: 'posting', serviceNumber, effectiveDate: 'YYYY-MM-DD',
- *                                                    payload: { ... }, source: { table: 'draft_rows', id } });
+ *                                                    payload: { ... }, source: { table: 'appointment_rows', id } });
  *   await scheduled.cancel(tx, actor, id, 'why');
- *   await scheduled.forRating(serviceNumber, 'posting')   // what is still to come, oldest first
+ *   await scheduled.forOfficer(serviceNumber, 'posting')   // what is still to come, oldest first
  *   await scheduled.applyDue({ today: 'YYYY-MM-DD' })     // what the timer runs; returns { applied, cancelled, failed }
  *   scheduled.start() / scheduled.stop()                  // src/server.js starts it
  *
  * A handler applies the change and returns a short outcome. If it throws an AppError (the change can no
- * longer be made: the rating has left, say), the change is marked cancelled with that message; any other
+ * longer be made: the officer has left, say), the change is marked cancelled with that message; any other
  * error leaves it scheduled for the next run. Every step is in the audit trail (actor SYSTEM).
  */
 const db = require('../../db');
@@ -63,7 +63,7 @@ async function cancel(tx, actor, id, reason) {
   return true;
 }
 
-const forRating = (serviceNumber, kind = null) => repo.forRating(serviceNumber, kind);
+const forOfficer = (serviceNumber, kind = null) => repo.forOfficer(serviceNumber, kind);
 
 async function applyOne(id) {
   try {
@@ -79,7 +79,7 @@ async function applyOne(id) {
     });
   } catch (err) {
     if (!(err instanceof AppError)) {
-      console.error(`[CIRERMS] Scheduled change ${id} could not be applied; it stays scheduled: ${err.message}`);
+      console.error(`[NAVALPERS] Scheduled change ${id} could not be applied; it stays scheduled: ${err.message}`);
       return 'failed';
     }
     // the change can no longer be made: keep the reason and stop trying
@@ -101,8 +101,8 @@ async function applyDue({ today = todayIso() } = {}) {
 function runNow() {
   if (!running) {
     running = applyDue()
-      .then((c) => { if (c.applied || c.cancelled || c.failed) console.log(`[CIRERMS] Scheduled changes: ${c.applied} applied, ${c.cancelled} cancelled, ${c.failed} failed.`); })
-      .catch((err) => console.error(`[CIRERMS] Scheduled changes could not run: ${err.message}`))
+      .then((c) => { if (c.applied || c.cancelled || c.failed) console.log(`[NAVALPERS] Scheduled changes: ${c.applied} applied, ${c.cancelled} cancelled, ${c.failed} failed.`); })
+      .catch((err) => console.error(`[NAVALPERS] Scheduled changes could not run: ${err.message}`))
       .finally(() => { running = null; });
   }
   return running;
@@ -121,4 +121,4 @@ function stop() {
   timer = null;
 }
 
-module.exports = { register, schedule, cancel, forRating, applyDue, start, stop, todayIso, SYSTEM };
+module.exports = { register, schedule, cancel, forOfficer, applyDue, start, stop, todayIso, SYSTEM };

@@ -1,7 +1,7 @@
 'use strict';
 
 const db = require('../../db');
-const { NAME_COLUMNS, NAME_JOINS } = require('../../shared/rating-name');
+const { NAME_COLUMNS, NAME_JOINS } = require('../../shared/officer-name');
 
 const escapeLike = (s) => String(s).replace(/[\\%_]/g, (c) => `\\${c}`);
 
@@ -32,7 +32,7 @@ function whereClause({ q, roleId, active }) {
 
 async function list(filters, { page, pageSize }, conn = null) {
   const { sql, params } = whereClause(filters);
-  const [count] = await db.query(`SELECT COUNT(*) AS total FROM users u LEFT JOIN ratings rg ON rg.service_number = u.service_number ${sql}`, params, conn);
+  const [count] = await db.query(`SELECT COUNT(*) AS total FROM users u LEFT JOIN officers rg ON rg.service_number = u.service_number ${sql}`, params, conn);
   const items = await db.query(
     `SELECT ${COLUMNS} ${FROM} ${sql} ORDER BY rg.surname, rg.first_name, u.username LIMIT ? OFFSET ?`,
     [...params, pageSize, (page - 1) * pageSize],
@@ -46,7 +46,7 @@ async function findById(id, conn = null, { lock = false } = {}) {
   return rows[0] || null;
 }
 
-/** One account by user name or official number (exact, either one). */
+/** One account by user name or service number (exact, either one). */
 async function findByLogin(term, conn = null) {
   const rows = await db.query(
     `SELECT ${COLUMNS} ${FROM} WHERE u.username = ? OR u.service_number = ? ORDER BY (u.username = ?) DESC LIMIT 1`,
@@ -66,8 +66,8 @@ async function findByServiceNumber(serviceNumber, conn = null) {
   return rows[0] || null;
 }
 
-async function findRating(serviceNumber, conn = null) {
-  const rows = await db.query('SELECT service_number FROM ratings WHERE service_number = ? LIMIT 1', [serviceNumber], conn);
+async function findOfficer(serviceNumber, conn = null) {
+  const rows = await db.query('SELECT service_number FROM officers WHERE service_number = ? LIMIT 1', [serviceNumber], conn);
   return rows[0] || null;
 }
 
@@ -146,7 +146,7 @@ module.exports = {
   findByLogin,
   findByUsername,
   findByServiceNumber,
-  findRating,
+  findOfficer,
   findRole,
   findSpecialisation,
   listRoles,

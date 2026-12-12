@@ -29,7 +29,7 @@ import { renderPhone } from '../shell/phone.js';
 import { openPalette, closePalette } from '../shell/search-palette.js';
 import { toggleGuidePanel } from '../shell/guide-panel.js';
 import { showGuideBack } from '../shell/guide-back.js';
-import { openNewRating } from './rating-new.js';
+import { openNewOfficer } from './officer-new.js';
 
 /** The signed-in user ({ username, fullName, role, serviceNumber }); kept for older imports. */
 export let currentSessionUser = null;
@@ -92,7 +92,7 @@ function drawChrome(path) {
   renderModuleTabs(info);
   renderPhone(info);
   showGuideBack(path);
-  document.title = info ? `${info.title} · CIRERMS` : 'CIRERMS';
+  document.title = info ? `${info.title} · NAVALPERS` : 'NAVALPERS';
   const page = document.getElementById('page');
   if (page) page.scrollTop = 0;
 }
@@ -114,10 +114,10 @@ function bindChrome() {
   syncToggle();
   setSearchHandler(openPalette);
   document.getElementById('search-open')?.addEventListener('click', () => openSearch());
-  // the phone's New Rating button opens the dialog where it is
+  // the phone's New Officer button opens the dialog where it is
   document.getElementById('fab')?.addEventListener('click', (e) => {
     e.preventDefault();
-    if (can('ratings.new', 'add')) openNewRating();
+    if (can('officers.new', 'add')) openNewOfficer();
   });
   document.addEventListener('keydown', (e) => {
     if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'k') {

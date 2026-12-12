@@ -1,35 +1,35 @@
 'use strict';
 
 const dashboardRepo = require('./dashboard.repo');
-const { passportPhotoUrl } = require('../../shared/rating-photo');
-const appraisalRepo = require('../appraisal/appraisal.repo');
+const { passportPhotoUrl } = require('../../shared/officer-photo');
+const appraisalRepo = require('../career/career.repo');
 
 async function getSummary() {
-  const [members, byRate, recent, appraisals, drafting, discipline, discharge] = await Promise.all([
-    dashboardRepo.getRatingsCounts(),
-    dashboardRepo.getCurrentByRate(),
+  const [members, byRank, recent, appraisals, appointment, discipline, retirement] = await Promise.all([
+    dashboardRepo.getOfficersCounts(),
+    dashboardRepo.getCurrentByRank(),
     dashboardRepo.getRecentlyEnlisted(5),
     appraisalRepo.dashboardCounts(),
-    dashboardRepo.getDraftingCounts(),
+    dashboardRepo.getAppointmentCounts(),
     dashboardRepo.getDisciplineCounts(),
-    dashboardRepo.getDischargeCounts(),
+    dashboardRepo.getRetirementCounts(),
   ]);
 
   return {
     members,
-    currentByRate: byRate,
-    recentlyEnlisted: recent.map((rating) => {
-      const { passport_photo_path: photoPath, ...safeRating } = rating;
+    currentByRank: byRank,
+    recentlyEnlisted: recent.map((officer) => {
+      const { passport_photo_path: photoPath, ...safeOfficer } = officer;
       return {
-        ...safeRating,
-        passport_photo_url: passportPhotoUrl(rating.service_number, photoPath),
+        ...safeOfficer,
+        passport_photo_url: passportPhotoUrl(officer.service_number, photoPath),
       };
     }),
     // the tiles of the other modules, counted from their own tables
-    drafting,
+    appointment,
     discipline,
-    discharge,
-    // Naval Character Assessment (WP12): appraisals recorded this month (cancelled ones left out) and the open periods
+    retirement,
+    // Career & Advancement (WP12): appraisals recorded this month (cancelled ones left out) and the open periods
     appraisals: {
       month: appraisals.month,
       openPeriods: appraisals.openPeriods,

@@ -2,15 +2,15 @@
 
 /*
  * Settings: the values the business may change without a code change, kept in the `settings` table
- * (setting_key, value, description). The due rules live here: Drafting's (drafting.*, WP7a), and later
- * Advancement's (WP8) and Discharge's (WP5). A package adds its rows in its seed (INSERT IGNORE, so a
+ * (setting_key, value, description). The due rules live here: Appointment's (appointment.*, WP7a), and later
+ * Promotion's (WP8) and Retirement's (WP5). A package adds its rows in its seed (INSERT IGNORE, so a
  * value someone has changed is never overwritten) and reads them here; nothing else reads the table.
  *
  *   const settings = require('../../shared/settings');
- *   const months = await settings.number('drafting.due_months');        // throws when the row is missing
- *   const all = await settings.numbers(['drafting.due_months', 'drafting.band_green_to']);
- *   const list = await settings.list('drafting.');                       // [{ key, value, description }]
- *   await db.transaction((tx) => settings.set(tx, actor, 'drafting.due_months', '12'));   // audited
+ *   const months = await settings.number('appointment.due_months');        // throws when the row is missing
+ *   const all = await settings.numbers(['appointment.due_months', 'appointment.band_green_to']);
+ *   const list = await settings.list('appointment.');                       // [{ key, value, description }]
+ *   await db.transaction((tx) => settings.set(tx, actor, 'appointment.due_months', '12'));   // audited
  *
  * Values are text; number() and numbers() refuse a value that is not a whole number, so a mistyped
  * setting stops the screen that needs it with a clear message instead of using a wrong rule.

@@ -47,7 +47,7 @@ const FOLDER_ADVICE = "Set PDF_TEMP_DIR in .env to a folder inside the app that 
 function prepareTempDir() {
   const dir = cfg.tempDir;
   if (!dir) {
-    const profile = path.join(os.tmpdir(), 'cirerms-chromium');
+    const profile = path.join(os.tmpdir(), 'navalpers-chromium');
     fs.mkdirSync(profile, { recursive: true });
     return { dir: os.tmpdir(), profile };
   }

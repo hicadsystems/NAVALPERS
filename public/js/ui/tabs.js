@@ -1,5 +1,5 @@
 /*
- * in-page tabs: switches between parts of one page (the rating record's ten
+ * in-page tabs: switches between parts of one page (the officer record's ten
  * tabs). Not for moving between pages: the shell draws the module's tabs.
  *
  *   const t = inPageTabs({ tabs, active, onChange, pills })

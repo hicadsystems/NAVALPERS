@@ -101,7 +101,7 @@ export async function mountStaticTable(outlet, { slug, info } = {}) {
     onClick: () => openPdfPreview({
       url: `${base}/print?q=${encodeURIComponent(tb.values().q || '')}`,
       title: `${meta.title}: List`,
-      filename: `CIRERMS_${slug}_list.pdf`,
+      filename: `NAVALPERS_${slug}_list.pdf`,
     }),
   });
   const header = pageHeader({ title: info ? info.title : meta.title, subtitle: info ? info.subtitle : '', actions: addButton ? [printButton, addButton] : [printButton] });

@@ -8,8 +8,7 @@ const SIMPLE_TABLES = Object.freeze({
   religions: 'ref_religion',
   states: 'ref_state',
   tribes: 'ref_tribe',
-  rates: 'ref_rate',
-  titles: 'ref_title',
+  ranks: 'ref_rank',
   ships: 'ref_ship',
   languages: 'ref_language',
   nextOfKinTypes: 'ref_next_of_kin_type',
@@ -41,8 +40,7 @@ const EXTRAS = Object.freeze({
   specialisations: [['code', 'code'], ['second_description', 'secondDescription']],
   ships: [['type', 'type'], ['command_id', 'commandId'], ['description', 'description']],
   states: [['code', 'code'], ['geo_political_zone_id', 'geoPoliticalZoneId']],
-  titles: [['description', 'description']],
-  rates: [['code', 'code']],
+  ranks: [['code', 'code']],
 });
 
 // Every row of a table in dropdown order, flagged active or not: the active ones fill the
@@ -69,10 +67,10 @@ async function fetchTrainingCourses() {
   const rows = await db.query(
     `SELECT t.id, t.code, t.name, t.qualification, t.institution_id AS institutionId, t.weeks,
             t.branch_id AS branchId, t.specialisation_id AS specialisationId, t.is_active AS isActive,
-            (SELECT GROUP_CONCAT(l.rate_id ORDER BY l.rate_id) FROM ref_training_rate l WHERE l.training_id = t.id) AS rateIds
+            (SELECT GROUP_CONCAT(l.rank_id ORDER BY l.rank_id) FROM ref_training_rank l WHERE l.training_id = t.id) AS rankIds
        FROM ref_training t ORDER BY t.sort_order ASC, t.name ASC`
   );
-  return rows.map((r) => ({ ...r, rateIds: r.rateIds ? String(r.rateIds).split(',').map(Number) : [] }));
+  return rows.map((r) => ({ ...r, rankIds: r.rankIds ? String(r.rankIds).split(',').map(Number) : [] }));
 }
 
 async function fetchAppraisalRatings() {

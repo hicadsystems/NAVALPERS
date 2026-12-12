@@ -18,7 +18,7 @@ const { unauthorized, forbidden } = require('../shared/errors');
 const { actorFrom } = require('../shared/audit');
 const authService = require('../modules/auth/auth.service');
 
-const COOKIE_NAME = 'cirerms_session';
+const COOKIE_NAME = 'navalpers_session';
 const EIGHT_HOURS_SECONDS = 8 * 60 * 60;
 
 function parseCookies(cookieHeader) {

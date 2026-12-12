@@ -18,9 +18,9 @@ The page has three parts: the five tiles at the top, **Recently Enlisted** and *
 1. Open **Dashboard** from the sidebar, or press **Home** at the bottom of a phone.
 2. Read the five tiles at the top: **Members**, **Drafting**, **Disciplinary**, **Discharge** and **Appraisals**.
 3. Press the small line at the foot of a tile to open the page that line counts. For example, the line under **Disciplinary** opens [Pending Cases](#disciplinary/pending).
-4. Read **Recently Enlisted** for the five newest ratings. Press **View All** to open the [Current Ratings](#ratings/current) list.
+4. Read **Recently Enlisted** for the five newest ratings. Press **View All** to open the [Current Ratings](#officers/current) list.
 5. Read **Current Ratings by Rate** for the number of serving ratings at each rate, from Ordinary Seaman (OS) to Naval Warrant Officer (NWO).
-6. {needs="ratings.new add"} Press **New Rating** at the top right to add a rating. See [Add a rating](#ratings-add-rating).
+6. {needs="officers.new add"} Press **New Rating** at the top right to add a rating. See [Add a rating](#ratings-add-rating).
 
 | Tile | What it counts |
 |---|---|

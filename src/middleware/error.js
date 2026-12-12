@@ -65,7 +65,7 @@ function errorHandler(err, _req, res, _next) {
     });
   }
 
-  console.error('[CIRERMS Unhandled Error]', err);
+  console.error('[NAVALPERS Unhandled Error]', err);
   return res.status(500).json({
     error: {
       code: 'INTERNAL_ERROR',

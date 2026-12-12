@@ -7,15 +7,15 @@
  *   GET /options                                  the pickers' lists                         any reports screen
  *   GET /ship-history?shipId&from&to&page         Ship History (a ship is required)          ship-history view
  *   GET /ship-history/pdf  /ship-history/excel    the printout, the workbook                  ship-history view
- *   GET /personnel?status&rateId&branchId&commandId&shipId&staffBranchId&specialisationId&entryModeId&stateId&zoneId&sort&page
- *   GET /personnel/pdf  /personnel/excel          Ratings Report, workbook                     all-personnel view
- *   GET /disposition?commandId&areaId&specialisationId&page      ships with counts by rate    disposition view
+ *   GET /personnel?status&rankId&branchId&commandId&shipId&staffBranchId&specialisationId&entryModeId&stateId&zoneId&sort&page
+ *   GET /personnel/pdf  /personnel/excel          Officers Report, workbook                     all-personnel view
+ *   GET /disposition?commandId&areaId&specialisationId&page      ships with counts by rank    disposition view
  *   GET /disposition/pdf  /disposition/excel                                                  disposition view
- *   GET /nominal-roll?commandId&shipId&branchId&rateId&page      a ship or a command is required   nominal-roll view
+ *   GET /nominal-roll?commandId&shipId&branchId&rankId&page      a ship or a command is required   nominal-roll view
  *   GET /nominal-roll/pdf  /nominal-roll/excel                                                nominal-roll view
- *   GET /manning-state?commandId&shipId&rateId&specialisationId&short=1&page                  manning-state view
+ *   GET /manning-state?commandId&shipId&rankId&specialisationId&short=1&page                  manning-state view
  *   GET /manning-state/pdf  /manning-state/excel                                              manning-state view
- *   GET /retirement-forecast?months=6|12|24&branchId&rateId&shipId&page                      retirement-forecast view
+ *   GET /retirement-forecast?months=6|12|24&branchId&rankId&shipId&page                      retirement-forecast view
  *   GET /retirement-forecast/pdf  /retirement-forecast/excel                                  retirement-forecast view
  *
  * A PDF or workbook holds 3,000 / 50,000 lines at most (422 above: narrow the filters).

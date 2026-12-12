@@ -3,7 +3,7 @@
  *
  *   emptyState({ icon, title, text, action })
  *     icon    a sprite icon name in the round badge
- *     title   "No Ratings Found" (Title Case)
+ *     title   "No Officers Found" (Title Case)
  *     text    an optional sentence under it
  *     action  an optional button (e.g. "Add Next of Kin")
  *

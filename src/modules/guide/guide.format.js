@@ -29,7 +29,7 @@ const TONES = { 'Tip:': 'tip', 'Important:': 'important' };
 
 /* ---------- needs: who receives a part ---------- */
 
-/** `ratings.list add, admin.users edit` as [{ screen, action }]; every one must be held. */
+/** `officers.list add, admin.users edit` as [{ screen, action }]; every one must be held. */
 function parseNeeds(text) {
   const needs = [];
   const problems = [];
@@ -38,7 +38,7 @@ function parseNeeds(text) {
     if (!part) continue;
     const m = /^(\S+)\s+(\S+)$/.exec(part);
     if (!m || !SCREEN_ID.test(m[1]) || !ACTIONS.includes(m[2])) {
-      problems.push(`needs "${part}" reads "<screen> <action>" (for example ratings.list add), the action one of ${ACTIONS.join(', ')}`);
+      problems.push(`needs "${part}" reads "<screen> <action>" (for example officers.list add), the action one of ${ACTIONS.join(', ')}`);
     } else needs.push({ screen: m[1], action: m[2] });
   }
   return { needs, problems };
@@ -121,7 +121,7 @@ function splitHeading(text) {
 
 const TARGET_KINDS = ['button', 'link', 'tab', 'menuitem', 'label', 'text', 'heading', 'searchbox', 'row', 'css', 'role'];
 
-/** `button "Save"`, `label "Rate"`, `row 2`, `searchbox`, `css #x`, `role dialog "Title"` as an object, or null. */
+/** `button "Save"`, `label "Rank"`, `row 2`, `searchbox`, `css #x`, `role dialog "Title"` as an object, or null. */
 function parseTarget(text) {
   const m = /^([a-z]+)\b\s*(.*)$/.exec(text.trim());
   if (!m || !TARGET_KINDS.includes(m[1])) return null;
@@ -200,7 +200,7 @@ function parseShot(id, lines, firstLine) {
       if (value) problems.push(`${at}: the ${key} go on the lines under it`);
     } else problems.push(`${at}: unknown key "${key}"`);
   });
-  if (!spec.open || !/^(#[a-z0-9/:_.?=&%-]*|\/[A-Za-z0-9./_-]*)$/i.test(spec.open)) problems.push(`picture ${id}: open is a screen's address (#ratings/current) or, signed out, a page (/)`);
+  if (!spec.open || !/^(#[a-z0-9/:_.?=&%-]*|\/[A-Za-z0-9./_-]*)$/i.test(spec.open)) problems.push(`picture ${id}: open is a screen's address (#officers/current) or, signed out, a page (/)`);
   if (spec.marks.some((m, i) => m.n !== i + 1)) problems.push(`picture ${id}: the marks are numbered 1, 2, 3 in order`);
   return { spec, problems };
 }
@@ -302,7 +302,7 @@ function parseChapter(text, file) {
       const nd = parseNeeds(h.values.needs || '');
       problems.push(...nd.problems.map((p) => `${at(i)}: ${p}`));
       if (isSection) {
-        if (h.values.screen && !SCREEN_ID.test(h.values.screen)) problems.push(`${at(i)}: screen is a screen id, like ratings.list`);
+        if (h.values.screen && !SCREEN_ID.test(h.values.screen)) problems.push(`${at(i)}: screen is a screen id, like officers.list`);
         section = { slug: h.slug || '', title: h.title, screen: h.values.screen || null, needs: nd.needs, line: i, blocks: [], tasks: [] };
         task = null;
         chapter.sections.push(section);

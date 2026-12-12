@@ -1,9 +1,9 @@
 'use strict';
 
 /*
- * Disciplinary Action: the rules. A case is opened for a current rating (pending), concluded
+ * Disciplinary Action: the rules. A case is opened for a current officer (pending), concluded
  * with a decision date, sanction, decision and authority, or cancelled with a reason; a concluded
- * case is final apart from Correct (every field but the rating, with a reason, keeping the before
+ * case is final apart from Correct (every field but the officer, with a reason, keeping the before
  * and after). Nothing is deleted. Every write runs in a transaction with its audit row.
  */
 const db = require('../../db');
@@ -30,8 +30,8 @@ function shape(c) {
     status: c.status,
     serviceNumber: c.service_number,
     name: fullName(c),
-    ratingStatus: c.rating_status,
-    rate: c.rate_name || '',
+    officerStatus: c.officer_status,
+    rank: c.rank_name || '',
     ship: c.ship_name || '',
     offenceId: c.offence_id,
     offence: c.offence_name,
@@ -76,7 +76,7 @@ function filtersFrom(q = {}, allowed) {
   const errors = {};
   if (allowed.includes('q') && text(q.q)) f.q = text(q.q).slice(0, 100);
   if (allowed.includes('serviceNumber') && text(q.serviceNumber)) f.serviceNumber = text(q.serviceNumber).slice(0, 20);
-  for (const [key, name] of [['offenceId', 'offenceId'], ['sanctionId', 'sanctionId'], ['shipId', 'shipId'], ['rateId', 'rateId']]) {
+  for (const [key, name] of [['offenceId', 'offenceId'], ['sanctionId', 'sanctionId'], ['shipId', 'shipId'], ['rankId', 'rankId']]) {
     if (allowed.includes(key) && text(q[name])) {
       const n = intOrNull(q[name]);
       if (!n) errors[name] = 'Choose a value from the list.';
@@ -101,17 +101,17 @@ async function getOptions() {
   return repo.options();
 }
 
-async function findRatings(q = {}) {
+async function findOfficers(q = {}) {
   const term = text(q.q);
   if (!term) return { items: [], former: 0, meta: meta(0, 1, 25) };
   const { page, pageSize } = paging(q);
-  const { items, total } = await repo.findRatings({ q: term.slice(0, 100), status: 'current', page, pageSize });
-  const former = await repo.countRatings({ q: term.slice(0, 100), status: 'former' });
+  const { items, total } = await repo.findOfficers({ q: term.slice(0, 100), status: 'current', page, pageSize });
+  const former = await repo.countOfficers({ q: term.slice(0, 100), status: 'former' });
   return {
     items: items.map((r) => ({
       serviceNumber: r.service_number,
       name: fullName(r),
-      rate: r.rate_name || '',
+      rank: r.rank_name || '',
       branch: r.branch_name || '',
       command: r.command_name || '',
       ship: r.current_ship_name || '',
@@ -138,7 +138,7 @@ async function listConcluded(q = {}) {
   return { items: items.map(shape), meta: meta(total, page, pageSize) };
 }
 
-const REPORT_FILTERS = ['from', 'to', 'offenceId', 'sanctionId', 'shipId', 'rateId'];
+const REPORT_FILTERS = ['from', 'to', 'offenceId', 'sanctionId', 'shipId', 'rankId'];
 
 /** The one filtered query behind the report's screen, PDF and Excel file. */
 async function reportFilters(q) {
@@ -162,10 +162,10 @@ function shapeCorrection(k) {
   return { id: k.id, at: k.corrected_at, by: k.corrected_by_name || '', reason: k.reason, changes: k.changes };
 }
 
-/** A rating's pending and concluded cases (the Discipline tab), 25 a page; a cancelled case is not shown. */
-async function casesOfRating(serviceNumber, q = {}) {
+/** An officer's pending and concluded cases (the Discipline tab), 25 a page; a cancelled case is not shown. */
+async function casesOfOfficer(serviceNumber, q = {}) {
   const { page, pageSize } = paging(q);
-  const { items, total } = await repo.listCases({ serviceNumber, notCancelled: true }, { order: 'rating', page, pageSize });
+  const { items, total } = await repo.listCases({ serviceNumber, notCancelled: true }, { order: 'officer', page, pageSize });
   return { items: items.map(shape), meta: meta(total, page, pageSize) };
 }
 
@@ -178,7 +178,7 @@ async function openCase(body, actor) {
   const what = text(body.what_happened);
   const by = text(body.reported_by);
   const inc = dateField(body.incident_date, 'incident date');
-  if (!sn) errors.serviceNumber = 'Choose the rating.';
+  if (!sn) errors.serviceNumber = 'Choose the officer.';
   if (inc.error) errors.incident_date = inc.error;
   if (!offenceId) errors.offence_id = 'Choose the offence.';
   if (!what) errors.what_happened = 'Describe what happened.';
@@ -190,13 +190,13 @@ async function openCase(body, actor) {
 
   return db.transaction(async (tx) => {
     const conn = tx.connection;
-    const rating = await repo.ratingForCase(sn, conn, true);
-    if (!rating) throw notFound('That rating was not found.', 'RATING_NOT_FOUND');
-    if (rating.status !== 'current') {
-      throw validationError('Only a current rating can have a case opened. This rating has left the service.', { serviceNumber: 'Only a current rating can have a case opened.' });
+    const officer = await repo.officerForCase(sn, conn, true);
+    if (!officer) throw notFound('That officer was not found.', 'OFFICER_NOT_FOUND');
+    if (officer.status !== 'current') {
+      throw validationError('Only a current officer can have a case opened. This officer has left the service.', { serviceNumber: 'Only a current officer can have a case opened.' });
     }
-    if (rating.date_employed && inc.value < rating.date_employed) {
-      throw validationError('Check the highlighted fields.', { incident_date: `${fullName(rating)} joined on ${formatDisplayDate(rating.date_employed)}. The incident cannot be earlier.` });
+    if (officer.date_employed && inc.value < officer.date_employed) {
+      throw validationError('Check the highlighted fields.', { incident_date: `${fullName(officer)} joined on ${formatDisplayDate(officer.date_employed)}. The incident cannot be earlier.` });
     }
     const offence = await repo.offenceExists(offenceId, conn);
     if (!offence || !offence.is_active) throw validationError('Check the highlighted fields.', { offence_id: 'Choose an offence from the list.' });
@@ -206,7 +206,7 @@ async function openCase(body, actor) {
     const now = new Date();
     const caseNumber = await repo.nextCaseNumber(now.getFullYear(), conn);
     const id = await repo.insertCase({
-      caseNumber, serviceNumber: sn, rateId: rating.rate_id, shipId: rating.ship_id, incidentDate: inc.value,
+      caseNumber, serviceNumber: sn, rankId: officer.rank_id, shipId: officer.ship_id, incidentDate: inc.value,
       offenceId, what, reportedBy: by, userId: actor.userId, openedAt: now,
     }, conn);
     const after = await repo.findRaw(id, conn);
@@ -308,9 +308,9 @@ async function correct(id, body, actor) {
     const before = await lockCase(id, conn);
     if (before.status !== 'concluded') throw conflict('Only a concluded case can be corrected.', 'CASE_NOT_CONCLUDED');
     const old = shape(await repo.findCase(id, conn));
-    const rating = await repo.ratingForCase(before.service_number, conn);
-    if (!errors.incident_date && rating && rating.date_employed && inc.value < rating.date_employed) {
-      errors.incident_date = `${fullName(rating)} joined on ${formatDisplayDate(rating.date_employed)}.`;
+    const officer = await repo.officerForCase(before.service_number, conn);
+    if (!errors.incident_date && officer && officer.date_employed && inc.value < officer.date_employed) {
+      errors.incident_date = `${fullName(officer)} joined on ${formatDisplayDate(officer.date_employed)}.`;
     }
     let offence = null;
     let sanction = null;
@@ -392,11 +392,11 @@ async function filterLabels(f) {
     offence: f.offenceId ? name(o.offences, f.offenceId) || 'All' : 'All',
     sanction: f.sanctionId ? name(o.sanctions, f.sanctionId) || 'All' : 'All',
     ship: f.shipId ? name(o.ships, f.shipId) || 'All' : 'All',
-    rate: f.rateId ? name(o.rates, f.rateId) || 'All' : 'All',
+    rank: f.rankId ? name(o.ranks, f.rankId) || 'All' : 'All',
   };
 }
 
 module.exports = {
-  getOptions, findRatings, listPending, listConcluded, report, getCase, casesOfRating,
+  getOptions, findOfficers, listPending, listConcluded, report, getCase, casesOfOfficer,
   openCase, conclude, cancel, correct, pendingPdf, reportPdf, reportExcel, casePdf, todayIso, badRequest,
 };

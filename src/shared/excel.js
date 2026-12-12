@@ -4,12 +4,11 @@ const ExcelJS = require('exceljs');
 const { formatDisplayDate } = require('./dates');
 
 const BATCH_COLUMNS = [
-  { key: 'service_number', header: 'Official Number *', width: 18, required: true },
+  { key: 'service_number', header: 'Service Number *', width: 18, required: true },
   { key: 'surname', header: 'Surname *', width: 20, required: true },
   { key: 'first_name', header: 'First Name *', width: 20, required: true },
   { key: 'middle_name', header: 'Middle Name', width: 18 },
-  { key: 'rate', header: 'Rate *', width: 28, required: true },
-  { key: 'title', header: 'Title', width: 12 },
+  { key: 'rank', header: 'Rank *', width: 28, required: true },
   { key: 'gender', header: 'Gender *', width: 12, required: true },
   { key: 'date_of_birth', header: 'Date of Birth (YYYY-MM-DD)', width: 24 },
   { key: 'marital_status', header: 'Marital Status', width: 16 },
@@ -49,15 +48,15 @@ function styleHeaderRow(row, fillArgb = 'FF0074A8') {
 
 /**
  * Generate the Batch Upload Excel (.xlsx) template buffer.
- * Sheet 1 ("Ratings Batch Upload") contains the exact import headers ready for data entry.
+ * Sheet 1 ("Officers Batch Upload") contains the exact import headers ready for data entry.
  * Sheet 2 ("Instructions & Valid Lookups") provides guidance, an example row, and live lookup values.
  */
 async function buildBatchTemplateWorkbook(lookups) {
   const wb = new ExcelJS.Workbook();
-  wb.creator = 'Nigerian Navy CIRERMS';
+  wb.creator = 'Nigerian Navy NAVALPERS';
   wb.created = new Date();
 
-  const sheet = wb.addWorksheet('Ratings Batch Upload', {
+  const sheet = wb.addWorksheet('Officers Batch Upload', {
     views: [{ state: 'frozen', ySplit: 1 }],
   });
 
@@ -69,7 +68,7 @@ async function buildBatchTemplateWorkbook(lookups) {
 
   styleHeaderRow(sheet.getRow(1));
 
-  // Force text format on Official Number, Phone, and Date columns so Excel does not mangle leading zeros or dates
+  // Force text format on Service Number, Phone, and Date columns so Excel does not mangle leading zeros or dates
   ['service_number', 'phone', 'date_of_birth', 'date_employed', 'seniority_date'].forEach((key) => {
     const col = sheet.getColumn(key);
     if (col) col.numFmt = '@';
@@ -83,13 +82,13 @@ async function buildBatchTemplateWorkbook(lookups) {
   styleHeaderRow(guide.getRow(1), 'FF1CAF9A');
 
   const notes = [
-    ['Compulsory Fields (*)', 'Official Number, Surname, First Name, Rate, and Gender must be filled on every row.'],
-    ['Duplicate Official Numbers', 'Rows whose Official Number already exists in CIRERMS (or repeats earlier in the file) are skipped safely and reported.'],
+    ['Compulsory Fields (*)', 'Service Number, Surname, First Name, Rank, and Gender must be filled on every row.'],
+    ['Duplicate Service Numbers', 'Rows whose Service Number already exists in NAVALPERS (or repeats earlier in the file) are skipped safely and reported.'],
     ['Dates', 'Enter dates strictly as YYYY-MM-DD (e.g. 1994-06-21). Leave unknown optional dates blank — never enter 0001-01-01.'],
-    ['Current Ship', 'Optional. When filled with a valid Ship name, CIRERMS creates an active Drafting record automatically.'],
-    ['Example Row', 'B0701 | NWACHUKWU | EMEKA | CHIDI | Petty Officer (PO) | PO | Male | 1993-05-14 | Married | Christianity | Igbo | Enugu | Enugu North | South East | 08031234567 | e.nwachukwu@navy.mil.ng | Navy Town, Ojo | Seaman | Western Naval Command | NNS BEECROFT (Apapa) | NNS KADA | Regular Recruitment | 2014-08-01 | 2023-07-01 | Navigation'],
+    ['Current Ship', 'Optional. When filled with a valid Ship name, NAVALPERS creates an active Appointment record automatically.'],
+    ['Example Row', 'B0701 | NWACHUKWU | EMEKA | CHIDI | Lieutenant Commander | LCDR | Male | 1993-05-14 | Married | Christianity | Igbo | Enugu | Enugu North | South East | 08031234567 | e.nwachukwu@navy.mil.ng | Navy Town, Ojo | Seaman | Western Naval Command | NNS BEECROFT (Apapa) | NNS KADA | Regular Recruitment | 2014-08-01 | 2023-07-01 | Navigation'],
     ['', ''],
-    ['Valid Rates', (lookups.rates || []).map((r) => r.name).join(' | ')],
+    ['Valid Ranks', (lookups.ranks || []).map((r) => r.name).join(' | ')],
     ['Valid Genders', (lookups.genders || []).map((r) => r.name).join(' | ')],
     ['Valid Marital Statuses', (lookups.maritalStatuses || []).map((r) => r.name).join(' | ')],
     ['Valid Religions', (lookups.religions || []).map((r) => r.name).join(' | ')],
@@ -139,7 +138,7 @@ function normaliseHeaderLabel(label) {
 }
 
 const HEADER_ALIASES = new Map([
-  ['official number', 'service_number'],
+  ['service number', 'service_number'],
   ['service number', 'service_number'],
   ['svc no', 'service_number'],
   ['surname', 'surname'],
@@ -147,9 +146,8 @@ const HEADER_ALIASES = new Map([
   ['first name', 'first_name'],
   ['middle name', 'middle_name'],
   ['other name', 'middle_name'],
-  ['rate', 'rate'],
-  ['rank', 'rate'],
-  ['title', 'title'],
+  ['rank', 'rank'],
+  ['rank', 'rank'],
   ['gender', 'gender'],
   ['sex', 'gender'],
   ['date of birth', 'date_of_birth'],
@@ -207,7 +205,7 @@ async function parseBatchUploadBuffer(buffer) {
     }
   });
 
-  const requiredKeys = ['service_number', 'surname', 'first_name', 'rate', 'gender'];
+  const requiredKeys = ['service_number', 'surname', 'first_name', 'rank', 'gender'];
   const mappedKeys = new Set(colIndexToKey.values());
   const missingHeaders = requiredKeys.filter((k) => !mappedKeys.has(k));
 
@@ -249,9 +247,9 @@ function getListExportColumns(status) {
   if (status === 'former') {
     return [
       { header: 'S/N', key: 'sn', width: 7 },
-      { header: 'Official Number', key: 'service_number', width: 18 },
+      { header: 'Service Number', key: 'service_number', width: 18 },
       { header: 'Fullname', key: 'full_name', width: 32 },
-      { header: 'Rate', key: 'rate_name', width: 26 },
+      { header: 'Rank', key: 'rank_name', width: 26 },
       { header: 'Exit Type', key: 'exit_type_name', width: 22 },
       { header: 'Exit Date', key: 'exit_date_fmt', width: 16 },
       { header: 'Branch', key: 'branch_name', width: 22 },
@@ -260,9 +258,9 @@ function getListExportColumns(status) {
   }
   return [
     { header: 'S/N', key: 'sn', width: 7 },
-    { header: 'Official Number', key: 'service_number', width: 18 },
+    { header: 'Service Number', key: 'service_number', width: 18 },
     { header: 'Full Name', key: 'full_name', width: 32 },
-    { header: 'Rate', key: 'rate_name', width: 26 },
+    { header: 'Rank', key: 'rank_name', width: 26 },
     { header: 'Current Ship', key: 'current_ship_name', width: 24 },
     { header: 'Branch', key: 'branch_name', width: 22 },
     { header: 'Command', key: 'command_name', width: 24 },
@@ -275,7 +273,7 @@ function mapRowsForExport(status, rows) {
     sn: index + 1,
     service_number: r.service_number || '',
     full_name: r.full_name || '',
-    rate_name: r.rate_name || '',
+    rank_name: r.rank_name || '',
     current_ship_name: r.current_ship_name || '',
     exit_type_name: r.exit_type_name || '',
     exit_date_fmt: formatDisplayDate(r.exit_date),
@@ -286,12 +284,12 @@ function mapRowsForExport(status, rows) {
   }));
 }
 
-async function buildRatingsExcelBuffer(status, rows) {
+async function buildOfficersExcelBuffer(status, rows) {
   const wb = new ExcelJS.Workbook();
-  wb.creator = 'Nigerian Navy CIRERMS';
+  wb.creator = 'Nigerian Navy NAVALPERS';
   wb.created = new Date();
 
-  const sheetName = status === 'former' ? 'Former Ratings' : 'Current Ratings';
+  const sheetName = status === 'former' ? 'Former Officers' : 'Current Officers';
   const sheet = wb.addWorksheet(sheetName, {
     views: [{ state: 'frozen', ySplit: 1 }],
   });
@@ -314,7 +312,7 @@ function escapeCsvCell(value) {
   return str;
 }
 
-function buildRatingsCsvString(status, rows) {
+function buildOfficersCsvString(status, rows) {
   const cols = getListExportColumns(status);
   const mapped = mapRowsForExport(status, rows);
   const lines = [cols.map((c) => escapeCsvCell(c.header)).join(',')];
@@ -328,6 +326,6 @@ module.exports = {
   BATCH_COLUMNS,
   buildBatchTemplateWorkbook,
   parseBatchUploadBuffer,
-  buildRatingsExcelBuffer,
-  buildRatingsCsvString,
+  buildOfficersExcelBuffer,
+  buildOfficersCsvString,
 };

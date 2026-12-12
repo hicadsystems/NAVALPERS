@@ -19,7 +19,7 @@ router.get(
   })
 );
 
-// PUT /api/settings/:group   { values: { 'drafting.due_months': 12, ... } }
+// PUT /api/settings/:group   { values: { 'appointment.due_months': 12, ... } }
 router.put(
   '/:group',
   requirePrivilege('admin.settings', 'edit'),

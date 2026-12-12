@@ -3,12 +3,12 @@
 /*
  * Forgot Password: an e-mailed one-time code (sign-in page, no session).
  *
- *   requestCode(officialNumber, meta)   always answers the same; sends a code only to an active account with an e-mail
+ *   requestCode(serviceNumber, meta)   always answers the same; sends a code only to an active account with an e-mail
  *   resetPassword(body, meta)           the code and a new password; ends every session of the account
  *
  * The rules: a 6-digit code (crypto.randomInt), kept only as an HMAC with a server secret; valid for
  * 10 minutes, used once, 5 wrong tries, 3 codes an account an hour. A replaced or dead code has its hash
- * cleared. The answer to a request is the same for every Official Number and takes about the same time,
+ * cleared. The answer to a request is the same for every Service Number and takes about the same time,
  * so it shows nothing about which accounts exist. A code is never logged or written to the audit trail.
  */
 const crypto = require('crypto');
@@ -28,7 +28,7 @@ const MAX_CODES_PER_HOUR = 3;
 const MIN_REQUEST_MS = 700;
 
 const NEUTRAL_MESSAGE =
-  `If this Official Number has an account with an e-mail address, a code has been sent to it. It is valid for ${CODE_MINUTES} minutes.`;
+  `If this Service Number has an account with an e-mail address, a code has been sent to it. It is valid for ${CODE_MINUTES} minutes.`;
 const BAD_CODE_MESSAGE = 'That code is not right, or it has expired. Check it, or ask for a new code.';
 
 const clean = (v) => String(v || '').trim().slice(0, 50);
@@ -45,10 +45,10 @@ function sameHash(a, b) {
   return x.length === y.length && x.length > 0 && crypto.timingSafeEqual(x, y);
 }
 
-function actorFor(user, officialNumber, meta) {
+function actorFor(user, serviceNumber, meta) {
   return {
     userId: user ? user.id : null,
-    username: user ? user.username : officialNumber,
+    username: user ? user.username : serviceNumber,
     ip: meta.ip || null,
     userAgent: meta.userAgent || null,
   };
@@ -57,13 +57,13 @@ function actorFor(user, officialNumber, meta) {
 const eligible = (user) => !!(user && user.is_active && user.email && /^\S+@\S+\.\S+$/.test(user.email));
 
 /**
- * Asks for a code. Resolves { message } whatever the Official Number is; a code is e-mailed only when
+ * Asks for a code. Resolves { message } whatever the Service Number is; a code is e-mailed only when
  * the account is active, has an e-mail address and has not used up its 3 codes this hour.
  */
-async function requestCode(officialNumber, meta = {}) {
+async function requestCode(serviceNumber, meta = {}) {
   const startedAt = Date.now();
-  const number = clean(officialNumber);
-  if (!number) throw validationError('Enter your Official Number.', { username: 'Enter your Official Number.' });
+  const number = clean(serviceNumber);
+  if (!number) throw validationError('Enter your Service Number.', { username: 'Enter your Service Number.' });
 
   let toSend = null;
   try {
@@ -96,11 +96,11 @@ async function requestCode(officialNumber, meta = {}) {
     });
   } catch (err) {
     // a database fault must not tell a real account from another: log it, answer the same
-    console.error(`[CIRERMS] Forgot Password request failed: ${err.message}`);
+    console.error(`[NAVALPERS] Forgot Password request failed: ${err.message}`);
   }
 
   if (toSend) {
-    const message = resetMail({ officialNumber: toSend.username, code: toSend.code, minutes: CODE_MINUTES });
+    const message = resetMail({ serviceNumber: toSend.username, code: toSend.code, minutes: CODE_MINUTES });
     // not awaited: a slow mail server must not make a real account answer slower
     mail.send({ to: toSend.to, ...message }).catch(() => {});
   }
@@ -128,7 +128,7 @@ async function resetPassword({ username, code, newPassword, confirmPassword } = 
   const number = clean(username);
   const typed = String(code || '').replace(/\s+/g, '');
   const fields = {};
-  if (!number) fields.username = 'Enter your Official Number.';
+  if (!number) fields.username = 'Enter your Service Number.';
   if (!typed) fields.code = 'Enter the 6-digit code from the e-mail.';
   else if (!/^\d{6}$/.test(typed)) fields.code = 'The code is 6 digits.';
   if (!newPassword) fields.newPassword = 'Enter a new password.';

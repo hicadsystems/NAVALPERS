@@ -1,7 +1,7 @@
 -- UP
 -- Manage Users (WP3): what an account holds beyond a sign-in. E-mail and phone, an optional
--- Specialisation (a drafting officer then sees only that department's batches and approvals;
--- the drafting packages apply it), and the one-time password rule: a new or reset account must
+-- Specialisation (an appointment officer then sees only that department's batches and approvals;
+-- the appointment packages apply it), and the one-time password rule: a new or reset account must
 -- choose its own password at the next sign-in (must_change_password) before anything else opens.
 -- Nothing is deleted: an account is deactivated (is_active = 0).
 ALTER TABLE users

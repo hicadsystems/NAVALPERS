@@ -3,7 +3,7 @@
  * Already signed in goes straight to the dashboard. The eye shows or hides a password; the button at
  * the top right switches light and dark, the same setting the app uses.
  *
- * Forgot password? opens the reset in place on the sign-in card: the Official Number and Send Code,
+ * Forgot password? opens the reset in place on the sign-in card: the Service Number and Send Code,
  * then the e-mailed code with a new password (the rules shown as it is typed). The page says the same
  * words whether or not the number has an account, and never shows a hint of the e-mail address. On
  * success it returns to Sign In with a toast.
@@ -41,8 +41,8 @@ if (year) year.textContent = String(new Date().getFullYear());
 // ---- the three screens of the card ----
 
 const SCREENS = {
-  signin: { form, icon: 'circle-user', title: 'Welcome Back', lead: 'Sign in to CIRERMS, the Nigerian Navy ratings records.', focus: usernameInput },
-  forgot: { form: forgotForm, icon: 'key-round', title: 'Forgot Password', lead: 'Enter your Official Number and we will e-mail you a one-time code.', focus: forgotInput },
+  signin: { form, icon: 'circle-user', title: 'Welcome Back', lead: 'Sign in to NAVALPERS, the Nigerian Navy officers records.', focus: usernameInput },
+  forgot: { form: forgotForm, icon: 'key-round', title: 'Forgot Password', lead: 'Enter your Service Number and we will e-mail you a one-time code.', focus: forgotInput },
   reset: { form: resetForm, icon: 'key-round', title: 'Reset Your Password', lead: 'Type the code from the e-mail and choose a new password.', focus: $('reset-code') },
 };
 
@@ -131,7 +131,7 @@ form.addEventListener('submit', async (e) => {
 
 // ---- Forgot password ----
 
-let officialNumber = '';
+let serviceNumber = '';
 
 PASSWORD_RULES.forEach((r) => {
   const li = document.createElement('li');
@@ -179,7 +179,7 @@ $('forgot-link').addEventListener('click', () => {
 document.querySelectorAll('[data-back-to-sign-in]').forEach((btn) => {
   btn.addEventListener('click', () => {
     clearResetForm();
-    if (officialNumber) usernameInput.value = officialNumber;
+    if (serviceNumber) usernameInput.value = serviceNumber;
     hideError();
     show('signin');
   });
@@ -187,7 +187,7 @@ document.querySelectorAll('[data-back-to-sign-in]').forEach((btn) => {
 
 $('reset-again').addEventListener('click', () => {
   clearResetForm();
-  forgotInput.value = officialNumber;
+  forgotInput.value = serviceNumber;
   show('forgot');
 });
 
@@ -197,7 +197,7 @@ forgotForm.addEventListener('submit', async (e) => {
   setFieldErrors(forgotForm, null);
   const number = forgotInput.value.trim();
   if (!number) {
-    setFieldErrors(forgotForm, { username: 'Enter your Official Number.' });
+    setFieldErrors(forgotForm, { username: 'Enter your Service Number.' });
     forgotInput.focus();
     return;
   }
@@ -206,7 +206,7 @@ forgotForm.addEventListener('submit', async (e) => {
   $('forgot-submit-text').textContent = 'Sending';
   try {
     const res = await api.post('/api/auth/forgot-password', { username: number }, { skipAuthRedirect: true });
-    officialNumber = number;
+    serviceNumber = number;
     if (res?.data?.message) $('reset-notice').textContent = res.data.message;
     clearResetForm();
     show('reset');
@@ -224,7 +224,7 @@ resetForm.addEventListener('submit', async (e) => {
   hideBox($('reset-error'));
   setFieldErrors(resetForm, null);
   const body = {
-    username: officialNumber,
+    username: serviceNumber,
     code: $('reset-code').value.trim(),
     newPassword: $('reset-new').value,
     confirmPassword: $('reset-confirm').value,
@@ -235,7 +235,7 @@ resetForm.addEventListener('submit', async (e) => {
   try {
     await api.post('/api/auth/reset-password', body, { skipAuthRedirect: true });
     clearResetForm();
-    usernameInput.value = officialNumber;
+    usernameInput.value = serviceNumber;
     passwordInput.value = '';
     hideError();
     show('signin');

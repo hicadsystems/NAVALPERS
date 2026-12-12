@@ -23,7 +23,7 @@ router.get('/meta', requirePrivilege('admin.users', 'view'), asyncHandler(async 
   res.json({ data: await usersService.meta() });
 }));
 
-// Manage Password: one account by official number or user name
+// Manage Password: one account by service number or user name
 router.get('/lookup', requirePrivilege('admin.password', 'view'), asyncHandler(async (req, res) => {
   res.json({ data: await usersService.lookup(req.query.q) });
 }));

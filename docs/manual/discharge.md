@@ -2,21 +2,21 @@
 title: Discharge Administration
 summary: Make a discharge proposal, process, close or re-engage each rating, print the forms, read the report and upload discharges.
 order: 90
-module: discharge
+module: retirement
 ---
 
 Discharge Administration takes ratings out of the service, or keeps them in it for longer. A proposal is a list of ratings who are due. Each rating in it is processed with an exit type and an exit date.
 
-## The Discharge Cycle {#discharge-cycle needs="discharge.process view"}
+## The Discharge Cycle {#discharge-cycle needs="retirement.process view"}
 
-### Discharge a rating from start to end {#discharge-whole-cycle needs="discharge.process view"}
+### Discharge a rating from start to end {#discharge-whole-cycle needs="retirement.process view"}
 
-1. {needs="discharge.process add"} Open [Process Discharge](#discharge/process) and make a proposal of the ratings due. See [Make a proposal](#discharge-make-proposal).
-2. {needs="discharge.process edit"} Process each rating. See [Process a rating](#discharge-process-rating).
+1. {needs="retirement.process add"} Open [Process Discharge](#retirement/process) and make a proposal of the ratings due. See [Make a proposal](#discharge-make-proposal).
+2. {needs="retirement.process edit"} Process each rating. See [Process a rating](#discharge-process-rating).
 3. Print the rating's forms. See [Print service details](#discharge-print-service) and [Print a verification form](#discharge-print-form).
-4. Read the [Discharge Report](#discharge/report).
+4. Read the [Discharge Report](#retirement/report).
 
-## Process Discharge {#discharge-process screen=discharge.process}
+## Process Discharge {#discharge-process screen=retirement.process}
 
 The page has two tabs: **Due for Discharge** and **Proposals**.
 
@@ -24,9 +24,9 @@ The page has two tabs: **Due for Discharge** and **Proposals**.
 
 ![Ratings due for discharge](shot:discharge-due-list)
 
-### Make a proposal {#discharge-make-proposal needs="discharge.process add"}
+### Make a proposal {#discharge-make-proposal needs="retirement.process add"}
 
-1. Open [Process Discharge](#discharge/process).
+1. Open [Process Discharge](#retirement/process).
 2. Narrow the list with **Official No or Name**, **Branch**, **Rate** and **Entry Mode**.
 3. Press **Create Proposal**.
 4. Read the dialog: the proposal number, the filters, **Ratings to Add** and **Proposed By**.
@@ -36,7 +36,7 @@ A proposal number looks like `DIS-2026-0003`. Ratings already in a proposal are 
 
 If the page says **There are no ratings matching these filters**, change the filters.
 
-### Add a rating to a proposal {#discharge-add-rating needs="discharge.process add"}
+### Add a rating to a proposal {#discharge-add-rating needs="retirement.process add"}
 
 1. Press the **Proposals** tab, then **Add Rating** at the top.
 2. Find the **Rating**.
@@ -45,7 +45,7 @@ If the page says **There are no ratings matching these filters**, change the fil
 
 If the page says **This rating is already in a proposal or has been discharged**, the rating cannot be added again.
 
-### Process a rating {#discharge-process-rating needs="discharge.process edit"}
+### Process a rating {#discharge-process-rating needs="retirement.process edit"}
 
 1. Press the **Proposals** tab.
 2. Choose the **Proposal**.
@@ -67,7 +67,7 @@ When you close with an exit date of today or earlier, the rating becomes a forme
 
 > **Important:** A closed discharge is final. A scheduled or closed discharge cannot be changed or removed.
 
-### Re-engage a rating {#discharge-re-engage needs="discharge.process edit"}
+### Re-engage a rating {#discharge-re-engage needs="retirement.process edit"}
 
 1. Press the rating in the **Proposals** tab.
 2. Press **Re-engage**.
@@ -76,7 +76,7 @@ When you close with an exit date of today or earlier, the rating becomes a forme
 
 The rating stays current, and leaves the due list while the period runs. Its record shows **Re-engaged to dd/mm/yyyy**.
 
-### Remove a rating from a proposal {#discharge-remove-rating needs="discharge.process delete"}
+### Remove a rating from a proposal {#discharge-remove-rating needs="retirement.process delete"}
 
 1. Press the rating.
 2. Press **Remove**.
@@ -84,51 +84,51 @@ The rating stays current, and leaves the due list while the period runs. Its rec
 
 The rating stays current and can be proposed again later.
 
-## Print Service Details {#discharge-service screen=discharge.service}
+## Print Service Details {#discharge-service screen=retirement.service}
 
 This page prints the personnel details sheet of one rating, current or former.
 
-### Print service details {#discharge-print-service needs="discharge.service view"}
+### Print service details {#discharge-print-service needs="retirement.service view"}
 
-1. Open [Print Service Details](#discharge/service).
+1. Open [Print Service Details](#retirement/service).
 2. Type two characters of the Official Number or name in **Official No or Name**.
 3. Press the rating.
 4. Press the print button. The Personnel Details sheet opens in the preview.
 5. Press **Download PDF** or **Print**.
 
-## Verification Forms {#discharge-forms screen=discharge.forms}
+## Verification Forms {#discharge-forms screen=retirement.forms}
 
 This page opens the Re-engagement Verification, the Retirement Routine and the Engagement Form for a rating.
 
-### Print a verification form {#discharge-print-form needs="discharge.forms view"}
+### Print a verification form {#discharge-print-form needs="retirement.forms view"}
 
-1. Open [Verification Forms](#discharge/forms).
+1. Open [Verification Forms](#retirement/forms).
 2. Find the rating.
 3. Press the form you need.
 4. Read it in the preview. Press **Download PDF** or **Print**.
 
 A form that has no source for this rating is turned off, and the page says why.
 
-## Discharge Report {#discharge-report screen=discharge.report}
+## Discharge Report {#discharge-report screen=retirement.report}
 
 The report lists closed discharges and re-engagements.
 
 ![The Discharge Report](shot:discharge-report-page)
 
-### Read and print the report {#discharge-read-report needs="discharge.report view"}
+### Read and print the report {#discharge-read-report needs="retirement.report view"}
 
-1. Open [Discharge Report](#discharge/report).
+1. Open [Discharge Report](#retirement/report).
 2. Choose **Exit From**, **Exit To**, **Exit Type**, **Rate** and **Branch**.
 3. Read the three figures: **Discharges**, **Scheduled** and **Re-engagements**.
 4. Press **Print PDF** or **Export Excel**.
 
-## Upload Discharge {#discharge-upload screen=discharge.upload}
+## Upload Discharge {#discharge-upload screen=retirement.upload}
 
 Upload Discharge closes many discharges from one workbook.
 
-### Upload discharges {#discharge-upload-rows needs="discharge.upload add"}
+### Upload discharges {#discharge-upload-rows needs="retirement.upload add"}
 
-1. Open [Upload Discharge](#discharge/upload).
+1. Open [Upload Discharge](#retirement/upload).
 2. Press **Download Template**. The columns are Official No, Exit Type, Exit Date, Authority, Approved By and Comment.
 3. Fill in one row for each rating.
 4. Press **Choose an .xlsx workbook** and pick the file.
@@ -138,7 +138,7 @@ Upload Discharge closes many discharges from one workbook.
 Ratings already in a proposal, already discharged, or repeated in the file are skipped. The rest are closed, or scheduled by their exit date, together.
 
 ```shot discharge-due-list
-open: #discharge/process
+open: #retirement/process
 as: admin
 crop: #app-main
 height: 520
@@ -147,7 +147,7 @@ marks:
 ```
 
 ```shot discharge-process-dialog
-open: #discharge/process
+open: #retirement/process
 as: admin
 do:
   - click: tab "Proposals 5"
@@ -160,7 +160,7 @@ marks:
 ```
 
 ```shot discharge-report-page
-open: #discharge/report
+open: #retirement/report
 as: admin
 crop: #app-main
 height: 560

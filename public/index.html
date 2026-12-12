@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Sign In · CIRERMS</title>
+  <title>Sign In · NAVALPERS</title>
   <link rel="icon" type="image/png" href="/assets/navy-logo.png" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
@@ -44,7 +44,7 @@
             <svg class="icon h-6 w-6" aria-hidden="true"><use id="auth-icon" href="/assets/icons.svg#circle-user"></use></svg>
           </span>
           <h1 id="auth-title" class="text-3xl font-bold tracking-tight phone:font-semibold">Welcome Back</h1>
-          <p id="auth-lead" class="mt-2 text-sm text-login-ink/70">Sign in to CIRERMS, the Nigerian Navy ratings records.</p>
+          <p id="auth-lead" class="mt-2 text-sm text-login-ink/70">Sign in to NAVALPERS, the Nigerian Navy officers' records.</p>
         </div>
 
         <div class="rounded-dialog border border-login-ink/10 bg-login-glass shadow-pop backdrop-blur-md">
@@ -55,7 +55,7 @@
             </div>
 
             <div>
-              <label for="username" class="mb-1 block text-xs font-semibold text-login-ink/80">Username or Official Number</label>
+              <label for="username" class="mb-1 block text-xs font-semibold text-login-ink/80">Username or Service Number</label>
               <input id="username" name="username" type="text" autocomplete="username" autocapitalize="characters" required placeholder="e.g. HICO001"
                 class="w-full rounded-ctl border border-login-ink/15 bg-login-ink/5 px-3 py-2.5 text-sm text-login-ink transition placeholder:text-login-ink/70 focus:border-login-dot focus:bg-login-ink/10 focus:outline-none focus:ring-4 focus:ring-login-dot/30 phone:h-tap" />
             </div>
@@ -84,14 +84,14 @@
             </button>
           </form>
 
-          <!-- Forgot Password, step 1: the Official Number (js/sections/auth.js) -->
+          <!-- Forgot Password, step 1: the Service Number (js/sections/auth.js) -->
           <form id="forgot-form" class="hidden space-y-4 p-6" novalidate>
             <div id="forgot-error" class="hidden items-start gap-2 rounded-card border border-error/40 bg-error-soft px-3.5 py-2.5 text-sm font-medium text-error" role="alert">
               <svg class="icon mt-0.5 flex-none" aria-hidden="true"><use href="/assets/icons.svg#circle-alert"></use></svg>
               <span data-error-text></span>
             </div>
             <div>
-              <label for="forgot-username" class="mb-1 block text-xs font-semibold text-login-ink/80">Official Number</label>
+              <label for="forgot-username" class="mb-1 block text-xs font-semibold text-login-ink/80">Service Number</label>
               <input id="forgot-username" name="username" type="text" autocomplete="username" autocapitalize="characters" required placeholder="e.g. HICO001"
                 class="w-full rounded-ctl border border-login-ink/15 bg-login-ink/5 px-3 py-2.5 text-sm text-login-ink transition placeholder:text-login-ink/70 focus:border-login-dot focus:bg-login-ink/10 focus:outline-none focus:ring-4 focus:ring-login-dot/30 phone:h-tap" />
               <p class="mt-1 hidden text-xs font-medium text-error" data-field-error="username"></p>
@@ -112,7 +112,7 @@
 
           <!-- Forgot Password, step 2: the code and the new password -->
           <form id="reset-form" class="hidden space-y-4 p-6" novalidate>
-            <p id="reset-notice" class="rounded-card border border-info/40 bg-info-soft px-3.5 py-2.5 text-sm font-medium text-info" role="status">If this Official Number has an account with an e-mail address, a code has been sent to it. It is valid for 10 minutes.</p>
+            <p id="reset-notice" class="rounded-card border border-info/40 bg-info-soft px-3.5 py-2.5 text-sm font-medium text-info" role="status">If this Service Number has an account with an e-mail address, a code has been sent to it. It is valid for 10 minutes.</p>
             <p class="text-xs text-login-ink/70">No e-mail on your account? Ask your administrator to reset your password.</p>
             <div id="reset-error" class="hidden items-start gap-2 rounded-card border border-error/40 bg-error-soft px-3.5 py-2.5 text-sm font-medium text-error" role="alert">
               <svg class="icon mt-0.5 flex-none" aria-hidden="true"><use href="/assets/icons.svg#circle-alert"></use></svg>
