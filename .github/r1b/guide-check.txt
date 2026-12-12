@@ -1,0 +1,3 @@
+
+> navalpers@1.0.0 guide:check
+> node scripts/guide/check.js
