@@ -91,7 +91,10 @@ jobs:
     if: always() && github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
     steps:
+      # the branch as it is now (an earlier run may have saved its results since this run started)
       - uses: actions/checkout@v4
+        with:
+          ref: officers-record-fields
       - uses: actions/download-artifact@v4
         with:
           pattern: sb2-*
