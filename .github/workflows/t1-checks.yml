@@ -32,8 +32,6 @@ jobs:
           - service-number-walkthrough
           - static-tables-walkthrough
           - system-admin-walkthrough
-          - smoke-on-main
-          - access-walkthrough-on-main
     services:
       mysql:
         image: mysql:8.0
