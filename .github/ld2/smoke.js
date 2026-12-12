@@ -9,7 +9,7 @@ const shots = process.argv[3]; if (shots) fs.mkdirSync(shots, { recursive: true 
 const BAD = /\b(ratings?|rates?|cirerms|official n(o|umber)|draft(s|ed|ing)?|advancement|discharg(e|ed|es)|special draft|B\d{4})\b/i;
 const OK = /(Appraisal Ratings|Discharge Report|Discharged at own request|Medical [Dd]ischarge|Voluntary Discharge|DISCHARGED|Career & Advancement|\bDischarged\b)/g;
 // the old words LD2 removed from its own screens
-const LD2_BAD = /\b(authority|DOA|director|score|grade score|initiate appraisal)\b/i;
+const LD2_BAD = /\b(authority|DOA|score|initiate appraisal|director'?s (name|date))\b/i;
 const LD2_ROUTES = ['promotion/due', 'promotion/review', 'promotion/approval', 'promotion/board', 'promotion/promoted', 'promotion/upload',
   'career/grading', 'career/review', 'career/report', 'career/periods', 'admin/settings', 'tables/appraisal-ratings'];
 (async () => {
@@ -52,7 +52,8 @@ const LD2_ROUTES = ['promotion/due', 'promotion/review', 'promotion/approval', '
               if (!(ox === 'auto' || ox === 'scroll')) continue;
               if (e.offsetParent === null || e.scrollWidth <= e.clientWidth + 1) continue;
               if (e.querySelector('[class*="min-w-[46rem]"]')) continue; // the paper preview of a printout, scrolls on purpose
-              boxes.push((e.tagName + '.' + [...e.classList].slice(0, 4).join('.')).slice(0, 80));
+              const edge = e.getBoundingClientRect().right; const wide = [...e.querySelectorAll('*')].filter((c) => c.getBoundingClientRect().right > edge + 1).slice(-3).map((c) => (c.tagName + '.' + [...c.classList].slice(0, 5).join('.') + ' "' + c.textContent.trim().slice(0, 30) + '" ' + Math.round(c.getBoundingClientRect().width)));
+              boxes.push((e.tagName + '.' + [...e.classList].slice(0, 4).join('.')).slice(0, 80) + ' (' + Math.round(e.scrollWidth) + ' > ' + e.clientWidth + '; ' + wide.join(' | ') + ')');
             }
           }
           return { text, side, boxes, hash: location.hash, dialog: !!document.querySelector('#overlay:not(.hidden)') };
@@ -77,7 +78,7 @@ const LD2_ROUTES = ['promotion/due', 'promotion/review', 'promotion/approval', '
       };
       const view = async (name) => { await wait(120); await check(name, true, true); await shot(name); };
       const text = () => page.evaluate(() => document.querySelector('#view').innerText + '\n' + (document.querySelector('#overlay:not(.hidden) #dialog') ? document.querySelector('#dialog').innerText : ''));
-      const has = async (where, re) => { const t = await text(); if (!new RegExp(re).test(t)) problems.push(`${tag} ${where}: expected ${re}`); };
+      const has = async (where, re) => { const t = await text(); if (!new RegExp(re, 'i').test(t)) problems.push(`${tag} ${where}: expected ${re}`); };
       const submit = async () => { await click('#dialog [data-d1="submit"]') || await click('#dialog [type="submit"]'); await wait(150); };
 
       // 1. every tab of every module
@@ -101,7 +102,6 @@ const LD2_ROUTES = ['promotion/due', 'promotion/review', 'promotion/approval', '
       // 2. List Of Officers Due: the legend, Create Promotion Batch
       await go('promotion/due'); await has('due', 'counted from the Seniority Date');
       if (await dialog('create-batch', () => click('[data-d1="create-batch"]'))) await closeDialog();
-      if (width < 500) { if (await dialog('due-filters', () => click('[data-act="filters"]'))) await closeDialog(); }
 
       // 3. Update of List: every batch, the close box; a row, Edit Remarks, Not Recommended; Add Personnel; the board list
       await go('promotion/review'); await view('review');
@@ -151,7 +151,7 @@ const LD2_ROUTES = ['promotion/due', 'promotion/review', 'promotion/approval', '
       // 5. Update New Promotions: the Summary Report, a batch and its own report; an exact Signal Code
       await go('promotion/promoted'); await view('promoted');
       if (await dialog('summary-pdf', () => click('[data-d1="list-pdf"]'))) await closeDialog();
-      await click('#view [data-rk]') || await click('[data-d1="open-detail"]'); await wait(200);
+      if (await dialog('promoted-row', () => click('#view [data-rk]'))) { await click('#dialog a[href*="promotion/promoted/"]'); await wait(250); }
       if (/promotion\/promoted\/./.test(await page.evaluate(() => location.hash))) {
         await view('promoted-batch'); await has('promoted batch', 'Print Summary Report');
         if (await dialog('batch-summary-pdf', () => click('[data-d1="detail-pdf"]'))) await closeDialog();

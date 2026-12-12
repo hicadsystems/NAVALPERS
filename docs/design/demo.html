@@ -5789,7 +5789,7 @@
         + (why ? `<div class="mt-2">${notice('error', 'circle-alert', esc(why))}</div>` : m < ld2Due(r.rank) ? `<div class="mt-2">${notice('info', 'info', `${esc(fullName(r))} is not yet due (${ld2Due(r.rank)} months in rank). The reason goes on the board list.`)}</div>` : '');
     };
     d1Form({ title: 'Add Personnel', size: 'md', submit: 'Add to Batch', icon: 'user-plus',
-      body: fld('Officer', ld1OfficerSel('ld1-officer', current().filter((r) => ld2Fits(b, r))), 'ld1-officer', { hint: `Search by Service No or name. Only officers who fit ${b.no} are listed.` }) + '<div id="d1-found"></div>'
+      body: fld('Officer', ld1OfficerSel('ld1-officer', current().filter((r) => ld2Fits(b, r) && !b.rows.some((x) => x.sn === r.sn && !x.rejected))), 'ld1-officer', { hint: 'Search by Service No or name. Only officers of the batch\'s rank, branch and specialisation are listed, and none already in it.' }) + '<div id="d1-found"></div>'
         + fld('Reason', sel('reason', LD2_REASONS, '', '-- Select Reason --'), 'reason') + fld('Remarks', ta('remark', '', 'Required when the reason is Other', 100), 'remark', { opt: true }),
       onSubmit: () => {
         const r = bySn(dv('ld1-officer')); const why = ld2Refuse(b, r); const reason = dv('reason'); const remark = dv('remark'); const errors = {};
