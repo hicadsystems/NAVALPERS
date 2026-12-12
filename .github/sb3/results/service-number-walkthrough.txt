@@ -1,6 +1,6 @@
 
 The seeded numbers
-  FAIL  every officer but HICO001 is NN/0001 to NN/0999, or NN/1500 to NN/1599 (SB2): NN/1600 NN/1601 NN/1602 NN/1603 NN/1604 NN/1605
+  ok    every officer but HICO001 is NN/0001 to NN/0999, NN/1500 to NN/1599 (SB2) or NN/1600 to NN/1649 (SB3)
   ok    HICO001, the system administrator, keeps its number
   ok    every account’s user name is its officer’s number
   ok    no old-style B number is left
@@ -112,6 +112,6 @@ Signing in
   ok    HICO001 still signs in
   ok    no browser errors for the Administrator (the provoked 409 and 422 aside)
 
-Total time 30 s (limit 300 s).
-96 checks passed, 1 failed.
-RESULT service-number-walkthrough: FAILED (exit 1) in 30 s
+Total time 29 s (limit 300 s).
+97 checks passed, 0 failed.
+RESULT service-number-walkthrough: passed in 30 s

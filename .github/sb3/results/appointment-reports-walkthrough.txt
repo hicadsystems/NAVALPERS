@@ -192,6 +192,6 @@ Layout 390px dark
   ok    390px dark: a batch page has a back arrow
   ok    390px dark: no browser errors
 
-Total time 50 s (limit 300 s).
+Total time 37 s (limit 300 s).
 177 checks passed, 0 failed.
-RESULT appointment-reports-walkthrough: passed in 51 s
+RESULT appointment-reports-walkthrough: passed in 37 s
