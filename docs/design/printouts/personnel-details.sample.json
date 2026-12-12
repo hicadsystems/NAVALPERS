@@ -1,49 +1,242 @@
 {
-  "title": "PERSONNEL DETAILS",
-  "generatedBy": "LCDR OKONKWO Chukwuemeka",
+  "title": "NIGERIAN NAVY OFFICERS PROFILE",
+  "generatedBy": "LCDR EZE Amaka",
   "generatedAt": "2026-11-19T10:42:00",
-  "ref": "NN/0005",
-  "facts": [
+  "ref": "NN/1500",
+  "subtitle": "BASSEY Ekaette Ifiok  |  Status: CURRENT",
+  "photo": "assets/sample-photo.svg",
+  "identity": [
     {
-      "label": "Service No",
-      "value": "NN/0005",
+      "label": "Service Number",
+      "value": "NN/1500",
       "kind": "code"
     },
     {
+      "label": "Rank",
+      "value": "Commander"
+    },
+    {
       "label": "Surname",
-      "value": "OKONKWO"
+      "value": "BASSEY"
     },
     {
-      "label": "First Name",
-      "value": "Chukwuemeka"
+      "label": "Other Names",
+      "value": "Ekaette Ifiok"
     },
     {
-      "label": "Middle Name",
-      "value": "Ifeanyi"
+      "label": "Initials",
+      "value": "E I"
+    }
+  ],
+  "service": [
+    {
+      "label": "Ship/Establishment",
+      "value": "NNS UNITY"
     },
     {
-      "label": "Date of Birth",
-      "value": "1988-06-21",
+      "label": "Branch",
+      "value": "Seaman"
+    },
+    {
+      "label": "Status",
+      "value": "Current"
+    },
+    {
+      "label": "Awards",
+      "value": "Distinguished Service Star"
+    },
+    {
+      "label": "Commission Type",
+      "value": "Regular Combatant"
+    },
+    {
+      "label": "Commission Date",
+      "value": "2005-09-16",
       "kind": "date"
     },
     {
-      "label": "Telephone",
-      "value": "0803 555 0142"
+      "label": "Age",
+      "value": "47"
+    },
+    {
+      "label": "Years in Service",
+      "value": "24"
+    },
+    {
+      "label": "Seniority Date",
+      "value": "2019-07-01",
+      "kind": "date"
+    },
+    {
+      "label": "Nationality",
+      "value": "Nigerian"
+    },
+    {
+      "label": "Office Address",
+      "value": "Headquarters Eastern Naval Command, Calabar"
     }
   ],
-  "table": {
-    "heading": "Rank history",
+  "personal": [
+    {
+      "label": "Religion",
+      "value": "Christianity"
+    },
+    {
+      "label": "Blood Group",
+      "value": "O+"
+    },
+    {
+      "label": "Marital Status",
+      "value": "Married"
+    },
+    {
+      "label": "Sex",
+      "value": "Female"
+    },
+    {
+      "label": "State",
+      "value": "Cross River"
+    },
+    {
+      "label": "LGA",
+      "value": "Calabar Municipal"
+    },
+    {
+      "label": "Geo-Political Zone",
+      "value": "South South"
+    },
+    {
+      "label": "Address",
+      "value": "7 Marian Road, Calabar, Cross River"
+    },
+    {
+      "label": "E-mail",
+      "value": "e.bassey@navalpers.example"
+    },
+    {
+      "label": "Telephone",
+      "value": "0805 150 4100"
+    }
+  ],
+  "children": {
+    "no": 3,
+    "heading": "Children",
     "columns": [
       {
-        "label": "Rank",
-        "key": "rank",
-        "w": "40%"
+        "label": "Name",
+        "key": "n",
+        "kind": "name",
+        "w": "50%"
+      },
+      {
+        "label": "Sex",
+        "key": "g",
+        "w": "20%"
+      },
+      {
+        "label": "Date of Birth",
+        "key": "dob",
+        "kind": "date"
+      }
+    ],
+    "rows": [
+      {
+        "n": "Eyo BASSEY",
+        "g": "Male",
+        "dob": "2008-02-11"
+      },
+      {
+        "n": "Arit BASSEY",
+        "g": "Female",
+        "dob": "2012-09-03"
+      }
+    ],
+    "empty": "No children recorded."
+  },
+  "nextOfKin": {
+    "no": 4,
+    "heading": "Next of Kin",
+    "columns": [
+      {
+        "label": "First Name",
+        "key": "f",
+        "w": "17%"
+      },
+      {
+        "label": "Last Name",
+        "key": "l",
+        "w": "17%"
+      },
+      {
+        "label": "Type",
+        "key": "t",
+        "w": "13%"
+      },
+      {
+        "label": "Relationship",
+        "key": "r",
+        "w": "15%"
+      },
+      {
+        "label": "Date of Birth",
+        "key": "dob",
+        "kind": "date",
+        "w": "16%"
+      },
+      {
+        "label": "Mobile Number",
+        "key": "m",
+        "kind": "code"
+      }
+    ],
+    "rows": [
+      {
+        "f": "Ifiok",
+        "l": "BASSEY",
+        "t": "Main",
+        "r": "Spouse",
+        "dob": "1976-07-19",
+        "m": "0806 410 2251"
+      },
+      {
+        "f": "Eno",
+        "l": "BASSEY",
+        "t": "Alternate",
+        "r": "Sister",
+        "dob": "1983-01-25",
+        "m": "0807 330 9184"
+      }
+    ]
+  },
+  "education": {
+    "no": 5,
+    "heading": "Education History",
+    "columns": [
+      {
+        "label": "Qualification",
+        "key": "q",
+        "w": "22%"
+      },
+      {
+        "label": "Institution",
+        "key": "i",
+        "w": "22%"
+      },
+      {
+        "label": "Country",
+        "key": "c",
+        "w": "12%"
+      },
+      {
+        "label": "Class or Grade",
+        "key": "cls",
+        "w": "17%"
       },
       {
         "label": "From",
         "key": "from",
         "kind": "date",
-        "w": "30%"
+        "w": "13%"
       },
       {
         "label": "To",
@@ -53,28 +246,287 @@
     ],
     "rows": [
       {
-        "rank": "MID",
-        "from": "2008-03-12",
-        "to": "2010-03-11"
+        "q": "Bachelor of Science",
+        "i": "University of Lagos",
+        "c": "Nigeria",
+        "cls": "Second Class Upper",
+        "from": "1997-10-01",
+        "to": "2001-07-30"
       },
       {
-        "rank": "SLT",
-        "from": "2010-03-12",
-        "to": "2013-05-31"
-      },
-      {
-        "rank": "LT",
-        "from": "2013-06-01",
-        "to": "2017-07-14"
-      },
-      {
-        "rank": "LCDR",
-        "from": "2017-07-15",
-        "to": "Present"
+        "q": "Master of Science",
+        "i": "University of Lagos",
+        "c": "Nigeria",
+        "cls": "Merit",
+        "from": "2015-10-05",
+        "to": "2017-03-31"
       }
     ]
   },
-  "note": "Rank history of LCDR OKONKWO Chukwuemeka, from the record's Promotion tab.",
+  "appointment": {
+    "no": 6,
+    "heading": "Appointment History",
+    "note": "Newest first. No. is the posting's place in the history by its start date.",
+    "dense": true,
+    "columns": [
+      {
+        "label": "No.",
+        "key": "no",
+        "kind": "ctr",
+        "w": "5%"
+      },
+      {
+        "label": "From",
+        "key": "from",
+        "kind": "date",
+        "w": "11%"
+      },
+      {
+        "label": "To",
+        "key": "to",
+        "kind": "date",
+        "w": "11%"
+      },
+      {
+        "label": "Rank",
+        "key": "rank",
+        "w": "7%"
+      },
+      {
+        "label": "Appointed As",
+        "key": "as",
+        "w": "17%"
+      },
+      {
+        "label": "Ship/Establishment",
+        "key": "ship",
+        "kind": "name",
+        "w": "16%"
+      },
+      {
+        "label": "Command",
+        "key": "cmd",
+        "w": "16%"
+      },
+      {
+        "label": "Signal",
+        "key": "sig",
+        "kind": "code"
+      }
+    ],
+    "rows": [
+      {
+        "no": "4",
+        "from": "2023-02-06",
+        "to": "Present",
+        "rank": "CDR",
+        "as": "Commanding Officer",
+        "ship": "NNS UNITY",
+        "cmd": "Eastern Naval Command",
+        "sig": "NHQ/DOP/AP/14/23",
+        "sb": "Operations",
+        "st": "Cross River"
+      },
+      {
+        "no": "3",
+        "from": "2014-02-10",
+        "to": "2023-01-31",
+        "rank": "LCDR",
+        "as": "Principal Staff Officer",
+        "ship": "Naval Headquarters",
+        "cmd": "Naval Headquarters",
+        "sig": "NHQ/DOP/AP/07/14",
+        "sb": "Personnel (Navpers)",
+        "st": "FCT - Abuja"
+      },
+      {
+        "no": "2",
+        "from": "2006-09-04",
+        "to": "2014-01-31",
+        "rank": "LT",
+        "as": "Navigating Officer",
+        "ship": "NNS OKPABANA",
+        "cmd": "Eastern Naval Command",
+        "sig": "NHQ/DOP/AP/31/06",
+        "sb": "Operations",
+        "st": "Cross River"
+      },
+      {
+        "no": "1",
+        "from": "2002-09-16",
+        "to": "2006-08-31",
+        "rank": "SLT",
+        "as": "Training Officer",
+        "ship": "NNS QUORRA",
+        "cmd": "Naval Training Command",
+        "sig": "NHQ/DOP/AP/52/02",
+        "sb": "Training",
+        "st": "Lagos"
+      }
+    ]
+  },
+  "promotion": {
+    "no": 7,
+    "heading": "Promotion History",
+    "columns": [
+      {
+        "label": "Rank",
+        "key": "rank",
+        "w": "10%"
+      },
+      {
+        "label": "Start Date",
+        "key": "start",
+        "kind": "date",
+        "w": "14%"
+      },
+      {
+        "label": "End Date",
+        "key": "end",
+        "kind": "date",
+        "w": "14%"
+      },
+      {
+        "label": "Decoration",
+        "key": "dec",
+        "w": "24%"
+      },
+      {
+        "label": "Authority",
+        "key": "auth",
+        "kind": "code",
+        "w": "22%"
+      },
+      {
+        "label": "GCB No.",
+        "key": "gcb",
+        "kind": "code"
+      }
+    ],
+    "rows": [
+      {
+        "rank": "MID",
+        "start": "2002-09-16",
+        "end": "2004-06-30",
+        "dec": "Initial entry",
+        "auth": "NHQ/DOP/AR/41/02",
+        "gcb": "G0218"
+      },
+      {
+        "rank": "SLT",
+        "start": "2004-07-01",
+        "end": "2007-12-31",
+        "dec": "",
+        "auth": "NHQ/DOP/AR/19/04",
+        "gcb": "G0644"
+      },
+      {
+        "rank": "LT",
+        "start": "2008-01-01",
+        "end": "2012-12-31",
+        "dec": "Forces Service Star",
+        "auth": "NHQ/DOP/AR/02/08",
+        "gcb": "G1107"
+      },
+      {
+        "rank": "LCDR",
+        "start": "2013-01-01",
+        "end": "2019-06-30",
+        "dec": "",
+        "auth": "NHQ/DOP/AR/03/13",
+        "gcb": "G1590"
+      },
+      {
+        "rank": "CDR",
+        "start": "2019-07-01",
+        "end": "Present",
+        "dec": "Distinguished Service Star",
+        "auth": "NHQ/DOP/AR/27/19",
+        "gcb": "G2214"
+      }
+    ]
+  },
+  "training": {
+    "no": 8,
+    "heading": "Training",
+    "dense": true,
+    "columns": [
+      {
+        "label": "Course",
+        "key": "course",
+        "w": "15%"
+      },
+      {
+        "label": "Institution",
+        "key": "inst",
+        "w": "18%"
+      },
+      {
+        "label": "Country",
+        "key": "c",
+        "w": "10%"
+      },
+      {
+        "label": "Qualification",
+        "key": "q",
+        "w": "15%"
+      },
+      {
+        "label": "From",
+        "key": "from",
+        "kind": "date",
+        "w": "10%"
+      },
+      {
+        "label": "To",
+        "key": "to",
+        "kind": "date",
+        "w": "10%"
+      },
+      {
+        "label": "Result",
+        "key": "res",
+        "w": "9%"
+      },
+      {
+        "label": "Decoration/Award",
+        "key": "award"
+      }
+    ],
+    "rows": [
+      {
+        "course": "Basic Seamanship",
+        "inst": "NAVTRAC Ebute-Ero",
+        "c": "Nigeria",
+        "q": "Basic Seamanship Certificate",
+        "from": "2002-09-16",
+        "to": "2003-03-28",
+        "res": "Credit",
+        "award": ""
+      },
+      {
+        "course": "Junior Staff Course",
+        "inst": "NNS Quorra",
+        "c": "Nigeria",
+        "q": "Junior Staff Course Certificate",
+        "from": "2008-05-05",
+        "to": "2008-07-25",
+        "res": "Distinction",
+        "award": "Best Graduating Officer"
+      },
+      {
+        "course": "Navigation Basic",
+        "inst": "Britannia Royal Naval College, Dartmouth",
+        "c": "United Kingdom",
+        "q": "",
+        "from": "2010-01-11",
+        "to": "2010-03-05",
+        "res": "Pass",
+        "award": ""
+      }
+    ]
+  },
+  "note": "Initials, Age and Years in Service are worked out when the profile is printed.",
   "signatures": [
     {
       "role": "Records Officer"

@@ -1,23 +1,23 @@
 {
-  "title": "PERSONNEL DOSSIER — NN/0005",
-  "generatedBy": "LCDR OKONKWO Chukwuemeka",
+  "title": "PERSONNEL DOSSIER — NN/1500",
+  "generatedBy": "LCDR EZE Amaka",
   "generatedAt": "2026-11-19T10:42:00",
-  "ref": "NN/0005",
-  "subtitle": "OKONKWO Chukwuemeka Ifeanyi  |  Status: CURRENT",
+  "ref": "NN/1500",
+  "subtitle": "BASSEY Ekaette Ifiok  |  Status: CURRENT",
   "photo": "assets/sample-photo.svg",
   "identity": [
     {
       "label": "Service Number",
-      "value": "NN/0005",
+      "value": "NN/1500",
       "kind": "code"
     },
     {
       "label": "Rank",
-      "value": "Lieutenant Commander"
+      "value": "Commander"
     },
     {
       "label": "Name",
-      "value": "OKONKWO Chukwuemeka Ifeanyi"
+      "value": "BASSEY Ekaette Ifiok"
     },
     {
       "label": "Status",
@@ -25,26 +25,26 @@
     },
     {
       "label": "Current Ship",
-      "value": "NNS THUNDER"
+      "value": "NNS UNITY"
     },
     {
       "label": "Command",
-      "value": "Western Naval Command"
+      "value": "Eastern Naval Command"
     }
   ],
   "basic": [
     {
       "label": "Service Number",
-      "value": "NN/0005",
+      "value": "NN/1500",
       "kind": "code"
     },
     {
       "label": "Rank",
-      "value": "Lieutenant Commander"
+      "value": "Commander"
     },
     {
       "label": "Title",
-      "value": "Mr"
+      "value": "Mrs"
     },
     {
       "label": "Status",
@@ -52,27 +52,27 @@
     },
     {
       "label": "Surname",
-      "value": "OKONKWO"
+      "value": "BASSEY"
     },
     {
       "label": "First Name",
-      "value": "Chukwuemeka"
+      "value": "Ekaette"
     },
     {
       "label": "Middle Name",
-      "value": "Ifeanyi"
+      "value": "Ifiok"
     },
     {
       "label": "Maiden Name",
-      "value": ""
+      "value": "ETIM"
     },
     {
       "label": "Gender",
-      "value": "Male"
+      "value": "Female"
     },
     {
       "label": "Date of Birth",
-      "value": "1988-06-21",
+      "value": "1979-03-04",
       "kind": "date"
     },
     {
@@ -89,49 +89,57 @@
     },
     {
       "label": "Denomination",
-      "value": "Catholic"
+      "value": "Methodist"
     },
     {
       "label": "Tribe",
-      "value": "Igbo"
+      "value": "Efik"
+    },
+    {
+      "label": "Nationality",
+      "value": "Nigerian"
     },
     {
       "label": "Current Ship",
-      "value": "NNS THUNDER"
+      "value": "NNS UNITY"
     }
   ],
   "contact": [
     {
       "label": "State of Origin",
-      "value": "Anambra"
+      "value": "Cross River"
     },
     {
       "label": "Local Government",
-      "value": "Nnewi North"
+      "value": "Calabar Municipal"
     },
     {
       "label": "Geo-Political Zone",
-      "value": "South East"
+      "value": "South South"
     },
     {
       "label": "Place of Birth",
-      "value": "Nnewi"
+      "value": "Calabar"
     },
     {
       "label": "Mother Base",
-      "value": "Western Naval Command"
+      "value": "Eastern Naval Command"
     },
     {
       "label": "Phone",
-      "value": "0803 555 0142"
+      "value": "0805 150 4100"
     },
     {
       "label": "Email Address",
-      "value": "c.okonkwo@example.org"
+      "value": "e.bassey@navalpers.example"
     },
     {
       "label": "Home Address",
-      "value": "12 Navy Town Road, Ojo, Lagos"
+      "value": "7 Marian Road, Calabar, Cross River"
+    },
+    {
+      "label": "Office Address",
+      "value": "Headquarters Eastern Naval Command, Calabar"
     },
     {
       "label": "ID Type",
@@ -139,30 +147,29 @@
     },
     {
       "label": "Identity Number",
-      "value": "2290 4471 835"
+      "value": "4417 2290 538"
     },
     {
       "label": "Driver License No.",
-      "value": "LAG-4417-2201"
+      "value": ""
     },
     {
       "label": "License Expiry",
-      "value": "2029-04-30",
-      "kind": "date"
+      "value": ""
     }
   ],
   "health": [
     {
       "label": "Weight (kg)",
-      "value": "78"
+      "value": "68"
     },
     {
       "label": "Height (m)",
-      "value": "1.76"
+      "value": "1.68"
     },
     {
       "label": "Chest (cm)",
-      "value": "96"
+      "value": ""
     },
     {
       "label": "Blood Group",
@@ -198,7 +205,7 @@
     },
     {
       "label": "Hobbies",
-      "value": "Football, reading"
+      "value": "Reading, swimming"
     }
   ],
   "service": [
@@ -208,7 +215,7 @@
     },
     {
       "label": "Command",
-      "value": "Western Naval Command"
+      "value": "Eastern Naval Command"
     },
     {
       "label": "Staff Branch",
@@ -216,21 +223,34 @@
     },
     {
       "label": "Specialisation",
-      "value": "Gunnery"
+      "value": "Navigation"
     },
     {
       "label": "Entry Mode",
-      "value": "Direct entry"
+      "value": "Regular Recruitment"
     },
     {
       "label": "Date Employed",
-      "value": "2008-03-12",
+      "value": "2002-09-16",
       "kind": "date"
     },
     {
       "label": "Seniority Date",
-      "value": "2017-07-15",
+      "value": "2019-07-01",
       "kind": "date"
+    },
+    {
+      "label": "Commission Type",
+      "value": "Regular Combatant"
+    },
+    {
+      "label": "Commission Date",
+      "value": "2005-09-16",
+      "kind": "date"
+    },
+    {
+      "label": "Awards",
+      "value": "Distinguished Service Star"
     },
     {
       "label": "Exit Type",
@@ -238,7 +258,8 @@
     },
     {
       "label": "Exit Date",
-      "value": ""
+      "value": "",
+      "kind": "date"
     },
     {
       "label": "Exit Reason",
@@ -252,36 +273,46 @@
       {
         "label": "First Name",
         "key": "f",
-        "w": "26%"
+        "w": "18%"
       },
       {
         "label": "Last Name",
         "key": "l",
-        "w": "26%"
+        "w": "18%"
+      },
+      {
+        "label": "Next of Kin Type",
+        "key": "t",
+        "w": "17%"
+      },
+      {
+        "label": "Date of Birth",
+        "key": "dob",
+        "kind": "date",
+        "w": "17%"
       },
       {
         "label": "Mobile Number",
         "key": "m",
-        "kind": "code",
-        "w": "24%"
-      },
-      {
-        "label": "Next of Kin Type",
-        "key": "t"
+        "kind": "code"
       }
     ],
     "rows": [
       {
-        "f": "Ngozi",
-        "l": "OKONKWO",
-        "m": "0803 555 0188",
-        "t": "Spouse"
+        "f": "Ifiok",
+        "l": "BASSEY",
+        "t": "Main",
+        "r": "Spouse",
+        "dob": "1976-07-19",
+        "m": "0806 410 2251"
       },
       {
-        "f": "Emmanuel",
-        "l": "OKONKWO",
-        "m": "0805 555 0107",
-        "t": "Father"
+        "f": "Eno",
+        "l": "BASSEY",
+        "t": "Alternate",
+        "r": "Sister",
+        "dob": "1983-01-25",
+        "m": "0807 330 9184"
       }
     ]
   },
@@ -292,18 +323,30 @@
       {
         "label": "Relation",
         "key": "r",
-        "w": "14%"
+        "w": "11%"
       },
       {
         "label": "Name",
         "key": "n",
-        "w": "34%"
+        "w": "22%"
+      },
+      {
+        "label": "Date of Birth",
+        "key": "dob",
+        "kind": "date",
+        "w": "14%"
+      },
+      {
+        "label": "Date of Marriage",
+        "key": "dom",
+        "kind": "date",
+        "w": "15%"
       },
       {
         "label": "Phone Number",
         "key": "p",
         "kind": "code",
-        "w": "22%"
+        "w": "16%"
       },
       {
         "label": "Email Address",
@@ -313,19 +356,25 @@
     "rows": [
       {
         "r": "Spouse",
-        "n": "Ngozi OKONKWO",
-        "p": "0803 555 0188",
-        "e": "ngozi.o@example.org"
+        "n": "Ifiok BASSEY",
+        "dob": "1976-07-19",
+        "dom": "2006-04-22",
+        "p": "0806 410 2251",
+        "e": "i.bassey@navalpers.example"
       },
       {
         "r": "Child",
-        "n": "Chiamaka OKONKWO",
+        "n": "Eyo BASSEY",
+        "dob": "2008-02-11",
+        "dom": "",
         "p": "",
         "e": ""
       },
       {
         "r": "Child",
-        "n": "Somto OKONKWO",
+        "n": "Arit BASSEY",
+        "dob": "2012-09-03",
+        "dom": "",
         "p": "",
         "e": ""
       }
@@ -372,35 +421,43 @@
     "rows": [
       {
         "rank": "MID",
-        "start": "2008-03-12",
-        "end": "2010-03-11",
+        "start": "2002-09-16",
+        "end": "2004-06-30",
         "dec": "Initial entry",
-        "auth": "NHQ/DOP/AR/09/08",
-        "gcb": "G0412"
+        "auth": "NHQ/DOP/AR/41/02",
+        "gcb": "G0218"
       },
       {
         "rank": "SLT",
-        "start": "2010-03-12",
-        "end": "2013-05-31",
-        "dec": "Board 2010",
-        "auth": "NHQ/DOP/AR/22/10",
-        "gcb": "G1180"
+        "start": "2004-07-01",
+        "end": "2007-12-31",
+        "dec": "",
+        "auth": "NHQ/DOP/AR/19/04",
+        "gcb": "G0644"
       },
       {
         "rank": "LT",
-        "start": "2013-06-01",
-        "end": "2017-07-14",
-        "dec": "Board 2013",
-        "auth": "NHQ/DOP/AR/31/13",
-        "gcb": "G2204"
+        "start": "2008-01-01",
+        "end": "2012-12-31",
+        "dec": "Forces Service Star",
+        "auth": "NHQ/DOP/AR/02/08",
+        "gcb": "G1107"
       },
       {
         "rank": "LCDR",
-        "start": "2017-07-15",
-        "end": "",
-        "dec": "Board 2017",
-        "auth": "NHQ/DOP/AR/47/17",
-        "gcb": "G3390"
+        "start": "2013-01-01",
+        "end": "2019-06-30",
+        "dec": "",
+        "auth": "NHQ/DOP/AR/03/13",
+        "gcb": "G1590"
+      },
+      {
+        "rank": "CDR",
+        "start": "2019-07-01",
+        "end": "Present",
+        "dec": "Distinguished Service Star",
+        "auth": "NHQ/DOP/AR/27/19",
+        "gcb": "G2214"
       }
     ]
   },
@@ -409,105 +466,109 @@
     "heading": "Appointment History",
     "columns": [
       {
+        "label": "No.",
+        "key": "no",
+        "kind": "ctr",
+        "w": "5%"
+      },
+      {
         "label": "Ship / Unit",
         "key": "ship",
         "kind": "name",
-        "w": "24%"
+        "w": "16%"
+      },
+      {
+        "label": "Appointed As",
+        "key": "as",
+        "w": "16%"
       },
       {
         "label": "Rank",
         "key": "rank",
+        "w": "7%"
+      },
+      {
+        "label": "Staff Branch",
+        "key": "sb",
+        "w": "13%"
+      },
+      {
+        "label": "State",
+        "key": "st",
         "w": "10%"
       },
       {
         "label": "Start Date",
-        "key": "start",
+        "key": "from",
         "kind": "date",
-        "w": "14%"
+        "w": "11%"
       },
       {
         "label": "End Date",
-        "key": "end",
+        "key": "to",
         "kind": "date",
-        "w": "14%"
+        "w": "11%"
       },
       {
         "label": "Remarks",
-        "key": "remarks"
+        "key": "rem"
       }
     ],
     "rows": [
       {
-        "ship": "NNS QUORRA",
-        "rank": "MID",
-        "start": "2008-03-10",
-        "end": "2009-10-20",
-        "remarks": "Joined on commissioning"
-      },
-      {
-        "ship": "NNS ARADU",
-        "rank": "SLT",
-        "start": "2009-03-11",
-        "end": "2010-10-21",
-        "remarks": "Annual appointment"
-      },
-      {
-        "ship": "NNS KADA",
-        "rank": "SLT",
-        "start": "2010-03-12",
-        "end": "2011-10-22",
-        "remarks": "Sea time"
-      },
-      {
-        "ship": "NNS BEECROFT",
-        "rank": "LT",
-        "start": "2011-03-13",
-        "end": "2012-10-23",
-        "remarks": "Specialist posting"
-      },
-      {
-        "ship": "NNS LANA",
-        "rank": "LT",
-        "start": "2012-03-14",
-        "end": "2013-10-24",
-        "remarks": "Compassionate"
-      },
-      {
-        "ship": "NNS SAPELE",
-        "rank": "LT",
-        "start": "2013-03-15",
-        "end": "2014-10-25",
-        "remarks": "Normal rotation"
-      },
-      {
-        "ship": "NNS THUNDER",
-        "rank": "LCDR",
-        "start": "2014-03-16",
-        "end": "2015-10-26",
-        "remarks": "Joined on commissioning"
-      },
-      {
-        "ship": "NNS OKPABANA",
-        "rank": "LCDR",
-        "start": "2015-03-17",
-        "end": "2016-10-27",
-        "remarks": "Annual appointment"
-      },
-      {
-        "ship": "NNS DELTA",
-        "rank": "LCDR",
-        "start": "2016-03-18",
-        "end": "2017-10-28",
-        "remarks": "Sea time"
-      },
-      {
+        "no": "4",
+        "from": "2023-02-06",
+        "to": "Present",
+        "rank": "CDR",
+        "as": "Commanding Officer",
         "ship": "NNS UNITY",
+        "cmd": "Eastern Naval Command",
+        "sig": "NHQ/DOP/AP/14/23",
+        "sb": "Operations",
+        "st": "Cross River",
+        "rem": "Current posting"
+      },
+      {
+        "no": "3",
+        "from": "2014-02-10",
+        "to": "2023-01-31",
         "rank": "LCDR",
-        "start": "2017-03-10",
-        "end": "Present",
-        "remarks": "Specialist posting"
+        "as": "Principal Staff Officer",
+        "ship": "Naval Headquarters",
+        "cmd": "Naval Headquarters",
+        "sig": "NHQ/DOP/AP/07/14",
+        "sb": "Personnel (Navpers)",
+        "st": "FCT - Abuja",
+        "rem": ""
+      },
+      {
+        "no": "2",
+        "from": "2006-09-04",
+        "to": "2014-01-31",
+        "rank": "LT",
+        "as": "Navigating Officer",
+        "ship": "NNS OKPABANA",
+        "cmd": "Eastern Naval Command",
+        "sig": "NHQ/DOP/AP/31/06",
+        "sb": "Operations",
+        "st": "Cross River",
+        "rem": ""
+      },
+      {
+        "no": "1",
+        "from": "2002-09-16",
+        "to": "2006-08-31",
+        "rank": "SLT",
+        "as": "Training Officer",
+        "ship": "NNS QUORRA",
+        "cmd": "Naval Training Command",
+        "sig": "NHQ/DOP/AP/52/02",
+        "sb": "Training",
+        "st": "Lagos",
+        "rem": "Initial training"
       }
-    ]
+    ],
+    "dense": true
   },
   "training": {
     "no": 9,
@@ -516,22 +577,32 @@
       {
         "label": "Type",
         "key": "kind",
-        "w": "11%"
+        "w": "9%"
+      },
+      {
+        "label": "Course or Qualification",
+        "key": "qual",
+        "w": "21%"
       },
       {
         "label": "Institution",
         "key": "inst",
-        "w": "30%"
+        "w": "21%"
       },
       {
-        "label": "Qualification",
-        "key": "qual",
-        "w": "24%"
+        "label": "Country",
+        "key": "c",
+        "w": "10%"
       },
       {
         "label": "Class",
         "key": "cls",
-        "w": "14%"
+        "w": "10%"
+      },
+      {
+        "label": "Decoration/Award",
+        "key": "award",
+        "w": "13%"
       },
       {
         "label": "Period",
@@ -541,59 +612,51 @@
     "rows": [
       {
         "kind": "Training",
-        "inst": "Naval Training Command, Onne",
-        "qual": "Basic Seamanship",
-        "cls": "Pass",
-        "start": "2008-03-12",
-        "end": "2008-09-26",
-        "period": "12/03/2008 – 26/09/2008"
-      },
-      {
-        "kind": "Training",
-        "inst": "Nigerian Navy School of Engineering",
-        "qual": "Damage Control",
+        "qual": "Basic Seamanship (Basic Seamanship Certificate)",
+        "inst": "NAVTRAC Ebute-Ero",
+        "c": "Nigeria",
         "cls": "Credit",
-        "start": "2011-02-07",
-        "end": "2011-03-04",
-        "period": "07/02/2011 – 04/03/2011"
+        "award": "",
+        "period": "16/09/2002 – 28/03/2003"
       },
       {
         "kind": "Training",
-        "inst": "Naval Training Command, Onne",
-        "qual": "Leadership Course",
-        "cls": "Pass",
-        "start": "2015-05-04",
-        "end": "2015-06-12",
-        "period": "04/05/2015 – 12/06/2015"
-      },
-      {
-        "kind": "Training",
-        "inst": "Naval Maritime Warfare School",
-        "qual": "Gunnery Part II",
+        "qual": "Junior Staff Course (Junior Staff Course Certificate)",
+        "inst": "NNS Quorra",
+        "c": "Nigeria",
         "cls": "Distinction",
-        "start": "2018-09-03",
-        "end": "2018-11-23",
-        "period": "03/09/2018 – 23/11/2018"
+        "award": "Best Graduating Officer",
+        "period": "05/05/2008 – 25/07/2008"
+      },
+      {
+        "kind": "Training",
+        "qual": "Navigation Basic",
+        "inst": "Britannia Royal Naval College, Dartmouth",
+        "c": "United Kingdom",
+        "cls": "Pass",
+        "award": "",
+        "period": "11/01/2010 – 05/03/2010"
       },
       {
         "kind": "Education",
+        "qual": "Bachelor of Science",
         "inst": "University of Lagos",
-        "qual": "B.Sc. Marine Science",
+        "c": "Nigeria",
         "cls": "Second Class Upper",
-        "start": "2012-10-01",
-        "end": "2016-07-30",
-        "period": "01/10/2012 – 30/07/2016"
+        "award": "",
+        "period": "01/10/1997 – 30/07/2001"
       },
       {
         "kind": "Education",
-        "inst": "Government College, Ibadan",
-        "qual": "SSCE",
-        "cls": "Credit",
-        "start": "2002-09-01",
-        "end": "2008-06-30",
-        "period": "01/09/2002 – 30/06/2008"
+        "qual": "Master of Science",
+        "inst": "University of Lagos",
+        "c": "Nigeria",
+        "cls": "Merit",
+        "award": "",
+        "period": "05/10/2015 – 31/03/2017"
       }
-    ]
+    ],
+    "dense": true
   },
   "languages": {
     "no": 10,
@@ -628,16 +691,16 @@
         "s": "Yes"
       },
       {
-        "l": "Igbo",
+        "l": "Efik",
         "r": "Yes",
-        "w": "Yes",
+        "w": "No",
         "s": "Yes"
       },
       {
-        "l": "Hausa",
-        "r": "No",
-        "w": "No",
-        "s": "Yes"
+        "l": "French",
+        "r": "Yes",
+        "w": "Yes",
+        "s": "No"
       }
     ]
   }
