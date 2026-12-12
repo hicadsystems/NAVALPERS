@@ -139,7 +139,7 @@ smaller words) and settled by the owner on 03/12/2026. Every package uses exactl
 | --------------------------------------------------- | ------------------------------------------------------------------------ |
 | rating, ratings                                     | officer, officers                                                        |
 | rate (the `Rates` list) and Title (static table)    | **Rank**: one list, editable under Static Tables (section 9, 03/12/2026) |
-| official number                                     | **Service Number** (owner, 03/12/2026): up to 10 characters, free format |
+| official number                                     | **Service Number** (owner, 03/12/2026): **`NN/` and four digits**, as `NN/1234` (owner, 12/12/2026) |
 | Ratings Management                                  | Personal Records                                                         |
 | Former ratings                                      | RTD Officers                                                             |
 | Drafting, draft                                     | Appointment; batch codes `APPT-` (promotion `APPTP-`)                    |
@@ -201,6 +201,7 @@ The renaming, in two packages (`docs/waves/wave-1-rename.md`), one after the oth
 | --- | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- | ------------------ | ---- | --------------- |
 | R1a | `officers-rename` | The app renamed to officers' words through and through (section 4a): database tables and columns (existing migrations and seeds rewritten in place), modules, files, routes, screen keys, privileges, functions, labels, menus, printouts, the PWA, README, CONVENTIONS, `.env.example`, package name, walkthroughs. Training Drafting removed (section 4b). One Rank list (the Rates list and the Title table merged) seeded with the ten officers' ranks. Special Drafting becomes Provisional Appointment in the Appointment menu. No other behaviour change; every walkthrough passes on a fresh database | Opus 5.5 · high   | WP0                | L    | none (rewrites) |
 | R1b | `officers-docs`   | The same words through the documents: the design demo (`docs/design/`, its Training pages removed, rebuilt), the user guide's text (`docs/manual/`; its pictures are retaken in the finish package), `docs/development/`, `docs/runbooks/`, `docs/examples/`, `docs/README.md`, the printout samples                                                                                                                                                                                                                                                                                       | Sonnet 5.5 · medium | R1a              | M    | none            |
+| R1c | `officer-numbers` | Every seeded officer and account but the system administrator `HICO001` renumbered to `NN/` and four digits (`NN/0001` to `NN/0999`, a mapping table in `CONVENTIONS.md`), the walkthroughs and the guide's screen data following; new officers (record form, Batch Upload) must match `NN/` and four digits | Sonnet 5.5 · medium | R1a | S | none (rewrites the seeds) |
 
 After R1b, every change and addition in WP0's lists (`docs/legacy/differences.md` section 3) is **designed first, in
 the demo**, then built. The modules are split between the two administrators (`docs/ADMIN.md` section 6).
@@ -244,7 +245,7 @@ Action; `docs/ADMIN.md` section 6), planned 12/12/2026 in `docs/waves/wave-2s-re
 
 ## 6. Order
 
-1. R1a (lead), then R1b: the app, then the demo and the guide's text, in officers' words. **R1b and every design
+1. R1a (lead), then R1c (lead: the officers' numbers), then R1b: the app, then the demo and the guide's text, in officers' words. **R1b and every design
    package are run by the second administrator** (owner, 12/12/2026), the lead's LD1 to LD3 included.
 2. **Design, one branch at a time across both accounts** (every design package edits `docs/design/demo-src.html`):
    SD1 first (its static tables, Appointment above all, feed the others), then LD1, SD2, LD2 and LD3 as each one's
@@ -286,8 +287,9 @@ The administrator checks the branch (`docs/ADMIN.md` section 4) before telling t
 | -------------- | ------------------------------------------------------------------------- | -------------- | ----------- |
 | Import         | Merged: `main` is CIRERMS master at 19a4f9d, one commit                   | `main`         | 02/12/2026  |
 | `project-plan` | Merged 02/12, 03/12 and 12/12/2026 | `project-plan` | 12/12/2026  |
-| R1a            | Running from 12/12/2026 (Opus 5.5 · high), lead administrator, session `session_01G8RfvnP51DkffcAQnG8cp7` | `officers-rename` |             |
-| R1b            | Planned (second administrator, owner 12/12/2026); after R1a: the demo and the guide's text in officers' words | `officers-docs` |             |
+| R1a            | Ready for the owner to merge (Opus 5.5 · high; about $30 at API prices). Checked by the lead 12/12/2026: author and messages clean, no `choices.js` change, merges cleanly with `main`; every walkthrough passed on a fresh database (14, each under 2 minutes; `installable` once flaky, then passed twice); 50 pages at 1440 and 390 px in both themes, no browser errors, no sideways scrolling; only the guide page keeps ratings words (R1b's) | `officers-rename` | 12/12/2026: 17ff76c |
+| R1c            | Planned (lead); after R1a: officers renumbered to NN/ and four digits | `officer-numbers` |             |
+| R1b            | Planned (second administrator, owner 12/12/2026); after R1a and R1c: the demo and the guide's text in officers' words | `officers-docs` |             |
 | WP0            | Merged 12/12/2026 (Sonnet 5.5 · high). Checked by the administrator 03/12/2026: author and messages clean, only `docs/legacy/` and `docs/reports/WP0.md`, every live menu label mapped, evidence lines spot-checked against Navpers, no password value in any file | `legacy-map`   | 03/12/2026: 4c30cc1; 211 items (keep 59, rename 33, change 79, add 40); the backup is the same 2017 file as CIRERMS's, restored for definitions only and deleted |
 | SD1            | Planned (second administrator); starts when R1b is merged | `design-records` |             |
 | SB1            | Planned (second administrator); after R1a and SD1 | `officers-static-tables` |             |
@@ -340,6 +342,13 @@ is added and **Ship History** kept. The **approval step** for appointments and p
    are broken in the code are built by their intent.
 8. **Appointment's own words and fields** (New Ship, Appointed As, Signal Code, the Appointment Letter, `APPT-` codes)
    come in the design and build packages after R1, not in R1, which renames only.
+
+**Owner, 12/12/2026:** officers' Service Numbers are **`NN/` followed by four digits** (`NN/1234`), from the next
+session on. So: the demo and every package after R1a use that form for every officer; a new officer entered through
+the record form or Batch Upload must match it (numbers that only look up an existing officer are not checked, so the
+old records can still be imported and flagged); and **R1c** renumbers the officers R1a seeded (`B0539` and the rest)
+into `NN/0001` to `NN/0999`, leaving `NN/1000` up to the later packages' ranges. **`HICO001` stays as it is**: it is
+the system administrator's account (owner, 12/12/2026).
 
 **Inherited from CIRERMS** (decided there between 18/11 and 27/11/2026, recorded in `hicadsystems/cirerms`
 `docs/PLAN.md` sections 9 to 9e; they hold for NAVALPERS until WP0 shows the officers' system differs, and the
