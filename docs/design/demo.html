@@ -2410,7 +2410,7 @@
       SD1.ox(r);
       body = `<div class="grid grid-cols-2 gap-4 phone:grid-cols-1">
         ${section('Basic Details', [['Surname', r.surname], ['First Name', r.first], ['Middle Name', r.middle], ['Rank', r.rank], ['Date of Birth', `${fmt(r.dob)} (${years(r.dob)})`], ['Gender', r.gender], ['Marital Status', rec.spouse.length ? 'Married' : 'Single'], ['Religion', 'Christianity'], ['Nationality', SD1.NA(r.nationality)]])}
-        ${section('Contact', [['Phone', r.phone], ['Email', `${r.first.toLowerCase()}.${r.surname.toLowerCase()}@navy.mil.ng`], ['State of Origin', r.state], ['Local Government', `${r.state} North`], ['Address', '14 Marine Road, Apapa, Lagos'], ['Office Address', SD1.NA(r.officeAddress)]])}
+        ${section('Contact', [['Phone', r.phone], ['Email', r.email], ['State of Origin', r.state], ['Local Government', r.lga], ['Address', r.address], ['Office Address', SD1.NA(r.officeAddress)]])}
         ${section('Health', [['Blood Group', 'O+'], ['Genotype', 'AA'], ['Height', '1.76 m'], ['Complexion', 'Dark'], ['Disability', 'None']])}
         ${section('Official', [['Service Number', r.sn], ['Branch', r.branch], ['Command', r.command], ['Date Enlisted', fmt(r.enlisted)], ['Entry Mode', 'Direct Entry'], ['Current Ship', r.status === 'current' ? `${r.ship} (${since(r.shipSince)})` : '-'], ['Commission Type', SD1.NA(r.commissionType)], ['Commission Date', r.commissionDate ? fmt(r.commissionDate) : 'N/A'], ['Awards', SD1.NA(r.awards)]])}
       </div>`;
@@ -4932,6 +4932,7 @@
       r.awards = k % 3 === 0 ? AWARDS[k % AWARDS.length] : '';
       r.officeAddress = k % 4 === 3 ? '' : OFFICES[COMMANDS.indexOf(r.command) + 1] || OFFICES[0];
       r.nationality = 'Nigerian';
+      r.email = `${r.first.toLowerCase()}.${r.surname.toLowerCase()}@navalpers.example`; r.lga = `${r.state} North`; r.address = '14 Marine Road, Apapa, Lagos';
       Object.assign(r, r.sd1x || {});
       r.sd1 = true;
     }
@@ -4972,7 +4973,7 @@
 
   // ---- demo officers NN/1500 to NN/1505: every new field filled, some empty so "N/A" shows, one former with an exit type ----
   [
-    ['NN/1500', 'Bassey', 'Ekaette', 'Ifiok', 'Commander (CDR)', 'NNS UNITY', 'Seaman', 'Eastern Naval Command', 'Cross River', d(2002, 9, 16), d(1979, 3, 4), 'Female', { commissionType: 'Regular Combatant', commissionDate: d(2005, 9, 16), awards: 'Distinguished Service Star', officeAddress: 'Headquarters Eastern Naval Command, Calabar' }],
+    ['NN/1500', 'Bassey', 'Ekaette', 'Ifiok', 'Commander (CDR)', 'NNS UNITY', 'Seaman', 'Eastern Naval Command', 'Cross River', d(2002, 9, 16), d(1979, 3, 4), 'Female', { email: 'e.bassey@navalpers.example', lga: 'Calabar Municipal', address: '7 Marian Road, Calabar, Cross River', commissionType: 'Regular Combatant', commissionDate: d(2005, 9, 16), awards: 'Distinguished Service Star', officeAddress: 'Headquarters Eastern Naval Command, Calabar' }],
     ['NN/1501', 'Garba', 'Sadiq', 'Bello', 'Lieutenant (LT)', 'NNS KADA', 'Logistics', 'Central Naval Command', 'Kano', d(2016, 1, 11), d(1993, 8, 21), 'Male', { commissionType: '', commissionDate: null, awards: '', officeAddress: '' }],
     ['NN/1502', 'Ajayi', 'Funmilayo', 'Kemi', 'Lieutenant Commander (LCDR)', 'NNS THUNDER', 'Information Technology', 'Western Naval Command', 'Ondo', d(2009, 4, 6), d(1986, 12, 1), 'Female', { commissionType: 'Direct Short Service', commissionDate: d(2009, 4, 6), awards: '', officeAddress: 'Naval Headquarters, Area 11, Garki, Abuja' }],
     ['NN/1503', 'Ekanem', 'Uduak', 'Effiong', 'Sub-Lieutenant (SLT)', 'NNS PROSPERITY', 'Marine Engineering', 'Eastern Naval Command', 'Cross River', d(2021, 6, 14), d(1998, 2, 17), 'Male', { commissionType: 'Short Service', commissionDate: d(2021, 6, 14), awards: '', officeAddress: '', nationality: 'Nigerian' }],
@@ -4988,9 +4989,9 @@
   (function sd1Records() {
     const at = (sn) => record(bySn(sn));
     const a = at('NN/1500');
-    a.nok.splice(0, a.nok.length, { name: 'Ifiok Bassey', first: 'Ifiok', last: 'Bassey', relation: 'Spouse', type: 'Main', dob: d(1976, 7, 19), phone: '0806 410 2251', email: 'ifiok.bassey@navalpers.example', address: '7 Marian Road, Calabar, Cross River', home: '', work: 'University of Calabar' },
+    a.nok.splice(0, a.nok.length, { name: 'Ifiok Bassey', first: 'Ifiok', last: 'Bassey', relation: 'Spouse', type: 'Main', dob: d(1976, 7, 19), phone: '0806 410 2251', email: 'i.bassey@navalpers.example', address: '7 Marian Road, Calabar, Cross River', home: '', work: 'University of Calabar' },
       { name: 'Eno Bassey', first: 'Eno', last: 'Bassey', relation: 'Sister', type: 'Alternate', dob: d(1983, 1, 25), phone: '0807 330 9184', email: 'eno.bassey@navalpers.example', address: '22 Ikot Ekpene Road, Uyo, Akwa Ibom', home: '', work: '' });
-    a.spouse.push({ name: 'Ifiok Bassey', dob: d(1976, 7, 19), married: d(2006, 4, 22), phone: '0806 410 2251', occupation: 'Lecturer', email: 'ifiok.bassey@navalpers.example', street: '7 Marian Road', town: 'Calabar', state: 'Cross River', lg: 'Calabar Municipal', pobox: '' });
+    a.spouse.push({ name: 'Ifiok Bassey', dob: d(1976, 7, 19), married: d(2006, 4, 22), phone: '0806 410 2251', occupation: 'Lecturer', email: 'i.bassey@navalpers.example', street: '7 Marian Road', town: 'Calabar', state: 'Cross River', lg: 'Calabar Municipal', pobox: '' });
     a.children.push({ name: 'Eyo Bassey', gender: 'Male', dob: d(2008, 2, 11) }, { name: 'Arit Bassey', gender: 'Female', dob: d(2012, 9, 3) });
     a.promotion.splice(0, a.promotion.length, { from: 'Midshipman (MID)', to: 'Sub-Lieutenant (SLT)', date: d(2004, 7, 1) }, { from: 'Sub-Lieutenant (SLT)', to: 'Lieutenant (LT)', date: d(2008, 1, 1) }, { from: 'Lieutenant (LT)', to: 'Lieutenant Commander (LCDR)', date: d(2013, 1, 1) }, { from: 'Lieutenant Commander (LCDR)', to: 'Commander (CDR)', date: d(2019, 7, 1) });
     a.appointment.splice(0, a.appointment.length,
@@ -5168,8 +5169,8 @@
       'Basic Details': () => grid2(rf('Rank', sel('rank', RANKS, r.rank), 'rank', { req: true }) + rf('Surname', inp('surname', r.surname), 'surname', { req: true }) + rf('First Name', inp('first', r.first), 'first', { req: true }) + rf('Middle Name', inp('middle', r.middle), 'middle')
         + rf('Gender', sel('gender', ['Male', 'Female'], r.gender), 'gender') + rf('Date of Birth', dt('dob', r.dob), 'dob', { req: true }) + rf('Marital Status', sel('marital', ['Single', 'Married', 'Divorced', 'Widowed'], record(r).spouse.length ? 'Married' : 'Single'), 'marital') + rf('Religion', sel('religion', ['Christianity', 'Islam', 'Traditional', 'Other'], 'Christianity'), 'religion')
         + rf('Nationality', inp('nationality', r.nationality), 'nationality', { hint: 'Nigerian unless changed; up to 30 characters' })),
-      Contact: () => grid2(rf('Phone', inp('phone', r.phone, '', 'tel'), 'phone') + rf('Email', inp('email', `${r.first.toLowerCase()}.${r.surname.toLowerCase()}@navy.mil.ng`, '', 'email'), 'email') + rf('State of Origin', sel('state', STATES, r.state), 'state') + rf('Local Government', sel('lgo', tableNames('local-government')), 'lgo')
-        + full(rf('Address', inp('address', '14 Marine Road, Apapa, Lagos'), 'address')) + full(rf('Office Address', inp('officeAddress', r.officeAddress), 'officeAddress', { hint: 'Up to 100 characters' }))),
+      Contact: () => grid2(rf('Phone', inp('phone', r.phone, '', 'tel'), 'phone') + rf('Email', inp('email', r.email, '', 'email'), 'email') + rf('State of Origin', sel('state', STATES, r.state), 'state') + rf('Local Government', sel('lgo', tableNames('local-government'), r.lga), 'lgo')
+        + full(rf('Address', inp('address', r.address), 'address')) + full(rf('Office Address', inp('officeAddress', r.officeAddress), 'officeAddress', { hint: 'Up to 100 characters' }))),
       Official: () => grid2(rf('Service Number', inp('sn', r.sn), 'sn', { req: true }) + rf('Branch', sel('branch', BRANCHES, r.branch), 'branch') + rf('Command', sel('command', COMMANDS, r.command), 'command') + rf('Date Enlisted', dt('enlisted', r.enlisted), 'enlisted')
         + rf('Commission Type', sel('commissionType', COMMISSION_TYPES, r.commissionType), 'commissionType') + rf('Commission Date', dt('commissionDate', r.commissionDate), 'commissionDate', { hint: 'Not in the future, not before the date of birth' })
         + full(rf('Awards', inp('awards', r.awards), 'awards', { hint: 'Up to 100 characters' }))),

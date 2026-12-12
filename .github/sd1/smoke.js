@@ -27,7 +27,7 @@ const SD1_ROUTES = ['officers/current', 'officers/former', 'officers/documents',
       const go = async (h) => { await page.evaluate((x) => { location.hash = x; }, h); await page.waitForTimeout(80); };
       const click = async (sel) => page.evaluate((s) => { const el = document.querySelector(s); if (!el) return false; el.click(); return true; }, sel);
       const wait = (ms = 60) => page.waitForTimeout(ms);
-      const shot = async (name) => { if (shots) await page.screenshot({ path: `${shots}/${name}-${width}-${theme}.jpg`, type: 'jpeg', quality: 70 }); };
+      const shot = async (name) => { await page.evaluate(() => { const t = document.querySelector("#toasts"); if (t) t.innerHTML = ""; }); if (shots) await page.screenshot({ path: `${shots}/${name}-${width}-${theme}.jpg`, type: 'jpeg', quality: 70 }); };
       const check = async (where, deep) => {
         const res = await page.evaluate((deep) => {
           const text = (document.querySelector('#shell') || document.body).innerText + '\n' + (document.querySelector('#dialog') ? document.querySelector('#dialog').innerText : '');

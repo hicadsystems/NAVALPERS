@@ -1,6 +1,6 @@
 {
   "title": "PERSONNEL DOSSIER — NN/1500",
-  "generatedBy": "CDR BASSEY Ekaette",
+  "generatedBy": "LCDR EZE Amaka",
   "generatedAt": "2026-11-19T10:42:00",
   "ref": "NN/1500",
   "subtitle": "BASSEY Ekaette Ifiok  |  Status: CURRENT",
@@ -131,7 +131,7 @@
     },
     {
       "label": "Email Address",
-      "value": "ekaette.bassey@navalpers.example"
+      "value": "e.bassey@navalpers.example"
     },
     {
       "label": "Home Address",
@@ -360,7 +360,7 @@
         "dob": "1976-07-19",
         "dom": "2006-04-22",
         "p": "0806 410 2251",
-        "e": "ifiok.bassey@navalpers.example"
+        "e": "i.bassey@navalpers.example"
       },
       {
         "r": "Child",
