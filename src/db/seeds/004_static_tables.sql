@@ -89,27 +89,16 @@ INSERT IGNORE INTO ref_institution (code, name, location, type, sort_order) VALU
   ('FEDPOLYOKO', 'Federal Polytechnic, Oko', 'Anambra', 'Polytechnic', 5),
   ('UNILAG', 'University of Lagos', 'Lagos', 'University', 6);
 
--- Training courses: who may attend (branch and specialisation empty = any, no ranks = every rank)
-INSERT IGNORE INTO ref_training (code, name, qualification, institution_id, weeks, branch_id, specialisation_id, sort_order)
-SELECT 'BSM', 'Basic Seamanship', 'Certificate in Seamanship', (SELECT id FROM ref_institution WHERE name = 'NAVTRAC Ebute-Ero'), 26, NULL, NULL, 1
-UNION ALL SELECT 'JSC', 'Junior Staff Course', 'Junior Staff Certificate', (SELECT id FROM ref_institution WHERE name = 'NNS Quorra'), 12, NULL, NULL, 2
-UNION ALL SELECT 'LCC', 'Lieutenant Commander Course', 'Lieutenant Commander Certificate', (SELECT id FROM ref_institution WHERE name = 'NNS Quorra'), 16, NULL, NULL, 3
-UNION ALL SELECT 'MEA', 'Marine Engineering Artificer', 'Artificer Diploma', (SELECT id FROM ref_institution WHERE name = 'Naval Engineering College'), 52,
-  (SELECT id FROM ref_branch WHERE name = 'Marine Engineering'), NULL, 4
-UNION ALL SELECT 'GUN', 'Gunnery Course', 'Gunnery Certificate', (SELECT id FROM ref_institution WHERE name = 'NNS Quorra'), 10,
-  NULL, (SELECT id FROM ref_specialisation WHERE name = 'Gunnery'), 5
-UNION ALL SELECT 'DCF', 'Damage Control and Firefighting', 'Damage Control Certificate', (SELECT id FROM ref_institution WHERE name = 'NNS Quorra'), 4, NULL, NULL, 6
-UNION ALL SELECT 'NAVB', 'Navigation Basic', 'Basic Navigation Certificate', (SELECT id FROM ref_institution WHERE name = 'NNS Quorra'), 8,
-  NULL, (SELECT id FROM ref_specialisation WHERE name = 'Navigation'), 7
-UNION ALL SELECT 'ICTF', 'ICT Fundamentals', 'ICT Certificate', (SELECT id FROM ref_institution WHERE name = 'NAVTRAC Ebute-Ero'), 6, NULL, NULL, 8;
-
--- Ranks: Basic Seamanship is for MID, Junior Staff for SLT, Lieutenant Commander for LT, Gunnery for SLT to LCDR;
--- the others are open to every rank (no rows)
-INSERT IGNORE INTO ref_training_rank (training_id, rank_id)
-SELECT t.id, r.id FROM ref_training t JOIN ref_rank r ON r.code = 'MID' WHERE t.name = 'Basic Seamanship'
-UNION ALL SELECT t.id, r.id FROM ref_training t JOIN ref_rank r ON r.code = 'SLT' WHERE t.name = 'Junior Staff Course'
-UNION ALL SELECT t.id, r.id FROM ref_training t JOIN ref_rank r ON r.code = 'LT' WHERE t.name = 'Lieutenant Commander Course'
-UNION ALL SELECT t.id, r.id FROM ref_training t JOIN ref_rank r ON r.code IN ('SLT', 'LT', 'LCDR') WHERE t.name = 'Gunnery Course';
+-- Training courses (SB1 cut weeks, branch, specialisation and the ranks list: wave 2s decision 13)
+INSERT IGNORE INTO ref_training (code, name, qualification, institution_id, sort_order)
+SELECT 'BSM', 'Basic Seamanship', 'Certificate in Seamanship', (SELECT id FROM ref_institution WHERE name = 'NAVTRAC Ebute-Ero'), 1
+UNION ALL SELECT 'JSC', 'Junior Staff Course', 'Junior Staff Certificate', (SELECT id FROM ref_institution WHERE name = 'NNS Quorra'), 2
+UNION ALL SELECT 'LCC', 'Lieutenant Commander Course', 'Lieutenant Commander Certificate', (SELECT id FROM ref_institution WHERE name = 'NNS Quorra'), 3
+UNION ALL SELECT 'MEA', 'Marine Engineering Artificer', 'Artificer Diploma', (SELECT id FROM ref_institution WHERE name = 'Naval Engineering College'), 4
+UNION ALL SELECT 'GUN', 'Gunnery Course', 'Gunnery Certificate', (SELECT id FROM ref_institution WHERE name = 'NNS Quorra'), 5
+UNION ALL SELECT 'DCF', 'Damage Control and Firefighting', 'Damage Control Certificate', (SELECT id FROM ref_institution WHERE name = 'NNS Quorra'), 6
+UNION ALL SELECT 'NAVB', 'Navigation Basic', 'Basic Navigation Certificate', (SELECT id FROM ref_institution WHERE name = 'NNS Quorra'), 7
+UNION ALL SELECT 'ICTF', 'ICT Fundamentals', 'ICT Certificate', (SELECT id FROM ref_institution WHERE name = 'NAVTRAC Ebute-Ero'), 8;
 
 -- The old system's StaticTables role: the whole Static Tables block (system-admin.md 3.4). It gets
 -- view, add, edit and delete on each of the 16 tables; the Administrator gets them from the privilege sync.

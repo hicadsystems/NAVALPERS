@@ -27,6 +27,10 @@ const SIMPLE_TABLES = Object.freeze({
   staffBranches: 'ref_staff_branch',
   entryModes: 'ref_entry_mode',
   specialisations: 'ref_specialisation',
+  // SB1: the tables the record's fields pick from later (SB2)
+  appointments: 'ref_appointment',
+  countries: 'ref_country',
+  qualifications: 'ref_qualification',
 });
 
 // The codes, flags and links each table carries beyond its name, for the forms and the later
@@ -37,10 +41,14 @@ const EXTRAS = Object.freeze({
   entryModes: [['code', 'code']],
   nextOfKinTypes: [['code', 'code']],
   staffBranches: [['code', 'code'], ['command_id', 'commandId'], ['department', 'department'], ['cdr', 'cdr']],
-  specialisations: [['code', 'code'], ['second_description', 'secondDescription']],
+  specialisations: [['code', 'code'], ['second_description', 'secondDescription'], ['branch_id', 'branchId']],
   ships: [['type', 'type'], ['command_id', 'commandId'], ['description', 'description']],
-  states: [['code', 'code'], ['geo_political_zone_id', 'geoPoliticalZoneId']],
+  states: [['code', 'code'], ['geo_political_zone_id', 'geoPoliticalZoneId'], ['country_id', 'countryId']],
   ranks: [['code', 'code']],
+  commands: [['unit_code', 'unitCode']],
+  appointments: [['code', 'code']],
+  countries: [['code', 'code']],
+  qualifications: [['code', 'code'], ['type', 'type']],
 });
 
 // Every row of a table in dropdown order, flagged active or not: the active ones fill the
@@ -64,13 +72,10 @@ async function fetchInstitutions() {
 }
 
 async function fetchTrainingCourses() {
-  const rows = await db.query(
-    `SELECT t.id, t.code, t.name, t.qualification, t.institution_id AS institutionId, t.weeks,
-            t.branch_id AS branchId, t.specialisation_id AS specialisationId, t.is_active AS isActive,
-            (SELECT GROUP_CONCAT(l.rank_id ORDER BY l.rank_id) FROM ref_training_rank l WHERE l.training_id = t.id) AS rankIds
+  return db.query(
+    `SELECT t.id, t.code, t.name, t.qualification, t.institution_id AS institutionId, t.is_active AS isActive
        FROM ref_training t ORDER BY t.sort_order ASC, t.name ASC`
   );
-  return rows.map((r) => ({ ...r, rankIds: r.rankIds ? String(r.rankIds).split(',').map(Number) : [] }));
 }
 
 async function fetchAppraisalRatings() {
