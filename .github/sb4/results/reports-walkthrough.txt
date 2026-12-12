@@ -50,15 +50,15 @@ Administrator: the screens at 1440 px, light
   ok    Disposition: the Command filter
   ok    Disposition: a Specialisation offers Counts by Ship and List Officers
   ok    Disposition: List Officers lists Western's 16 navigators by name
-  FAIL  Disposition: the list's columns: SERVICE NO,NAME,SPECIALISATION,SHIP/ESTABLISHMENT,DATE JOINED
+  ok    Disposition: the list's columns
   ok    Disposition: an officer opens with Open Record
   ok    Disposition Report of one specialisation: opens in the preview with its pages (2 pages)
   ok    Disposition Report of one specialisation: no browser PDF viewer
   ok    Disposition (list): Export Excel downloads a workbook
-  FAIL  Disposition: Counts by Ship comes back
+  ok    Disposition: Counts by Ship comes back
   ok    Ten Appointments: the figures
   ok    Ten Appointments: 25 a page
-  FAIL  Ten Appointments: the columns: SERVICE NO,RANK,NAME,BRANCH,SHIP/ESTABLISHMENT,LATEST APPOINTMENT
+  ok    Ten Appointments: the columns
   ok    Ten Appointments: the Branch filter (Marine Engineering, 32)
   ok    Ten Appointments: NN/1671 opens with its latest ten of 14, newest first
   ok    Ten Appointments: the officer's details and Open Record
@@ -146,7 +146,7 @@ Layout 1440px light
   ok    1440px light disposition list: its dialog fits
   ok    1440px light dashboard: nothing scrolls sideways
   ok    1440px light: the dashboard shows a tile per branch
-  ok    1440px light: Ten Appointments Report: opens in the preview with its pages (27 pages)
+  ok    1440px light: Ten Appointments Report: opens in the preview with its pages (28 pages)
   ok    1440px light: Ten Appointments Report: no browser PDF viewer
   ok    1440px light: Retirement Forecast: opens in the preview with its pages (1 page)
   ok    1440px light: Retirement Forecast: no browser PDF viewer
@@ -184,7 +184,7 @@ Layout 1440px dark
   ok    1440px dark disposition list: its dialog fits
   ok    1440px dark dashboard: nothing scrolls sideways
   ok    1440px dark: the dashboard shows a tile per branch
-  ok    1440px dark: Ten Appointments Report: opens in the preview with its pages (27 pages)
+  ok    1440px dark: Ten Appointments Report: opens in the preview with its pages (28 pages)
   ok    1440px dark: Ten Appointments Report: no browser PDF viewer
   ok    1440px dark: Retirement Forecast: opens in the preview with its pages (1 page)
   ok    1440px dark: Retirement Forecast: no browser PDF viewer
@@ -222,7 +222,7 @@ Layout 390px light
   ok    390px light disposition list: its dialog fits
   ok    390px light dashboard: nothing scrolls sideways
   ok    390px light: the dashboard shows a tile per branch
-  ok    390px light: Ten Appointments Report: opens in the preview with its pages (27 pages)
+  ok    390px light: Ten Appointments Report: opens in the preview with its pages (28 pages)
   ok    390px light: Ten Appointments Report: no browser PDF viewer
   ok    390px light: Retirement Forecast: opens in the preview with its pages (1 page)
   ok    390px light: Retirement Forecast: no browser PDF viewer
@@ -262,7 +262,7 @@ Layout 390px dark
   ok    390px dark disposition list: its dialog fits
   ok    390px dark dashboard: nothing scrolls sideways
   ok    390px dark: the dashboard shows a tile per branch
-  ok    390px dark: Ten Appointments Report: opens in the preview with its pages (27 pages)
+  ok    390px dark: Ten Appointments Report: opens in the preview with its pages (28 pages)
   ok    390px dark: Ten Appointments Report: no browser PDF viewer
   ok    390px dark: Retirement Forecast: opens in the preview with its pages (1 page)
   ok    390px dark: Retirement Forecast: no browser PDF viewer
@@ -365,7 +365,7 @@ Administrator: the API
   ok    Printout: the Ten Appointments Report of one branch is a PDF that names the report and the branch
   ok    Printout: it lists every officer of the branch
   ok    Printout: with the officers' appointments
-  ok    Printout: the Ten Appointments Report for all branches lists every current officer (27 pages)
+  ok    Printout: the Ten Appointments Report for all branches lists every current officer (28 pages)
   ok    Printout: grouped under every branch that has current officers
   ok    Ten Appointments: the files are named for the report
   Dashboard
@@ -427,6 +427,6 @@ Administrator: the API
   ok    Exclusions: (the forecast had officers to start with)
   ok    Admin API: no browser errors
 
-Total time 139 s (limit 300 s).
-402 checks passed, 4 failed.
-RESULT reports-walkthrough: FAILED (exit 1) in 140 s
+Total time 198 s (limit 300 s).
+405 checks passed, 1 failed.
+RESULT reports-walkthrough: FAILED (exit 1) in 199 s
