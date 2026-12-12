@@ -9,17 +9,19 @@ const BATCH_COLUMNS = [
   { key: 'first_name', header: 'First Name *', width: 20, required: true },
   { key: 'middle_name', header: 'Middle Name', width: 18 },
   { key: 'rank', header: 'Rank *', width: 28, required: true },
-  { key: 'gender', header: 'Gender *', width: 12, required: true },
-  { key: 'date_of_birth', header: 'Date of Birth (YYYY-MM-DD)', width: 24 },
+  { key: 'gender', header: 'Gender', width: 12 },
+  { key: 'date_of_birth', header: 'Date of Birth * (YYYY-MM-DD)', width: 26, required: true },
   { key: 'marital_status', header: 'Marital Status', width: 16 },
   { key: 'religion', header: 'Religion', width: 16 },
   { key: 'tribe', header: 'Tribe', width: 16 },
+  { key: 'nationality', header: 'Nationality', width: 16 },
   { key: 'state', header: 'State of Origin', width: 18 },
   { key: 'local_government', header: 'Local Government', width: 22 },
   { key: 'geo_political_zone', header: 'Geo-Political Zone', width: 20 },
   { key: 'phone', header: 'Phone Number', width: 18 },
   { key: 'email_address', header: 'Email Address', width: 26 },
   { key: 'home_address', header: 'Home Address', width: 34 },
+  { key: 'office_address', header: 'Office Address', width: 34 },
   { key: 'branch', header: 'Branch', width: 22 },
   { key: 'command', header: 'Command', width: 24 },
   { key: 'mother_base', header: 'Mother Base', width: 28 },
@@ -28,6 +30,9 @@ const BATCH_COLUMNS = [
   { key: 'date_employed', header: 'Date Employed (YYYY-MM-DD)', width: 24 },
   { key: 'seniority_date', header: 'Seniority Date (YYYY-MM-DD)', width: 24 },
   { key: 'specialisation', header: 'Specialisation', width: 24 },
+  { key: 'commission_type', header: 'Commission Type', width: 22 },
+  { key: 'commission_date', header: 'Commission Date (YYYY-MM-DD)', width: 26 },
+  { key: 'awards', header: 'Awards', width: 30 },
 ];
 
 function styleHeaderRow(row, fillArgb = 'FF0074A8') {
@@ -69,7 +74,7 @@ async function buildBatchTemplateWorkbook(lookups) {
   styleHeaderRow(sheet.getRow(1));
 
   // Force text format on Service Number, Phone, and Date columns so Excel does not mangle leading zeros or dates
-  ['service_number', 'phone', 'date_of_birth', 'date_employed', 'seniority_date'].forEach((key) => {
+  ['service_number', 'phone', 'date_of_birth', 'date_employed', 'seniority_date', 'commission_date'].forEach((key) => {
     const col = sheet.getColumn(key);
     if (col) col.numFmt = '@';
   });
@@ -82,11 +87,13 @@ async function buildBatchTemplateWorkbook(lookups) {
   styleHeaderRow(guide.getRow(1), 'FF1CAF9A');
 
   const notes = [
-    ['Compulsory Fields (*)', 'Service Number, Surname, First Name, Rank, and Gender must be filled on every row. A Service Number is NN/ and four digits (NN/1234).'],
+    ['Compulsory Fields (*)', 'Service Number, Rank, Surname, First Name and Date of Birth must be filled on every row. A row without one of them is not added; the report names the row and the column. A Service Number is NN/ and four digits (NN/1234).'],
     ['Duplicate Service Numbers', 'Rows whose Service Number already exists in NAVPERS (or repeats earlier in the file) are skipped safely and reported.'],
-    ['Dates', 'Enter dates strictly as YYYY-MM-DD (e.g. 1994-06-21). Leave unknown optional dates blank — never enter 0001-01-01.'],
+    ['Dates', 'Enter dates strictly as YYYY-MM-DD (e.g. 1994-06-21). Leave unknown optional dates blank — never enter 0001-01-01. Date of Birth and Commission Date cannot be in the future, and Commission Date cannot be before the Date of Birth.'],
+    ['Nationality', 'Optional, up to 30 characters. Nigerian when left empty.'],
+    ['Office Address, Awards', 'Optional, up to 100 characters each.'],
     ['Current Ship', 'Optional. When filled with a valid Ship name, NAVPERS creates an active Appointment record automatically.'],
-    ['Example Row', 'NN/1234 | NWACHUKWU | EMEKA | CHIDI | Lieutenant Commander | LCDR | Male | 1993-05-14 | Married | Christianity | Igbo | Enugu | Enugu North | South East | 08031234567 | e.nwachukwu@navy.mil.ng | Navy Town, Ojo | Seaman | Western Naval Command | NNS BEECROFT (Apapa) | NNS KADA | Regular Recruitment | 2014-08-01 | 2023-07-01 | Navigation'],
+    ['Example Row', 'NN/1234 | NWACHUKWU | EMEKA | CHIDI | Lieutenant Commander | Male | 1993-05-14 | Married | Christianity | Igbo | Nigerian | Enugu | Enugu North | South East | 08031234567 | e.nwachukwu@navy.example | Navy Town, Ojo | Naval Headquarters, Abuja | Seaman | Western Naval Command | NNS BEECROFT (Apapa) | NNS KADA | Regular Recruitment | 2014-08-01 | 2023-07-01 | Navigation | Regular Combatant | 2014-09-12 | Passed Staff College'],
     ['', ''],
     ['Valid Ranks', (lookups.ranks || []).map((r) => r.name).join(' | ')],
     ['Valid Genders', (lookups.genders || []).map((r) => r.name).join(' | ')],
@@ -100,6 +107,7 @@ async function buildBatchTemplateWorkbook(lookups) {
     ['Valid Ships', (lookups.ships || []).map((r) => r.name).join(' | ')],
     ['Valid Entry Modes', (lookups.entryModes || []).map((r) => r.name).join(' | ')],
     ['Valid Specialisations', (lookups.specialisations || []).map((r) => r.name).join(' | ')],
+    ['Valid Commission Types', (lookups.commissionTypes || []).map((r) => r.name).join(' | ')],
   ];
 
   notes.forEach(([col1, col2]) => {
@@ -179,6 +187,11 @@ const HEADER_ALIASES = new Map([
   ['seniority date', 'seniority_date'],
   ['specialisation', 'specialisation'],
   ['specialization', 'specialisation'],
+  ['nationality', 'nationality'],
+  ['office address', 'office_address'],
+  ['commission type', 'commission_type'],
+  ['commission date', 'commission_date'],
+  ['awards', 'awards'],
 ]);
 
 /**
@@ -205,7 +218,7 @@ async function parseBatchUploadBuffer(buffer) {
     }
   });
 
-  const requiredKeys = ['service_number', 'surname', 'first_name', 'rank', 'gender'];
+  const requiredKeys = ['service_number', 'surname', 'first_name', 'rank', 'date_of_birth'];
   const mappedKeys = new Set(colIndexToKey.values());
   const missingHeaders = requiredKeys.filter((k) => !mappedKeys.has(k));
 

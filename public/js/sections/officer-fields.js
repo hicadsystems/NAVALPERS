@@ -9,7 +9,7 @@
  *   readForm(form)                    the form's values, trimmed, for the API
  *   displayRows(section, officer)      [[label, value]] for facts()
  *
- * Only Service Number, Surname and First Name are required (the API checks them too).
+ * Rank, Service Number, Surname, First Name and Date of Birth are required (the API checks them too).
  */
 import { h, cx } from '../ui/html.js';
 import { field, textInput, selectInput } from '../ui/field.js';
@@ -30,19 +30,20 @@ export const SECTIONS = [
     key: 'basic',
     title: 'Basic Details',
     fields: [
-      sel('rank_id', 'Rank', 'ranks'),
+      sel('rank_id', 'Rank', 'ranks', { required: true }),
       txt('service_number', 'Service Number', { required: true, placeholder: 'e.g. NN/1234', upper: true, attrs: { maxlength: '10' } }),
       txt('surname', 'Surname', { required: true, upper: true }),
       txt('first_name', 'First Name', { required: true, upper: true }),
       txt('middle_name', 'Middle Name', { upper: true }),
       txt('maiden_name', 'Maiden Name', { upper: true }),
-      date('date_of_birth', 'Date of Birth', { show: (r) => withAge(r.date_of_birth) }),
+      date('date_of_birth', 'Date of Birth', { required: true, show: (r) => withAge(r.date_of_birth) }),
       sel('gender_id', 'Gender', 'genders'),
       sel('marital_status_id', 'Marital Status', 'maritalStatuses'),
       txt('married_to_military_personnel', 'Married to Military Personnel', { placeholder: 'No, or their Service No' }),
       sel('religion_id', 'Religion', 'religions'),
       sel('religion_denomination_id', 'Denomination', null, { cascade: 'religion' }),
       sel('tribe_id', 'Tribe', 'tribes'),
+      txt('nationality', 'Nationality', { hint: 'Nigerian unless changed; up to 30 characters', attrs: { maxlength: '30' } }),
     ],
   },
   {
@@ -61,6 +62,7 @@ export const SECTIONS = [
       txt('driver_license_number', 'Driver Licence Number'),
       date('driver_license_expiry_date', 'Driver Licence Expiry'),
       { name: 'home_address', label: 'Home Address', type: 'textarea', span: 'full' },
+      txt('office_address', 'Office Address', { span: 'full', hint: 'Up to 100 characters', attrs: { maxlength: '100' } }),
     ],
   },
   {
@@ -91,6 +93,9 @@ export const SECTIONS = [
       sel('entry_mode_id', 'Entry Mode', 'entryModes'),
       date('date_employed', 'Date Enlisted'),
       date('seniority_date', 'Seniority Date'),
+      sel('commission_type_id', 'Commission Type', 'commissionTypes'),
+      date('commission_date', 'Commission Date', { hint: 'Not in the future, not before the date of birth' }),
+      txt('awards', 'Awards', { hint: 'Up to 100 characters', attrs: { maxlength: '100' } }),
       txt('hobbies', 'Hobbies'),
       { name: 'status', label: 'Status', type: 'select', options: STATUS_OPTIONS, placeholder: null, show: (r) => (r.status === 'former' ? 'Former' : 'Current') },
       sel('exit_type_id', 'Exit Type', 'exitTypes'),
@@ -161,6 +166,7 @@ export function sectionFields(section, lookups, values = {}) {
     field({
       label: f.required ? `${f.label} *` : f.label,
       control: controlFor(f, lookups, values),
+      hint: f.hint || '',
       className: f.span === 'full' ? 'col-span-3 phone:col-span-1' : '',
     })
   ));

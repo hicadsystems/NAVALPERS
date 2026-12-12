@@ -42,6 +42,10 @@ const KIN_TYPES = [{ value: 'Main', label: 'Main' }, { value: 'Alternate', label
 const sel = (name, label, lookup, L, extra = {}) => ({ name, label, type: 'select', lookup, options: opts(L[lookup]), ...extra });
 const ageOf = (iso) => { const n = iso ? yearsBetween(iso) : null; return n === null || n === undefined ? '' : String(n); };
 const born = (r) => (r.date_of_birth ? `${d(r.date_of_birth)}${ageOf(r.date_of_birth) ? ` (${ageOf(r.date_of_birth)})` : ''}` : '');
+// SB2: a training or education entry is in Nigeria unless another country is picked
+const nigeria = (L) => ((L.countries || []).find((x) => x.name === 'Nigeria') || {}).id || '';
+// an education entry imported as text, with no Qualification picked yet (wave 2s decision 8)
+const asRecorded = (row) => !!(row && row.qualification && !row.qualification_id);
 
 // the address a spouse and a child carry
 const addressFields = (L) => [
@@ -59,8 +63,9 @@ export const CHILD_TABS = [
     fields: (L, row, rows = []) => [
       { name: 'first_name', label: 'First Name', required: true },
       { name: 'last_name', label: 'Last Name', required: true },
-      { name: 'kin_type', label: 'Next of Kin Type', type: 'select', options: KIN_TYPES, placeholder: null, fallback: rows.length ? 'Alternate' : 'Main' },
+      { name: 'kin_type', label: 'Next of Kin Type', type: 'select', options: KIN_TYPES, placeholder: null, fallback: rows.length ? 'Alternate' : 'Main', hint: 'At most two; the first is Main' },
       sel('next_of_kin_type_id', 'Relationship', 'nextOfKinTypes', L, { required: true }),
+      { name: 'date_of_birth', label: 'Date of Birth', type: 'date' },
       { name: 'mobile_number', label: 'Mobile Number', type: 'tel', required: true },
       { name: 'home_number', label: 'Home Number', type: 'tel' },
       { name: 'email_address', label: 'Email Address', type: 'email', required: true },
@@ -68,7 +73,7 @@ export const CHILD_TABS = [
       { name: 'full_address', label: 'Full Address', required: true, span: 'full' },
     ],
     details: (r) => [
-      ['Full Name', [r.first_name, r.last_name].filter(Boolean).join(' ')], ['Next of Kin Type', r.kin_type], ['Relationship', r.next_of_kin_type_name],
+      ['Full Name', [r.first_name, r.last_name].filter(Boolean).join(' ')], ['Next of Kin Type', r.kin_type], ['Relationship', r.next_of_kin_type_name], ['Date of Birth', born(r)],
       ['Full Address', r.full_address], ['Mobile Number', r.mobile_number], ['Home Number', r.home_number], ['Email Address', r.email_address], ['Place of Work', r.place_of_work],
     ],
   },
@@ -76,12 +81,14 @@ export const CHILD_TABS = [
     key: 'spouse', label: 'Spouse', bundleKey: 'spouse', noun: 'Spouse', addLabel: 'Add Spouse', icon: 'heart',
     fields: (L) => [
       { name: 'name', label: 'Full Name', required: true, span: 'full' },
+      { name: 'date_of_birth', label: 'Date of Birth', type: 'date' },
+      { name: 'date_of_marriage', label: 'Date of Marriage', type: 'date' },
       { name: 'phone_number', label: 'Phone Number', type: 'tel' },
       { name: 'email_address', label: 'Email Address', type: 'email' },
       ...addressFields(L),
     ],
-    columns: [['Name', (r) => r.name], ['Phone', (r) => r.phone_number], ['Email', (r) => r.email_address], ['State', (r) => r.state_name]],
-    details: (r) => [['Full Name', r.name], ['Phone Number', r.phone_number], ['Email Address', r.email_address], ...addressFacts(r)],
+    columns: [['Name', (r) => r.name], ['Date of Marriage', (r) => d(r.date_of_marriage)], ['Phone', (r) => r.phone_number], ['Email', (r) => r.email_address], ['State', (r) => r.state_name]],
+    details: (r) => [['Full Name', r.name], ['Date of Birth', born(r)], ['Date of Marriage', d(r.date_of_marriage)], ['Phone Number', r.phone_number], ['Email Address', r.email_address], ...addressFacts(r)],
   },
   {
     key: 'children', label: 'Children', bundleKey: 'children', noun: 'Child', addLabel: 'Add Child', icon: 'baby',
@@ -118,18 +125,24 @@ export const CHILD_TABS = [
     key: 'appointment', label: 'Appointment', bundleKey: 'appointment', noun: 'Posting', addLabel: 'Add Posting', icon: 'ship', pdf: true, look: 'timeline',
     fields: (L, row, rows, officer = {}) => [
       sel('ship_id', 'Ship or Unit', 'ships', L, { required: true }),
+      sel('appointment_id', 'Appointed As', 'appointments', L),
       sel('command_id', 'Command', 'commands', L, { fallback: '' }),
       sel('branch_id', 'Branch', 'branches', L, { fallback: officer.branch_id || '' }),
+      sel('staff_branch_id', 'Staff Branch', 'staffBranches', L),
+      sel('state_id', 'State', 'states', L),
       sel('rank_id', 'Rank at Posting', 'ranks', L),
-      { name: 'start_date', label: 'From', type: 'date' },
-      { name: 'end_date', label: 'To', type: 'date', hint: 'Leave empty for the current posting' },
       { name: 'authority', label: 'Authority', hint: 'The signal' },
+      { name: 'start_date', label: 'From', type: 'date', required: true },
+      { name: 'end_date', label: 'To', type: 'date', hint: 'Leave empty for the current posting' },
       { name: 'decoration', label: 'Decoration/Award' },
       sel('exit_type_id', 'Status', 'exitTypes', L, { fallback: ((L.exitTypes || []).find((x) => x.name === 'Active') || {}).id || '' }),
       { name: 'remarks', label: 'Remarks', span: 'full' },
+      { type: 'note', text: "The posting's No. is its place in the history by From date, worked out when shown." },
     ],
+    title: (r) => `No. ${r.entry_no}: ${r.ship_name || 'Posting'}`,
     details: (r) => [
-      ['Ship or Unit', r.ship_name], ['Command', r.command_name], ['Branch', r.branch_name], ['Rank at Posting', r.rank_name],
+      ['No.', `${r.entry_no} (by start date)`], ['Ship or Unit', r.ship_name], ['Appointed As', r.appointment_name], ['Command', r.command_name], ['Branch', r.branch_name],
+      ['Staff Branch', r.staff_branch_name], ['State', r.state_name], ['Rank at Posting', r.rank_name],
       ['From', d(r.start_date)], ['To', r.end_date ? d(r.end_date) : 'Present'], ['Authority', r.authority], ['Decoration/Award', r.decoration],
       ['Status', r.status_name], ['Remarks', r.remarks],
     ],
@@ -137,24 +150,37 @@ export const CHILD_TABS = [
   {
     key: 'training', label: 'Training', bundleKey: 'training', noun: 'Course', addLabel: 'Add Course', icon: 'graduation-cap', pdf: true,
     fields: (L, row) => [
-      { name: 'training_course_id', label: 'Course', type: 'select', lookup: 'trainingCourses', options: opts(L.trainingCourses), hint: 'Picked from the Training table; its institution is used when none is picked' },
+      { name: 'training_course_id', label: 'Course', type: 'select', lookup: 'trainingCourses', options: opts(L.trainingCourses), required: true, hint: 'From the Training table' },
       { name: 'institution_id', label: 'Institution', type: 'select', lookup: 'institutions', options: opts(L.institutions), hint: heldText(row) },
+      sel('country_id', 'Country', 'countries', L, { fallback: nigeria(L) }),
+      sel('qualification_id', 'Qualification', 'qualifications', L),
       { name: 'classification', label: 'Result or Class' },
-      { name: 'start_date', label: 'From', type: 'date' },
+      { name: 'decoration', label: 'Decoration/Award', hint: 'Up to 50 characters', attrs: { maxlength: '50' } },
+      { name: 'start_date', label: 'From', type: 'date', required: true },
       { name: 'end_date', label: 'To', type: 'date' },
     ],
-    columns: [['Course', (r) => r.qualification], ['Institution', (r) => r.institution], ['From', (r) => d(r.start_date)], ['To', (r) => d(r.end_date)], ['Result', (r) => (r.classification ? pill(r.classification, 'success') : '')]],
+    columns: [['Course', (r) => r.course_name || r.qualification], ['Institution', (r) => r.institution], ['From', (r) => d(r.start_date)], ['To', (r) => d(r.end_date)]],
+    details: (r) => [
+      ['Course', r.course_name || r.qualification], ['Institution', r.institution], ['Country', r.country_name], ['Qualification', r.qualification_name],
+      ['Result or Class', r.classification], ['Decoration/Award', r.decoration], ['From', d(r.start_date)], ['To', d(r.end_date)],
+    ],
   },
   {
     key: 'education', label: 'Education', bundleKey: 'education', noun: 'Qualification', addLabel: 'Add Qualification', icon: 'book-open', pdf: true,
     fields: (L, row) => [
-      { name: 'qualification', label: 'Qualification' },
+      asRecorded(row) ? { type: 'recorded', label: 'Qualification (as recorded)', text: row.qualification, hint: 'Imported text, read-only. Pick a Qualification to replace it on screens and printouts.' } : null,
+      sel('qualification_id', 'Qualification', 'qualifications', L, { required: !asRecorded(row) }),
       { name: 'institution_id', label: 'Institution', type: 'select', lookup: 'institutions', options: opts(L.institutions), hint: heldText(row) },
+      sel('country_id', 'Country', 'countries', L, { fallback: nigeria(L) }),
       { name: 'classification', label: 'Class or Grade' },
       { name: 'start_date', label: 'From', type: 'date' },
       { name: 'end_date', label: 'To', type: 'date' },
+    ].filter(Boolean),
+    columns: [['Qualification', (r) => r.qualification_name || r.qualification], ['Institution', (r) => r.institution], ['To', (r) => d(r.end_date)]],
+    details: (r) => [
+      r.qualification_name || !r.qualification ? ['Qualification', r.qualification_name] : ['Qualification (as recorded)', r.qualification],
+      ['Institution', r.institution], ['Country', r.country_name], ['Class or Grade', r.classification], ['From', d(r.start_date)], ['To', d(r.end_date)],
     ],
-    columns: [['Qualification', (r) => r.qualification], ['Institution', (r) => r.institution], ['Class', (r) => r.classification], ['From', (r) => d(r.start_date)], ['To', (r) => d(r.end_date)]],
   },
   {
     key: 'language', label: 'Language', bundleKey: 'language', noun: 'Language', addLabel: 'Add Language', icon: 'languages',
@@ -183,7 +209,7 @@ function control(f, row, lookups) {
   }
   if (f.type === 'yesno') return selectInput({ name: f.name, options: YES_NO, value: row ? String(Number(raw) ? 1 : 0) : '1', placeholder: null });
   if (f.type === 'date') return dateField(f.name, raw);
-  return textInput({ name: f.name, type: f.type || 'text', value: raw == null ? '' : String(raw), required: !!f.required });
+  return textInput({ name: f.name, type: f.type || 'text', value: raw == null ? '' : String(raw), required: !!f.required, ...(f.attrs || {}) });
 }
 
 export function childPanel({ serviceNumber, tab, rows = [], officer = {}, readOnly = false, lookups = {}, onChange, canAdd = !readOnly, canEdit = !readOnly, canDelete = !readOnly } = {}) {
@@ -192,7 +218,13 @@ export function childPanel({ serviceNumber, tab, rows = [], officer = {}, readOn
   function openForm(row = null) {
     const fields = tab.fields(lookups, row, rows, officer);
     const form = h('form', { className: 'grid grid-cols-2 gap-4 phone:grid-cols-1', novalidate: true, autocomplete: 'off' },
-      fields.map((f) => field({ label: f.required ? `${f.label} *` : f.label, control: control(f, row, lookups), hint: f.hint, className: f.span === 'full' ? 'col-span-2 phone:col-span-1' : '' })));
+      fields.map((f) => {
+        if (f.type === 'note') return h('p', { className: 'col-span-2 text-xs text-muted-foreground phone:col-span-1', text: f.text });
+        if (f.type === 'recorded') {
+          return field({ label: f.label, control: h('div', { className: 'rounded-ctl border border-border bg-subtle px-3 py-2 text-sm', text: f.text }), hint: f.hint, className: 'col-span-2 phone:col-span-1' });
+        }
+        return field({ label: f.required ? `${f.label} *` : f.label, control: control(f, row, lookups), hint: f.hint, className: f.span === 'full' ? 'col-span-2 phone:col-span-1' : '' });
+      }));
     // the local government list follows the State; a posting's Command follows the ship picked (and can be changed)
     form.addEventListener('change', (e) => {
       const name = e.target && e.target.getAttribute && e.target.getAttribute('name');
@@ -218,6 +250,8 @@ export function childPanel({ serviceNumber, tab, rows = [], officer = {}, readOn
         const payload = readForm(form);
         // an entry still held as text keeps it until an institution is picked
         if (row && row.institution && !payload.institution_id) payload.institution = row.institution;
+        // an education entry imported as text keeps it until a Qualification is picked
+        if (tab.key === 'education' && asRecorded(row) && !payload.qualification_id) payload.qualification = row.qualification;
         const res = row ? await api.put(`${base}/${row.id}`, payload) : await api.post(base, payload);
         dlg.setDismissible(true);
         dlg.close('saved');
@@ -234,7 +268,7 @@ export function childPanel({ serviceNumber, tab, rows = [], officer = {}, readOn
 
   // View Details: the whole record in label and value rows, with the row's actions in the footer
   function openDetails(row, what) {
-    const dlg = openDialog({ title: `${tab.noun} Details`, size: 'lg', body: facts(tab.details(row)) });
+    const dlg = openDialog({ title: tab.title ? tab.title(row) : `${tab.noun} Details`, size: 'lg', body: facts(tab.details(row)) });
     dlg.setFooter([
       button({ label: 'Close', variant: 'outline', onClick: () => dlg.close() }),
       canEdit ? button({ label: 'Edit', icon: 'pencil', variant: 'outline', onClick: () => { dlg.close(); openForm(row); } }) : null,
@@ -322,9 +356,9 @@ export function childPanel({ serviceNumber, tab, rows = [], officer = {}, readOn
           h('span', { className: cx('absolute -left-[9px] top-1 h-4 w-4 rounded-full border-2 border-background', current ? 'bg-primary' : 'bg-border'), 'aria-hidden': 'true' }),
           h('div', { className: 'flex items-start gap-2' }, [
             h('div', { className: 'min-w-0 flex-1' }, [
-              h('div', { className: 'flex flex-wrap items-center gap-2' }, [h('b', { className: 'text-sm', text: p.ship_name || '-' }), current ? pill('Current', 'success') : null, p.rank_name ? h('span', { className: 'text-xs text-muted-foreground', text: p.rank_name }) : null]),
+              h('div', { className: 'flex flex-wrap items-center gap-2' }, [p.entry_no ? h('span', { className: 'text-xs font-semibold text-muted-foreground', text: `No. ${p.entry_no}` }) : null, h('b', { className: 'text-sm', text: p.ship_name || '-' }), p.appointment_name ? pill(p.appointment_name, 'info') : null, current ? pill('Current', 'success') : null, p.rank_name ? h('span', { className: 'text-xs text-muted-foreground', text: p.rank_name }) : null]),
               h('div', { className: 'text-xs text-muted-foreground', text: `${d(p.start_date) || '-'} to ${current ? 'date' : d(p.end_date)}${p.start_date ? ` · ${durationSince(p.start_date)}${current ? ' so far' : ''}` : ''}` }),
-              [p.command_name, p.branch_name, p.status_name].some(Boolean) ? h('div', { className: 'text-xs text-muted-foreground', text: [p.command_name, p.branch_name, p.status_name].filter(Boolean).join(' · ') }) : null,
+              [p.command_name, p.branch_name, p.staff_branch_name, p.state_name, p.status_name].some(Boolean) ? h('div', { className: 'text-xs text-muted-foreground', text: [p.command_name, p.branch_name, p.staff_branch_name, p.state_name, p.status_name].filter(Boolean).join(' · ') }) : null,
               p.remarks ? h('div', { className: 'mt-0.5 text-xs', text: p.remarks }) : null,
             ]),
             rowActions(p, what),

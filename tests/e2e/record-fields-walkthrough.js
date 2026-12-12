@@ -203,7 +203,7 @@ async function apiRules(browser, db) {
   const own = await api(page, 'PUT', `${base}/appointment/${pRow.id}`, { ship_id: ship.id, start_date: '2019-01-01', end_date: '2020-12-31', branch_id: branch.id, command_id: '', exit_type_id: '', remarks: 'Walk-through posting' });
   const own2 = (own.body.data.items || []).find((p) => p.id === pRow.id) || {};
   check(own.status === 200 && own2.branch_id === branch.id && own2.command_id === null && own2.exit_type_id === null, 'Appointment: the person can change what the form prefilled, or leave it empty');
-  const badBranch = await api(page, 'POST', `${base}/appointment`, { ship_id: ship.id, branch_id: 999999 });
+  const badBranch = await api(page, 'POST', `${base}/appointment`, { ship_id: ship.id, start_date: '2019-01-01', branch_id: 999999 });
   check(badBranch.status === 422 && badBranch.body.error.fields.branch_id, 'Appointment: a Branch that is not in the table is refused');
 
   // a posting NAVPERS makes itself
@@ -393,8 +393,8 @@ async function screens(browser, db) {
   await dlg.waitFor();
   await settle(dlg);
   const dl = (await dlg.locator('label').allInnerTexts()).map((x) => x.trim());
-  check(['Ship or Unit *', 'Command', 'Branch', 'Rank at Posting', 'From', 'To', 'Authority', 'Decoration/Award', 'Status', 'Remarks'].every((l) => dl.includes(l)), 'Appointment dialog: Branch, Authority, Command, Decoration/Award and Status', dl.join(' | '));
-  check(!dl.some((l) => /State|Sub-?Branch/i.test(l)), 'Appointment dialog: no State and no Sub-Branch');
+  check(['Ship or Unit *', 'Command', 'Branch', 'Rank at Posting', 'From *', 'To', 'Authority', 'Decoration/Award', 'Status', 'Remarks'].every((l) => dl.includes(l)), 'Appointment dialog: Branch, Authority, Command, Decoration/Award and Status', dl.join(' | '));
+  check(dl.includes('State') && !dl.some((l) => /Sub-?Branch/i.test(l)), 'Appointment dialog: State (wave 2s decision 7) and no Sub-Branch');
   const [[victory]] = await db.query("SELECT s.name, c.name AS command FROM ref_ship s JOIN ref_command c ON c.id = s.command_id WHERE s.name = 'NNS PROSPERITY'");
   const [[brName]] = await db.query('SELECT b.name FROM officers r JOIN ref_branch b ON b.id = r.branch_id WHERE r.service_number = ?', [sn]);
   check((await dlg.locator('.custom-dropdown-wrapper[name="exit_type_id"] input:not(.custom-dropdown-hidden)').first().inputValue()) === 'Active', 'Appointment dialog: Status starts as Active');

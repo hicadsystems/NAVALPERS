@@ -92,9 +92,9 @@ export async function openNewOfficer({ onClose } = {}) {
   form.addEventListener('submit', (e) => { e.preventDefault(); if (step < SECTIONS.length) go(step + 1); else save(); });
 
   const panels = SECTIONS.map((section, i) => h('div', { className: i ? 'hidden' : '', dataset: { panel: String(i + 1) } }, [
-    i === 0 ? h('p', { className: 'mb-4 text-sm text-muted-foreground', text: 'Service Number, Surname and First Name are required; everything else can be added later.' }) : null,
+    i === 0 ? h('p', { className: 'mb-4 text-sm text-muted-foreground', text: 'Rank, Service Number, Surname, First Name and Date of Birth are required; everything else can be added later.' }) : null,
     h('div', { className: 'flex gap-6 phone:flex-col' }, [
-      h('div', { className: 'min-w-0 flex-1' }, sectionFields(section, lookups, i === 3 ? { status: 'current' } : {})),
+      h('div', { className: 'min-w-0 flex-1' }, sectionFields(section, lookups, i === 3 ? { status: 'current' } : i === 0 ? { nationality: 'Nigerian' } : {})),
       i === 0 ? photo : null,
     ]),
   ]));

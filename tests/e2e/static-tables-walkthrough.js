@@ -42,7 +42,7 @@ const PHONE = { width: 390, height: 844 };
 // the 22 tables: slug, the Add button's item, the table, the /api/lookups key (when the officers forms use it)
 // and a row an officer holds (column on `holder`), to try the in-use refusal
 const TABLES = [
-  { slug: 'appointment', item: 'Appointment', table: 'ref_appointment', lookup: 'appointments' },
+  { slug: 'appointment', item: 'Appointment', table: 'ref_appointment', lookup: 'appointments', holder: ['officer_appointment', 'appointment_id'] },
   { slug: 'commands', item: 'Command', table: 'ref_command', lookup: 'commands', holder: ['officers', 'command_id'] },
   { slug: 'blood-group', item: 'Blood Group', table: 'ref_blood_group', lookup: 'bloodGroups', holder: ['officers', 'blood_group_id'] },
   { slug: 'genotype', item: 'Genotype', table: 'ref_blood_genotype', lookup: 'bloodGenotypes', holder: ['officers', 'blood_genotype_id'] },
@@ -688,7 +688,7 @@ async function countryRules(browser, viewport, theme) {
     await search(page, 'Nigeria');
     await listRows(page, phone).first().click();
     await dialogOf(page).waitFor();
-    check(await dialogOf(page).getByText(/In use: \d+ states/).isVisible(), 'Country: View Details says where Nigeria is used');
+    check(await dialogOf(page).getByText(/In use: .*\d+ states/).isVisible(), 'Country: View Details says where Nigeria is used');
     await page.keyboard.press('Escape');
   }
   await api(page, 'DELETE', `/api/tables/country/${made.body.data.id}`);
@@ -1070,7 +1070,7 @@ async function specification(browser) {
   const legacy = await api(page, 'POST', '/api/officers/NN%2F0005/records/education', { institution: 'Old Text School', qualification: 'WT Old' });
   check(legacy.status === 201, 'an entry with only text (before the table) is still accepted');
   const noInst = await api(page, 'POST', '/api/officers/NN%2F0005/records/training', { qualification: 'x' });
-  check(noInst.status === 422 && noInst.body.error.fields.institution_id, 'a training entry with no institution or course is refused');
+  check(noInst.status === 422 && noInst.body.error.fields.training_course_id, 'a training entry with no course is refused');
   const refusedInst = await api(page, 'DELETE', `/api/tables/institution/${inst.id}`);
   check(refusedInst.status === 409 && /training record/.test(refusedInst.body.error.message) && /education record/.test(refusedInst.body.error.message), 'the in-use check reads declared foreign keys: the institution is held by training and education entries', refusedInst.body && refusedInst.body.error.message);
   const refusedCourse = await api(page, 'DELETE', `/api/tables/training/${gun.id}`);

@@ -8,31 +8,14 @@ const { fileSafe } = require('../../shared/file-name');
 
 const f = (label, value, kind) => (kind ? { label, value, kind } : { label, value });
 
+// Personnel Details is the Nigerian Navy Officers Profile (SB2, wave 2s decision 11): the officers module prints it
 async function servicePdf(r, generatedBy) {
+  const { exportOfficerProfilePdf } = require('../officers/officers.service');
+  const out = await exportOfficerProfilePdf(r.service_number, generatedBy);
   return {
     mimeType: 'application/pdf',
     fileName: `Personnel Details ${fileSafe(r.service_number)}.pdf`,
-    buffer: await renderPdf('personnel-details', {
-      title: `PERSONNEL DETAILS — ${r.service_number}`,
-      generatedBy,
-      ref: r.service_number,
-      facts: [
-        f('Service Number', r.service_number, 'code'),
-        f('Surname', r.surname), f('First Name', r.first_name), f('Middle Name', r.middle_name),
-        f('Date of Birth', r.date_of_birth, 'date'), f('Telephone', r.phone),
-      ],
-      table: {
-        heading: 'Rank History',
-        columns: [
-          { label: 'Rank', key: 'rank', w: '40%' },
-          { label: 'From', key: 'start', kind: 'date', w: '30%' },
-          { label: 'To', key: 'end', kind: 'date', w: '30%' },
-        ],
-        rows: r.rankHistory || [],
-        empty: 'No rank history is recorded.',
-      },
-      signatures: [{ role: 'Records Officer' }, { role: 'Director of Personnel (Navy)' }],
-    }),
+    buffer: out.buffer,
   };
 }
 

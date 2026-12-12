@@ -30,6 +30,11 @@ const ACTIONS = Object.freeze(['INSERT', 'UPDATE', 'DELETE', 'SIGN IN', 'SIGN OU
 const SECRET = /(password|passwd|secret|token|hash)/i;
 const SKIP = new Set(['created_at', 'updated_at', 'created_by', 'last_seen_at', 'last_login_at']);
 const MAX_VALUE = 500;
+// kept only as having changed, never with their values (SB2, wave 2s decision 3: the import-only passport, bank
+// verification number and fingerprint columns)
+const SENSITIVE = Object.freeze({
+  officers: new Set(['passport_number', 'passport_expiry_date', 'bvn', 'fingerprint', 'v_passport_number', 'v_passport_expiry_date', 'v_bvn']),
+});
 
 function plain(value) {
   if (value === undefined || value === null || value === '') return null;
@@ -57,6 +62,14 @@ function diff(before, after) {
   return out;
 }
 
+function hide(table, list) {
+  const fields = SENSITIVE[table];
+  if (!fields) return list;
+  return list.map((c) => (fields.has(c.field)
+    ? { field: c.field, from: c.from === null ? null : '[hidden]', to: c.to === null ? null : '[hidden]' }
+    : c));
+}
+
 function clean(changes) {
   return (changes || [])
     .filter((c) => c && c.field && keep(c.field))
@@ -77,7 +90,7 @@ async function record(tx, actor, { action, table = null, recordId = null, before
   if (!actor || !actor.username) {
     throw new Error('audit.record needs the actor (req.actor): who made the change.');
   }
-  const list = changes ? clean(changes) : diff(before, after);
+  const list = hide(table, changes ? clean(changes) : diff(before, after));
   if (action === 'UPDATE' && list.length === 0) return null;
 
   const res = await tx.query(

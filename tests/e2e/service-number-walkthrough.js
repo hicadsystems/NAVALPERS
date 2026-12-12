@@ -107,8 +107,8 @@ async function noOverflow(page, label) {
 async function workbookWith(rows) {
   const wb = new ExcelJS.Workbook();
   const sheet = wb.addWorksheet('Officers Batch Upload');
-  sheet.addRow(['Service Number', 'Surname', 'First Name', 'Rank', 'Gender']);
-  for (const r of rows) sheet.addRow(r);
+  sheet.addRow(['Service Number', 'Surname', 'First Name', 'Rank', 'Gender', 'Date of Birth']);
+  for (const r of rows) sheet.addRow([...r, '1990-01-01']);
   return Buffer.from(await wb.xlsx.writeBuffer()).toString('base64');
 }
 
@@ -122,8 +122,9 @@ async function main() {
   // ---- the seeded numbers ----------------------------------------------------------------------------
   console.log('\nThe seeded numbers');
   const [officers] = await db.query('SELECT service_number FROM officers');
-  const odd = officers.filter((o) => o.service_number !== 'HICO001' && !/^NN\/0(?!000)[0-9]{3}$/.test(o.service_number));
-  check(officers.length >= 125 && odd.length === 0, 'every officer but HICO001 is NN/0001 to NN/0999', odd.map((o) => o.service_number).join(' '));
+  // SB2's officers seed NN/1500 to NN/1599 (wave 2s)
+  const odd = officers.filter((o) => o.service_number !== 'HICO001' && !/^NN\/0(?!000)[0-9]{3}$/.test(o.service_number) && !/^NN\/15[0-9]{2}$/.test(o.service_number));
+  check(officers.length >= 125 && odd.length === 0, 'every officer but HICO001 is NN/0001 to NN/0999, or NN/1500 to NN/1599 (SB2)', odd.map((o) => o.service_number).join(' '));
   check(officers.some((o) => o.service_number === 'HICO001'), 'HICO001, the system administrator, keeps its number');
   const [accounts] = await db.query('SELECT username, service_number FROM users');
   check(accounts.length > 15 && accounts.every((a) => a.username === a.service_number), 'every account’s user name is its officer’s number', accounts.filter((a) => a.username !== a.service_number).map((a) => a.username).join(' '));
@@ -136,7 +137,7 @@ async function main() {
   const page = admin.page;
   await signIn(page, ADMIN);
   const lookups = (await api(page, 'GET', '/api/lookups')).body.data;
-  const person = (sn, extra = {}) => ({ service_number: sn, surname: 'Numbers', first_name: 'Walk', rank_id: lookups.ranks[0].id, gender_id: lookups.genders[0].id, ...extra });
+  const person = (sn, extra = {}) => ({ service_number: sn, surname: 'Numbers', first_name: 'Walk', rank_id: lookups.ranks[0].id, gender_id: lookups.genders[0].id, date_of_birth: '1990-01-01', ...extra });
   for (const wrong of ['B0539', 'NN/12', 'NN/12345', 'NN-1234', 'NN1234', 'XX/1234', 'NN/ABCD', 'NN/12 4', 'N/1234', 'HICO009']) {
     const r = await api(page, 'POST', '/api/officers', person(wrong));
     const ok = r.status === 422 && r.body.error.fields.service_number === MESSAGE;

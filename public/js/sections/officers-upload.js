@@ -3,6 +3,7 @@
  * Workbook (choose the .xlsx), 3 Review and Commit: the server checks every
  * row, skips Service Numbers it already has and rows with errors, and adds
  * the rest in one transaction; the counts and the rows not added show after.
+ * View Columns lists the template's columns in order, the five SB2 added marked New.
  */
 import { api } from '../core/api.js';
 import { can } from '../core/access.js';
@@ -13,6 +14,45 @@ import { button } from '../ui/button.js';
 import { pageHeader } from '../ui/page-header.js';
 import { pill } from '../ui/pill.js';
 import { toast } from '../ui/toast.js';
+import { openDialog } from '../ui/dialog.js';
+
+// the template's columns in order (src/shared/excel.js BATCH_COLUMNS): name, required, what it takes
+const TEMPLATE_COLUMNS = [
+  ['Service Number', true, 'NN/ and four digits, for example NN/1500'], ['Surname', true, ''], ['First Name', true, ''], ['Middle Name', false, ''],
+  ['Rank', true, 'A rank from the Rank table'], ['Gender', false, 'Male or Female'], ['Date of Birth', true, 'YYYY-MM-DD, not in the future'],
+  ['Marital Status', false, ''], ['Religion', false, ''], ['Tribe', false, ''], ['Nationality', false, 'Up to 30 characters; Nigerian when empty'],
+  ['State of Origin', false, 'A state from the States table'], ['Local Government', false, ''], ['Geo-Political Zone', false, ''], ['Phone Number', false, ''],
+  ['Email Address', false, ''], ['Home Address', false, ''], ['Office Address', false, 'Up to 100 characters'], ['Branch', false, ''], ['Command', false, ''],
+  ['Mother Base', false, ''], ['Current Ship', false, ''], ['Entry Mode', false, ''], ['Date Employed', false, 'YYYY-MM-DD'], ['Seniority Date', false, 'YYYY-MM-DD'],
+  ['Specialisation', false, ''], ['Commission Type', false, 'A type from the Commission Type list'],
+  ['Commission Date', false, 'YYYY-MM-DD, not in the future, not before the date of birth'], ['Awards', false, 'Up to 100 characters'],
+];
+const NEW_COLUMNS = new Set(['Nationality', 'Office Address', 'Commission Type', 'Commission Date', 'Awards']);
+
+function columnsDialog(download) {
+  const dlg = openDialog({
+    title: 'The Template Workbook',
+    size: 'lg',
+    body: h('div', { className: 'space-y-4' }, [
+      h('div', { className: 'space-y-1.5 rounded-card bg-subtle p-3 text-sm' }, [
+        h('p', { text: 'One officer per row. Leave the header row as it is.' }),
+        h('p', {}, [h('b', { text: 'Required: ' }), 'Service Number, Rank, Surname, First Name and Date of Birth. A row without one of them is not added; the report names the row.']),
+        h('p', { text: 'Dates are YYYY-MM-DD. Commission Date cannot be in the future or before the Date of Birth. Nationality is Nigerian when left empty.' }),
+      ]),
+      h('div', { className: 'overflow-hidden rounded-card border border-border' }, h('table', { className: 'w-full text-sm' }, [
+        h('thead', { className: 'bg-subtle' }, h('tr', {}, ['Column', 'What it takes'].map((t) => h('th', { className: TH, scope: 'col', text: t })))),
+        h('tbody', {}, TEMPLATE_COLUMNS.map(([name, required, rule]) => h('tr', { className: 'border-t border-border' }, [
+          h('td', { className: 'px-4 py-2 font-medium' }, [name, required ? h('span', { className: 'text-error', text: ' *' }) : null, NEW_COLUMNS.has(name) ? ' ' : null, NEW_COLUMNS.has(name) ? pill('New', 'info') : null]),
+          h('td', { className: 'px-4 py-2 text-muted-foreground', text: rule || '-' }),
+        ]))),
+      ])),
+    ]),
+  });
+  dlg.setFooter([
+    button({ label: 'Close', variant: 'outline', onClick: () => dlg.close() }),
+    button({ label: 'Download Template', icon: 'file-spreadsheet', variant: 'blue', onClick: () => { dlg.close(); download(); } }),
+  ]);
+}
 
 function stepHead(n, title, state) {
   const done = state === 'done';
@@ -84,7 +124,10 @@ export function mountOfficersUpload(outlet) {
     fill(s1, [
       stepHead(1, 'Download Template', stage === 0 ? 'on' : 'done'),
       h('p', { className: 'text-sm text-muted-foreground', text: 'The workbook lists every column and its allowed values. Keep its first row as it is.' }),
-      button({ label: 'Download Template', icon: 'file-spreadsheet', variant: 'blue', onClick: template }),
+      h('div', { className: 'flex flex-wrap gap-2' }, [
+        button({ label: 'Download Template', icon: 'file-spreadsheet', variant: 'blue', onClick: template }),
+        button({ label: 'View Columns', icon: 'list', variant: 'outline', onClick: () => columnsDialog(template) }),
+      ]),
     ]);
 
     fill(s2, [
