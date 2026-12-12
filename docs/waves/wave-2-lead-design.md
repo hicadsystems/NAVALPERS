@@ -2,7 +2,7 @@
 
 | Package | Branch | Needs merged first | Model · effort (AI session) | Size |
 |---|---|---|---|---|
-| LD1 Appointment | `design-appointment` | R1b, SD1 | Sonnet 5.5 · high | M |
+| LD1 Appointment (run by the second administrator) | `design-appointment` | R1b, SD1 | Sonnet 5.5 · high | M |
 | LD2 Promotion and Career & Advancement | `design-promotion-career` | LD1 | Sonnet 5.5 · medium | M |
 | LD3 Exit / Retirement | `design-retirement` | LD2 | Sonnet 5.5 · medium | S |
 
@@ -96,5 +96,5 @@ Decisions 1, 2 and 21 to 24.
 ## Finish
 
 Commit, push, write `docs/reports/<package>.md` (outline in `docs/reports/README.md`) with what the owner should look
-at first, and push it. Then send ONE report with `send_message` to your administrator's session (the lead,
-`session_01G8Rfvj5XUdF2PXhW4DjDNW`), and stop.
+at first, and push it. Then send ONE report with `send_message` to your administrator's session (the second
+administrator, who runs these packages for the lead (owner, 12/12/2026), and whose id is in your prompt), and stop.

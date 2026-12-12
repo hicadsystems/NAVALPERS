@@ -244,7 +244,8 @@ Action; `docs/ADMIN.md` section 6), planned 12/12/2026 in `docs/waves/wave-2s-re
 
 ## 6. Order
 
-1. R1a, then R1b (lead): the app, then the demo and the guide's text, in officers' words.
+1. R1a (lead), then R1b: the app, then the demo and the guide's text, in officers' words. **R1b and every design
+   package are run by the second administrator** (owner, 12/12/2026), the lead's LD1 to LD3 included.
 2. **Design, one branch at a time across both accounts** (every design package edits `docs/design/demo-src.html`):
    SD1 first (its static tables, Appointment above all, feed the others), then LD1, SD2, LD2 and LD3 as each one's
    "Needs merged first" allows. Never two design branches open at once; the owner reviews each in the demo, and
@@ -286,7 +287,7 @@ The administrator checks the branch (`docs/ADMIN.md` section 4) before telling t
 | Import         | Merged: `main` is CIRERMS master at 19a4f9d, one commit                   | `main`         | 02/12/2026  |
 | `project-plan` | Merged 02/12, 03/12 and 12/12/2026 | `project-plan` | 12/12/2026  |
 | R1a            | Running from 12/12/2026 (Opus 5.5 · high), lead administrator, session `session_01G8RfvnP51DkffcAQnG8cp7` | `officers-rename` |             |
-| R1b            | Planned (lead); after R1a: the demo and the guide's text in officers' words | `officers-docs` |             |
+| R1b            | Planned (second administrator, owner 12/12/2026); after R1a: the demo and the guide's text in officers' words | `officers-docs` |             |
 | WP0            | Merged 12/12/2026 (Sonnet 5.5 · high). Checked by the administrator 03/12/2026: author and messages clean, only `docs/legacy/` and `docs/reports/WP0.md`, every live menu label mapped, evidence lines spot-checked against Navpers, no password value in any file | `legacy-map`   | 03/12/2026: 4c30cc1; 211 items (keep 59, rename 33, change 79, add 40); the backup is the same 2017 file as CIRERMS's, restored for definitions only and deleted |
 | SD1            | Planned (second administrator); starts when R1b is merged | `design-records` |             |
 | SB1            | Planned (second administrator); after R1a and SD1 | `officers-static-tables` |             |
@@ -295,9 +296,9 @@ The administrator checks the branch (`docs/ADMIN.md` section 4) before telling t
 | SD2            | Planned (second administrator); after R1b and SD1 | `design-reports-admin` |             |
 | SB4            | Planned (second administrator); after SB2 and SD2 | `officers-reports` |             |
 | SB5            | Planned (second administrator); after R1a and SD2 | `officers-admin-disciplinary` |             |
-| LD1            | Planned (lead); after R1b and SD1 | `design-appointment` |             |
-| LD2            | Planned (lead); after LD1 | `design-promotion-career` |             |
-| LD3            | Planned (lead); after LD2 | `design-retirement` |             |
+| LD1            | Planned (lead's module, run by the second administrator, owner 12/12/2026); after R1b and SD1 | `design-appointment` |             |
+| LD2            | Planned (lead's module, run by the second administrator, owner 12/12/2026); after LD1 | `design-promotion-career` |             |
+| LD3            | Planned (lead's module, run by the second administrator, owner 12/12/2026); after LD2 | `design-retirement` |             |
 | LB1            | Planned (lead); after SB2 and LD1 | `appointment` |             |
 | LB2            | Planned (lead); after LB1 and LD2 | `promotion-career` |             |
 | LB3            | Planned (lead); after SB2 and LD3 | `retirement` |             |

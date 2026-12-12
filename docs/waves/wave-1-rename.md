@@ -3,7 +3,7 @@
 | Package | Branch | Needs merged first | Model · effort (AI session) | Size | Migration block | Seed file |
 |---|---|---|---|---|---|---|
 | R1a The app in officers' words | `officers-rename` | WP0 | Opus 5.5 · high | L | none: the existing files are rewritten in place | the existing seeds, rewritten |
-| R1b The documents in officers' words | `officers-docs` | R1a | Sonnet 5.5 · medium | M | none | none |
+| R1b The documents in officers' words (run by the second administrator, owner 12/12/2026) | `officers-docs` | R1a | Sonnet 5.5 · medium | M | none | none |
 
 NAVALPERS is today an exact copy of CIRERMS, the ratings' system. The owner decided (02/12/2026) that everything is
 renamed to the officers' words, **the code included**: "we can't be seeing a ratings table name for an officers
@@ -142,5 +142,5 @@ Starts when R1a is merged. Uses R1a's names table in `CONVENTIONS.md`.
 
 ### Finish
 
-Commit, push, write `docs/reports/R1b.md`, push it, then ONE report with `send_message` to
-`session_01G8Rfvj5XUdF2PXhW4DjDNW` and stop.
+Commit, push, write `docs/reports/R1b.md`, push it, then ONE report with `send_message` to the second
+administrator's session (its id is in your prompt), who runs R1b (owner, 12/12/2026), and stop.
