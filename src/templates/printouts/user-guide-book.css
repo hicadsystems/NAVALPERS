@@ -48,7 +48,7 @@
 .g-list li { margin: 0.8mm 0; }
 .g-note { margin: 3mm 0 4mm; padding: 2.4mm 3.4mm; border-left: 2.4pt solid var(--teal); background: rgba(28, 175, 154, 0.08); break-inside: avoid; }
 .g-note .lead { color: var(--teal); }
-.g-note.important { border-left-color: var(--navy); background: rgba(0, 116, 168, 0.08); }
+.g-note.important { border-left-color: var(--navy); background: color-mix(in srgb, var(--navy) 8%, transparent); }   /* navy at 8% on the page: #e6eee6, navy text on it 4.71:1 */
 .g-note.important .lead { color: var(--navy); }
 .g-table { margin: 2mm 0 4mm; font-size: 9pt; }
 table.data.g-table thead th, table.data.g-table tbody td { word-break: normal; overflow-wrap: normal; }
