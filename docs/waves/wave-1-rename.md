@@ -119,18 +119,20 @@ and stop.
 ## R1c: the officers' numbers (`officer-numbers`)
 
 The owner (12/12/2026): officers' Service Numbers are **`NN/` followed by four digits**, as `NN/1234`. R1a kept the
-ratings-style demo numbers (`B0539`, `B0559F`, `B1201`, `HICO001` and the rest).
+ratings-style demo numbers (`B0539`, `B0559F`, `B1201` and the rest). **`HICO001` stays as it is**: it is the system
+administrator's account (owner, 12/12/2026).
 
 ### Scope
 
 1. **Renumber every seeded officer** (and so every account, whose user name is its officer's number) to `NN/` and four
    digits in **`NN/0001` to `NN/0999`** (the later packages own `NN/1000` up), keeping each officer's name, rank and
-   data. `HICO001`, the administrator, becomes `NN/0001`. Keep the order stable (sort the old numbers, number from
-   `NN/0002`), and put the full mapping, old to new, in `CONVENTIONS.md` under the Names table. The seeds are
+   data. **Not `HICO001`**, the system administrator: it keeps its number. Keep the order stable (sort the old numbers,
+   number from `NN/0001`), and put the full mapping, old to new, in `CONVENTIONS.md` under the Names table. The seeds are
    rewritten in place, as R1a did; `npm run migrate:fresh && npm run seed` builds from nothing.
 2. **Every walkthrough, script and guide screen-key file** that names an officer or account uses the new number
    (`tests/e2e/`, `scripts/`, the guide's shot definitions in `docs/manual/*.md`, not their prose: R1b's).
-3. **New officers must match `NN/` and four digits**: the record form (New Officers), Batch Upload and any other path
+3. **New officers must match `NN/` and four digits** (the system administrator `HICO001` is the one exception, as
+   seeded): the record form (New Officers), Batch Upload and any other path
    that creates an officer refuse anything else, with a clear message; the column stays wide enough for the old
    numbers, and paths that only look an officer up (searches, the other uploads keyed by the number) accept any
    number, so the old records can still be imported and flagged later.
@@ -140,8 +142,8 @@ ratings-style demo numbers (`B0539`, `B0559F`, `B1201`, `HICO001` and the rest).
 ### Check and finish
 
 As R1a: every walkthrough passes on a fresh database within 5 minutes each; the screens at 1440 and 390 px in both
-themes (an officer's record opened from a list and by its route, a printout, an export file name); no `B0`-style or
-`HICO001` number left (`grep -rnE "\bB[0-9]{4}|HICO001"`), except in the mapping table. Commit, push, write
+themes (an officer's record opened from a list and by its route, a printout, an export file name); no `B0`-style number
+left (`grep -rnE "\bB[0-9]{4}"`), except in the mapping table; `HICO001` unchanged. Commit, push, write
 `docs/reports/R1c.md`, then ONE report with `send_message` to `session_01G8Rfvj5XUdF2PXhW4DjDNW`, and stop.
 
 ## R1b: the documents in officers' words (`officers-docs`)
