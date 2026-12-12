@@ -1,17 +1,1 @@
-visits 276, dialogs 104, problems 16, 106.6 s
- - light 1440 retirement/due: old words due for retirement
- - light 1440 dialog due-row: old words due for retirement
- - light 1440 dialog create-proposal: old words due for retirement
- - light 1440 dialog profile-pdf: did not open
- - light 1440 due-after-settings: old words due for retirement
- - light 1440: browser error SD1.profilePdf is not a function
- - light 390 dialog profile-pdf: did not open
- - light 390: browser error SD1.profilePdf is not a function
- - dark 1440 retirement/due: old words due for retirement
- - dark 1440 dialog due-row: old words due for retirement
- - dark 1440 dialog create-proposal: old words due for retirement
- - dark 1440 dialog profile-pdf: did not open
- - dark 1440 due-after-settings: old words due for retirement
- - dark 1440: browser error SD1.profilePdf is not a function
- - dark 390 dialog profile-pdf: did not open
- - dark 390: browser error SD1.profilePdf is not a function
+visits 276, dialogs 108, problems 0, 103.5 s
