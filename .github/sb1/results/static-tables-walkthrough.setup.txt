@@ -1,0 +1,48 @@
+
+> navalpers@1.0.0 migrate:fresh
+> node migrate.js fresh
+
+Dropped 0 table(s).
+Applied 25 migration(s) in batch 1:
+  + 20261116_090000_create_users.sql
+  + 20261116_090100_create_lookups.sql
+  + 20261116_090200_create_officers.sql
+  + 20261116_090300_create_officer_records.sql
+  + 20261120_010000_create_roles_privileges.sql
+  + 20261120_010100_users_role_id.sql
+  + 20261120_010200_create_user_sessions.sql
+  + 20261120_010300_create_audit_trail.sql
+  + 20261120_020000_create_static_tables.sql
+  + 20261120_030000_users_admin.sql
+  + 20261120_030100_users_require_officer.sql
+  + 20261120_030200_users_name_from_officer.sql
+  + 20261120_040000_create_discipline_cases.sql
+  + 20261120_050000_create_retirement.sql
+  + 20261120_070000_create_appointment.sql
+  + 20261120_080000_create_promotion.sql
+  + 20261120_110000_create_provisional_appointment.sql
+  + 20261120_120000_create_appraisal.sql
+  + 20261120_150000_create_password_reset_codes.sql
+  + 20261120_160000_record_fields.sql
+  + 20261120_310000_officers_name_search_indexes.sql
+  + 20261202_500000_create_appointment.sql
+  + 20261202_500100_create_country.sql
+  + 20261202_500200_create_qualification.sql
+  + 20261202_500300_static_table_columns.sql
+Executed 16 seed file(s):
+  * 001_lookups.sql (27 statements)
+  * 002_demo_officers.sql (44 statements)
+  * 003_access.sql (1 statements)
+  * 004_static_tables.sql (17 statements)
+  * 005_system_admin.sql (9 statements)
+  * 006_disciplinary.sql (6 statements)
+  * 008_appointment.sql (15 statements)
+  * 009_retirement.sql (15 statements)
+  * 010_promotion.sql (15 statements)
+  * 011_career.sql (11 statements)
+  * 012_provisional_appointment.sql (12 statements)
+  * 013_appointment_reports.sql (1 statements)
+  * 014_reports.sql (5 statements)
+  * 016_forgot_password.sql (4 statements)
+  * 017_record_fields.sql (17 statements)
+  * 050_officers_static_tables.sql (10 statements)
