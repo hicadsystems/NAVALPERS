@@ -7,7 +7,7 @@
  *   Introduction   docs/README.md
  *   Part 1         docs/development/   (README first, then the order its README gives)
  *   Part 2         docs/runbooks/      (the same rule)
- *   Part 3         docs/examples/ratings-flow/  (README, then the scripts as code listings)
+ *   Part 3         docs/examples/officers-flow/  (README, then the scripts as code listings)
  *
  * A file that a set gains later is picked up by the same rules. Links between the book's own files become links
  * inside the book; a link to a file that is not in the book is shown as plain text; a link whose file or heading
@@ -21,9 +21,9 @@ const ROOT = path.resolve(__dirname, '..', '..');
 
 const INTRO = { path: 'docs/README.md', title: 'Introduction' };
 const PARTS = [
-  { key: 'guide', title: 'Technical Guide', dir: 'docs/development', blurb: 'How CIRERMS is built, how to run it on your own machine, and how to add to it: architecture, modules, the browser side, the database and testing.' },
+  { key: 'guide', title: 'Technical Guide', dir: 'docs/development', blurb: 'How NAVALPERS is built, how to run it on your own machine, and how to add to it: architecture, modules, the browser side, the database and testing.' },
   { key: 'runbooks', title: 'Runbooks', dir: 'docs/runbooks', blurb: 'What to do when you look after a running system: deployment, migrations, recovery, uploads and storage, and what to check when something breaks.' },
-  { key: 'example', title: 'Worked Example', dir: 'docs/examples/ratings-flow', blurb: 'A copy-and-paste check of the Ratings module from the API to the browser, with its two scripts printed in full.' },
+  { key: 'example', title: 'Worked Example', dir: 'docs/examples/officers-flow', blurb: 'A copy-and-paste check of the Officers module from the API to the browser, with its two scripts printed in full.' },
 ];
 const CODE_LANG = { '.js': 'js', '.mjs': 'js', '.json': 'json', '.sql': 'sql', '.sh': 'bash', '.ps1': 'powershell', '.html': 'html', '.css': 'css', '.yml': 'yaml', '.yaml': 'yaml' };
 

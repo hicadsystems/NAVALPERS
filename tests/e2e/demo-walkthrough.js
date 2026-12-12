@@ -4,7 +4,7 @@
 /*
  * Smoke walk-through of the whole app (WP10 Demo Finish). Uses the Playwright installed on the machine (not a project dependency):
  *
- *   npm run migrate:fresh && npm run seed       # a fresh demo database (the walk-through renames one rating and puts it back)
+ *   npm run migrate:fresh && npm run seed       # a fresh demo database (the walk-through renames one officer and puts it back)
  *   npm start                                   # the app on :3000
  *   NODE_PATH=$(npm root -g) node tests/e2e/demo-walkthrough.js
  *
@@ -12,9 +12,9 @@
  * check fails. Browser errors fail the run.
  *
  * Through the API as the Administrator: the dashboard's five tiles equal the counts of the real tables (and no Memos and
- * Mails); every demo name is in capitals and every account belongs to a rating; a rating's new official number becomes
+ * Mails); every demo name is in capitals and every account belongs to an officer; an officer's new service number becomes
  * its account's user name (audited), and a number another account holds is refused; privileges (no sign-in 401, a role
- * without the grant 403). Ctrl K: every screen of every module is found by its label, ratings are found by official
+ * without the grant 403). Ctrl K: every screen of every module is found by its label, officers are found by service
  * number and by name, Enter opens the screen, a role sees only the screens it may open.
  * Then every page of every module is opened (the Administrator, desktop 1440 px light and phone 390 px dark, side by
  * side), each page's main dialog is opened, nothing scrolls sideways, label and value rows
@@ -30,7 +30,7 @@ const { chromium } = require('playwright');
 const BASE = process.env.BASE || 'http://localhost:3000';
 const SHOTS = process.env.SHOTS || '';
 const ADMIN = { username: 'HICO001', password: 'Admin@123' };
-const VIEWER = { username: 'B0902', password: 'Admin@123' }; // Training Viewer: no ratings.edit, no discipline
+const VIEWER = { username: 'B1201', password: 'Admin@123' }; // Career & Advancement: no officer changes, no discipline
 const DESKTOP = { width: 1440, height: 900 };
 const PHONE = { width: 390, height: 844 };
 
@@ -117,39 +117,39 @@ async function rules(browser, db) {
   const one = async (sql) => Number(Object.values((await db.query(sql))[0][0])[0]);
   check(!('memos' in summary), 'the summary has no Memos and Mails');
   const year = 'YEAR(CURDATE())';
-  check(summary.members.total === await one('SELECT COUNT(*) FROM ratings'), 'Members: every rating', JSON.stringify(summary.members));
+  check(summary.members.total === await one('SELECT COUNT(*) FROM officers'), 'Members: every officer', JSON.stringify(summary.members));
   check(summary.members.current + summary.members.former === summary.members.total, 'Members: current and former add up');
-  check(summary.drafting.reportedThisYear === await one(`SELECT COUNT(*) FROM draft_rows WHERE status='reported' AND YEAR(wef)=${year}`), 'Drafting: reported this year', JSON.stringify(summary.drafting));
-  check(summary.drafting.openBatches === await one("SELECT COUNT(*) FROM batches WHERE flow='DOD' AND status IN ('open','approved')"), 'Drafting: open batches');
+  check(summary.appointment.reportedThisYear === await one(`SELECT COUNT(*) FROM appointment_rows WHERE status='reported' AND YEAR(wef)=${year}`), 'Appointment: reported this year', JSON.stringify(summary.appointment));
+  check(summary.appointment.openBatches === await one("SELECT COUNT(*) FROM batches WHERE flow='DOD' AND status IN ('open','approved')"), 'Appointment: open batches');
   check(summary.discipline.pending === await one("SELECT COUNT(*) FROM discipline_cases WHERE status='pending'"), 'Disciplinary: pending', JSON.stringify(summary.discipline));
   check(summary.discipline.concludedThisYear === await one(`SELECT COUNT(*) FROM discipline_cases WHERE status='concluded' AND YEAR(decision_date)=${year}`), 'Disciplinary: concluded this year');
-  check(summary.discharge.thisYear === await one(`SELECT COUNT(*) FROM discharge_rows WHERE status='closed' AND YEAR(exit_date)=${year}`), 'Discharge: this year', JSON.stringify(summary.discharge));
-  check(summary.discharge.proposed === await one("SELECT COUNT(*) FROM discharge_rows WHERE status='pending'"), 'Discharge: proposed');
+  check(summary.retirement.thisYear === await one(`SELECT COUNT(*) FROM retirement_rows WHERE status='closed' AND YEAR(exit_date)=${year}`), 'Retirement: this year', JSON.stringify(summary.retirement));
+  check(summary.retirement.proposed === await one("SELECT COUNT(*) FROM retirement_rows WHERE status='pending'"), 'Retirement: proposed');
   check(summary.appraisals.openPeriods === await one("SELECT COUNT(*) FROM appraisal_periods WHERE status='open'"), 'Appraisals: open periods', JSON.stringify(summary.appraisals));
-  for (const [name, n] of [['drafting this year', summary.drafting.reportedThisYear], ['open batches', summary.drafting.openBatches], ['pending cases', summary.discipline.pending], ['discharges this year', summary.discharge.thisYear], ['appraisals this month', summary.appraisals.month]]) {
+  for (const [name, n] of [['appointments this year', summary.appointment.reportedThisYear], ['open batches', summary.appointment.openBatches], ['pending cases', summary.discipline.pending], ['retirements this year', summary.retirement.thisYear], ['appraisals this month', summary.appraisals.month]]) {
     check(n > 0, `demo data: there is something to count for ${name}`, String(n));
   }
 
-  // demo names in capitals; every account has a rating
-  const [lower] = await db.query("SELECT service_number FROM ratings WHERE BINARY surname <> UPPER(surname) OR BINARY first_name <> UPPER(first_name) OR BINARY IFNULL(middle_name,'') <> UPPER(IFNULL(middle_name,''))");
+  // demo names in capitals; every account has an officer
+  const [lower] = await db.query("SELECT service_number FROM officers WHERE BINARY surname <> UPPER(surname) OR BINARY first_name <> UPPER(first_name) OR BINARY IFNULL(middle_name,'') <> UPPER(IFNULL(middle_name,''))");
   check(lower.length === 0, 'every demo name is in capitals', lower.map((r) => r.service_number).join(' '));
-  const [orphans] = await db.query('SELECT u.username FROM users u LEFT JOIN ratings r ON r.service_number = u.service_number WHERE r.service_number IS NULL');
-  check(orphans.length === 0, 'every account belongs to a rating');
+  const [orphans] = await db.query('SELECT u.username FROM users u LEFT JOIN officers r ON r.service_number = u.service_number WHERE r.service_number IS NULL');
+  check(orphans.length === 0, 'every account belongs to an officer');
   const [mismatch] = await db.query('SELECT username FROM users WHERE username <> service_number');
-  check(mismatch.length === 0, 'every user name is its rating’s official number', mismatch.map((r) => r.username).join(' '));
+  check(mismatch.length === 0, 'every user name is its officer’s service number', mismatch.map((r) => r.username).join(' '));
 
-  // the user name follows the official number
-  const renamed = await api(page, 'PUT', '/api/ratings/B0902', { service_number: 'B0902Z' });
-  check(renamed.status === 200, 'a rating’s official number can change', JSON.stringify(renamed.body).slice(0, 120));
-  const [afterRename] = await db.query("SELECT username, service_number FROM users WHERE service_number = 'B0902Z'");
-  check(afterRename.length === 1 && afterRename[0].username === 'B0902Z', 'the account’s user name followed the new official number', JSON.stringify(afterRename));
-  const [auditRows] = await db.query("SELECT username FROM audit_trail WHERE table_name = 'users' AND record_id = 'B0902Z' AND action = 'UPDATE'");
+  // the user name follows the service number
+  const renamed = await api(page, 'PUT', '/api/officers/B1201', { service_number: 'B1201Z' });
+  check(renamed.status === 200, 'an officer’s service number can change', JSON.stringify(renamed.body).slice(0, 120));
+  const [afterRename] = await db.query("SELECT username, service_number FROM users WHERE service_number = 'B1201Z'");
+  check(afterRename.length === 1 && afterRename[0].username === 'B1201Z', 'the account’s user name followed the new service number', JSON.stringify(afterRename));
+  const [auditRows] = await db.query("SELECT username FROM audit_trail WHERE table_name = 'users' AND record_id = 'B1201Z' AND action = 'UPDATE'");
   check(auditRows.length === 1 && auditRows[0].username === 'HICO001', 'the change of user name is in the audit trail');
-  const taken = await api(page, 'PUT', '/api/ratings/B0902Z', { service_number: 'B0901' });
-  check(taken.status === 409, 'a number another rating holds is refused (409)');
-  const back = await api(page, 'PUT', '/api/ratings/B0902Z', { service_number: 'B0902' });
-  const [restored] = await db.query("SELECT username FROM users WHERE service_number = 'B0902'");
-  check(back.status === 200 && restored.length === 1 && restored[0].username === 'B0902', 'the number put back, the user name with it');
+  const taken = await api(page, 'PUT', '/api/officers/B1201Z', { service_number: 'B1202' });
+  check(taken.status === 409, 'a number another officer holds is refused (409)');
+  const back = await api(page, 'PUT', '/api/officers/B1201Z', { service_number: 'B1201' });
+  const [restored] = await db.query("SELECT username FROM users WHERE service_number = 'B1201'");
+  check(back.status === 200 && restored.length === 1 && restored[0].username === 'B1201', 'the number put back, the user name with it');
   const signed = await open(browser, { viewport: DESKTOP, theme: 'light' });
   await signIn(signed.page, VIEWER);
   check(true, 'the account signs in again with the restored user name');
@@ -162,7 +162,7 @@ async function rules(browser, db) {
   await bare.close();
   const viewer = await open(browser, { viewport: DESKTOP, theme: 'light' });
   await signIn(viewer.page, VIEWER);
-  check((await api(viewer.page, 'PUT', '/api/ratings/B0539', { first_name: 'X' })).status === 403, 'a role without ratings.edit may not change a rating (403)');
+  check((await api(viewer.page, 'PUT', '/api/officers/B0539', { first_name: 'X' })).status === 403, 'a role without officers.edit may not change an officer (403)');
   check((await api(viewer.page, 'GET', '/api/dashboard/summary')).status === 403, 'a role without the dashboard grant is refused its numbers (403)');
   await viewer.context.close();
   await context.close();
@@ -195,26 +195,26 @@ async function palette(browser) {
     await page.keyboard.press('Escape');
   }
   check(missing.length === 0, `Ctrl K reaches all ${labels.length} screens of every module`, missing.join(' | '));
-  check(labels.some((l) => l.label.startsWith('Drafting')) && labels.some((l) => l.label.startsWith('Assess')) && labels.some((l) => l.label.startsWith('Special')), 'the screens include Drafting, Special Drafting and Naval Character Assessment');
+  check(labels.some((l) => l.label.startsWith('Appointment')) && labels.some((l) => l.label.startsWith('Career')) && labels.some((l) => /Provisional Appointment/.test(l.label)), 'the screens include Appointment, Provisional Appointment and Career & Advancement');
 
   // a screen opens on Enter
-  await optionsFor('Discharge · Discharge Report');
+  await optionsFor('Retirement · Discharge Report');
   await page.waitForFunction(() => document.querySelector('#palette-results [role="option"]'));
   await page.keyboard.press('Enter');
-  await page.waitForFunction(() => location.hash === '#discharge/report');
+  await page.waitForFunction(() => location.hash === '#retirement/report');
   check(true, 'Enter opens the chosen screen');
   await page.waitForFunction(() => document.querySelector('#app-main h1')?.textContent === 'Discharge Report');
 
-  // ratings by official number and by name
+  // officers by service number and by name
   const byNumber = await optionsFor('B0539');
-  await page.waitForFunction(() => /B0539/.test(document.querySelector('#palette-results [role="group"][aria-label="Ratings"]')?.textContent || ''), null, { timeout: 8000 });
-  check((await optionTexts()).some((t) => t.includes('B0539') && t.includes('OKONKWO')), 'a rating is found by official number');
+  await page.waitForFunction(() => /B0539/.test(document.querySelector('#palette-results [role="group"][aria-label="Officers"]')?.textContent || ''), null, { timeout: 8000 });
+  check((await optionTexts()).some((t) => t.includes('B0539') && t.includes('OKONKWO')), 'an officer is found by service number');
   await byNumber.fill('okonkwo');
-  await page.waitForFunction(() => /OKONKWO/.test(document.querySelector('#palette-results [role="group"][aria-label="Ratings"]')?.textContent || ''), null, { timeout: 8000 });
-  check(true, 'a rating is found by name');
-  await page.locator('#palette-results [role="group"][aria-label="Ratings"] [role="option"]').first().click();
-  await page.waitForFunction(() => /^#ratings\/edit\//.test(location.hash));
-  check(true, 'a rating found opens its record');
+  await page.waitForFunction(() => /OKONKWO/.test(document.querySelector('#palette-results [role="group"][aria-label="Officers"]')?.textContent || ''), null, { timeout: 8000 });
+  check(true, 'an officer is found by name');
+  await page.locator('#palette-results [role="group"][aria-label="Officers"] [role="option"]').first().click();
+  await page.waitForFunction(() => /^#officers\/edit\//.test(location.hash));
+  check(true, 'an officer found opens its record');
 
   // a role sees only its own screens
   const viewer = await open(browser, { viewport: DESKTOP, theme: 'light' });
@@ -224,18 +224,18 @@ async function palette(browser) {
   await vbox.fill('Disciplinary');
   await viewer.page.waitForTimeout(300);
   check((await viewer.page.locator('#palette-results [role="option"]').allInnerTexts()).every((t) => !/Pending Cases|Initiate Incident/.test(t)), 'a role without the grant is not offered Disciplinary Action’s screens');
-  await vbox.fill('Training');
-  await viewer.page.waitForFunction(() => /Training/.test(document.querySelector('#palette-results')?.textContent || ''));
-  check(true, 'but is offered the Training screens');
+  await vbox.fill('Appraisal');
+  await viewer.page.waitForFunction(() => /Appraisal Input/.test(document.querySelector('#palette-results')?.textContent || ''));
+  check(true, 'but is offered the Career & Advancement screens');
   await viewer.context.close();
   check(errors.length === 0, 'Ctrl K: no browser errors', errors.join(' | '));
   await context.close();
 }
 
 // ---- every page, in one layout ---------------------------------------------------------------------------
-const DIALOG_BUTTON = /^(New |Add |Create |Initiate |Draft a )/;
+const DIALOG_BUTTON = /^(New |Add |Create |Initiate |Appoint an )/;
 // pages that are forms or pickers: no list and no add button, so no dialog is expected
-const NO_DIALOG = new Set(['ratings/upload', 'ratings/documents', 'ratings/my-details', 'advancement/upload', 'disciplinary/initiate', 'discharge/service', 'discharge/forms', 'discharge/upload', 'special-drafting/upload', 'training/review', 'training/history', 'training/upload', 'admin/password', 'ratings/edit/B0539', 'guide', 'admin/settings']);
+const NO_DIALOG = new Set(['officers/upload', 'officers/documents', 'officers/my-details', 'promotion/upload', 'disciplinary/initiate', 'retirement/service', 'retirement/forms', 'retirement/upload', 'appointment/upload', 'admin/password', 'officers/edit/B0539', 'guide', 'admin/settings']);
 
 const NEEDS_SHIP = new Set(['reports/ship-history', 'reports/nominal-roll']);
 
@@ -302,7 +302,7 @@ async function pagesIn(browser, viewport, theme, routes) {
   // the dashboard
   await go(page, 'dashboard');
   const tiles = await page.locator('#app-main .text-2xs.uppercase').allInnerTexts();
-  check(['Members', 'Drafting', 'Disciplinary', 'Discharge', 'Appraisals'].every((t) => tiles.some((x) => x.toLowerCase() === t.toLowerCase())) && !tiles.some((x) => /memos/i.test(x)), `${label}: the dashboard shows its five tiles and no Memos and Mails`, tiles.join(', '));
+  check(['Members', 'Appointment', 'Disciplinary', 'Retirement', 'Appraisals'].every((t) => tiles.some((x) => x.toLowerCase() === t.toLowerCase())) && !tiles.some((x) => /memos/i.test(x)), `${label}: the dashboard shows its five tiles and no Memos and Mails`, tiles.join(', '));
   await noOverflow(page, `${label} dashboard`);
   await shot(page, `dashboard-${viewport.width}-${theme}`);
   check(errors.length === 0, `${label}: no browser errors`, errors.join(' | '));
@@ -313,7 +313,7 @@ async function pagesIn(browser, viewport, theme, routes) {
 async function recordTabs(browser) {
   const { context, page, errors } = await open(browser, { viewport: DESKTOP, theme: 'light' });
   await signIn(page, ADMIN);
-  await go(page, 'ratings/edit/B0539');
+  await go(page, 'officers/edit/B0539');
   const tabs = page.locator('#app-main [role="tablist"] [role="tab"]');
   const n = await tabs.count();
   check(n >= 10, `the record has its ${n} tabs`);
@@ -337,13 +337,12 @@ async function main_() {
     await signIn(probe.page, ADMIN);
     const routes = await probe.page.evaluate(async () => {
       const { PAGES } = await import('/js/core/nav.js');
-      return PAGES.filter((p) => !p.pattern.includes(':') && p.screen !== 'soon' && p.pattern !== 'ratings/new').map((p) => p.pattern);
+      return PAGES.filter((p) => !p.pattern.includes(':') && p.screen !== 'soon' && p.pattern !== 'officers/new').map((p) => p.pattern);
     });
     await probe.context.close();
     const [[batch]] = await db.query("SELECT id FROM batches WHERE flow='DOD' ORDER BY id LIMIT 1");
     const [[adv]] = await db.query("SELECT id FROM batches WHERE flow='DOA' ORDER BY id LIMIT 1");
-    const [[train]] = await db.query('SELECT id FROM training_batches ORDER BY id LIMIT 1');
-    const withIds = [...routes, 'ratings/edit/B0539', `drafting/batches/${batch.id}`, `advancement/promoted/${adv.id}`, `training/review/${train.id}`, `training/history/${train.id}`];
+    const withIds = [...routes, 'officers/edit/B0539', `appointment/batches/${batch.id}`, `promotion/promoted/${adv.id}`];
     console.log(`\nEvery page (${withIds.length}), desktop light and phone dark side by side`);
     await Promise.all([pagesIn(browser, DESKTOP, 'light', withIds), pagesIn(browser, PHONE, 'dark', withIds), recordTabs(browser)]);
   } finally {

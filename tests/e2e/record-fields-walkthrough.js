@@ -2,7 +2,7 @@
 'use strict';
 
 /*
- * Walk-through of the record's fields (W1): next of kin, spouse, children, drafting (postings) and the
+ * Walk-through of the record's fields (W1): next of kin, spouse, children, appointment (postings) and the
  * Ships' types and Command column. Uses the Playwright installed on the machine (not a project dependency):
  *
  *   npm run migrate:fresh && npm run seed       # a fresh demo database
@@ -10,13 +10,13 @@
  *   NODE_PATH=$(npm root -g) node tests/e2e/record-fields-walkthrough.js
  *
  * BASE changes the address; SHOTS=<dir> saves screenshots there. It reads .env for the database (the audit
- * trail, the rows behind the screens) and makes one posting move in this process (the Drafting module's own
- * move), to see what a posting CIRERMS makes itself carries. Exits non-zero when a check fails; browser errors
+ * trail, the rows behind the screens) and makes one posting move in this process (the Appointment module's own
+ * move), to see what a posting NAVALPERS makes itself carries. Exits non-zero when a check fails; browser errors
  * fail the run; the run fails over five minutes.
  *
  * Through the API as the Administrator: the required fields and the errors under them, the Local Government
  * that must belong to its State, a child's date of birth, the defaults of a new posting (the ship's Command, the
- * rating's Branch, Active), the audit rows field by field, the dossier printout, the ship types Sea, Land and
+ * officer's Branch, Active), the audit rows field by field, the dossier printout, the ship types Sea, Land and
  * Training. Then at 1440 px, light: every dialog through the screens (Add, the errors under the fields, View
  * Details, Edit, Delete). Then 1440 light and dark and 390 light and dark draw each tab, its Add dialog and its
  * View Details with nothing overflowing.
@@ -30,10 +30,10 @@ const { chromium } = require('playwright');
 const BASE = process.env.BASE || 'http://localhost:3000';
 const SHOTS = process.env.SHOTS || '';
 const ADMIN = { username: 'HICO001', password: 'Admin@123' };
-const RATING = { username: 'B0539', password: 'Rating@123' };
+const MEMBER = { username: 'B0539', password: 'Officer@123' };
 const DESKTOP = { width: 1440, height: 900 };
 const PHONE = { width: 390, height: 844 };
-const SN = 'B0541'; // a rating with a posting, no next of kin, spouse or children of its own
+const SN = 'B0541'; // an officer with a posting, no next of kin, spouse or children of its own
 
 const STARTED = Date.now();
 const LIMIT_SECONDS = 300;
@@ -114,7 +114,7 @@ const dropdownLabels = async (page, name) => {
 };
 
 async function goRecord(page, tab, sn = SN) {
-  await page.goto(`${BASE}/app.html#ratings/edit/${sn}`);
+  await page.goto(`${BASE}/app.html#officers/edit/${sn}`);
   await page.waitForSelector('#app-main [role="tablist"]', { timeout: 15000 });
   await page.locator('#app-main [role="tab"]', { hasText: new RegExp(`^${tab}`) }).first().click();
   await page.waitForTimeout(150);
@@ -134,7 +134,7 @@ async function apiRules(browser, db) {
   console.log('\nThe rules, through the API');
   const { context, page, errors } = await open(browser, { viewport: DESKTOP, theme: 'light' });
   await signIn(page, ADMIN);
-  const base = `/api/ratings/${SN}/records`;
+  const base = `/api/officers/${SN}/records`;
   const [[rel]] = await db.query("SELECT id FROM ref_next_of_kin_type WHERE name = 'Father'");
   const [[enugu]] = await db.query("SELECT id FROM ref_state WHERE name = 'Enugu'");
   const [[lagosLga]] = await db.query("SELECT l.id FROM ref_local_government l JOIN ref_state s ON s.id = l.state_id WHERE s.name = 'Lagos' LIMIT 1");
@@ -146,22 +146,22 @@ async function apiRules(browser, db) {
   check(empty.status === 422 && need.every((k) => empty.body.error.fields && empty.body.error.fields[k]), 'Next of Kin: First Name, Last Name, Full Address, Relationship, Mobile Number and Email Address are required', JSON.stringify(empty.body && empty.body.error.fields));
   const badMail = await api(page, 'POST', `${base}/next-of-kin`, { first_name: 'Ada', last_name: 'Obi', full_address: '1 Road', next_of_kin_type_id: rel.id, mobile_number: '08031112222', email_address: 'nope' });
   check(badMail.status === 422 && badMail.body.error.fields.email_address, 'Next of Kin: an e-mail address must look like one');
-  const badType = await api(page, 'POST', `${base}/next-of-kin`, { first_name: 'Ada', last_name: 'Obi', full_address: '1 Road', next_of_kin_type_id: rel.id, mobile_number: '08031112222', email_address: 'a@cirerms.example', kin_type: 'Third' });
+  const badType = await api(page, 'POST', `${base}/next-of-kin`, { first_name: 'Ada', last_name: 'Obi', full_address: '1 Road', next_of_kin_type_id: rel.id, mobile_number: '08031112222', email_address: 'a@navalpers.example', kin_type: 'Third' });
   check(badType.status === 422 && badType.body.error.fields.kin_type, 'Next of Kin: the type is Main or Alternate');
   const nok = await api(page, 'POST', `${base}/next-of-kin`, {
     first_name: 'okeke', last_name: 'ADA nwosu', full_address: '9 Orji Street, Owerri', next_of_kin_type_id: rel.id, kin_type: 'Main',
-    mobile_number: '08031112222', home_number: '08041113333', email_address: 'okeke.nwosu@cirerms.example', place_of_work: 'Imo State Secretariat',
+    mobile_number: '08031112222', home_number: '08041113333', email_address: 'okeke.nwosu@navalpers.example', place_of_work: 'Imo State Secretariat',
   });
   check(nok.status === 200 || nok.status === 201, 'Next of Kin: a full record is saved', JSON.stringify(nok.body).slice(0, 200));
   const row = (nok.body.data.items || [])[0] || {};
   check(row.first_name === 'okeke' && row.last_name === 'ADA nwosu', "a relative's name stays as typed");
   check(row.full_address === '9 Orji Street, Owerri' && row.home_number === '08041113333' && row.place_of_work === 'Imo State Secretariat' && row.next_of_kin_type_name === 'Father' && row.kin_type === 'Main', 'Next of Kin: the new fields are kept and the Relationship is named');
-  const [[audited]] = await db.query("SELECT changes FROM audit_trail WHERE table_name = 'rating_next_of_kin' AND action = 'INSERT' AND record_id = ? ORDER BY id DESC LIMIT 1", [`${SN}:${row.id}`]);
+  const [[audited]] = await db.query("SELECT changes FROM audit_trail WHERE table_name = 'officer_next_of_kin' AND action = 'INSERT' AND record_id = ? ORDER BY id DESC LIMIT 1", [`${SN}:${row.id}`]);
   const fields = (typeof audited.changes === 'string' ? JSON.parse(audited.changes) : audited.changes).map((c) => c.field);
   check(['full_address', 'home_number', 'email_address', 'place_of_work', 'kin_type'].every((f) => fields.includes(f)), 'Next of Kin: the audit trail keeps each new field', fields.join(', '));
-  const upd = await api(page, 'PUT', `${base}/next-of-kin/${row.id}`, { first_name: 'okeke', last_name: 'ADA nwosu', full_address: '12 Orji Street, Owerri', next_of_kin_type_id: rel.id, mobile_number: '08031112222', email_address: 'okeke.nwosu@cirerms.example' });
+  const upd = await api(page, 'PUT', `${base}/next-of-kin/${row.id}`, { first_name: 'okeke', last_name: 'ADA nwosu', full_address: '12 Orji Street, Owerri', next_of_kin_type_id: rel.id, mobile_number: '08031112222', email_address: 'okeke.nwosu@navalpers.example' });
   check(upd.status === 200, 'Next of Kin: an edit is saved');
-  const [[auditedU]] = await db.query("SELECT changes FROM audit_trail WHERE table_name = 'rating_next_of_kin' AND action = 'UPDATE' AND record_id = ? ORDER BY id DESC LIMIT 1", [`${SN}:${row.id}`]);
+  const [[auditedU]] = await db.query("SELECT changes FROM audit_trail WHERE table_name = 'officer_next_of_kin' AND action = 'UPDATE' AND record_id = ? ORDER BY id DESC LIMIT 1", [`${SN}:${row.id}`]);
   const changed = (typeof auditedU.changes === 'string' ? JSON.parse(auditedU.changes) : auditedU.changes).find((c) => c.field === 'full_address');
   check(changed && changed.from === '9 Orji Street, Owerri' && changed.to === '12 Orji Street, Owerri', 'Next of Kin: an edit is audited field by field (from and to)');
 
@@ -185,39 +185,39 @@ async function apiRules(browser, db) {
   check(badDob.status === 422 && badDob.body.error.fields.date_of_birth, 'Children: a date that is not real is refused');
   const born = `${new Date().getFullYear() - 6}-04-01`;
   const ch = await api(page, 'POST', `${base}/children`, {
-    name: 'Obinna eze', gender_id: male.id, date_of_birth: born, phone_number: '08051112222', email_address: 'obinna@cirerms.example', street: '4 Park Avenue', town: 'GRA',
+    name: 'Obinna eze', gender_id: male.id, date_of_birth: born, phone_number: '08051112222', email_address: 'obinna@navalpers.example', street: '4 Park Avenue', town: 'GRA',
     state_id: enugu.id, local_government_id: enuguLga.id, po_box: 'PMB 12', school: 'Corona School', office_address: '', occupation: 'Pupil',
   });
   const chRow = (ch.body.data.items || [])[0] || {};
   check([200, 201].includes(ch.status) && ( chRow.gender_name === 'Male' && chRow.school === 'Corona School' && chRow.occupation === 'Pupil' && (chRow.age === 5 || chRow.age === 6)), 'Children: sex, date of birth (and so the age), school and occupation are kept', JSON.stringify(chRow).slice(0, 200));
 
-  // postings: a new one the form leaves unsaid takes the ship's Command, the rating's Branch and Active
+  // postings: a new one the form leaves unsaid takes the ship's Command, the officer's Branch and Active
   const [[ship]] = await db.query("SELECT s.id, s.command_id, c.name AS command FROM ref_ship s JOIN ref_command c ON c.id = s.command_id WHERE s.name = 'NNS KADA'");
-  const [[rating]] = await db.query('SELECT branch_id FROM ratings WHERE service_number = ?', [SN]);
+  const [[officer]] = await db.query('SELECT branch_id FROM officers WHERE service_number = ?', [SN]);
   const [[active]] = await db.query("SELECT id FROM ref_exit_type WHERE name = 'Active'");
-  const [[branch]] = await db.query("SELECT id FROM ref_branch WHERE id <> ? ORDER BY id LIMIT 1", [rating.branch_id]);
-  const post = await api(page, 'POST', `${base}/drafting`, { ship_id: ship.id, start_date: '2019-01-01', end_date: '2020-12-31', authority: 'NHQ/NP/DOD/55/2019', decoration: 'Gallantry Medal', remarks: 'Walk-through posting' });
+  const [[branch]] = await db.query("SELECT id FROM ref_branch WHERE id <> ? ORDER BY id LIMIT 1", [officer.branch_id]);
+  const post = await api(page, 'POST', `${base}/appointment`, { ship_id: ship.id, start_date: '2019-01-01', end_date: '2020-12-31', authority: 'NHQ/NP/DOD/55/2019', decoration: 'Gallantry Medal', remarks: 'Walk-through posting' });
   const pRow = (post.body.data.items || []).find((p) => p.remarks === 'Walk-through posting') || {};
-  check([200, 201].includes(post.status) && pRow.command_id === ship.command_id && pRow.branch_id === rating.branch_id && pRow.exit_type_id === active.id, "Drafting: a new posting takes the ship's Command, the rating's Branch and Active", JSON.stringify(pRow).slice(0, 250));
-  check(pRow.authority === 'NHQ/NP/DOD/55/2019' && pRow.decoration === 'Gallantry Medal' && pRow.command_name === ship.command && pRow.status_name === 'Active', 'Drafting: Authority and Decoration/Award are kept, the names read');
-  const own = await api(page, 'PUT', `${base}/drafting/${pRow.id}`, { ship_id: ship.id, start_date: '2019-01-01', end_date: '2020-12-31', branch_id: branch.id, command_id: '', exit_type_id: '', remarks: 'Walk-through posting' });
+  check([200, 201].includes(post.status) && pRow.command_id === ship.command_id && pRow.branch_id === officer.branch_id && pRow.exit_type_id === active.id, "Appointment: a new posting takes the ship's Command, the officer's Branch and Active", JSON.stringify(pRow).slice(0, 250));
+  check(pRow.authority === 'NHQ/NP/DOD/55/2019' && pRow.decoration === 'Gallantry Medal' && pRow.command_name === ship.command && pRow.status_name === 'Active', 'Appointment: Authority and Decoration/Award are kept, the names read');
+  const own = await api(page, 'PUT', `${base}/appointment/${pRow.id}`, { ship_id: ship.id, start_date: '2019-01-01', end_date: '2020-12-31', branch_id: branch.id, command_id: '', exit_type_id: '', remarks: 'Walk-through posting' });
   const own2 = (own.body.data.items || []).find((p) => p.id === pRow.id) || {};
-  check(own.status === 200 && own2.branch_id === branch.id && own2.command_id === null && own2.exit_type_id === null, 'Drafting: the person can change what the form prefilled, or leave it empty');
-  const badBranch = await api(page, 'POST', `${base}/drafting`, { ship_id: ship.id, branch_id: 999999 });
-  check(badBranch.status === 422 && badBranch.body.error.fields.branch_id, 'Drafting: a Branch that is not in the table is refused');
+  check(own.status === 200 && own2.branch_id === branch.id && own2.command_id === null && own2.exit_type_id === null, 'Appointment: the person can change what the form prefilled, or leave it empty');
+  const badBranch = await api(page, 'POST', `${base}/appointment`, { ship_id: ship.id, branch_id: 999999 });
+  check(badBranch.status === 422 && badBranch.body.error.fields.branch_id, 'Appointment: a Branch that is not in the table is refused');
 
-  // a posting CIRERMS makes itself
-  const postings = require('../../src/modules/drafting/postings.service');
+  // a posting NAVALPERS makes itself
+  const postings = require('../../src/modules/appointment/postings.service');
   const appDb = require('../../src/db');
   const [[other]] = await db.query("SELECT s.id, s.command_id FROM ref_ship s WHERE s.name = 'NNS DELTA'");
   const moved = await appDb.transaction((tx) => postings.move(tx, { userId: 1, username: 'HICO001', ip: '127.0.0.1' }, { serviceNumber: SN, shipId: other.id, wef: new Date().toISOString().slice(0, 10), authority: 'NHQ/NP/DOD/77/2026' }));
-  const [[made]] = await db.query('SELECT * FROM rating_drafting WHERE id = ?', [moved.postingId]);
-  check(moved.status === 'reported' && made.command_id === other.command_id && made.branch_id === rating.branch_id && made.authority === 'NHQ/NP/DOD/77/2026' && made.exit_type_id === active.id, "a posting CIRERMS makes: the new ship's Command, the rating's Branch, the authority, Active", JSON.stringify(made));
+  const [[made]] = await db.query('SELECT * FROM officer_appointment WHERE id = ?', [moved.postingId]);
+  check(moved.status === 'reported' && made.command_id === other.command_id && made.branch_id === officer.branch_id && made.authority === 'NHQ/NP/DOD/77/2026' && made.exit_type_id === active.id, "a posting NAVALPERS makes: the new ship's Command, the officer's Branch, the authority, Active", JSON.stringify(made));
   await appDb.close && appDb.close().catch(() => {});
 
   // the dossier printout
   const pdf = await page.evaluate(async (sn) => {
-    const res = await fetch(`/api/ratings/${sn}/pdf`, { credentials: 'include' });
+    const res = await fetch(`/api/officers/${sn}/pdf`, { credentials: 'include' });
     const buf = new Uint8Array(await res.arrayBuffer());
     return { status: res.status, type: res.headers.get('content-type'), bytes: Array.from(buf) };
   }, SN);
@@ -230,7 +230,7 @@ async function apiRules(browser, db) {
   if (text) {
     const has = (s) => text.replace(/\s+/g, ' ').includes(s);
     check(has('9 Orji Street') || has('12 Orji Street'), 'the dossier shows the next of kin address');
-    check(has('okeke.nwosu@cirerms.example') && has('Imo State Secretariat') || has('Place of Work'), 'the dossier shows the next of kin e-mail and place of work');
+    check(has('okeke.nwosu@navalpers.example') && has('Imo State Secretariat') || has('Place of Work'), 'the dossier shows the next of kin e-mail and place of work');
     check(has('4 Park Avenue') && has('PMB 12'), 'the dossier shows the spouse address and P.O. box');
     check(has('Corona School') && has('Pupil'), "the dossier shows a child's school and occupation");
     check(has('Operation Pulo Shield Medal') && has('NHQ/NP/DOD/204/2021') && has('Decoration/Award') && has('NHQ/NP/DOD/77/2026'), 'the dossier shows the posting authority, decoration and status');
@@ -252,11 +252,11 @@ async function apiRules(browser, db) {
   check(lookups.body.data.ships.some((s) => s.type === 'Land') && lookups.body.data.ships.some((s) => s.type === 'Sea'), 'lookups: ships carry the new types');
   await db.query("DELETE FROM ref_ship WHERE name LIKE 'WT W1 %'");
 
-  // a rating cannot add to another rating's record
+  // an officer cannot add to another officer's record
   const other2 = await open(browser, { viewport: DESKTOP, theme: 'light' });
-  await signIn(other2.page, RATING);
+  await signIn(other2.page, MEMBER);
   const refused = await api(other2.page, 'POST', `${base}/spouse`, { name: 'Not Mine' });
-  check(refused.status === 403, "a rating cannot change another rating's record (403)");
+  check(refused.status === 403, "an officer cannot change another officer's record (403)");
   await other2.context.close();
 
   check(errors.length === 0, 'API: no browser errors', errors.join(' | '));
@@ -291,7 +291,7 @@ async function screens(browser, db) {
   await choose(page, 'next_of_kin_type_id', 'Mother');
   await dlg.locator('[name="mobile_number"]').fill('08051234567');
   await dlg.locator('[name="home_number"]').fill('08061234567');
-  await dlg.locator('[name="email_address"]').fill('chidi.nwankwo@cirerms.example');
+  await dlg.locator('[name="email_address"]').fill('chidi.nwankwo@navalpers.example');
   await dlg.locator('[name="place_of_work"]').fill('Ariaria Market, Aba');
   await dlg.locator('[name="full_address"]').fill('21 Ukegbu Road, Aba');
   await shot(page, 'nok-add');
@@ -305,7 +305,7 @@ async function screens(browser, db) {
   await dlg.waitFor();
   await settle(dlg);
   const details = await dlg.innerText();
-  check(['Full Address', '21 Ukegbu Road, Aba', 'Home Number', '08061234567', 'Place of Work', 'Ariaria Market, Aba', 'chidi.nwankwo@cirerms.example', 'Mother'].every((t) => details.includes(t)), 'Next of Kin: View Details shows every field');
+  check(['Full Address', '21 Ukegbu Road, Aba', 'Home Number', '08061234567', 'Place of Work', 'Ariaria Market, Aba', 'chidi.nwankwo@navalpers.example', 'Mother'].every((t) => details.includes(t)), 'Next of Kin: View Details shows every field');
   await shot(page, 'nok-details');
   await dlg.getByRole('button', { name: 'Edit' }).click();
   dlg = dialogOf(page);
@@ -386,28 +386,28 @@ async function screens(browser, db) {
   check(['Female', '14/03/2016', 'Greensprings School', 'Pupil', 'Office Address'].every((t) => cd.includes(t)), 'Children: View Details shows sex, date of birth, school and occupation', cd.replace(/\s+/g, ' ').slice(0, 200));
   await dlg.getByText('Close', { exact: true }).click();
 
-  // ---- Drafting
-  await goRecord(page, 'Drafting', sn);
+  // ---- Appointment
+  await goRecord(page, 'Appointment', sn);
   await body(page).getByRole('button', { name: 'Add Posting' }).first().click();
   dlg = dialogOf(page);
   await dlg.waitFor();
   await settle(dlg);
   const dl = (await dlg.locator('label').allInnerTexts()).map((x) => x.trim());
-  check(['Ship or Unit *', 'Command', 'Branch', 'Rate at Posting', 'From', 'To', 'Authority', 'Decoration/Award', 'Status', 'Remarks'].every((l) => dl.includes(l)), 'Drafting dialog: Branch, Authority, Command, Decoration/Award and Status', dl.join(' | '));
-  check(!dl.some((l) => /State|Sub-?Branch/i.test(l)), 'Drafting dialog: no State and no Sub-Branch');
+  check(['Ship or Unit *', 'Command', 'Branch', 'Rank at Posting', 'From', 'To', 'Authority', 'Decoration/Award', 'Status', 'Remarks'].every((l) => dl.includes(l)), 'Appointment dialog: Branch, Authority, Command, Decoration/Award and Status', dl.join(' | '));
+  check(!dl.some((l) => /State|Sub-?Branch/i.test(l)), 'Appointment dialog: no State and no Sub-Branch');
   const [[victory]] = await db.query("SELECT s.name, c.name AS command FROM ref_ship s JOIN ref_command c ON c.id = s.command_id WHERE s.name = 'NNS PROSPERITY'");
-  const [[brName]] = await db.query('SELECT b.name FROM ratings r JOIN ref_branch b ON b.id = r.branch_id WHERE r.service_number = ?', [sn]);
-  check((await dlg.locator('.custom-dropdown-wrapper[name="exit_type_id"] input:not(.custom-dropdown-hidden)').first().inputValue()) === 'Active', 'Drafting dialog: Status starts as Active');
-  check((await dlg.locator('.custom-dropdown-wrapper[name="branch_id"] input:not(.custom-dropdown-hidden)').first().inputValue()) === brName.name, "Drafting dialog: Branch starts as the rating's");
+  const [[brName]] = await db.query('SELECT b.name FROM officers r JOIN ref_branch b ON b.id = r.branch_id WHERE r.service_number = ?', [sn]);
+  check((await dlg.locator('.custom-dropdown-wrapper[name="exit_type_id"] input:not(.custom-dropdown-hidden)').first().inputValue()) === 'Active', 'Appointment dialog: Status starts as Active');
+  check((await dlg.locator('.custom-dropdown-wrapper[name="branch_id"] input:not(.custom-dropdown-hidden)').first().inputValue()) === brName.name, "Appointment dialog: Branch starts as the officer's");
   await choose(page, 'ship_id', victory.name);
-  await page.waitForFunction((cmd) => Array.from(document.querySelectorAll('#overlay-root [role="dialog"] .custom-dropdown-wrapper[name="command_id"] input:not(.custom-dropdown-hidden)')).some((i) => i.value === cmd), victory.command, { timeout: 4000 }).then(() => check(true, "Drafting dialog: picking the ship fills its Command"), () => check(false, "Drafting dialog: picking the ship fills its Command"));
+  await page.waitForFunction((cmd) => Array.from(document.querySelectorAll('#overlay-root [role="dialog"] .custom-dropdown-wrapper[name="command_id"] input:not(.custom-dropdown-hidden)')).some((i) => i.value === cmd), victory.command, { timeout: 4000 }).then(() => check(true, "Appointment dialog: picking the ship fills its Command"), () => check(false, "Appointment dialog: picking the ship fills its Command"));
   await choose(page, 'command_id', 'Naval Training Command');
-  check((await dropdownValue(page, 'command_id')) !== '', 'Drafting dialog: the person can change the Command');
+  check((await dropdownValue(page, 'command_id')) !== '', 'Appointment dialog: the person can change the Command');
   await dlg.locator('[name="start_date"]').fill('01/02/2018');
   await dlg.locator('[name="end_date"]').fill('31/01/2020');
   await dlg.locator('[name="authority"]').fill('NHQ/NP/DOD/301/2018');
   await dlg.locator('[name="decoration"]').fill('Merit Award');
-  await shot(page, 'drafting-add');
+  await shot(page, 'appointment-add');
   await saveBtn(page).click();
   await toastText(page, /Posting added/);
   const item = body(page).locator('li[data-view-details]', { hasText: victory.name }).first();
@@ -417,11 +417,11 @@ async function screens(browser, db) {
   await dlg.waitFor();
   await settle(dlg);
   const pd = await dlg.innerText();
-  check(['Naval Training Command', brName.name, 'NHQ/NP/DOD/301/2018', 'Merit Award', 'Active', '01/02/2018', '31/01/2020', 'Authority', 'Decoration/Award'].every((t) => pd.includes(t)), 'Drafting: View Details shows every field', pd.replace(/\s+/g, ' ').slice(0, 300));
-  await shot(page, 'drafting-details');
+  check(['Naval Training Command', brName.name, 'NHQ/NP/DOD/301/2018', 'Merit Award', 'Active', '01/02/2018', '31/01/2020', 'Authority', 'Decoration/Award'].every((t) => pd.includes(t)), 'Appointment: View Details shows every field', pd.replace(/\s+/g, ' ').slice(0, 300));
+  await shot(page, 'appointment-details');
   await dlg.getByText('Close', { exact: true }).click();
-  const [[mine]] = await db.query("SELECT COUNT(*) AS n FROM audit_trail WHERE table_name = 'rating_drafting' AND action = 'INSERT' AND changes LIKE '%decoration%' AND changes LIKE '%Merit Award%'");
-  check(mine.n === 1, 'Drafting: the audit trail has the posting with its new fields');
+  const [[mine]] = await db.query("SELECT COUNT(*) AS n FROM audit_trail WHERE table_name = 'officer_appointment' AND action = 'INSERT' AND changes LIKE '%decoration%' AND changes LIKE '%Merit Award%'");
+  check(mine.n === 1, 'Appointment: the audit trail has the posting with its new fields');
 
   // ---- Ships
   await page.goto(`${BASE}/app.html#tables/ships`);
@@ -454,7 +454,7 @@ async function layout(browser, viewport, theme, tag) {
   const { context, page, errors, phone } = await open(browser, { viewport, theme });
   await signIn(page, ADMIN);
   const sn = 'B0539';
-  for (const [tab, add, nameText] of [['Next of Kin', 'Add Next of Kin', 'Adaeze'], ['Spouse', 'Add Spouse', 'Adaeze Chioma'], ['Children', 'Add Child', 'Kamsiyochukwu'], ['Drafting', 'Add Posting', 'NNS KADA']]) {
+  for (const [tab, add, nameText] of [['Next of Kin', 'Add Next of Kin', 'Adaeze'], ['Spouse', 'Add Spouse', 'Adaeze Chioma'], ['Children', 'Add Child', 'Kamsiyochukwu'], ['Appointment', 'Add Posting', 'NNS KADA']]) {
     await goRecord(page, tab, sn);
     check(await noSideScroll(page), `${tag}: ${tab} does not scroll sideways`);
     await shot(page, `${tab.toLowerCase().replace(/ /g, '-')}-${tag.replace(/[ ,]+/g, '-')}`);
@@ -469,7 +469,7 @@ async function layout(browser, viewport, theme, tag) {
     if (await dlg.isVisible().catch(() => false)) await dlg.getByRole('button', { name: 'Cancel' }).click();
     await dlg.waitFor({ state: 'detached' }).catch(() => {});
     const target = tab === 'Next of Kin' ? body(page).locator('section[data-view-details]', { hasText: nameText }).first()
-      : tab === 'Drafting' ? body(page).locator('li[data-view-details]', { hasText: nameText }).first()
+      : tab === 'Appointment' ? body(page).locator('li[data-view-details]', { hasText: nameText }).first()
         : phone ? body(page).locator('section[data-view-details]', { hasText: nameText }).first() : body(page).locator('tbody tr', { hasText: nameText }).first();
     await target.click();
     dlg = dialogOf(page);

@@ -149,10 +149,10 @@ async function listReady(page) {
 
 const rowsOf = (page, phone) => (phone ? page.locator('#app-main .desk\\:hidden > div > button') : page.locator('#app-main table tbody tr[tabindex]'));
 
-/** The rating search select: type into it, then choose the suggestion (its list is drawn over the page, not inside the dialog). */
-async function pickRating(page, scope, label, text, sn) {
+/** The officer search select: type into it, then choose the suggestion (its list is drawn over the page, not inside the dialog). */
+async function pickOfficer(page, scope, label, text, sn) {
   await scope.getByRole('combobox', { name: label }).fill(text);
-  const option = page.locator(`[role="listbox"] [data-rating="${sn}"]`);
+  const option = page.locator(`[role="listbox"] [data-officer="${sn}"]`);
   await option.waitFor();
   await option.click();
 }
@@ -224,14 +224,14 @@ async function setup(db) {
   const hash = (pw) => bcrypt.hashSync(pw, 8);
   const role = async (name, description) => (await db.query('INSERT INTO roles (name, description, full_access) VALUES (?, ?, 0)', [name, description]))[0].insertId;
   const grant = (roleId, pairs) => Promise.all(pairs.map(([s, a]) => db.query('INSERT IGNORE INTO role_privileges (role_id, privilege_id) SELECT ?, id FROM privileges WHERE screen = ? AND action = ?', [roleId, s, a])));
-  // every account belongs to a rating
+  // every account belongs to an officer
   const user = async (who, roleId) => {
-    await db.query("INSERT INTO ratings (service_number, status, surname, first_name) VALUES (?, 'current', 'WALKTHROUGH', ?)", [who.username, who.username]);
+    await db.query("INSERT INTO officers (service_number, status, surname, first_name) VALUES (?, 'current', 'WALKTHROUGH', ?)", [who.username, who.username]);
     await db.query('INSERT INTO users (username, password_hash, full_name, role_id, service_number, is_active) VALUES (?, ?, ?, ?, ?, 1)', [who.username, hash(who.password), `WT ${who.username}`, roleId, who.username]);
   };
 
-  const none = await role('WT No Admin', 'walk-through: dashboard and the ratings list only');
-  await grant(none, [['dashboard.home', 'view'], ['ratings.list', 'view']]);
+  const none = await role('WT No Admin', 'walk-through: dashboard and the officers list only');
+  await grant(none, [['dashboard.home', 'view'], ['officers.list', 'view']]);
   await user(NONE, none);
 
   const viewer = await role('WT Viewer', 'walk-through: View on the four administration screens');
@@ -244,11 +244,11 @@ async function setup(db) {
 }
 
 async function cleanup(db) {
-  // the accounts this run made (the seeded ones stay), then its roles and ratings
+  // the accounts this run made (the seeded ones stay), then its roles and officers
   const seeded = ['HICO001', 'HICO002', 'HICO003', 'HICO004', 'HICO005', 'B0539', 'B0541', 'B0562'];
   await db.query(`DELETE FROM users WHERE username NOT IN (${seeded.map(() => '?').join(',')})`, seeded);
   await db.query("DELETE FROM roles WHERE name LIKE 'WT %'");
-  await db.query("DELETE FROM ratings WHERE service_number LIKE 'WT%'");
+  await db.query("DELETE FROM officers WHERE service_number LIKE 'WT%'");
 }
 
 const isPlausibleOneTime = (p) => /^[A-Za-z0-9]{12}$/.test(p) && /[A-Za-z]/.test(p) && /\d/.test(p);
@@ -277,7 +277,7 @@ async function adminSuite(browser, viewport, theme, idx) {
   await signIn(page, ADMIN);
   const tag = `${TAG}${idx}`;
   const linked = 'B0588';
-  const newUser = linked; // an account's user name is its rating's official number
+  const newUser = linked; // an account's user name is its officer's service number
   const roleName = `WT Role ${tag}`;
 
   // ---- the sidebar item and the tabs
@@ -304,9 +304,9 @@ async function adminSuite(browser, viewport, theme, idx) {
   await shot(page, `users-list-${phone ? 'phone' : 'desktop'}-${theme}`);
   const list0 = (await api(page, 'GET', '/api/users')).body.data;
   const hico = list0.find((u) => u.username === 'HICO001');
-  check(hico.fullName === 'MWO ADMINISTRATOR HICO', 'an account is named from its rating: rate, surname, first name', hico.fullName);
+  check(hico.fullName === 'CDRE ADMINISTRATOR HICO', 'an account is named from its officer: rank, surname, first name', hico.fullName);
   check(list0.every((u) => !/^(Lt|Cdr|Mrs|Mr|Dr)\b/.test(u.fullName)), 'no officer or civilian titles in the account names', list0.map((u) => u.fullName).join('|'));
-  check((await api(page, 'GET', '/api/auth/me')).body.data.user.fullName === 'MWO ADMINISTRATOR HICO', '/api/auth/me carries the rating’s name');
+  check((await api(page, 'GET', '/api/auth/me')).body.data.user.fullName === 'CDRE ADMINISTRATOR HICO', '/api/auth/me carries the officer’s name');
   const total = list0.length;
   check(total >= 7, 'the seeded accounts are listed', `${total}`);
   check(await noSideScroll(page), 'Manage Users: no sideways scroll');
@@ -321,7 +321,7 @@ async function adminSuite(browser, viewport, theme, idx) {
   await search(page, 'OKAFOR');
   check((await rowsOf(page, phone).count()) === 1, 'search finds an account by name');
   await search(page, 'B0562');
-  check((await rowsOf(page, phone).count()) === 1, 'search finds an account by official number');
+  check((await rowsOf(page, phone).count()) === 1, 'search finds an account by service number');
   await search(page, '');
   await filterBy(page, phone, 'active', 'Inactive');
   let names = await rowsOf(page, phone).allInnerTexts();
@@ -337,7 +337,7 @@ async function adminSuite(browser, viewport, theme, idx) {
   await rowsOf(page, phone).first().click();
   let dlg = dialogOf(page);
   await dlg.waitFor();
-  check(/MWO ADMINISTRATOR HICO/.test(await dlg.innerText()) && /Administrator/.test(await dlg.innerText()), 'a row opens the account in a dialog, named from its rating');
+  check(/CDRE ADMINISTRATOR HICO/.test(await dlg.innerText()) && /Administrator/.test(await dlg.innerText()), 'a row opens the account in a dialog, named from its officer');
   check((await dlg.getByRole('button', { name: 'Deactivate' }).count()) === 0 && (await dlg.getByRole('button', { name: 'Reset Password' }).count()) === 0, 'your own account offers no Deactivate or Reset Password');
   check(/own account/.test(await dlg.innerText()), 'your own account says so');
   await shot(page, `users-account-${phone ? 'phone' : 'desktop'}-${theme}`);
@@ -345,27 +345,27 @@ async function adminSuite(browser, viewport, theme, idx) {
   dlg = dialogOf(page);
   await dlg.locator('input[name="phone"]').waitFor();
   check(await dlg.locator('.custom-dropdown-wrapper[name="roleId"] input:not(.custom-dropdown-hidden)').first().isDisabled(), 'your own role cannot be changed in the form');
-  check(/cannot be changed/.test(await dlg.innerText()) && (await dlg.locator('input[name="serviceNumber"]').count()) === 0, 'the rating, and so the user name, is fixed once the account exists');
+  check(/cannot be changed/.test(await dlg.innerText()) && (await dlg.locator('input[name="serviceNumber"]').count()) === 0, 'the officer, and so the user name, is fixed once the account exists');
   await dlg.getByRole('button', { name: 'Cancel' }).click();
   await dlg.waitFor({ state: 'detached' });
 
-  // ---- Add Account: it starts from a rating; validation, then the account with its one-time password
+  // ---- Add Account: it starts from an officer; validation, then the account with its one-time password
   await search(page, '');
   await page.getByRole('button', { name: 'Add Account' }).first().click();
   dlg = dialogOf(page);
-  await dlg.getByRole('combobox', { name: 'Rating' }).waitFor();
+  await dlg.getByRole('combobox', { name: 'Officer' }).waitFor();
   await shot(page, `users-add-${phone ? 'phone' : 'desktop'}-${theme}`);
   await dlg.getByRole('button', { name: 'Add Account' }).click();
   await dlg.locator('[data-field-error]:not(.hidden)').first().waitFor();
-  check((await dlg.locator('[data-field-error]:not(.hidden)').allInnerTexts()).some((t) => /Find the rating/.test(t)), 'Add Account: with no rating the form is refused');
-  await dlg.getByRole('combobox', { name: 'Rating' }).fill('NOSUCH99');
-  await page.locator('[role="listbox"]').getByText('No ratings found').waitFor();
-  check(true, 'Add Account: an official number no rating has finds nothing');
-  await dlg.getByRole('combobox', { name: 'Rating' }).fill('B0541');
-  await page.locator('[role="listbox"]').getByText('No ratings found').waitFor();
-  check(await page.locator('[role="listbox"] [data-rating]').count() === 0, 'Add Account: a rating that already has an account is not offered');
-  await pickRating(page, dlg, 'Rating', linked.slice(0, 4), linked);
-  check(/B0588|B0601F|B0614|B0627/.test(await dlg.getByRole('combobox', { name: 'Rating' }).inputValue()), 'Add Account: picking a rating shows it');
+  check((await dlg.locator('[data-field-error]:not(.hidden)').allInnerTexts()).some((t) => /Find the officer/.test(t)), 'Add Account: with no officer the form is refused');
+  await dlg.getByRole('combobox', { name: 'Officer' }).fill('NOSUCH99');
+  await page.locator('[role="listbox"]').getByText('No officers found').waitFor();
+  check(true, 'Add Account: a service number no officer has finds nothing');
+  await dlg.getByRole('combobox', { name: 'Officer' }).fill('B0541');
+  await page.locator('[role="listbox"]').getByText('No officers found').waitFor();
+  check(await page.locator('[role="listbox"] [data-officer]').count() === 0, 'Add Account: an officer that already has an account is not offered');
+  await pickOfficer(page, dlg, 'Officer', linked.slice(0, 4), linked);
+  check(/B0588|B0601F|B0614|B0627/.test(await dlg.getByRole('combobox', { name: 'Officer' }).inputValue()), 'Add Account: picking an officer shows it');
   check((await dlg.locator('input[name="fullName"]').count()) === 0, 'Add Account: there is no separate full-name field');
   await choose(page, 'roleId', 'Records Clerk');
   await dlg.locator('input[name="email"]').fill('not-an-email');
@@ -380,7 +380,7 @@ async function adminSuite(browser, viewport, theme, idx) {
   check(isPlausibleOneTime(otp), 'a new account gets a random one-time password, shown once', otp);
   check(/Account added/.test(await toastText(page, /Account added/)), 'Add Account: toast');
   const made = (await api(page, 'GET', `/api/users?q=${newUser}`)).body.data[0];
-  check(made && made.specialisation === 'Navigation' && made.serviceNumber === linked && made.mustChangePassword === true && made.isActive, 'the account holds its role, linked rating, Specialisation and must change its password', JSON.stringify(made));
+  check(made && made.specialisation === 'Navigation' && made.serviceNumber === linked && made.mustChangePassword === true && made.isActive, 'the account holds its role, linked officer, Specialisation and must change its password', JSON.stringify(made));
   check(!JSON.stringify(made).includes(otp) && !('password_hash' in made) && !('passwordHash' in made), 'the API never returns the password or its hash');
   const again = await api(page, 'GET', `/api/users/${made.id}`);
   check(!JSON.stringify(again.body).includes(otp), 'the one-time password cannot be read again');
@@ -395,7 +395,7 @@ async function adminSuite(browser, viewport, theme, idx) {
   await pd.waitFor();
   check(/Choose a New Password/.test(await pd.innerText()), 'first sign-in: the forced password change opens before anything else');
   check((await person.page.locator('#app-main h1').count()) === 0, 'first sign-in: no screen opened behind it');
-  const gated = await api(person.page, 'GET', '/api/ratings');
+  const gated = await api(person.page, 'GET', '/api/officers');
   check(gated.status === 403 && gated.body.error.code === 'PASSWORD_CHANGE_REQUIRED', 'first sign-in: the API refuses everything else until the password is chosen', JSON.stringify(gated.body));
   const gatedMe = await api(person.page, 'GET', '/api/auth/me');
   check(gatedMe.status === 200 && gatedMe.body.data.user.mustChangePassword === true, 'first sign-in: /api/auth/me still answers, saying it must be changed');
@@ -429,7 +429,7 @@ async function adminSuite(browser, viewport, theme, idx) {
   await fill(otp, chosen, chosen);
   await person.page.waitForSelector('#app-main h1', { timeout: 15000 }).catch(() => {});
   await pd.waitFor({ state: 'detached' }).catch(() => {});
-  const afterChange = await api(person.page, 'GET', '/api/ratings?pageSize=1');
+  const afterChange = await api(person.page, 'GET', '/api/officers?pageSize=1');
   check(afterChange.status === 200, 'after choosing a password the account works');
   const me2 = await api(person.page, 'GET', '/api/auth/me');
   check(me2.body.data.user.mustChangePassword === false, 'the forced change is cleared');
@@ -441,7 +441,7 @@ async function adminSuite(browser, viewport, theme, idx) {
   await rowsOf(page, phone).first().click();
   dlg = dialogOf(page);
   await dlg.waitFor();
-  check(/Navigation/.test(await dlg.innerText()) && new RegExp(linked).test(await dlg.innerText()), 'the account dialog shows the Specialisation and the linked rating');
+  check(/Navigation/.test(await dlg.innerText()) && new RegExp(linked).test(await dlg.innerText()), 'the account dialog shows the Specialisation and the linked officer');
   await dlg.getByRole('button', { name: 'Edit' }).click();
   dlg = dialogOf(page);
   await dlg.locator('input[name="phone"]').waitFor();
@@ -502,19 +502,19 @@ async function adminSuite(browser, viewport, theme, idx) {
   await anon(person2.page, 'POST', '/api/auth/logout');
   await person2.context.close();
 
-  // ---- Manage Password: find by user name and by official number, reset, once
+  // ---- Manage Password: find by user name and by service number, reset, once
   await go(page, 'admin/password');
   await shot(page, `password-${phone ? 'phone' : 'desktop'}-${theme}`);
   check(await noSideScroll(page), 'Manage Password: no sideways scroll');
-  const finder = page.locator('#app-main').getByRole('combobox', { name: 'Official Number or Name' });
+  const finder = page.locator('#app-main').getByRole('combobox', { name: 'Service Number or Name' });
   await finder.fill('NOBODY1');
-  await page.locator('[role="listbox"]').getByText('No ratings found').waitFor();
-  check(true, 'Manage Password: an official number no account has finds nothing');
+  await page.locator('[role="listbox"]').getByText('No officers found').waitFor();
+  check(true, 'Manage Password: a service number no account has finds nothing');
   const result = page.locator('[data-result]');
-  await pickRating(page, page.locator('#app-main'), 'Official Number or Name', linked, linked);
+  await pickOfficer(page, page.locator('#app-main'), 'Service Number or Name', linked, linked);
   await result.getByText(newUser).first().waitFor();
-  check(/AONDOAKAA/.test(await result.innerText()) && /Must be chosen at next sign-in/.test(await result.innerText()), 'Manage Password: found by official number, with its details');
-  await pickRating(page, page.locator('#app-main'), 'Official Number or Name', 'AONDOAKAA', linked);
+  check(/AONDOAKAA/.test(await result.innerText()) && /Must be chosen at next sign-in/.test(await result.innerText()), 'Manage Password: found by service number, with its details');
+  await pickOfficer(page, page.locator('#app-main'), 'Service Number or Name', 'AONDOAKAA', linked);
   await result.getByText(newUser).first().waitFor();
   check(true, 'Manage Password: found by name');
   await shot(page, `password-found-${phone ? 'phone' : 'desktop'}-${theme}`);
@@ -529,8 +529,8 @@ async function adminSuite(browser, viewport, theme, idx) {
   check(login3.status === 200, 'Manage Password: the new one-time password works');
   await anon(page, 'POST', '/api/auth/logout');
   // the old password gave way to the new one: cookies from that anon login must not leak into this page
-  await pickRating(page, page.locator('#app-main'), 'Official Number or Name', 'HICO001', 'HICO001');
-  await result.getByText('MWO ADMINISTRATOR HICO').first().waitFor();
+  await pickOfficer(page, page.locator('#app-main'), 'Service Number or Name', 'HICO001', 'HICO001');
+  await result.getByText('CDRE ADMINISTRATOR HICO').first().waitFor();
   check(await page.getByRole('button', { name: 'Reset Password' }).isDisabled() && /your own account/.test(await result.innerText()), 'Manage Password: your own account cannot be reset here');
 
   // ---- Manage Roles
@@ -549,9 +549,9 @@ async function adminSuite(browser, viewport, theme, idx) {
   const shownScreens = await dlg.locator('[data-screen]').count();
   check(shownScreens === catalogueScreens.length && shownScreens >= 25, 'the grid holds every module’s screens', `${shownScreens} of ${catalogueScreens.length}`);
   const modulesShown = await dlg.locator('[data-module]').allInnerTexts();
-  check(['Ratings Management', 'Static Tables', 'System Administration'].every((m) => catalogue.modules.some((x) => x.label === m)) && (await dlg.locator('[data-module]').count()) === catalogue.modules.length, 'the grid is grouped by module, Static Tables and System Administration included', `${modulesShown.length}`);
+  check(['Personal Records', 'Static Tables', 'System Administration'].every((m) => catalogue.modules.some((x) => x.label === m)) && (await dlg.locator('[data-module]').count()) === catalogue.modules.length, 'the grid is grouped by module, Static Tables and System Administration included', `${modulesShown.length}`);
   check(await dlg.locator('[data-screen="tables.branch"] button[aria-pressed="true"]').count() === 4, 'Static Tables screens appear with their four actions');
-  check(await dlg.locator('[data-screen="ratings.new"] button').count() === 1, 'a screen shows only the actions it has (New Rating: Add)');
+  check(await dlg.locator('[data-screen="officers.new"] button').count() === 1, 'a screen shows only the actions it has (New Officer: Add)');
   await dlg.getByRole('button', { name: 'Close' }).first().click();
   await search(page, '');
 
@@ -568,17 +568,17 @@ async function adminSuite(browser, viewport, theme, idx) {
   await dlg.locator('[data-priv-error]:not(.hidden)').waitFor();
   check(/at least one privilege/i.test(await dlg.locator('[data-priv-error]').innerText()), 'Add Role: a role with no privileges is refused');
   await dlg.locator('input[name="description"]').fill('walk-through role');
-  // Edit on Rating Record also turns View on; Select All for Static Tables
-  await dlg.locator('[data-screen="ratings.edit"] button', { hasText: 'Edit' }).click();
-  check((await dlg.locator('[data-screen="ratings.edit"] button[aria-pressed="true"]').allInnerTexts()).join('|').includes('View'), 'the grid: choosing Edit also gives View');
+  // Edit on Officer Record also turns View on; Select All for Static Tables
+  await dlg.locator('[data-screen="officers.edit"] button', { hasText: 'Edit' }).click();
+  check((await dlg.locator('[data-screen="officers.edit"] button[aria-pressed="true"]').allInnerTexts()).join('|').includes('View'), 'the grid: choosing Edit also gives View');
   await dlg.locator('[data-module="Static Tables"]').getByRole('button', { name: /Select all of Static Tables/ }).click();
   check(await dlg.locator('[data-module="Static Tables"] button[aria-pressed="false"]').count() === 0, 'the grid: Select All for a module');
   await dlg.locator('[data-module="Static Tables"]').getByRole('button', { name: /Clear Static Tables/ }).click();
   check(await dlg.locator('[data-module="Static Tables"] button[aria-pressed="true"]').count() === 0, 'the grid: Clear for a module');
-  await dlg.locator('[data-screen="ratings.edit"] button', { hasText: 'View' }).click();
-  check(await dlg.locator('[data-screen="ratings.edit"] button[aria-pressed="true"]').count() === 0, 'the grid: taking View away takes the screen’s other actions with it');
-  await dlg.locator('[data-screen="ratings.list"] button', { hasText: 'View' }).click();
-  await dlg.locator('[data-screen="ratings.edit"] button', { hasText: 'Edit' }).click();
+  await dlg.locator('[data-screen="officers.edit"] button', { hasText: 'View' }).click();
+  check(await dlg.locator('[data-screen="officers.edit"] button[aria-pressed="true"]').count() === 0, 'the grid: taking View away takes the screen’s other actions with it');
+  await dlg.locator('[data-screen="officers.list"] button', { hasText: 'View' }).click();
+  await dlg.locator('[data-screen="officers.edit"] button', { hasText: 'Edit' }).click();
   await dlg.locator('[data-screen="tables.branch"] button', { hasText: 'View' }).click();
   await dlg.getByRole('button', { name: 'Add Role' }).click();
   await toastText(page, /Role added/);
@@ -586,12 +586,12 @@ async function adminSuite(browser, viewport, theme, idx) {
   await search(page, roleName);
   check((await rowsOf(page, phone).count()) === 1, 'Add Role: the role is in the list');
   const roleRow = (await api(page, 'GET', `/api/access/roles?q=${encodeURIComponent(roleName)}`)).body.data[0];
-  check(roleRow && roleRow.privileges['ratings.list'].join() === 'view' && roleRow.privileges['ratings.edit'].join() === 'view,edit' && roleRow.privileges['tables.branch'].join() === 'view' && Object.keys(roleRow.privileges).length === 3, 'Add Role: the grid’s choices are what was saved', JSON.stringify(roleRow && roleRow.privileges));
+  check(roleRow && roleRow.privileges['officers.list'].join() === 'view' && roleRow.privileges['officers.edit'].join() === 'view,edit' && roleRow.privileges['tables.branch'].join() === 'view' && Object.keys(roleRow.privileges).length === 3, 'Add Role: the grid’s choices are what was saved', JSON.stringify(roleRow && roleRow.privileges));
   // a duplicate name (any case), through the dialog
   await page.getByRole('button', { name: 'Add Role' }).first().click();
   dlg = dialogOf(page);
   await dlg.locator('input[name="name"]').fill(roleName.toLowerCase());
-  await dlg.locator('[data-screen="ratings.list"] button', { hasText: 'View' }).click();
+  await dlg.locator('[data-screen="officers.list"] button', { hasText: 'View' }).click();
   await dlg.getByRole('button', { name: 'Add Role' }).click();
   await dlg.getByRole('alert').filter({ hasText: 'already exists' }).first().waitFor();
   check(true, 'Add Role: a duplicate name is refused (any case)');
@@ -607,21 +607,21 @@ async function adminSuite(browser, viewport, theme, idx) {
   await dbExec("UPDATE users SET password_hash = ?, must_change_password = 0 WHERE username = ?", [hashPw, holder]);
   const hp = await open(browser, { viewport, theme });
   await signIn(hp.page, { username: holder, password: 'Holder1pw' }).catch(() => {});
-  check((await api(hp.page, 'GET', '/api/ratings?pageSize=1')).status === 200 && (await api(hp.page, 'GET', '/api/audit')).status === 403, 'the role grants what it holds and nothing else');
-  // edit the role in the dialog: drop the ratings list, add the audit trail
+  check((await api(hp.page, 'GET', '/api/officers?pageSize=1')).status === 200 && (await api(hp.page, 'GET', '/api/audit')).status === 403, 'the role grants what it holds and nothing else');
+  // edit the role in the dialog: drop the officers list, add the audit trail
   await rowsOf(page, phone).first().click();
   dlg = dialogOf(page);
   await dlg.locator('input[name="name"]').fill(`${roleName} B`);
-  await dlg.locator('[data-screen="ratings.list"] button', { hasText: 'View' }).click();
+  await dlg.locator('[data-screen="officers.list"] button', { hasText: 'View' }).click();
   await dlg.locator('[data-screen="admin.audit"] button', { hasText: 'View' }).click();
   await dlg.getByRole('button', { name: 'Save' }).click();
   await toastText(page, /Role updated/);
   const stillIn = await api(hp.page, 'GET', '/api/auth/me');
   check(stillIn.status === 200, 'a role change does not sign anyone out');
-  check((await api(hp.page, 'GET', '/api/ratings?pageSize=1')).status === 403, 'a role change applies on the next request: the removed grant is refused');
+  check((await api(hp.page, 'GET', '/api/officers?pageSize=1')).status === 403, 'a role change applies on the next request: the removed grant is refused');
   check((await api(hp.page, 'GET', '/api/audit')).status === 200, 'a role change applies on the next request: the new grant works');
   const meNow = await api(hp.page, 'GET', '/api/auth/me');
-  check(!meNow.body.data.privileges['ratings.list'] && meNow.body.data.privileges['admin.audit'], '/api/auth/me carries the new privileges');
+  check(!meNow.body.data.privileges['officers.list'] && meNow.body.data.privileges['admin.audit'], '/api/auth/me carries the new privileges');
   await hp.context.close();
 
   // delete: a role with users is refused; one nobody holds is deleted
@@ -632,7 +632,7 @@ async function adminSuite(browser, viewport, theme, idx) {
   await footBtn(dlg, 'Delete').click();
   await page.locator('#overlay-root [role="dialog"]', { hasText: 'Delete the role' }).last().getByRole('button', { name: 'Delete' }).click();
   check(/still has 1 user/.test(await toastText(page, /still has/)), 'Delete Role: a role with users is refused, saying so');
-  await dbExec('UPDATE users SET role_id = (SELECT id FROM roles WHERE name = ?) WHERE username = ?', ['Rating', holder]);
+  await dbExec('UPDATE users SET role_id = (SELECT id FROM roles WHERE name = ?) WHERE username = ?', ['Officer', holder]);
   await footBtn(dialogOf(page), 'Delete').click();
   await page.locator('#overlay-root [role="dialog"]', { hasText: 'Delete the role' }).last().getByRole('button', { name: 'Delete' }).click();
   await toastText(page, /Role deleted/);
@@ -663,7 +663,7 @@ async function adminSuite(browser, viewport, theme, idx) {
   await auditGo(page, 'Search');
   let pills = await rowsOf(page, phone).allInnerTexts();
   check(pills.length > 0 && pills.every((t) => /INSERT/.test(t)), 'Audit filter: by action', `${pills.length}`);
-  await pickRating(page, page.locator('#app-main'), 'Official No', newUser, newUser);
+  await pickOfficer(page, page.locator('#app-main'), 'Service No', newUser, newUser);
   await auditGo(page, 'Search');
   check((await rowsOf(page, phone).count()) === 1, 'Audit filter: by record (the new account’s INSERT)');
   await rowsOf(page, phone).first().click();
@@ -678,7 +678,7 @@ async function adminSuite(browser, viewport, theme, idx) {
   await dlg.waitFor({ state: 'detached' });
   await auditGo(page, 'Reset');
   await selectFilter('action', 'UPDATE');
-  await pickRating(page, page.locator('#app-main'), 'Official No', newUser, newUser);
+  await pickOfficer(page, page.locator('#app-main'), 'Service No', newUser, newUser);
   await filterIn('user').fill('HICO001');
   await filterIn('from').fill(new Date().toLocaleDateString('en-GB'));
   await filterIn('to').fill(new Date().toLocaleDateString('en-GB'));
@@ -795,9 +795,9 @@ async function glance(browser, viewport, theme) {
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Add Account' }).first().click();
   dlg = dialogOf(page);
-  await dlg.getByRole('combobox', { name: 'Rating' }).fill('B05');
-  await page.locator('[role="listbox"] [data-rating]').first().waitFor();
-  check(await dialogFits(dlg), 'Add Account: the dialog fits, with the rating results');
+  await dlg.getByRole('combobox', { name: 'Officer' }).fill('B05');
+  await page.locator('[role="listbox"] [data-officer]').first().waitFor();
+  check(await dialogFits(dlg), 'Add Account: the dialog fits, with the officer results');
   await shot(page, `users-add-${kind}-${theme}`);
   await page.keyboard.press('Escape');
 
@@ -813,7 +813,7 @@ async function glance(browser, viewport, theme) {
 
   await go(page, 'admin/password');
   check(await noSideScroll(page), 'Manage Password: no sideways scroll');
-  await pickRating(page, page.locator('#app-main'), 'Official Number or Name', 'B0541', 'B0541');
+  await pickOfficer(page, page.locator('#app-main'), 'Service Number or Name', 'B0541', 'B0541');
   await page.locator('[data-result]').getByText('Records Clerk').first().waitFor();
   await shot(page, `password-found-${kind}-${theme}`);
 
@@ -848,7 +848,7 @@ async function dossierPreview(browser, viewport, theme) {
   const ctx = await open(browser, { viewport, theme });
   const { page } = ctx;
   await signIn(page, ADMIN);
-  await page.goto(`${BASE}/app.html#ratings/edit/B0539`);
+  await page.goto(`${BASE}/app.html#officers/edit/B0539`);
   await page.getByRole('button', { name: /Print Dossier/ }).first().waitFor();
   await page.getByRole('button', { name: /Print Dossier/ }).first().click();
   const dlg = dialogOf(page);
@@ -903,9 +903,9 @@ async function guards(browser) {
   check(inUse.status === 409 && inUse.body.error.code === 'ROLE_IN_USE', 'a role with users cannot be deleted', JSON.stringify(inUse.body));
   const ghost = await api(page, 'POST', '/api/access/roles', { name: `WT Ghost ${TAG}`, privileges: { 'nothing.here': ['view'] } });
   check(ghost.status === 422, 'a role cannot hold a screen the catalogue does not have');
-  const badAction = await api(page, 'POST', '/api/access/roles', { name: `WT Bad ${TAG}`, privileges: { 'ratings.new': ['delete'] } });
+  const badAction = await api(page, 'POST', '/api/access/roles', { name: `WT Bad ${TAG}`, privileges: { 'officers.new': ['delete'] } });
   check(badAction.status === 422, 'a role cannot hold an action a screen does not have');
-  const noView = await api(page, 'POST', '/api/access/roles', { name: `WT NoView ${TAG}`, privileges: { 'ratings.edit': ['edit'] } });
+  const noView = await api(page, 'POST', '/api/access/roles', { name: `WT NoView ${TAG}`, privileges: { 'officers.edit': ['edit'] } });
   check(noView.status === 422, 'Edit without View is refused');
 
   // the last active administrator: a person who manages users but is not an administrator
@@ -927,23 +927,23 @@ async function guards(browser) {
   check(mctx.errors.length === 0, 'guards: no browser errors (manager)', mctx.errors.join(' | '));
   await mctx.context.close();
 
-  // every account belongs to a rating, and a rating has at most one account
-  const noRating = await api(page, 'POST', '/api/users', { fullName: 'No Rating', roleId: roleId('Rating') });
-  check(noRating.status === 422 && noRating.body.error.fields.serviceNumber, 'an account cannot be made without a rating');
-  const unknownRating = await api(page, 'POST', '/api/users', { serviceNumber: 'NOSUCH99', fullName: 'Nobody', roleId: roleId('Rating') });
-  check(unknownRating.status === 422 && /No rating/.test(unknownRating.body.error.fields.serviceNumber), 'nor for a rating that does not exist');
-  const secondAccount = await api(page, 'POST', '/api/users', { serviceNumber: 'B0541', fullName: 'Second', roleId: roleId('Rating') });
-  check(secondAccount.status === 409 && secondAccount.body.error.code === 'RATING_HAS_ACCOUNT', 'a rating cannot get a second account');
-  const hicoRating = (await api(page, 'GET', '/api/ratings/HICO001')).body;
-  check(hicoRating && hicoRating.data, 'the administrator is a rating too (HICO001)');
-  const myDetails = await api(page, 'GET', '/api/ratings/HICO001');
+  // every account belongs to an officer, and an officer has at most one account
+  const noOfficer = await api(page, 'POST', '/api/users', { fullName: 'No Officer', roleId: roleId('Officer') });
+  check(noOfficer.status === 422 && noOfficer.body.error.fields.serviceNumber, 'an account cannot be made without an officer');
+  const unknownOfficer = await api(page, 'POST', '/api/users', { serviceNumber: 'NOSUCH99', fullName: 'Nobody', roleId: roleId('Officer') });
+  check(unknownOfficer.status === 422 && /No officer/.test(unknownOfficer.body.error.fields.serviceNumber), 'nor for an officer that does not exist');
+  const secondAccount = await api(page, 'POST', '/api/users', { serviceNumber: 'B0541', fullName: 'Second', roleId: roleId('Officer') });
+  check(secondAccount.status === 409 && secondAccount.body.error.code === 'OFFICER_HAS_ACCOUNT', 'an officer cannot get a second account');
+  const hicoOfficer = (await api(page, 'GET', '/api/officers/HICO001')).body;
+  check(hicoOfficer && hicoOfficer.data, 'the administrator is an officer too (HICO001)');
+  const myDetails = await api(page, 'GET', '/api/officers/HICO001');
   check(myDetails.status === 200, 'My Details works for the administrator');
-  const delRated = await api(page, 'DELETE', '/api/ratings/B0541');
-  check(delRated.status === 409 && delRated.body.error.code === 'HAS_ACCOUNT', 'a rating that has an account cannot be deleted');
+  const delRated = await api(page, 'DELETE', '/api/officers/B0541');
+  check(delRated.status === 409 && delRated.body.error.code === 'HAS_ACCOUNT', 'an officer that has an account cannot be deleted');
   const dbRefuses = await dbExec("INSERT INTO users (username, password_hash, full_name, role_id, service_number) VALUES ('WTNULL', 'x', 'x', 1, NULL)").then(() => false, () => true);
-  check(dbRefuses, 'the database refuses an account with no rating');
+  check(dbRefuses, 'the database refuses an account with no officer');
   // an inactive Specialisation cannot be newly picked
-  const noSpec = await api(page, 'POST', '/api/users', { serviceNumber: 'B0627', fullName: 'WT Spec', roleId: roleId('Rating'), specialisationId: 99999 });
+  const noSpec = await api(page, 'POST', '/api/users', { serviceNumber: 'B0627', fullName: 'WT Spec', roleId: roleId('Officer'), specialisationId: 99999 });
   check(noSpec.status === 422 && noSpec.body.error.fields.specialisationId, 'a Specialisation that does not exist is refused');
   check(ctx.errors.length === 0, 'guards: no browser errors', ctx.errors.join(' | '));
   await ctx.context.close();
@@ -958,7 +958,7 @@ async function withoutGrants(browser, viewport, theme) {
   const ctx = await open(browser, { viewport, theme });
   const { page } = ctx;
   await signIn(page, NONE);
-  await page.goto(`${BASE}/app.html#ratings/current`);
+  await page.goto(`${BASE}/app.html#officers/current`);
   await page.waitForSelector('#app-main h1');
   if (!phone) check((await page.locator('#rail a[data-module="admin"]').count()) === 0, 'System Administration is not in the sidebar');
   await page.goto(`${BASE}/app.html#admin/users`);
@@ -993,7 +993,7 @@ async function withoutGrants(browser, viewport, theme) {
     check(r.status === 403, `${m} ${url}: 403`, `${r.status}`);
   }
   // Change Password belongs to everyone
-  await page.goto(`${BASE}/app.html#ratings/current`);
+  await page.goto(`${BASE}/app.html#officers/current`);
   await page.waitForSelector('#app-main h1');
   if (phone) await page.click('#phone-header button[aria-label="Account"]');
   else await page.click('#rail button[aria-haspopup="menu"]');
@@ -1028,7 +1028,7 @@ async function viewOnly(browser, viewport, theme) {
   check(await dlg.locator('[data-screen] button:not([disabled])').count() === 0, 'the role grid cannot be toggled');
   await dlg.getByRole('button', { name: 'Close' }).first().click();
   await go(page, 'admin/password');
-  await pickRating(page, page.locator('#app-main'), 'Official Number or Name', 'B0541', 'B0541');
+  await pickOfficer(page, page.locator('#app-main'), 'Service Number or Name', 'B0541', 'B0541');
   await page.locator('[data-result]').getByText('Records Clerk').first().waitFor();
   check(await page.getByRole('button', { name: 'Reset Password' }).isDisabled(), 'Manage Password: Reset Password is off without the edit grant');
   await go(page, 'admin/audit');
@@ -1105,13 +1105,13 @@ async function settingsSuite(browser, viewport, theme, full) {
   await go(page, 'admin/settings');
   const main = page.locator('#app-main');
   check(/Stand-in rules|stand-in rules/.test(await main.innerText()), 'Settings: the note about stand-in rules');
-  for (const g of ['Drafting', 'Advancement', 'Discharge']) check((await main.locator(`[data-group="${g.toLowerCase()}"]`).count()) === 1, `Settings: a card for ${g}`);
+  for (const g of ['Appointment', 'Promotion', 'Retirement']) check((await main.locator(`[data-group="${g.toLowerCase()}"]`).count()) === 1, `Settings: a card for ${g}`);
   check((await main.locator('[data-setting]').count()) === 14 && (await main.locator('[data-legend]').count()) === 3, 'Settings: all 14 settings are listed');
-  check(/Due for a draft after \(months on a ship\)/.test(await main.innerText()) && /18 months/.test(await main.innerText()), 'Settings: plain label, value with its unit');
+  check(/Due for an appointment after \(months on a ship\)/.test(await main.innerText()) && /18 months/.test(await main.innerText()), 'Settings: plain label, value with its unit');
   check(await noSideScroll(page), 'Settings: no sideways scroll');
   await shot(page, `settings-${phone ? 'phone' : 'desktop'}-${theme}`);
-  const editDrafting = main.getByRole('button', { name: 'Edit Drafting settings' });
-  await editDrafting.click();
+  const editAppointment = main.getByRole('button', { name: 'Edit Appointment settings' });
+  await editAppointment.click();
   let dlg = dialogOf(page);
   await dlg.waitFor();
   await shot(page, `settings-dialog-${phone ? 'phone' : 'desktop'}-${theme}`);
@@ -1124,71 +1124,71 @@ async function settingsSuite(browser, viewport, theme, full) {
     return;
   }
   // refusals in the dialog (the browser) and on the server
-  await input('drafting.due_months').fill('1.5');
+  await input('appointment.due_months').fill('1.5');
   await footBtn(dlg, 'Save').click();
   await dlg.getByText('Enter a whole number.').waitFor();
   check(true, 'Settings: a decimal is refused under the field');
-  await input('drafting.due_months').fill('12');
-  await input('drafting.band_green_to').fill('11');
-  await input('drafting.band_amber_to').fill('30');
+  await input('appointment.due_months').fill('12');
+  await input('appointment.band_green_to').fill('11');
+  await input('appointment.band_amber_to').fill('30');
   await footBtn(dlg, 'Save').click();
   const confirm = dialogOf(page);
-  await confirm.getByText('Due for a draft after (months on a ship): 18 months to 12 months').waitFor();
+  await confirm.getByText('Due for an appointment after (months on a ship): 18 months to 12 months').waitFor();
   check(/Shown green up to/.test(await confirm.innerText()), 'Settings: the confirmation states what changes');
   await footBtn(confirm, 'Change').click();
   await dlg.getByText(/Must not be below the due value \(12\)/).waitFor();
   check(true, 'Settings: a green band below the due month is refused by the server, under its field');
-  const stillLive = (await api(page, 'GET', '/api/settings')).body.data.find((g) => g.key === 'drafting').items.find((i) => i.key === 'drafting.due_months').value;
+  const stillLive = (await api(page, 'GET', '/api/settings')).body.data.find((g) => g.key === 'appointment').items.find((i) => i.key === 'appointment.due_months').value;
   check(stillLive === '18', 'Settings: a refused save changes nothing', stillLive);
   const auditBefore = (await api(page, 'GET', '/api/audit?table=settings')).body.meta.total;
-  await input('drafting.band_green_to').fill('20');
+  await input('appointment.band_green_to').fill('20');
   await footBtn(dlg, 'Save').click();
   await footBtn(dialogOf(page), 'Change').click();
-  check(/Drafting settings saved/.test(await toastText(page, /Drafting settings saved/)), 'Settings: a toast follows the save');
+  check(/Appointment settings saved/.test(await toastText(page, /Appointment settings saved/)), 'Settings: a toast follows the save');
   await dlg.waitFor({ state: 'detached' });
-  check(/12 months/.test(await main.locator('[data-setting="drafting.due_months"]').innerText()), 'Settings: the page shows the new value');
+  check(/12 months/.test(await main.locator('[data-setting="appointment.due_months"]').innerText()), 'Settings: the page shows the new value');
   // the rules, through the API
   const put = (group, values) => api(page, 'PUT', `/api/settings/${group}`, { values });
-  let r = await put('drafting', { 'drafting.nope': 1 });
-  check(r.status === 422 && r.body.error.fields['drafting.nope'], 'Settings: an unknown key is refused', JSON.stringify(r.body));
-  r = await put('drafting', { 'advancement.due_months': 12 });
+  let r = await put('appointment', { 'appointment.nope': 1 });
+  check(r.status === 422 && r.body.error.fields['appointment.nope'], 'Settings: an unknown key is refused', JSON.stringify(r.body));
+  r = await put('appointment', { 'promotion.due_months': 12 });
   check(r.status === 422, 'Settings: a key of another group is refused');
-  r = await put('nothing', { 'drafting.due_months': 12 });
+  r = await put('nothing', { 'appointment.due_months': 12 });
   check(r.status === 404, 'Settings: an unknown group is 404');
   for (const [v, why] of [[0, 'below 1'], [601, 'above 600'], ['abc', 'text'], ['', 'empty'], [-3, 'negative']]) {
-    r = await put('drafting', { 'drafting.due_months': v });
-    check(r.status === 422 && r.body.error.fields['drafting.due_months'], `Settings: months ${why} is refused`, `${r.status}`);
+    r = await put('appointment', { 'appointment.due_months': v });
+    check(r.status === 422 && r.body.error.fields['appointment.due_months'], `Settings: months ${why} is refused`, `${r.status}`);
   }
-  r = await put('drafting', { 'drafting.band_amber_to': 20 });
-  check(r.status === 422 && r.body.error.fields['drafting.band_amber_to'], 'Settings: an amber band not above the green band is refused');
-  r = await put('discharge', { 'discharge.age_due': 15 });
+  r = await put('appointment', { 'appointment.band_amber_to': 20 });
+  check(r.status === 422 && r.body.error.fields['appointment.band_amber_to'], 'Settings: an amber band not above the green band is refused');
+  r = await put('retirement', { 'retirement.age_due': 15 });
   check(r.status === 422, 'Settings: age 15 is refused');
-  r = await put('discharge', { 'discharge.age_due': 71 });
+  r = await put('retirement', { 'retirement.age_due': 71 });
   check(r.status === 422, 'Settings: age 71 is refused');
-  r = await put('discharge', { 'discharge.service_due': 51 });
+  r = await put('retirement', { 'retirement.service_due': 51 });
   check(r.status === 422, 'Settings: 51 years is refused');
-  r = await put('discharge', { 'discharge.age_band_2': 50 });
-  check(r.status === 422 && r.body.error.fields['discharge.age_band_2'], 'Settings: a discharge band not above the one before is refused');
-  r = await put('discharge', { 'discharge.service_band_3': 30 });
-  check(r.status === 422 && r.body.error.fields['discharge.service_band_3'], 'Settings: the last service band must exceed the second');
+  r = await put('retirement', { 'retirement.age_band_2': 50 });
+  check(r.status === 422 && r.body.error.fields['retirement.age_band_2'], 'Settings: a retirement band not above the one before is refused');
+  r = await put('retirement', { 'retirement.service_band_3': 30 });
+  check(r.status === 422 && r.body.error.fields['retirement.service_band_3'], 'Settings: the last service band must exceed the second');
   // an all-or-nothing save: one bad value saves none of the others
-  r = await put('discharge', { 'discharge.age_due': 52, 'discharge.service_due': 99 });
-  const dis = (await api(page, 'GET', '/api/settings')).body.data.find((g) => g.key === 'discharge').items;
-  check(r.status === 422 && dis.find((i) => i.key === 'discharge.age_due').value === '50', 'Settings: one bad value saves none of the others');
+  r = await put('retirement', { 'retirement.age_due': 52, 'retirement.service_due': 99 });
+  const dis = (await api(page, 'GET', '/api/settings')).body.data.find((g) => g.key === 'retirement').items;
+  check(r.status === 422 && dis.find((i) => i.key === 'retirement.age_due').value === '50', 'Settings: one bad value saves none of the others');
   // the audit row: before and after
   const trail = (await api(page, 'GET', '/api/audit?table=settings&pageSize=25')).body;
-  const row = trail.data.find((e) => e.recordId === 'drafting.due_months');
+  const row = trail.data.find((e) => e.recordId === 'appointment.due_months');
   const entry = row ? (await api(page, 'GET', `/api/audit/${row.id}`)).body.data : null;
   check(trail.meta.total === auditBefore + 2 && !!entry && entry.action === 'UPDATE' && entry.changes.some((c) => c.from === '18' && c.to === '12'), 'Settings: the audit trail holds before and after for each changed key', JSON.stringify(entry && entry.changes));
-  // the change reaches Drafting's due list at once
-  const dueTotal = async () => (await api(page, 'GET', '/api/drafting/due?pageSize=100')).body.meta.total;
-  r = await put('drafting', { 'drafting.due_months': 18, 'drafting.band_green_to': 20, 'drafting.band_amber_to': 24 });
+  // the change reaches Appointment's due list at once
+  const dueTotal = async () => (await api(page, 'GET', '/api/appointment/due?pageSize=100')).body.meta.total;
+  r = await put('appointment', { 'appointment.due_months': 18, 'appointment.band_green_to': 20, 'appointment.band_amber_to': 24 });
   const dueAt18 = await dueTotal();
-  await put('drafting', { 'drafting.due_months': 30, 'drafting.band_green_to': 40, 'drafting.band_amber_to': 50 });
+  await put('appointment', { 'appointment.due_months': 30, 'appointment.band_green_to': 40, 'appointment.band_amber_to': 50 });
   const dueAt30 = await dueTotal();
-  check(dueAt18 > 0 && dueAt30 < dueAt18, 'Settings: changing drafting.due_months changes the due list at once', `${dueAt18} then ${dueAt30}`);
+  check(dueAt18 > 0 && dueAt30 < dueAt18, 'Settings: changing appointment.due_months changes the due list at once', `${dueAt18} then ${dueAt30}`);
   // put the stand-in numbers back
-  r = await put('drafting', { 'drafting.due_months': 18, 'drafting.band_green_to': 20, 'drafting.band_amber_to': 24 });
+  r = await put('appointment', { 'appointment.due_months': 18, 'appointment.band_green_to': 20, 'appointment.band_amber_to': 24 });
   check(r.status === 200, 'Settings: the stand-in numbers are put back');
   // the Settings tab comes after Audit Trail, and Ctrl K finds the page
   await page.keyboard.press('Control+k');
@@ -1210,9 +1210,9 @@ async function settingsWithoutGrant(browser) {
   check(/You Do Not Have Access/.test(await page.locator('#app-main').innerText()), 'Settings: the page shows the not-allowed state');
   let r = await api(page, 'GET', '/api/settings');
   check(r.status === 403 && r.body.error.code === 'FORBIDDEN', 'GET /api/settings: 403', `${r.status}`);
-  r = await api(page, 'PUT', '/api/settings/drafting', { values: { 'drafting.due_months': 12 } });
-  check(r.status === 403, 'PUT /api/settings/drafting: 403', `${r.status}`);
-  const kept = await dbConn.query("SELECT value FROM settings WHERE setting_key = 'drafting.due_months'");
+  r = await api(page, 'PUT', '/api/settings/appointment', { values: { 'appointment.due_months': 12 } });
+  check(r.status === 403, 'PUT /api/settings/appointment: 403', `${r.status}`);
+  const kept = await dbConn.query("SELECT value FROM settings WHERE setting_key = 'appointment.due_months'");
   check(kept[0][0].value === '18', 'Settings: the refused write changed nothing');
   check(ctx.errors.length === 0, 'no browser errors', ctx.errors.join(' | '));
   await ctx.context.close();

@@ -2,21 +2,21 @@
 'use strict';
 
 /*
- * Walk-through of the drafting reports (WP7b): Batch/Signal Content, Rate DOD History and Draft Report.
+ * Walk-through of the appointment reports (WP7b): Batch/Signal Content, Appointment History and Appointment Report.
  * Uses the Playwright installed on the machine (not a project dependency):
  *
  *   npm run migrate:fresh && npm run seed       # a fresh demo database
  *   npm start                                   # the app on :3000
- *   NODE_PATH=$(npm root -g) node tests/e2e/drafting-reports-walkthrough.js
+ *   NODE_PATH=$(npm root -g) node tests/e2e/appointment-reports-walkthrough.js
  *
  * BASE changes the address; SHOTS=<dir> saves screenshots there. It reads .env for the database: what the pages
  * show is compared with what the tables hold, and the audit trail is checked to be untouched (the pages only read).
  * Exits non-zero when a check fails. Browser errors fail the run.
  *
- * Through the API as the Administrator: the batch list (DOD only, every filter, the counts), a batch's ratings
- * (the Official No and name filters), the history (every draft with no number, paged 25, narrowed by a number, an unknown one a 404, the 2,000 cap on the PDF), the
- * Draft Report (only postings that have reported, the filters, a From after To refused, a bad date refused), the PDFs
- * and workbooks; the privileges (the Drafting role reads, a rating gets 403, a department-tied officer sees only
+ * Through the API as the Administrator: the batch list (DOD only, every filter, the counts), a batch's officers
+ * (the Service No and name filters), the history (every appointment with no number, paged 25, narrowed by a number, an unknown one a 404, the 2,000 cap on the PDF), the
+ * Appointment Report (only postings that have reported, the filters, a From after To refused, a bad date refused), the PDFs
+ * and workbooks; the privileges (the Appointment role reads, an officer gets 403, a department-tied officer sees only
  * their department). Through the screens at 1440 px, light: each page, its filters, its dialog, its printout in the
  * preview and its workbook. Then each layout (1440 and 390 px, light and dark) draws every page and its main dialog
  * with nothing overflowing.
@@ -32,10 +32,10 @@ const { chromium } = require('playwright');
 const BASE = process.env.BASE || 'http://localhost:3000';
 const SHOTS = process.env.SHOTS || '';
 const ADMIN = { username: 'HICO001', password: 'Admin@123' };
-const OFFICER = { username: 'B0705', password: 'Admin@123' }; // Drafting
-const DEPT_OFFICER = { username: 'B0706', password: 'Admin@123' }; // Drafting, Marine Propulsion only
-const APPROVER = { username: 'B0707', password: 'Admin@123' }; // Drafting Approver
-const RATING = { username: 'B0539', password: 'Rating@123' };
+const OFFICER = { username: 'B0705', password: 'Admin@123' }; // Appointment
+const DEPT_OFFICER = { username: 'B0706', password: 'Admin@123' }; // Appointment, Marine Propulsion only
+const APPROVER = { username: 'B0707', password: 'Admin@123' }; // Appointment Approver
+const MEMBER = { username: 'B0539', password: 'Officer@123' };
 const DESKTOP = { width: 1440, height: 900 };
 const PHONE = { width: 390, height: 844 };
 
@@ -151,9 +151,9 @@ async function filterSelect(page, phone, name, label) {
   await choose(page, page.locator('#app-main [data-filters]'), name, label);
   await settle(page);
 }
-async function pickRating(page, scope, label, text, sn) {
+async function pickOfficer(page, scope, label, text, sn) {
   await scope.getByRole('combobox', { name: label }).fill(text);
-  const option = page.locator(`[role="listbox"] [data-rating="${sn}"]`);
+  const option = page.locator(`[role="listbox"] [data-officer="${sn}"]`);
   await option.waitFor();
   await option.click();
 }
@@ -199,7 +199,7 @@ async function adminFlow(browser, db) {
   console.log('\nAdministrator: the API');
   const { context, page, errors } = await open(browser, { viewport: DESKTOP, theme: 'light' });
   await signIn(page, ADMIN);
-  const A = '/api/drafting/report';
+  const A = '/api/appointment/report';
   const [[auditBefore]] = await db.query('SELECT COUNT(*) AS n FROM audit_trail');
 
   // ---- Batch/Signal Content, the list
@@ -208,18 +208,18 @@ async function adminFlow(browser, db) {
   const all = await api(page, 'GET', `${A}/batches?page=1`);
   check(all.status === 200 && all.body.summary.batches === dod.n, 'Batches: the total is every DOD batch and no other flow', `${all.body.summary.batches} vs ${dod.n}`);
   check(all.body.summary.closed === closed.n && all.body.summary.open === dod.n - closed.n, 'Batches: the open and closed figures');
-  check(all.body.data.every((b) => /^DOD-/.test(b.batchNumber)), 'Batches: every number starts DOD- (no advancement batch)');
+  check(all.body.data.every((b) => /^DOD-/.test(b.batchNumber)), 'Batches: every number starts DOD- (no promotion batch)');
   check(all.body.data.every((b) => b.total === b.reported + b.notReported), 'Batches: total = reported + not reported');
   const withAuthority = all.body.data.find((b) => b.authority);
   const sig = await api(page, 'GET', `${A}/batches?signal=${encodeURIComponent(withAuthority.authority.slice(4, 14))}`);
   check(sig.body.data.length >= 1 && sig.body.data.every((b) => b.authority.includes(withAuthority.authority.slice(4, 14))), 'Batches: the Signal Code filter');
   const num = await api(page, 'GET', `${A}/batches?batchNo=${encodeURIComponent(withAuthority.batchNumber)}`);
   check(num.body.data.length === 1 && num.body.data[0].id === withAuthority.id, 'Batches: the Batch No filter');
-  const [rateRows] = await db.query("SELECT DISTINCT d.rate_id FROM draft_rows d JOIN batches b ON b.id = d.batch_id WHERE b.flow = 'DOD' AND d.rate_id IS NOT NULL LIMIT 1");
-  const [[rateExpect]] = await db.query("SELECT COUNT(*) AS n FROM batches b WHERE b.flow = 'DOD' AND (b.rate_id = ? OR EXISTS (SELECT 1 FROM draft_rows x WHERE x.batch_id = b.id AND x.rate_id = ?))", [rateRows[0].rate_id, rateRows[0].rate_id]);
-  const rate = await api(page, 'GET', `${A}/batches?rateId=${rateRows[0].rate_id}`);
-  check(rate.body.summary.batches === rateExpect.n && rate.body.summary.batches > 0, 'Batches: the Rate filter matches the batch rate or a rating inside it', `${rate.body.summary.batches} vs ${rateExpect.n}`);
-  const [branchRows] = await db.query("SELECT DISTINCT r.branch_id FROM draft_rows d JOIN batches b ON b.id = d.batch_id JOIN ratings r ON r.service_number = d.service_number WHERE b.flow = 'DOD' AND r.branch_id IS NOT NULL LIMIT 1");
+  const [rankRows] = await db.query("SELECT DISTINCT d.rank_id FROM appointment_rows d JOIN batches b ON b.id = d.batch_id WHERE b.flow = 'DOD' AND d.rank_id IS NOT NULL LIMIT 1");
+  const [[rankExpect]] = await db.query("SELECT COUNT(*) AS n FROM batches b WHERE b.flow = 'DOD' AND (b.rank_id = ? OR EXISTS (SELECT 1 FROM appointment_rows x WHERE x.batch_id = b.id AND x.rank_id = ?))", [rankRows[0].rank_id, rankRows[0].rank_id]);
+  const rank = await api(page, 'GET', `${A}/batches?rankId=${rankRows[0].rank_id}`);
+  check(rank.body.summary.batches === rankExpect.n && rank.body.summary.batches > 0, 'Batches: the Rank filter matches the batch rank or an officer inside it', `${rank.body.summary.batches} vs ${rankExpect.n}`);
+  const [branchRows] = await db.query("SELECT DISTINCT r.branch_id FROM appointment_rows d JOIN batches b ON b.id = d.batch_id JOIN officers r ON r.service_number = d.service_number WHERE b.flow = 'DOD' AND r.branch_id IS NOT NULL LIMIT 1");
   const branch = await api(page, 'GET', `${A}/batches?branchId=${branchRows[0].branch_id}`);
   check(branch.body.summary.batches > 0 && branch.body.summary.batches <= dod.n, 'Batches: the Branch filter');
   const none = await api(page, 'GET', `${A}/batches?signal=${encodeURIComponent('NO-SUCH-SIGNAL')}`);
@@ -229,49 +229,49 @@ async function adminFlow(browser, db) {
   const one = await api(page, 'GET', `${A}/batches/${withAuthority.id}`);
   check(one.status === 200 && one.body.data.batchNumber === withAuthority.batchNumber, 'Batch: the facts');
   const rows = await api(page, 'GET', `${A}/batches/${withAuthority.id}/rows`);
-  const [[rowCount]] = await db.query('SELECT COUNT(*) AS n FROM draft_rows WHERE batch_id = ?', [withAuthority.id]);
-  check(rows.body.meta.total === rowCount.n, 'Batch: every rating of the batch is listed (not recommended too)', `${rows.body.meta.total} vs ${rowCount.n}`);
+  const [[rowCount]] = await db.query('SELECT COUNT(*) AS n FROM appointment_rows WHERE batch_id = ?', [withAuthority.id]);
+  check(rows.body.meta.total === rowCount.n, 'Batch: every officer of the batch is listed (not recommended too)', `${rows.body.meta.total} vs ${rowCount.n}`);
   const sn = rows.body.data[0].serviceNumber;
   const bySn = await api(page, 'GET', `${A}/batches/${withAuthority.id}/rows?serviceNumber=${sn}`);
-  check(bySn.body.data.length === 1 && bySn.body.data[0].serviceNumber === sn, 'Batch: the Official No filter');
+  check(bySn.body.data.length === 1 && bySn.body.data[0].serviceNumber === sn, 'Batch: the Service No filter');
   const surname = rows.body.data[0].name.split(' ')[0];
   const byName = await api(page, 'GET', `${A}/batches/${withAuthority.id}/rows?name=${encodeURIComponent(surname.slice(0, 4))}`);
   check(byName.body.data.length >= 1 && byName.body.data.every((x) => x.name.toUpperCase().includes(surname.slice(0, 4).toUpperCase())), 'Batch: the name filter');
   check((await api(page, 'GET', `${A}/batches/99999999`)).status === 404, 'Batch: an unknown batch is a 404');
   const [[doa]] = await db.query("SELECT id FROM batches WHERE flow = 'DOA' LIMIT 1");
-  if (doa) check((await api(page, 'GET', `${A}/batches/${doa.id}`)).status === 404, 'Batch: an advancement batch is not a drafting batch (404)');
+  if (doa) check((await api(page, 'GET', `${A}/batches/${doa.id}`)).status === 404, 'Batch: a promotion batch is not an appointment batch (404)');
 
-  // ---- Rate DOD History: the quick checks here; the long ones are in historyFlow
+  // ---- Appointment History: the quick checks here; the long ones are in historyFlow
   check((await api(page, 'GET', `${A}/history?serviceNumber=ZZ9999`)).status === 404, 'History: an unknown number is a 404');
-  const [[hist]] = await db.query("SELECT d.service_number AS sn FROM draft_rows d JOIN batches b ON b.id = d.batch_id WHERE b.flow = 'DOD' GROUP BY d.service_number ORDER BY COUNT(*) DESC, sn LIMIT 1");
+  const [[hist]] = await db.query("SELECT d.service_number AS sn FROM appointment_rows d JOIN batches b ON b.id = d.batch_id WHERE b.flow = 'DOD' GROUP BY d.service_number ORDER BY COUNT(*) DESC, sn LIMIT 1");
 
-  // ---- Draft Report
-  const [[rep]] = await db.query("SELECT COUNT(*) AS n FROM draft_rows d JOIN batches b ON b.id = d.batch_id WHERE b.flow = 'DOD' AND d.status = 'reported'");
+  // ---- Appointment Report
+  const [[rep]] = await db.query("SELECT COUNT(*) AS n FROM appointment_rows d JOIN batches b ON b.id = d.batch_id WHERE b.flow = 'DOD' AND d.status = 'reported'");
   const p1 = await api(page, 'GET', `${A}/postings`);
-  check(p1.status === 200 && p1.body.summary.postings === rep.n && rep.n > 0, 'Draft Report: every posting that has reported, and only those', `${p1.body.summary.postings} vs ${rep.n}`);
-  check(p1.body.data.every((x) => x.wef && x.proposedShip), 'Draft Report: each has a WEF and a proposed ship');
+  check(p1.status === 200 && p1.body.summary.postings === rep.n && rep.n > 0, 'Appointment Report: every posting that has reported, and only those', `${p1.body.summary.postings} vs ${rep.n}`);
+  check(p1.body.data.every((x) => x.wef && x.proposedShip), 'Appointment Report: each has a WEF and a proposed ship');
   const first = p1.body.data[0];
   const byDate = await api(page, 'GET', `${A}/postings?from=${first.wef}&to=${first.wef}`);
-  check(byDate.body.data.length >= 1 && byDate.body.data.every((x) => x.wef === first.wef), 'Draft Report: From and To (inclusive)');
+  check(byDate.body.data.length >= 1 && byDate.body.data.every((x) => x.wef === first.wef), 'Appointment Report: From and To (inclusive)');
   const bad1 = await api(page, 'GET', `${A}/postings?from=2026-12-01&to=2026-01-01`);
-  check(bad1.status === 422 && /after To/.test(bad1.body.error.message), 'Draft Report: a From after To is refused');
+  check(bad1.status === 422 && /after To/.test(bad1.body.error.message), 'Appointment Report: a From after To is refused');
   const bad2 = await api(page, 'GET', `${A}/postings?from=31/02/2026`);
-  check(bad2.status === 422 && /not a date/.test(bad2.body.error.message), 'Draft Report: a bad date is refused');
+  check(bad2.status === 422 && /not a date/.test(bad2.body.error.message), 'Appointment Report: a bad date is refused');
   const byAuth = await api(page, 'GET', `${A}/postings?authority=${encodeURIComponent(first.authority.slice(0, 8))}`);
-  check(byAuth.body.data.length >= 1 && byAuth.body.data.every((x) => x.authority.includes(first.authority.slice(0, 8))), 'Draft Report: the Authority filter');
-  const [[spec]] = await db.query("SELECT d.specialisation_id AS id FROM draft_rows d JOIN batches b ON b.id = d.batch_id WHERE b.flow = 'DOD' AND d.status = 'reported' AND d.specialisation_id IS NOT NULL LIMIT 1");
-  const [[specN]] = await db.query("SELECT COUNT(*) AS n FROM draft_rows d JOIN batches b ON b.id = d.batch_id WHERE b.flow = 'DOD' AND d.status = 'reported' AND d.specialisation_id = ?", [spec.id]);
+  check(byAuth.body.data.length >= 1 && byAuth.body.data.every((x) => x.authority.includes(first.authority.slice(0, 8))), 'Appointment Report: the Authority filter');
+  const [[spec]] = await db.query("SELECT d.specialisation_id AS id FROM appointment_rows d JOIN batches b ON b.id = d.batch_id WHERE b.flow = 'DOD' AND d.status = 'reported' AND d.specialisation_id IS NOT NULL LIMIT 1");
+  const [[specN]] = await db.query("SELECT COUNT(*) AS n FROM appointment_rows d JOIN batches b ON b.id = d.batch_id WHERE b.flow = 'DOD' AND d.status = 'reported' AND d.specialisation_id = ?", [spec.id]);
   const bySpec = await api(page, 'GET', `${A}/postings?specialisationId=${spec.id}`);
-  check(bySpec.body.summary.postings === specN.n, 'Draft Report: the Specialisation filter');
+  check(bySpec.body.summary.postings === specN.n, 'Appointment Report: the Specialisation filter');
 
   // ---- printouts and workbooks
   for (const [label, url, type, head] of [
     ['batch summary PDF', `${A}/batches/pdf`, 'application/pdf', '%PDF'],
     ['batch summary workbook', `${A}/batches/excel`, 'spreadsheetml', 'PK'],
-    ['draft report (batch) PDF', `${A}/batches/${withAuthority.id}/pdf`, 'application/pdf', '%PDF'],
-    ['draft report (batch) workbook', `${A}/batches/${withAuthority.id}/excel`, 'spreadsheetml', 'PK'],
-    ['draft report PDF', `${A}/postings/pdf`, 'application/pdf', '%PDF'],
-    ['draft report workbook', `${A}/postings/excel`, 'spreadsheetml', 'PK'],
+    ['appointment report (batch) PDF', `${A}/batches/${withAuthority.id}/pdf`, 'application/pdf', '%PDF'],
+    ['appointment report (batch) workbook', `${A}/batches/${withAuthority.id}/excel`, 'spreadsheetml', 'PK'],
+    ['appointment report PDF', `${A}/postings/pdf`, 'application/pdf', '%PDF'],
+    ['appointment report workbook', `${A}/postings/excel`, 'spreadsheetml', 'PK'],
   ]) {
     const f = await fileHead(page, url);
     check(f.status === 200 && f.type.includes(type) && f.head.startsWith(head) && f.size > 500, `Printout: ${label}`, JSON.stringify(f));
@@ -280,7 +280,7 @@ async function adminFlow(browser, db) {
   const wb = new ExcelJS.Workbook();
   await wb.xlsx.load(Buffer.from(xl));
   const header = wb.worksheets[0].getRow(4).values.slice(1);
-  check(header.includes('Official Number') && header.includes('WEF') && header.includes('Deployment/Vice') && !header.includes('Officail Number'), 'Workbook: the headers are spelled right, WEF and Deployment/Vice are there');
+  check(header.includes('Service Number') && header.includes('WEF') && header.includes('Deployment/Vice') && !header.includes('Officail Number'), 'Workbook: the headers are spelled right, WEF and Deployment/Vice are there');
   const viceCol = header.indexOf('Deployment/Vice') + 1;
   const vices = []; wb.worksheets[0].eachRow((r, n) => { if (n > 4) vices.push(String(r.getCell(viceCol).value || '')); });
   check(!vices.includes('COMPLEMENT'), 'Workbook: the vice column is the vice, not the constant text COMPLEMENT');
@@ -289,18 +289,18 @@ async function adminFlow(browser, db) {
   check(auditAfter.n === auditBefore.n, 'Audit trail: the reports write nothing', `${auditBefore.n} to ${auditAfter.n}`);
 
   console.log('\nAdministrator: the screens at 1440 px, light');
-  await page.locator('#rail nav a', { hasText: 'Drafting' }).first().click();
+  await page.locator('#rail nav a', { hasText: 'Appointment' }).first().click();
   await settle(page);
-  for (const t of ['Batch/Signal Content', 'Rate DOD History', 'Draft Report']) check(await page.locator('#module-tabs a', { hasText: t }).count() > 0, `tab: ${t}`);
+  for (const t of ['Batch/Signal Content', 'Appointment History', 'Report']) check(await page.locator('#module-tabs a', { hasText: t }).count() > 0, `tab: ${t}`);
   await page.keyboard.press('Control+K');
-  await page.keyboard.type('Rate DOD');
-  await page.locator('#palette-results').getByText('Rate DOD History').first().waitFor();
+  await page.keyboard.type('Appointment Hist');
+  await page.locator('#palette-results').getByText('Appointment History').first().waitFor();
   await page.keyboard.press('Enter');
-  await page.waitForFunction(() => location.hash === '#drafting/history');
-  check(true, 'Ctrl K finds and opens Rate DOD History');
+  await page.waitForFunction(() => location.hash === '#appointment/history');
+  check(true, 'Ctrl K finds and opens Appointment History');
 
   // Batch/Signal Content
-  await go(page, 'drafting/batches');
+  await go(page, 'appointment/batches');
   check(/BATCHES\s*\d+/i.test(await main(page).locator('[data-stats]').innerText()), 'Batches: the figures');
   const lines = await rowTexts(page, false);
   check(lines.length > 0 && lines.length <= 25 && lines.every((t) => /\d+ of \d+/.test(t)), 'Batches: each row shows reported of total', `${lines.length}`);
@@ -315,56 +315,56 @@ async function adminFlow(browser, db) {
   check((await rowTexts(page, false)).some((t) => t.includes(withAuthority.batchNumber)), 'Batches: the Signal Code filter finds the batch');
   await main(page).getByRole('button', { name: 'Print Summary' }).click();
   await dialogOf(page).waitFor();
-  await previewOpens(page, 'Draft Batch Summary');
+  await previewOpens(page, 'Appointment Batch Summary');
   await closeAll(page);
   await openRow(page, false, withAuthority.batchNumber);
   check(new RegExp(`Reported\\s*${withAuthority.reported}`).test(await dialogOf(page).innerText()) && /Not Reported/.test(await dialogOf(page).innerText()), 'Batches: a row opens its record with total, reported and not reported');
   await press(page, 'Open Contents');
-  await page.waitForFunction((id) => location.hash === `#drafting/batches/${id}`, withAuthority.id);
+  await page.waitForFunction((id) => location.hash === `#appointment/batches/${id}`, withAuthority.id);
   await settle(page);
   check((await main(page).locator('h1').innerText()).includes(withAuthority.batchNumber), 'Batch: the page names the batch');
   const facts = await main(page).locator('[data-batch-facts]').innerText();
   check(facts.includes(withAuthority.authority) && !/\bN\/A\b/.test(facts.split('Closed')[0] || ''), 'Batch: the header facts are filled');
-  check((await rowTexts(page, false)).length === Math.min(25, rowCount.n), 'Batch: its ratings are listed');
-  await pickRating(page, main(page), 'Official No', sn, sn);
+  check((await rowTexts(page, false)).length === Math.min(25, rowCount.n), 'Batch: its officers are listed');
+  await pickOfficer(page, main(page), 'Service No', sn, sn);
   await settle(page);
-  check((await rowTexts(page, false)).length === 1, 'Batch: the Official No filter uses the rating search select');
-  await main(page).getByRole('button', { name: 'Print Draft Report' }).click();
+  check((await rowTexts(page, false)).length === 1, 'Batch: the Service No filter uses the officer search select');
+  await main(page).getByRole('button', { name: 'Print Appointment Report' }).click();
   await dialogOf(page).waitFor();
-  await previewOpens(page, 'Draft Report (batch)');
+  await previewOpens(page, 'Appointment Report (batch)');
   await closeAll(page);
   const [download] = await Promise.all([page.waitForEvent('download'), main(page).getByRole('button', { name: 'Export Excel' }).click()]);
   check(/\.xlsx$/.test(download.suggestedFilename()), 'Batch: Export Excel downloads a workbook', download.suggestedFilename());
   await main(page).getByRole('link', { name: 'All Batches' }).click();
-  await page.waitForFunction(() => location.hash === '#drafting/batches');
+  await page.waitForFunction(() => location.hash === '#appointment/batches');
   check(true, 'Batch: All Batches goes back to the list');
 
   await historyFlow(page, db, A);
 
-  // Draft Report
-  await go(page, 'drafting/report');
-  check(new RegExp(`${rep.n} postings? reported`).test(await main(page).innerText()), 'Draft Report: the count of postings reported', await main(page).locator('[data-row-count]').innerText());
-  check((await rowTexts(page, false)).length === Math.min(25, rep.n), 'Draft Report: 25 a page');
+  // Appointment Report
+  await go(page, 'appointment/report');
+  check(new RegExp(`${rep.n} postings? reported`).test(await main(page).innerText()), 'Appointment Report: the count of postings reported', await main(page).locator('[data-row-count]').innerText());
+  check((await rowTexts(page, false)).length === Math.min(25, rep.n), 'Appointment Report: 25 a page');
   await openFilters(page, false);
   await main(page).locator('[name="from"]').fill('01/12/2026');
   await main(page).locator('[name="to"]').fill('01/01/2026');
   await page.keyboard.press('Enter');
   await settle(page);
-  check(/From is after To/.test(await main(page).innerText()), 'Draft Report: a From after To shows an error above the list');
-  check(await main(page).getByRole('button', { name: 'Print Report' }).isDisabled(), 'Draft Report: Print Report is off while the dates are wrong');
+  check(/From is after To/.test(await main(page).innerText()), 'Appointment Report: a From after To shows an error above the list');
+  check(await main(page).getByRole('button', { name: 'Print Report' }).isDisabled(), 'Appointment Report: Print Report is off while the dates are wrong');
   await main(page).locator('[name="from"]').fill('');
   await main(page).locator('[name="to"]').fill('');
   await page.keyboard.press('Enter');
   await settle(page);
-  check(!/From is after To/.test(await main(page).innerText()) && (await rowTexts(page, false)).length > 0, 'Draft Report: clearing the dates brings the list back');
+  check(!/From is after To/.test(await main(page).innerText()) && (await rowTexts(page, false)).length > 0, 'Appointment Report: clearing the dates brings the list back');
   await main(page).getByRole('button', { name: 'Print Report' }).click();
   await dialogOf(page).waitFor();
-  await previewOpens(page, 'Draft Report');
+  await previewOpens(page, 'Appointment Report');
   await closeAll(page);
   await rowsOf(page, false).first().click();
   await dialogOf(page).waitFor();
   const text = await dialogOf(page).innerText();
-  check(/Deployment\/Vice/.test(text) && /Present Ship/.test(text) && /DOJ/.test(text) && /Authority/.test(text), 'Draft Report: a row opens with the present ship, DOJ, authority, vice and WEF');
+  check(/Deployment\/Vice/.test(text) && /Present Ship/.test(text) && /DOJ/.test(text) && /Authority/.test(text), 'Appointment Report: a row opens with the present ship, DOJ, authority, vice and WEF');
   await closeAll(page);
 
   check(errors.length === 0, 'Admin: no browser errors', errors.join(' | '));
@@ -377,23 +377,23 @@ async function adminFlow(browser, db) {
 // ---------------------------------------------------------------------------
 async function privileges(browser, db, shared) {
   console.log('\nPrivileges');
-  const A = '/api/drafting/report';
+  const A = '/api/appointment/report';
   const routes = [`${A}/batches`, `${A}/batches/${shared.batch.id}`, `${A}/batches/${shared.batch.id}/rows`, `${A}/history?serviceNumber=${shared.sn}`, `${A}/postings`, `${A}/batches/pdf`, `${A}/postings/excel`];
 
   let s = await open(browser, { viewport: DESKTOP, theme: 'light' });
   await signIn(s.page, OFFICER);
-  for (const u of routes) check((await api(s.page, 'GET', u)).status === 200, `Drafting role: reads ${u.replace(A, '')}`);
-  check(await s.page.locator('#rail nav a', { hasText: 'Drafting' }).count() > 0, 'Drafting role: sees the Drafting module');
-  await go(s.page, 'drafting/report');
-  check(await s.page.locator('#module-tabs a', { hasText: 'Draft Report' }).count() > 0, 'Drafting role: has the Draft Report tab');
+  for (const u of routes) check((await api(s.page, 'GET', u)).status === 200, `Appointment role: reads ${u.replace(A, '')}`);
+  check(await s.page.locator('#rail nav a', { hasText: 'Appointment' }).count() > 0, 'Appointment role: sees the Appointment module');
+  await go(s.page, 'appointment/report');
+  check(await s.page.locator('#module-tabs a', { hasText: 'Report' }).count() > 0, 'Appointment role: has the Report tab');
   await s.context.close();
 
   s = await open(browser, { viewport: DESKTOP, theme: 'light' });
-  await signIn(s.page, RATING);
-  for (const u of routes) check((await api(s.page, 'GET', u)).status === 403, `A rating: 403 on ${u.replace(A, '')}`);
-  await s.page.goto(`${BASE}/app.html#drafting/batches`);
+  await signIn(s.page, MEMBER);
+  for (const u of routes) check((await api(s.page, 'GET', u)).status === 403, `An officer: 403 on ${u.replace(A, '')}`);
+  await s.page.goto(`${BASE}/app.html#appointment/batches`);
   await settle(s.page).catch(() => {});
-  check(!/Batch\/Signal Content[\s\S]*Print Summary/.test(await main(s.page).innerText().catch(() => '')), 'A rating: the page does not open');
+  check(!/Batch\/Signal Content[\s\S]*Print Summary/.test(await main(s.page).innerText().catch(() => '')), 'An officer: the page does not open');
   await s.context.close();
 
   // a department-tied officer sees only that department's batches
@@ -407,77 +407,77 @@ async function privileges(browser, db, shared) {
   check((await api(s.page, 'GET', `${A}/batches/${other.id}`)).status === 403, 'Department officer: another department\'s batch is a 403');
   const [[otherSpec]] = await db.query("SELECT id FROM ref_specialisation WHERE id <> ? LIMIT 1", [dept.id]);
   const pst = await api(s.page, 'GET', `${A}/postings?specialisationId=${otherSpec.id}`);
-  const [[ownReported]] = await db.query("SELECT COUNT(*) AS n FROM draft_rows d JOIN batches b ON b.id = d.batch_id WHERE b.flow = 'DOD' AND d.status = 'reported' AND d.specialisation_id = ?", [dept.id]);
-  check(pst.status === 200 && pst.body.summary.postings === ownReported.n, 'Department officer: the Draft Report holds to their department whatever is asked', `${pst.body.summary.postings} vs ${ownReported.n}`);
+  const [[ownReported]] = await db.query("SELECT COUNT(*) AS n FROM appointment_rows d JOIN batches b ON b.id = d.batch_id WHERE b.flow = 'DOD' AND d.status = 'reported' AND d.specialisation_id = ?", [dept.id]);
+  check(pst.status === 200 && pst.body.summary.postings === ownReported.n, 'Department officer: the Appointment Report holds to their department whatever is asked', `${pst.body.summary.postings} vs ${ownReported.n}`);
   // ... and the same in the history, its PDF and its workbook
-  const [[ownDrafts]] = await db.query("SELECT COUNT(*) AS n FROM draft_rows d JOIN batches b ON b.id = d.batch_id WHERE b.flow = 'DOD' AND d.specialisation_id = ?", [dept.id]);
-  const [[foreign]] = await db.query("SELECT d.service_number AS sn FROM draft_rows d JOIN batches b ON b.id = d.batch_id WHERE b.flow = 'DOD' AND (d.specialisation_id IS NULL OR d.specialisation_id <> ?) LIMIT 1", [dept.id]);
+  const [[ownAppointments]] = await db.query("SELECT COUNT(*) AS n FROM appointment_rows d JOIN batches b ON b.id = d.batch_id WHERE b.flow = 'DOD' AND d.specialisation_id = ?", [dept.id]);
+  const [[foreign]] = await db.query("SELECT d.service_number AS sn FROM appointment_rows d JOIN batches b ON b.id = d.batch_id WHERE b.flow = 'DOD' AND (d.specialisation_id IS NULL OR d.specialisation_id <> ?) LIMIT 1", [dept.id]);
   const hs = await api(s.page, 'GET', `${A}/history`);
-  check(hs.status === 200 && hs.body.meta.total === ownDrafts.n && ownDrafts.n > 0, 'Department officer: the history lists only their department\'s drafts', `${hs.body.meta && hs.body.meta.total} vs ${ownDrafts.n}`);
+  check(hs.status === 200 && hs.body.meta.total === ownAppointments.n && ownAppointments.n > 0, 'Department officer: the history lists only their department\'s appointments', `${hs.body.meta && hs.body.meta.total} vs ${ownAppointments.n}`);
   const hf = await api(s.page, 'GET', `${A}/history?serviceNumber=${foreign.sn}`);
-  check(hf.status === 200 && hf.body.meta.total === 0 && hf.body.data.items.length === 0, 'Department officer: another department\'s rating shows no drafts');
+  check(hf.status === 200 && hf.body.meta.total === 0 && hf.body.data.items.length === 0, 'Department officer: another department\'s officer shows no appointments');
   const hp = await fileHead(s.page, `${A}/history/pdf`);
   check(hp.status === 200 && hp.head.startsWith('%PDF'), 'Department officer: the history PDF');
   const xb = await s.page.evaluate(async (u) => { const r = await fetch(u, { credentials: 'include' }); return Array.from(new Uint8Array(await r.arrayBuffer())); }, `${A}/history/excel`);
   const xw = new ExcelJS.Workbook();
   await xw.xlsx.load(Buffer.from(xb));
-  check(xw.worksheets[0].rowCount - 4 === ownDrafts.n, 'Department officer: the history workbook holds only their department\'s drafts', `${xw.worksheets[0].rowCount - 4} vs ${ownDrafts.n}`);
-  await s.page.goto(`${BASE}/app.html#drafting/history`);
+  check(xw.worksheets[0].rowCount - 4 === ownAppointments.n, 'Department officer: the history workbook holds only their department\'s appointments', `${xw.worksheets[0].rowCount - 4} vs ${ownAppointments.n}`);
+  await s.page.goto(`${BASE}/app.html#appointment/history`);
   await settle(s.page);
-  check(new RegExp(`${ownDrafts.n} drafts for all ratings`).test(await main(s.page).innerText()), 'Department officer: the history page counts only their department\'s drafts');
+  check(new RegExp(`${ownAppointments.n} appointments for all officers`).test(await main(s.page).innerText()), 'Department officer: the history page counts only their department\'s appointments');
   await s.context.close();
 }
 
 // ---------------------------------------------------------------------------
-// Rate DOD History: every draft of every rating, paged by the server; the search narrows it; print and Excel.
-// The seed holds few drafts, so the flow adds a test batch per 87 ratings (24 of them: more than 2,000 drafts)
+// Appointment History: every appointment of every officer, paged by the server; the search narrows it; print and Excel.
+// The seed holds few appointments, so the flow adds a test batch per 87 officers (24 of them: more than 2,000 appointments)
 // straight in the database and takes them away again, whatever happens.
 // ---------------------------------------------------------------------------
 async function historyFlow(page, db, A) {
-  console.log('\nRate DOD History');
-  const [[real]] = await db.query("SELECT COUNT(*) AS n FROM draft_rows d JOIN batches b ON b.id = d.batch_id WHERE b.flow = 'DOD'");
-  const [[hist]] = await db.query("SELECT d.service_number AS sn, COUNT(*) AS n FROM draft_rows d JOIN batches b ON b.id = d.batch_id WHERE b.flow = 'DOD' GROUP BY d.service_number ORDER BY n DESC, sn LIMIT 1");
-  const [[{ nr }]] = await db.query('SELECT COUNT(*) AS nr FROM ratings');
+  console.log('\nAppointment History');
+  const [[real]] = await db.query("SELECT COUNT(*) AS n FROM appointment_rows d JOIN batches b ON b.id = d.batch_id WHERE b.flow = 'DOD'");
+  const [[hist]] = await db.query("SELECT d.service_number AS sn, COUNT(*) AS n FROM appointment_rows d JOIN batches b ON b.id = d.batch_id WHERE b.flow = 'DOD' GROUP BY d.service_number ORDER BY n DESC, sn LIMIT 1");
+  const [[{ nr }]] = await db.query('SELECT COUNT(*) AS nr FROM officers');
   const temp = [];
   const mkBatch = async (i) => {
     const [r] = await db.query("INSERT INTO batches (flow, batch_number, batch_code, sequence, status, initiated_at) VALUES ('DOD', ?, 'ZZTEST', ?, 'open', NOW())", [`DOD-ZZTEST-${i}`, 9000 + i]);
-    await db.query("INSERT INTO draft_rows (batch_id, service_number, rate_id, specialisation_id, status, added_at) SELECT ?, service_number, rate_id, specialisation_id, 'proposed', NOW() FROM ratings", [r.insertId]);
+    await db.query("INSERT INTO appointment_rows (batch_id, service_number, rank_id, specialisation_id, status, added_at) SELECT ?, service_number, rank_id, specialisation_id, 'proposed', NOW() FROM officers", [r.insertId]);
     temp.push(r.insertId);
   };
   try {
-    // the seed alone: everyone's drafts, no number needed
+    // the seed alone: everyone's appointments, no number needed
     const h0 = await api(page, 'GET', `${A}/history`);
-    check(h0.status === 200 && h0.body.meta.total === real.n && h0.body.data.rating === null, 'History: no number lists every draft of every rating', `${h0.body.meta && h0.body.meta.total} vs ${real.n}`);
-    check(h0.body.data.items.every((x) => x.serviceNumber && x.name && !/null|undefined/i.test(`${x.name} ${x.rateCode} ${x.oldShip} ${x.newShip}`)), 'History: every row names its rating (no "null null")');
+    check(h0.status === 200 && h0.body.meta.total === real.n && h0.body.data.officer === null, 'History: no number lists every appointment of every officer', `${h0.body.meta && h0.body.meta.total} vs ${real.n}`);
+    check(h0.body.data.items.every((x) => x.serviceNumber && x.name && !/null|undefined/i.test(`${x.name} ${x.rankCode} ${x.oldShip} ${x.newShip}`)), 'History: every row names its officer (no "null null")');
     const h1 = await api(page, 'GET', `${A}/history?serviceNumber=${hist.sn.toLowerCase()}`);
-    check(h1.status === 200 && h1.body.meta.total === hist.n && h1.body.data.rating.serviceNumber === hist.sn && h1.body.data.items.every((x) => x.serviceNumber === hist.sn), 'History: a number (any case) narrows to that rating and all its drafts', `${h1.body.meta && h1.body.meta.total} vs ${hist.n}`);
-    check(h1.body.data.items.every((x) => ['proposed', 'not_recommended', 'awaiting_wef', 'scheduled', 'reported'].includes(x.status)), 'History: each draft has a status');
+    check(h1.status === 200 && h1.body.meta.total === hist.n && h1.body.data.officer.serviceNumber === hist.sn && h1.body.data.items.every((x) => x.serviceNumber === hist.sn), 'History: a number (any case) narrows to that officer and all its appointments', `${h1.body.meta && h1.body.meta.total} vs ${hist.n}`);
+    check(h1.body.data.items.every((x) => ['proposed', 'not_recommended', 'awaiting_wef', 'scheduled', 'reported'].includes(x.status)), 'History: each appointment has a status');
 
     const rounds = Math.ceil(2001 / nr);
     for (let i = 1; i <= rounds; i += 1) await mkBatch(i);
     const T = real.n + rounds * nr;
     const p1 = await api(page, 'GET', `${A}/history?page=1`);
-    check(p1.body.meta.total === T && p1.body.meta.pageSize === 25 && p1.body.data.items.length === 25 && p1.body.meta.totalPages === Math.ceil(T / 25), `History: 25 a page from the server (${T.toLocaleString()} drafts, ${p1.body.meta.totalPages} pages)`);
+    check(p1.body.meta.total === T && p1.body.meta.pageSize === 25 && p1.body.data.items.length === 25 && p1.body.meta.totalPages === Math.ceil(T / 25), `History: 25 a page from the server (${T.toLocaleString()} appointments, ${p1.body.meta.totalPages} pages)`);
     const p2 = await api(page, 'GET', `${A}/history?page=2`);
     const ids1 = new Set(p1.body.data.items.map((x) => x.id));
-    check(p2.body.data.items.length === 25 && p2.body.data.items.every((x) => !ids1.has(x.id)), 'History: page 2 holds other drafts');
+    check(p2.body.data.items.length === 25 && p2.body.data.items.every((x) => !ids1.has(x.id)), 'History: page 2 holds other appointments');
     const last = await api(page, 'GET', `${A}/history?page=${p1.body.meta.totalPages}`);
     check(last.body.data.items.length === ((T - 1) % 25) + 1, 'History: the last page holds the rest');
     const today = new Date().toISOString().slice(0, 10);
     const keys = p1.body.data.items.concat(p2.body.data.items).map((x) => (x.wef ? String(x.wef).slice(0, 10) : today));
     check(keys.every((k, i) => i === 0 || keys[i - 1] >= k), 'History: newest first');
     const one = await api(page, 'GET', `${A}/history?serviceNumber=${hist.sn}`);
-    check(one.body.meta.total === hist.n + rounds, 'History: the narrowed list is that rating\'s drafts only', `${one.body.meta.total} vs ${hist.n + rounds}`);
+    check(one.body.meta.total === hist.n + rounds, 'History: the narrowed list is that officer\'s appointments only', `${one.body.meta.total} vs ${hist.n + rounds}`);
 
-    // print and Excel: for everyone the PDF holds 2,000 drafts at most
+    // print and Excel: for everyone the PDF holds 2,000 appointments at most
     const tooMany = await fileHead(page, `${A}/history/pdf`);
-    check(tooMany.status === 422, 'Printout: the PDF for everyone above 2,000 drafts is refused', JSON.stringify(tooMany));
+    check(tooMany.status === 422, 'Printout: the PDF for everyone above 2,000 appointments is refused', JSON.stringify(tooMany));
     const msg = await api(page, 'GET', `${A}/history/pdf`);
     check(/narrow/i.test((msg.body.error && msg.body.error.message) || ''), 'Printout: the refusal asks the person to narrow it with the search');
     const f1 = await fileHead(page, `${A}/history/pdf?serviceNumber=${hist.sn}`);
-    check(f1.status === 200 && f1.type.includes('application/pdf') && f1.head.startsWith('%PDF'), 'Printout: one rating\'s PDF');
+    check(f1.status === 200 && f1.type.includes('application/pdf') && f1.head.startsWith('%PDF'), 'Printout: one officer\'s PDF');
     const xAll = await fileHead(page, `${A}/history/excel`);
-    check(xAll.status === 200 && xAll.type.includes('spreadsheetml') && xAll.head.startsWith('PK'), 'Workbook: everyone\'s drafts (no 2,000 cap)');
+    check(xAll.status === 200 && xAll.type.includes('spreadsheetml') && xAll.head.startsWith('PK'), 'Workbook: everyone\'s appointments (no 2,000 cap)');
     const rowsIn = async (url) => {
       const bytes = await page.evaluate(async (u) => { const r = await fetch(u, { credentials: 'include' }); return Array.from(new Uint8Array(await r.arrayBuffer())); }, url);
       const wb = new ExcelJS.Workbook();
@@ -486,19 +486,19 @@ async function historyFlow(page, db, A) {
       return { header: ws.getRow(4).values.slice(1), n: ws.rowCount - 4, first: ws.getRow(5).values.slice(1) };
     };
     const wAll = await rowsIn(`${A}/history/excel`);
-    check(wAll.n === T && wAll.header.includes('Official Number') && wAll.header.includes('Old Ship') && wAll.header.includes('Date Reported'), 'Workbook: one row per draft, the same query as the list', `${wAll.n} vs ${T}`);
+    check(wAll.n === T && wAll.header.includes('Service Number') && wAll.header.includes('Old Ship') && wAll.header.includes('Date Reported'), 'Workbook: one row per appointment, the same query as the list', `${wAll.n} vs ${T}`);
     const wOne = await rowsIn(`${A}/history/excel?serviceNumber=${hist.sn}`);
-    check(wOne.n === hist.n + rounds && wOne.first[0] === hist.sn, 'Workbook: narrowed to the rating');
+    check(wOne.n === hist.n + rounds && wOne.first[0] === hist.sn, 'Workbook: narrowed to the officer');
 
     // the screen, for everyone
-    await go(page, 'drafting/history');
+    await go(page, 'appointment/history');
     const text = await main(page).innerText();
-    check(!/Pick a Rating/.test(text) && (await rowTexts(page, false)).length === 25, 'History: the list loads at once, 25 rows');
-    check(new RegExp(`${T.toLocaleString()} drafts for all ratings`).test(await main(page).locator('[data-row-count]').innerText()), 'History: the count says every draft', await main(page).locator('[data-row-count]').innerText());
-    check(await main(page).getByRole('combobox', { name: 'Rating' }).isVisible(), 'History: the rating search select stays above the list');
+    check(!/Pick an Officer/.test(text) && (await rowTexts(page, false)).length === 25, 'History: the list loads at once, 25 rows');
+    check(new RegExp(`${T.toLocaleString()} appointments for all officers`).test(await main(page).locator('[data-row-count]').innerText()), 'History: the count says every appointment', await main(page).locator('[data-row-count]').innerText());
+    check(await main(page).getByRole('combobox', { name: 'Officer' }).isVisible(), 'History: the officer search select stays above the list');
     check(await main(page).getByRole('button', { name: 'Print PDF' }).isEnabled() && await main(page).getByRole('button', { name: 'Export Excel' }).isEnabled(), 'History: Print PDF and Export Excel are in the page header');
     const firstPage = await rowTexts(page, false);
-    check(firstPage.every((t) => !/\bnull\b/.test(t)) && firstPage.every((t) => /^[A-Z0-9]{3,}\s/.test(t)), 'History: each row shows its official number and no "null"', firstPage[0]);
+    check(firstPage.every((t) => !/\bnull\b/.test(t)) && firstPage.every((t) => /^[A-Z0-9]{3,}\s/.test(t)), 'History: each row shows its service number and no "null"', firstPage[0]);
     await page.getByRole('button', { name: 'Next Page' }).click();
     await settle(page);
     check(/Page 2 of/.test(await main(page).innerText()) && (await rowTexts(page, false))[0] !== firstPage[0], 'History: paging asks the server for the next 25');
@@ -507,51 +507,51 @@ async function historyFlow(page, db, A) {
     // above 2,000: Print PDF stays usable and says why nothing opens
     await main(page).getByRole('button', { name: 'Print PDF' }).click();
     await page.waitForTimeout(300);
-    check((await dialogs(page).count()) === 0 && /too many for one PDF/.test(await main(page).innerText()), 'History: above 2,000 drafts Print PDF asks the person to narrow it with the search');
+    check((await dialogs(page).count()) === 0 && /too many for one PDF/.test(await main(page).innerText()), 'History: above 2,000 appointments Print PDF asks the person to narrow it with the search');
     // a row's dialog
     await rowsOf(page, false).first().click();
     await dialogOf(page).waitFor();
     const dt = await dialogOf(page).innerText();
-    check(/Official No/.test(dt) && /Batch Number/.test(dt) && /Authority/.test(dt) && /Old Ship/.test(dt) && await dialogOf(page).getByRole('button', { name: 'Open Record' }).isVisible(), 'History: a row opens its full draft with Open Record');
+    check(/Service No/.test(dt) && /Batch Number/.test(dt) && /Authority/.test(dt) && /Old Ship/.test(dt) && await dialogOf(page).getByRole('button', { name: 'Open Record' }).isVisible(), 'History: a row opens its full appointment with Open Record');
     await closeAll(page);
     // narrow with the search, clear it
-    await pickRating(page, main(page), 'Rating', hist.sn, hist.sn);
+    await pickOfficer(page, main(page), 'Officer', hist.sn, hist.sn);
     await settle(page);
     const narrowed = await rowTexts(page, false);
-    check(narrowed.length === Math.min(25, hist.n + rounds) && narrowed.every((t) => t.includes(hist.sn)), 'History: the search narrows the list to that rating', `${narrowed.length}`);
-    check(await main(page).getByRole('button', { name: 'Open Record' }).count() > 0 && new RegExp(`${hist.sn} ·`).test(await main(page).innerText()), 'History: the rating\'s strip (name, number, rate, ship, Open Record) shows');
+    check(narrowed.length === Math.min(25, hist.n + rounds) && narrowed.every((t) => t.includes(hist.sn)), 'History: the search narrows the list to that officer', `${narrowed.length}`);
+    check(await main(page).getByRole('button', { name: 'Open Record' }).count() > 0 && new RegExp(`${hist.sn} ·`).test(await main(page).innerText()), 'History: the officer\'s strip (name, number, rank, ship, Open Record) shows');
     check(!/too many for one PDF/.test(await main(page).innerText()), 'History: the narrowed list clears the message');
     await main(page).getByRole('button', { name: 'Print PDF' }).click();
     await dialogOf(page).waitFor();
-    await previewOpens(page, 'History (one rating): the PDF');
+    await previewOpens(page, 'History (one officer): the PDF');
     await closeAll(page);
     const [dl1] = await Promise.all([page.waitForEvent('download'), main(page).getByRole('button', { name: 'Export Excel' }).click()]);
-    check(/Draft History .*\.xlsx$/.test(dl1.suggestedFilename()), 'History: Export Excel downloads the rating\'s workbook', dl1.suggestedFilename());
-    await main(page).getByRole('button', { name: 'Clear rating' }).click();
+    check(/Appointment History .*\.xlsx$/.test(dl1.suggestedFilename()), 'History: Export Excel downloads the officer\'s workbook', dl1.suggestedFilename());
+    await main(page).getByRole('button', { name: 'Clear officer' }).click();
     await settle(page);
     const back = await rowTexts(page, false);
     check(back.length === 25 && new Set(back.map((t) => t.split(' ')[0])).size > 1, 'History: clearing the search brings everyone back');
 
     // the link from a record pre-fills the search
-    await go(page, `drafting/history?serviceNumber=${hist.sn}`);
+    await go(page, `appointment/history?serviceNumber=${hist.sn}`);
     check((await rowTexts(page, false)).every((t) => t.includes(hist.sn)) && (await rowTexts(page, false)).length > 0, 'History: ?serviceNumber= pre-fills the search and narrows the list');
 
     // under the cap: the PDF for everyone prints
     for (const id of temp.splice(0, 3)) {
-      await db.query('DELETE FROM draft_rows WHERE batch_id = ?', [id]);
+      await db.query('DELETE FROM appointment_rows WHERE batch_id = ?', [id]);
       await db.query('DELETE FROM batches WHERE id = ?', [id]);
     }
     const T2 = real.n + (rounds - 3) * nr;
     const okAll = await fileHead(page, `${A}/history/pdf`);
-    check(T2 <= 2000 && okAll.status === 200 && okAll.head.startsWith('%PDF') && okAll.size > 5000, `Printout: the PDF for everyone prints at ${T2.toLocaleString()} drafts (2,000 at most)`, JSON.stringify(okAll));
-    await go(page, 'drafting/history');
+    check(T2 <= 2000 && okAll.status === 200 && okAll.head.startsWith('%PDF') && okAll.size > 5000, `Printout: the PDF for everyone prints at ${T2.toLocaleString()} appointments (2,000 at most)`, JSON.stringify(okAll));
+    await go(page, 'appointment/history');
     await main(page).getByRole('button', { name: 'Print PDF' }).click();
     await dialogOf(page).waitFor();
     await previewOpens(page, 'History (everyone): the PDF');
     await closeAll(page);
   } finally {
     for (const id of temp) {
-      await db.query('DELETE FROM draft_rows WHERE batch_id = ?', [id]);
+      await db.query('DELETE FROM appointment_rows WHERE batch_id = ?', [id]);
       await db.query('DELETE FROM batches WHERE id = ?', [id]);
     }
   }
@@ -566,10 +566,10 @@ async function layoutPass(browser, viewport, theme, shared) {
   const { context, page, errors, phone } = await open(browser, { viewport, theme });
   await signIn(page, ADMIN);
   const plan = [
-    ['drafting/batches', async () => { await rowsOf(page, phone).first().click(); }],
-    [`drafting/batches/${shared.batch.id}`, async () => { await rowsOf(page, phone).first().click(); }],
-    ['drafting/history', async () => { await rowsOf(page, phone).first().click(); }],
-    ['drafting/report', async () => { await rowsOf(page, phone).first().click(); }],
+    ['appointment/batches', async () => { await rowsOf(page, phone).first().click(); }],
+    [`appointment/batches/${shared.batch.id}`, async () => { await rowsOf(page, phone).first().click(); }],
+    ['appointment/history', async () => { await rowsOf(page, phone).first().click(); }],
+    ['appointment/report', async () => { await rowsOf(page, phone).first().click(); }],
   ];
   for (const [route, openMain] of plan) {
     await go(page, route);
@@ -586,10 +586,10 @@ async function layoutPass(browser, viewport, theme, shared) {
     await closeAll(page);
   }
   if (phone) {
-    await go(page, 'drafting/report');
+    await go(page, 'appointment/report');
     check(await page.locator('#app-main [data-filters] button', { hasText: 'Filters' }).isVisible(), `${label}: the filters fold into a Filters button`);
     check(await rowsOf(page, true).count() > 0, `${label}: the lists are cards`);
-    await go(page, `drafting/batches/${shared.batch.id}`);
+    await go(page, `appointment/batches/${shared.batch.id}`);
     check(await page.locator('a[aria-label="Back"]').count() > 0, `${label}: a batch page has a back arrow`);
   }
   check(errors.length === 0, `${label}: no browser errors`, errors.join(' | '));

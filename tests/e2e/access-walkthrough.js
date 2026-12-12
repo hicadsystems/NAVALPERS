@@ -22,7 +22,7 @@ const BASE = process.env.BASE || 'http://localhost:3000';
 const IDLE_BASE = process.env.IDLE_BASE || 'http://localhost:3001';
 const SHOTS = process.env.SHOTS || '';
 const ADMIN = { username: 'HICO001', password: 'Admin@123' };
-const RATING = { username: 'B0539', password: 'Rating@123' };
+const MEMBER = { username: 'B0539', password: 'Officer@123' };
 const DESKTOP = { width: 1440, height: 900 };
 const PHONE = { width: 390, height: 844 };
 
@@ -115,7 +115,7 @@ async function lockFromMenu(page, phone) {
 }
 
 // ---------------------------------------------------------------------------
-// The administrator: sees and can do everything; every rating write is audited.
+// The administrator: sees and can do everything; every officer write is audited.
 // ---------------------------------------------------------------------------
 async function adminDesktop(browser, theme) {
   console.log(`\nAdministrator, desktop, ${theme}`);
@@ -124,17 +124,17 @@ async function adminDesktop(browser, theme) {
   await page.waitForSelector('text=Members');
   check(page.url().endsWith('#dashboard'), 'lands on the dashboard');
   const railItems = await page.locator('#rail nav a').count();
-  check(railItems === 12, 'the rail shows all 12 modules (Soon ones included)', `${railItems}`);
+  check(railItems === 10, 'the rail shows all 10 modules (Soon ones included)', `${railItems}`);
   await shot(page, `admin-dashboard-${theme}`);
 
-  await page.goto(`${BASE}/app.html#ratings/current`);
+  await page.goto(`${BASE}/app.html#officers/current`);
   await page.waitForSelector('#app-main table tbody tr');
-  check(await page.getByRole('button', { name: 'New Rating' }).first().isVisible(), 'New Rating shows on the list');
+  check(await page.getByRole('button', { name: 'New Officer' }).first().isVisible(), 'New Officer shows on the list');
   check(await page.getByRole('button', { name: 'Export' }).first().isVisible(), 'Export shows on the list');
   const tabs = await page.locator('#module-tabs a').count();
-  check(tabs >= 5, 'all five Ratings tabs show', `${tabs}`);
+  check(tabs >= 5, 'all five Officers tabs show', `${tabs}`);
 
-  await page.goto(`${BASE}/app.html#ratings/edit/B0539`);
+  await page.goto(`${BASE}/app.html#officers/edit/B0539`);
   await page.waitForSelector('text=Edit Details');
   check(await page.getByRole('button', { name: 'Delete' }).first().isVisible(), 'Delete shows on the record');
 
@@ -148,58 +148,58 @@ async function adminDesktop(browser, theme) {
   await phoneField.fill('08031112233');
   await dialog.getByRole('button', { name: 'Save' }).click();
   await page.waitForSelector('text=saved', { timeout: 10000 });
-  let rows = await latestAudit(page, 'action=UPDATE&table=ratings&record=B0539');
+  let rows = await latestAudit(page, 'action=UPDATE&table=officers&record=B0539');
   let detail = rows[0] ? (await api(page, 'GET', `/api/audit/${rows[0].id}`)).body.data : null;
   check(detail && detail.changes.some((c) => c.field === 'phone' && c.to === '08031112233'), 'editing a section leaves an UPDATE audit row with the change', JSON.stringify(detail && detail.changes));
 
-  // every other rating write, through the API the screens call
+  // every other officer write, through the API the screens call
   const sn = `T${String(Date.now()).slice(-6)}`;
   const lookups = (await api(page, 'GET', '/api/lookups')).body.data;
-  const created = await api(page, 'POST', '/api/ratings', {
+  const created = await api(page, 'POST', '/api/officers', {
     service_number: sn,
     surname: 'Audit',
     first_name: 'Walk',
-    rate_id: lookups.rates[0].id,
+    rank_id: lookups.ranks[0].id,
     title_id: (lookups.titles || [])[0] ? lookups.titles[0].id : undefined,
     gender_id: (lookups.genders || [])[0] ? lookups.genders[0].id : undefined,
     date_of_birth: '1995-01-01',
     date_employed: '2015-01-01',
   });
-  check(created.status === 201, 'create a rating', JSON.stringify(created.body && created.body.error));
-  const updated = await api(page, 'PUT', `/api/ratings/${sn}`, { home_address: 'Navy Town, Lagos' });
-  check(updated.status === 200, 'update a rating');
+  check(created.status === 201, 'create an officer', JSON.stringify(created.body && created.body.error));
+  const updated = await api(page, 'PUT', `/api/officers/${sn}`, { home_address: 'Navy Town, Lagos' });
+  check(updated.status === 200, 'update an officer');
   const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
-  const photo = await uploadVia(page, `/api/ratings/${sn}/photo/passport`, 'photo', 'p.png', 'image/png', png);
+  const photo = await uploadVia(page, `/api/officers/${sn}/photo/passport`, 'photo', 'p.png', 'image/png', png);
   check(photo.status === 200, 'upload a passport photo', JSON.stringify(photo.body && photo.body.error));
-  const child = await api(page, 'POST', `/api/ratings/${sn}/records/children`, { name: 'Walk Child' });
+  const child = await api(page, 'POST', `/api/officers/${sn}/records/children`, { name: 'Walk Child' });
   check(child.status === 201, 'add a child row');
   const childId = child.body && child.body.data.items[0] && child.body.data.items[0].id;
-  const childEdit = await api(page, 'PUT', `/api/ratings/${sn}/records/children/${childId}`, { name: 'Walk Child Two' });
+  const childEdit = await api(page, 'PUT', `/api/officers/${sn}/records/children/${childId}`, { name: 'Walk Child Two' });
   check(childEdit.status === 200, 'edit a child row');
-  const childDel = await api(page, 'DELETE', `/api/ratings/${sn}/records/children/${childId}`);
+  const childDel = await api(page, 'DELETE', `/api/officers/${sn}/records/children/${childId}`);
   check(childDel.status === 200, 'delete a child row');
   const cat = (lookups.documentCategories || lookups.document_categories || [])[0];
   const pdf = Buffer.from('%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n').toString('base64');
-  const doc = await uploadVia(page, `/api/ratings/${sn}/documents`, 'document', 'walk.pdf', 'application/pdf', pdf, { category_id: cat ? String(cat.id) : '' });
+  const doc = await uploadVia(page, `/api/officers/${sn}/documents`, 'document', 'walk.pdf', 'application/pdf', pdf, { category_id: cat ? String(cat.id) : '' });
   check(doc.status === 201, 'upload a document', JSON.stringify(doc.body && doc.body.error));
   const docId = doc.body && doc.body.data.documents[0] && doc.body.data.documents[0].id;
-  const docDel = await api(page, 'DELETE', `/api/ratings/${sn}/documents/${docId}`);
+  const docDel = await api(page, 'DELETE', `/api/officers/${sn}/documents/${docId}`);
   check(docDel.status === 200, 'delete a document');
-  const del = await api(page, 'DELETE', `/api/ratings/${sn}`);
-  check(del.status === 200, 'delete the rating');
+  const del = await api(page, 'DELETE', `/api/officers/${sn}`);
+  check(del.status === 200, 'delete the officer');
 
   rows = await latestAudit(page, `record=${sn}`);
   const has = (action, table) => rows.some((r) => r.action === action && r.table === table);
-  check(has('INSERT', 'ratings'), 'audit: rating INSERT');
-  check(rows.filter((r) => r.action === 'UPDATE' && r.table === 'ratings').length >= 2, 'audit: rating UPDATE (details and photo)');
-  check(has('INSERT', 'rating_children') && has('UPDATE', 'rating_children') && has('DELETE', 'rating_children'), 'audit: child row INSERT, UPDATE, DELETE');
-  check(has('INSERT', 'rating_documents') && has('DELETE', 'rating_documents'), 'audit: document INSERT, DELETE');
-  check(has('DELETE', 'ratings'), 'audit: rating DELETE');
+  check(has('INSERT', 'officers'), 'audit: officer INSERT');
+  check(rows.filter((r) => r.action === 'UPDATE' && r.table === 'officers').length >= 2, 'audit: officer UPDATE (details and photo)');
+  check(has('INSERT', 'officer_children') && has('UPDATE', 'officer_children') && has('DELETE', 'officer_children'), 'audit: child row INSERT, UPDATE, DELETE');
+  check(has('INSERT', 'officer_documents') && has('DELETE', 'officer_documents'), 'audit: document INSERT, DELETE');
+  check(has('DELETE', 'officers'), 'audit: officer DELETE');
   check(rows.every((r) => r.username === 'HICO001' && r.ip), 'audit rows name who and where from');
 
   // a refused write leaves no audit row
   const before = (await latestAudit(page)).length;
-  const bad = await api(page, 'POST', '/api/ratings', { service_number: 'B0539', surname: 'Dup' });
+  const bad = await api(page, 'POST', '/api/officers', { service_number: 'B0539', surname: 'Dup' });
   const after = (await latestAudit(page)).length;
   check(bad.status >= 400 && after === before, 'a refused write leaves no audit row');
 
@@ -210,19 +210,19 @@ async function adminDesktop(browser, theme) {
   const byDate = await api(page, 'GET', `/api/audit?from=${today}&to=${today}&user=HICO001&action=INSERT`);
   check(byDate.status === 200 && byDate.body.data.every((r) => r.action === 'INSERT' && r.username === 'HICO001'), 'audit filters by date, user and action');
   const filters = await api(page, 'GET', '/api/audit/filters');
-  check(filters.body.data.actions.includes('UNLOCK') && filters.body.data.tables.includes('ratings'), 'audit filter choices');
+  check(filters.body.data.actions.includes('UNLOCK') && filters.body.data.tables.includes('officers'), 'audit filter choices');
   const roles = await api(page, 'GET', '/api/access/roles');
   const admin = roles.body.data.find((r) => r.name === 'Administrator');
-  const rating = roles.body.data.find((r) => r.name === 'Rating');
+  const officer = roles.body.data.find((r) => r.name === 'Officer');
   const catalogue = (await api(page, 'GET', '/api/access/privileges')).body.data;
   const total = catalogue.modules.reduce((n, m) => n + m.screens.reduce((k, s) => k + s.actions.length, 0), 0);
   const adminCount = Object.values(admin.privileges).reduce((n, a) => n + a.length, 0);
   check(adminCount === total, 'the Administrator holds every privilege', `${adminCount} of ${total}`);
-  check(JSON.stringify(rating.privileges) === JSON.stringify({ 'ratings.my-details': ['view'] }), 'the Rating role holds View My Details only');
+  check(JSON.stringify(officer.privileges) === JSON.stringify({ 'officers.my-details': ['view'] }), 'the Officer role holds View My Details only');
 
   // every page opens for the administrator
-  const pages = ['dashboard', 'ratings/current', 'ratings/former', 'ratings/new', 'ratings/edit/B0539', 'ratings/upload',
-    'ratings/documents', 'ratings/documents/B0539', 'ratings/my-details', 'soon/drafting'];
+  const pages = ['dashboard', 'officers/current', 'officers/former', 'officers/new', 'officers/edit/B0539', 'officers/upload',
+    'officers/documents', 'officers/documents/B0539', 'officers/my-details', 'soon/appointment'];
   const blocked = [];
   for (const route of pages) {
     await page.goto(`${BASE}/app.html#${route}`);
@@ -235,7 +235,7 @@ async function adminDesktop(browser, theme) {
 
   // ---- session lock from the menu, wrong and right password, other tabs
   const second = await context.newPage();
-  await second.goto(`${BASE}/app.html#ratings/current`);
+  await second.goto(`${BASE}/app.html#officers/current`);
   await second.waitForSelector('#app-main table tbody tr');
   await lockFromMenu(page, false);
   check(await isLockShown(page), 'Lock Screen locks the session');
@@ -244,7 +244,7 @@ async function adminDesktop(browser, theme) {
   await second.waitForSelector('#lock', { state: 'visible', timeout: 5000 });
   check(await isLockShown(second), 'the other tab locks too');
   check(await second.locator('#shell').evaluate((n) => getComputedStyle(n).visibility === 'hidden'), 'the other tab hides its data');
-  const refused = await api(page, 'GET', '/api/ratings?pageSize=1');
+  const refused = await api(page, 'GET', '/api/officers?pageSize=1');
   check(refused.status === 423, 'the server refuses data while locked (423)');
   await shot(page, `lock-desktop-${theme}`);
   await page.fill('#lock-pass', 'not-the-password');
@@ -259,7 +259,7 @@ async function adminDesktop(browser, theme) {
   check(!(await isLockShown(page)), 'the right password unlocks');
   await second.waitForSelector('#lock', { state: 'hidden', timeout: 5000 });
   check(!(await isLockShown(second)), 'the other tab unlocks too');
-  check((await api(page, 'GET', '/api/ratings?pageSize=1')).status === 200, 'data flows again after unlock');
+  check((await api(page, 'GET', '/api/officers?pageSize=1')).status === 200, 'data flows again after unlock');
   rows = await latestAudit(page, 'user=HICO001');
   check(rows.some((r) => r.action === 'LOCK') && rows.some((r) => r.action === 'UNLOCK'), 'lock and unlock are in the audit trail');
 
@@ -281,9 +281,9 @@ async function adminPhone(browser, theme) {
   const { context, page, errors } = await open(browser, { viewport: PHONE, theme });
   await signIn(page, BASE, ADMIN);
   check(await page.locator('#bottom-bar > *').count() === 5, 'the bottom bar shows its five items');
-  await page.goto(`${BASE}/app.html#ratings/current`);
+  await page.goto(`${BASE}/app.html#officers/current`);
   await page.locator('#app-main').getByText(/B0\d+ ·/).first().waitFor();
-  check(await page.locator('#fab').isVisible(), 'the New Rating button shows on the list');
+  check(await page.locator('#fab').isVisible(), 'the New Officer button shows on the list');
   await lockFromMenu(page, true);
   check(await isLockShown(page), 'Lock Screen from the phone account menu');
   await shot(page, `lock-phone-${theme}`);
@@ -294,13 +294,13 @@ async function adminPhone(browser, theme) {
   await page.click('#bottom-bar button');
   await page.waitForSelector('#overlay-root [role="dialog"]');
   const tiles = await page.locator('#overlay-root [role="dialog"] a').count();
-  check(tiles === 12, 'More lists every module', `${tiles}`);
+  check(tiles === 10, 'More lists every module', `${tiles}`);
   check(errors.length === 0, 'no browser errors', errors.join(' | '));
   await context.close();
 }
 
 // ---------------------------------------------------------------------------
-// The ratings printouts (Chromium, from the templates): each opens in the app's own preview with its pages.
+// The officers printouts (Chromium, from the templates): each opens in the app's own preview with its pages.
 // ---------------------------------------------------------------------------
 async function printouts(browser) {
   console.log('\nPrintouts: dossier, a tab and the nominal roll, desktop, light');
@@ -317,22 +317,22 @@ async function printouts(browser) {
     await dlg().waitFor({ state: 'detached' });
     return pages;
   };
-  await page.goto(`${BASE}/app.html#ratings/edit/B0539`);
+  await page.goto(`${BASE}/app.html#officers/edit/B0539`);
   await page.getByRole('button', { name: 'Print Dossier' }).click();
   const dossierPages = await previews('Personnel Dossier', /Dossier: B0539/);
   check(dossierPages >= 2, 'Personnel Dossier: a full record runs to more than one page', `${dossierPages}`);
-  await page.locator('[role="tab"]', { hasText: 'Drafting' }).click();
+  await page.locator('[role="tab"]', { hasText: 'Appointment' }).click();
   await page.getByRole('button', { name: 'Print', exact: true }).click();
-  await previews('Drafting record', /Drafting: B0539/);
+  await previews('Appointment record', /Appointment: B0539/);
   for (const format of ['current', 'former']) {
     const r = await page.evaluate(async (status) => {
-      const res = await fetch(`/api/ratings/export?status=${status}&format=pdf`, { credentials: 'include' });
+      const res = await fetch(`/api/officers/export?status=${status}&format=pdf`, { credentials: 'include' });
       const buf = new Uint8Array(await res.arrayBuffer());
       return { status: res.status, head: String.fromCharCode(...buf.slice(0, 4)), size: buf.length, type: res.headers.get('content-type') };
     }, format);
-    check(r.status === 200 && r.head === '%PDF' && /pdf/.test(r.type) && r.size > 1500, `the ${format} ratings list exports as a PDF`, JSON.stringify(r));
+    check(r.status === 200 && r.head === '%PDF' && /pdf/.test(r.type) && r.size > 1500, `the ${format} officers list exports as a PDF`, JSON.stringify(r));
   }
-  await page.goto(`${BASE}/app.html#ratings/current`);
+  await page.goto(`${BASE}/app.html#officers/current`);
   await page.waitForSelector('#app-main table tbody tr');
   await page.getByRole('button', { name: 'Export' }).first().click();
   const download = page.waitForEvent('download');
@@ -343,15 +343,15 @@ async function printouts(browser) {
 }
 
 // ---------------------------------------------------------------------------
-// B0539, the Rating role: View My Details only; 403 from every other API.
+// B0539, the Officer role: View My Details only; 403 from every other API.
 // ---------------------------------------------------------------------------
-async function ratingRole(browser, viewport, theme) {
+async function officerRole(browser, viewport, theme) {
   const phone = viewport.width < 700;
-  console.log(`\nB0539 (Rating), ${phone ? 'phone' : 'desktop'}, ${theme}`);
+  console.log(`\nB0539 (Officer), ${phone ? 'phone' : 'desktop'}, ${theme}`);
   const { context, page, errors } = await open(browser, { viewport, theme });
-  await signIn(page, BASE, RATING);
-  await page.waitForURL(/#ratings\/my-details/);
-  check(page.url().endsWith('#ratings/my-details'), 'lands on My Details');
+  await signIn(page, BASE, MEMBER);
+  await page.waitForURL(/#officers\/my-details/);
+  check(page.url().endsWith('#officers/my-details'), 'lands on My Details');
   await page.waitForSelector('text=Print Dossier');
   check(!(await page.getByRole('button', { name: 'Edit Details' }).count()), 'no Edit Details on My Details');
   check(await page.locator('#module-tabs a').count() === 0, 'no module tabs (My Details is the only page)');
@@ -361,24 +361,24 @@ async function ratingRole(browser, viewport, theme) {
     await page.click('#bottom-bar button');
     await page.waitForSelector('#overlay-root [role="dialog"]');
     const tiles = await page.locator('#overlay-root [role="dialog"] a').allInnerTexts();
-    check(tiles.length === 1 && tiles[0].includes('Ratings'), 'More lists only Ratings', tiles.join(','));
+    check(tiles.length === 1 && tiles[0].includes('Officers'), 'More lists only Officers', tiles.join(','));
     await page.keyboard.press('Escape');
   } else {
     const rail = await page.locator('#rail nav a').allInnerTexts();
-    check(rail.length === 1 && rail[0].includes('Ratings Management'), 'the rail shows only Ratings Management', rail.join(','));
+    check(rail.length === 1 && rail[0].includes('Personal Records'), 'the rail shows only Personal Records', rail.join(','));
   }
-  await shot(page, `rating-my-details-${phone ? 'phone' : 'desktop'}-${theme}`);
+  await shot(page, `officer-my-details-${phone ? 'phone' : 'desktop'}-${theme}`);
 
   await page.goto(`${BASE}/app.html#dashboard`);
-  await page.waitForURL(/#ratings\/my-details/);
+  await page.waitForURL(/#officers\/my-details/);
   check(true, '#dashboard goes to My Details');
-  await page.goto(`${BASE}/app.html#ratings/current`);
+  await page.goto(`${BASE}/app.html#officers/current`);
   await page.waitForSelector('text=You Do Not Have Access to This Page');
   check(true, 'a page without the grant shows the not-allowed state');
-  await shot(page, `rating-not-allowed-${phone ? 'phone' : 'desktop'}-${theme}`);
-  await page.goto(`${BASE}/app.html#soon/drafting`);
+  await shot(page, `officer-not-allowed-${phone ? 'phone' : 'desktop'}-${theme}`);
+  await page.goto(`${BASE}/app.html#soon/appointment`);
   await page.waitForSelector('text=You Do Not Have Access to This Page');
-  check(true, 'Soon pages are not shown to the Rating role');
+  check(true, 'Soon pages are not shown to the Officer role');
 
   // the account menu
   if (phone) await page.click('#phone-header button[aria-label="Account"]');
@@ -389,13 +389,13 @@ async function ratingRole(browser, viewport, theme) {
 
   if (!phone) {
     const forbidden = [
-      ['GET', '/api/dashboard/summary'], ['GET', '/api/ratings'], ['GET', '/api/ratings/export?format=csv'],
-      ['GET', '/api/ratings/batch-template'], ['GET', '/api/ratings/B0539'], ['GET', '/api/ratings/B0559F'],
-      ['GET', '/api/ratings/B0559F/pdf'], ['GET', '/api/ratings/B0559F/documents'], ['GET', '/api/ratings/B0559F/photo/passport'],
-      ['POST', '/api/ratings', { service_number: 'X1' }], ['PUT', '/api/ratings/B0539', { phone: '1' }], ['DELETE', '/api/ratings/B0559F'],
-      ['POST', '/api/ratings/B0539/records/children', { name: 'x' }], ['PUT', '/api/ratings/B0539/records/children/1', { name: 'x' }],
-      ['DELETE', '/api/ratings/B0539/records/children/1'], ['DELETE', '/api/ratings/B0539/documents/1'],
-      ['POST', '/api/ratings/B0539/documents'], ['POST', '/api/ratings/B0539/photo/passport'], ['POST', '/api/ratings/batch-upload'],
+      ['GET', '/api/dashboard/summary'], ['GET', '/api/officers'], ['GET', '/api/officers/export?format=csv'],
+      ['GET', '/api/officers/batch-template'], ['GET', '/api/officers/B0539'], ['GET', '/api/officers/B0559F'],
+      ['GET', '/api/officers/B0559F/pdf'], ['GET', '/api/officers/B0559F/documents'], ['GET', '/api/officers/B0559F/photo/passport'],
+      ['POST', '/api/officers', { service_number: 'X1' }], ['PUT', '/api/officers/B0539', { phone: '1' }], ['DELETE', '/api/officers/B0559F'],
+      ['POST', '/api/officers/B0539/records/children', { name: 'x' }], ['PUT', '/api/officers/B0539/records/children/1', { name: 'x' }],
+      ['DELETE', '/api/officers/B0539/records/children/1'], ['DELETE', '/api/officers/B0539/documents/1'],
+      ['POST', '/api/officers/B0539/documents'], ['POST', '/api/officers/B0539/photo/passport'], ['POST', '/api/officers/batch-upload'],
       ['GET', '/api/audit'], ['GET', '/api/audit/filters'], ['GET', '/api/access/roles'], ['GET', '/api/access/privileges'],
     ];
     const wrong = [];
@@ -404,7 +404,7 @@ async function ratingRole(browser, viewport, theme) {
       if (res.status !== 403 || !res.body || !res.body.error || res.body.error.code !== 'FORBIDDEN') wrong.push(`${method} ${url} ${res.status}`);
     }
     check(wrong.length === 0, `403 FORBIDDEN from every other API (${forbidden.length} tried)`, wrong.join(', '));
-    const allowed = [['GET', '/api/ratings/me'], ['GET', '/api/lookups'], ['GET', '/api/ratings/B0539/pdf'], ['GET', '/api/ratings/B0539/documents'], ['GET', '/api/auth/me']];
+    const allowed = [['GET', '/api/officers/me'], ['GET', '/api/lookups'], ['GET', '/api/officers/B0539/pdf'], ['GET', '/api/officers/B0539/documents'], ['GET', '/api/auth/me']];
     const refused = [];
     for (const [method, url] of allowed) {
       const res = await api(page, method, url);
@@ -413,14 +413,14 @@ async function ratingRole(browser, viewport, theme) {
     check(refused.length === 0, 'My Details\' own reads are allowed (record, lookups, own printout and documents)', refused.join(', '));
   }
 
-  // the lock works for a rating too
-  await page.goto(`${BASE}/app.html#ratings/my-details`);
+  // the lock works for an officer too
+  await page.goto(`${BASE}/app.html#officers/my-details`);
   await page.waitForSelector('text=Print Dossier');
   await lockFromMenu(page, phone);
-  await page.fill('#lock-pass', RATING.password);
+  await page.fill('#lock-pass', MEMBER.password);
   await page.click('#lock-form button[type="submit"]');
   await page.waitForSelector('#lock', { state: 'hidden' });
-  check(true, 'the rating locks and unlocks');
+  check(true, 'the officer locks and unlocks');
 
   check(errors.length === 0, 'no browser errors', errors.join(' | '));
   await context.close();
@@ -438,7 +438,7 @@ async function idleLock(browser, viewport, theme) {
   check(await isLockShown(page), 'the session locks after the idle time');
   check(await page.locator('#lock-reason').innerText() === 'Locked while you were away', 'it says it locked while you were away');
   await shot(page, `lock-idle-${phone ? 'phone' : 'desktop'}-${theme}`);
-  const refused = await api(page, 'GET', '/api/ratings?pageSize=1');
+  const refused = await api(page, 'GET', '/api/officers?pageSize=1');
   check(refused.status === 423, 'the server refuses data after the idle lock');
   await page.fill('#lock-pass', 'wrong');
   await page.click('#lock-form button[type="submit"]');
@@ -466,7 +466,7 @@ async function serverIdle(browser) {
   // 6 s idle + 20 s grace, no requests: the server locks it on the next request
   await new Promise((r) => setTimeout(r, 28000));
   const fresh = await context.newPage();
-  await fresh.goto(`${IDLE_BASE}/app.html#ratings/current`);
+  await fresh.goto(`${IDLE_BASE}/app.html#officers/current`);
   await fresh.waitForSelector('#lock', { state: 'visible', timeout: 10000 });
   check(await isLockShown(fresh), 'a session idle past the limit opens locked');
   check(!(await fresh.locator('#app-main table').count()), 'and draws no data underneath');
@@ -486,10 +486,10 @@ async function serverIdle(browser) {
     await adminPhone(browser, 'light');
     await adminPhone(browser, 'dark');
     await printouts(browser);
-    await ratingRole(browser, DESKTOP, 'light');
-    await ratingRole(browser, DESKTOP, 'dark');
-    await ratingRole(browser, PHONE, 'light');
-    await ratingRole(browser, PHONE, 'dark');
+    await officerRole(browser, DESKTOP, 'light');
+    await officerRole(browser, DESKTOP, 'dark');
+    await officerRole(browser, PHONE, 'light');
+    await officerRole(browser, PHONE, 'dark');
     await idleLock(browser, DESKTOP, 'dark');
     await idleLock(browser, PHONE, 'light');
     await serverIdle(browser);

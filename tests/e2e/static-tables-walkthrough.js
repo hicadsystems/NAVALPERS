@@ -16,8 +16,8 @@
  *
  * For every one of the 16 tables, as the Administrator, at 1440 and 390 px in light and dark:
  * list, search, add, edit, make inactive, delete a row in use (refused, with where it is used)
- * and delete an unused one, all through the dialogs. Then the privileges (a rating, a viewer, the
- * Static Tables role, a role with one table's grants), the audit trail, Ctrl K, and the rating
+ * and delete an unused one, all through the dialogs. Then the privileges (an officer, a viewer, the
+ * Static Tables role, a role with one table's grants), the audit trail, Ctrl K, and the officer
  * forms still offering their dropdowns, including a record that holds an inactive value.
  */
 const fs = require('fs');
@@ -30,32 +30,32 @@ const { chromium } = require('playwright');
 const BASE = process.env.BASE || 'http://localhost:3000';
 const SHOTS = process.env.SHOTS || '';
 const ADMIN = { username: 'HICO001', password: 'Admin@123' };
-const RATING = { username: 'B0539', password: 'Rating@123' };
+const MEMBER = { username: 'B0539', password: 'Officer@123' };
 const VIEWER = { username: 'WTVIEW', password: 'Viewer@123' };
 const KEEPER = { username: 'WTTABLES', password: 'Tables@123' };
 const PARTIAL = { username: 'WTPART', password: 'Partial@123' };
 const DESKTOP = { width: 1440, height: 900 };
 const PHONE = { width: 390, height: 844 };
 
-// the 16 tables: slug, the Add button's item, the table, the /api/lookups key (when the ratings forms use it)
-// and a row a rating holds (column on `holder`), to try the in-use refusal
+// the 16 tables: slug, the Add button's item, the table, the /api/lookups key (when the officers forms use it)
+// and a row an officer holds (column on `holder`), to try the in-use refusal
 const TABLES = [
   { slug: 'appraisal-ratings', item: 'Grade', table: 'ref_appraisal_rating', holder: ['appraisals', 'character_grade_id'] },
-  { slug: 'branch', item: 'Branch', table: 'ref_branch', lookup: 'branches', holder: ['ratings', 'branch_id'] },
-  { slug: 'exit-type', item: 'Exit Type', table: 'ref_exit_type', lookup: 'exitTypes', holder: ['ratings', 'exit_type_id'] },
-  { slug: 'entry-mode', item: 'Entry Mode', table: 'ref_entry_mode', lookup: 'entryModes', holder: ['ratings', 'entry_mode_id'] },
+  { slug: 'branch', item: 'Branch', table: 'ref_branch', lookup: 'branches', holder: ['officers', 'branch_id'] },
+  { slug: 'exit-type', item: 'Exit Type', table: 'ref_exit_type', lookup: 'exitTypes', holder: ['officers', 'exit_type_id'] },
+  { slug: 'entry-mode', item: 'Entry Mode', table: 'ref_entry_mode', lookup: 'entryModes', holder: ['officers', 'entry_mode_id'] },
   { slug: 'offences', item: 'Offence', table: 'ref_disciplinary_offence', holder: ['discipline_cases', 'offence_id'] },
   { slug: 'sanctions', item: 'Sanction', table: 'ref_disciplinary_sanction', holder: ['discipline_cases', 'sanction_id'] },
   { slug: 'institution', item: 'Institution', table: 'ref_institution', holder: ['ref_training', 'institution_id'] },
-  { slug: 'local-government', item: 'Local Government', table: 'ref_local_government', lookup: 'localGovernments', holder: ['ratings', 'local_government_id'] },
-  { slug: 'languages', item: 'Language', table: 'ref_language', lookup: 'languages', holder: ['rating_language', 'language_id'] },
-  { slug: 'relationship', item: 'Relationship', table: 'ref_next_of_kin_type', lookup: 'nextOfKinTypes', holder: ['rating_next_of_kin', 'next_of_kin_type_id'] },
-  { slug: 'staff-branch', item: 'Staff Branch', table: 'ref_staff_branch', lookup: 'staffBranches', holder: ['ratings', 'staff_branch_id'] },
-  { slug: 'specialisation', item: 'Specialisation', table: 'ref_specialisation', lookup: 'specialisations', holder: ['ratings', 'specialisation_id'] },
-  { slug: 'ships', item: 'Ship', table: 'ref_ship', lookup: 'ships', holder: ['rating_drafting', 'ship_id'] },
-  { slug: 'states', item: 'State', table: 'ref_state', lookup: 'states', holder: ['ratings', 'state_id'] },
-  { slug: 'title', item: 'Title', table: 'ref_title', lookup: 'titles', holder: ['ratings', 'title_id'] },
-  { slug: 'training', item: 'Course', table: 'ref_training', holder: ['rating_training', 'training_course_id'] },
+  { slug: 'local-government', item: 'Local Government', table: 'ref_local_government', lookup: 'localGovernments', holder: ['officers', 'local_government_id'] },
+  { slug: 'languages', item: 'Language', table: 'ref_language', lookup: 'languages', holder: ['officer_language', 'language_id'] },
+  { slug: 'relationship', item: 'Relationship', table: 'ref_next_of_kin_type', lookup: 'nextOfKinTypes', holder: ['officer_next_of_kin', 'next_of_kin_type_id'] },
+  { slug: 'staff-branch', item: 'Staff Branch', table: 'ref_staff_branch', lookup: 'staffBranches', holder: ['officers', 'staff_branch_id'] },
+  { slug: 'specialisation', item: 'Specialisation', table: 'ref_specialisation', lookup: 'specialisations', holder: ['officers', 'specialisation_id'] },
+  { slug: 'ships', item: 'Ship', table: 'ref_ship', lookup: 'ships', holder: ['officer_appointment', 'ship_id'] },
+  { slug: 'states', item: 'State', table: 'ref_state', lookup: 'states', holder: ['officers', 'state_id'] },
+  { slug: 'title', item: 'Title', table: 'ref_title', lookup: 'titles', holder: ['officers', 'title_id'] },
+  { slug: 'training', item: 'Course', table: 'ref_training', holder: ['officer_training', 'training_course_id'] },
 ];
 
 let failures = 0;
@@ -362,9 +362,9 @@ async function setup(db) {
     return r.insertId;
   };
   const grant = (roleId, where, params = []) => db.query(`INSERT IGNORE INTO role_privileges (role_id, privilege_id) SELECT ?, id FROM privileges WHERE ${where}`, [roleId, ...params]);
-  // every account belongs to a rating: a throw-away one, removed with the account
+  // every account belongs to an officer: a throw-away one, removed with the account
   const user = async (who, roleId) => {
-    await db.query("INSERT IGNORE INTO ratings (service_number, status, surname, first_name) VALUES (?, 'current', 'WALKTHROUGH', ?)", [who.username, who.username]);
+    await db.query("INSERT IGNORE INTO officers (service_number, status, surname, first_name) VALUES (?, 'current', 'WALKTHROUGH', ?)", [who.username, who.username]);
     await db.query('INSERT INTO users (username, password_hash, full_name, role_id, service_number, is_active) VALUES (?, ?, ?, ?, ?, 1)', [who.username, hash(who.password), `WT ${who.username}`, roleId, who.username]);
   };
 
@@ -382,10 +382,10 @@ async function setup(db) {
 async function cleanup(db) {
   await db.query("DELETE FROM users WHERE username IN ('WTVIEW', 'WTTABLES', 'WTPART')");
   await db.query("DELETE FROM roles WHERE name IN ('WT Viewer', 'WT Tables', 'WT Partial')");
-  await db.query("DELETE FROM ratings WHERE service_number IN ('WTVIEW', 'WTTABLES', 'WTPART')");
+  await db.query("DELETE FROM officers WHERE service_number IN ('WTVIEW', 'WTTABLES', 'WTPART')");
   await db.query("UPDATE ref_appraisal_rating SET score_high = 44 WHERE code = 'E'").catch(() => {});
-  await db.query("DELETE FROM rating_training WHERE classification = 'WT'").catch(() => {});
-  await db.query("DELETE FROM rating_education WHERE qualification LIKE 'WT %'").catch(() => {});
+  await db.query("DELETE FROM officer_training WHERE classification = 'WT'").catch(() => {});
+  await db.query("DELETE FROM officer_education WHERE qualification LIKE 'WT %'").catch(() => {});
   // anything a failed run left behind
   for (const t of TABLES) await db.query(`DELETE FROM ${t.table} WHERE name LIKE 'WT %'`).catch(() => {});
 }
@@ -475,7 +475,7 @@ async function cycleLane(browser, db, tables, tag) {
 // ---------------------------------------------------------------------------
 // The other layouts (desktop dark, phone light, phone dark): for every table the list and one
 // dialog (opens, shows its fields, no sideways overflow), then one full cycle on the tables with
-// special parts: Training (rates), Local Government (under State), Exit Type (flags)
+// special parts: Training (ranks), Local Government (under State), Exit Type (flags)
 // ---------------------------------------------------------------------------
 async function glance(ctx, t, label) {
   const { page, phone } = ctx;
@@ -516,7 +516,7 @@ async function glanceLane(browser, db, viewport, theme, tag) {
 }
 
 // ---------------------------------------------------------------------------
-// Training: Rates as a multi-pick, Any branch and Any specialisation
+// Training: Ranks as a multi-pick, Any branch and Any specialisation
 // ---------------------------------------------------------------------------
 async function trainingRules(browser) {
   console.log('\nTraining: who may attend');
@@ -526,11 +526,11 @@ async function trainingRules(browser) {
   await goTable(page, 'training');
   // the list shows Course, Institution and Weeks; the rest is in the dialog
   const heads = (await page.locator('#app-main table thead th').allInnerTexts()).map((s) => s.trim().toLowerCase());
-  check(['#', 'course', 'institution', 'weeks', 'status'].every((h) => heads.includes(h)) && !heads.includes('branch') && !heads.includes('rates') && !heads.includes('qualification awarded'), 'the list shows Course, Institution and Weeks (and the code); the rest is in the dialog', heads.join(','));
+  check(['#', 'course', 'institution', 'weeks', 'status'].every((h) => heads.includes(h)) && !heads.includes('branch') && !heads.includes('ranks') && !heads.includes('qualification awarded'), 'the list shows Course, Institution and Weeks (and the code); the rest is in the dialog', heads.join(','));
   await page.getByRole('button', { name: 'Add Course' }).first().click();
   const dlg = dialogOf(page);
   await dlg.waitFor();
-  check(await dlg.getByText('All Rates').isVisible(), 'no rate picked reads "All Rates" (every rate)');
+  check(await dlg.getByText('All Ranks').isVisible(), 'no rank picked reads "All Ranks" (every rank)');
   const name = 'WT Course Rules';
   await dlg.locator('input[name="name"]').fill(name);
   await choose(page, 'institution_id');
@@ -538,25 +538,25 @@ async function trainingRules(browser) {
   await dlg.locator('input[name="code"]').fill('wtr');
   await dlg.locator('input[name="qualification"]').fill('Test Award');
   await choose(page, 'branch_id', 'Seaman');
-  await choose(page, 'rate_ids__pick', 'Able Seaman');
-  await choose(page, 'rate_ids__pick', 'Leading Seaman');
-  check(await dlg.locator('[data-chips="rate_ids"] button').count() === 2, 'two rates picked show as two chips');
-  check(!(await dlg.getByText('All Rates').count()), 'once rates are picked "All Rates" goes');
-  await dlg.locator('[data-chips="rate_ids"] button').first().click();
-  check(await dlg.locator('[data-chips="rate_ids"] button').count() === 1, 'a chip removes its rate');
+  await choose(page, 'rank_ids__pick', 'Sub-Lieutenant');
+  await choose(page, 'rank_ids__pick', 'Lieutenant');
+  check(await dlg.locator('[data-chips="rank_ids"] button').count() === 2, 'two ranks picked show as two chips');
+  check(!(await dlg.getByText('All Ranks').count()), 'once ranks are picked "All Ranks" goes');
+  await dlg.locator('[data-chips="rank_ids"] button').first().click();
+  check(await dlg.locator('[data-chips="rank_ids"] button').count() === 1, 'a chip removes its rank');
   await dlg.getByRole('button', { name: 'Save' }).click();
   await dlg.waitFor({ state: 'detached' });
   const row = (await api(page, 'GET', `/api/tables/training?q=${encodeURIComponent(name)}`)).body.data[0];
   const full = (await api(page, 'GET', `/api/tables/training/${row.id}`)).body.data;
-  check(full.code === 'WTR' && full.qualification === 'Test Award' && full.weeks === 9 && full.branch_name === 'Seaman' && full.specialisation_id === null && full.rate_ids.length === 1 && full.rate_names[0].includes('Leading Seaman'), 'the course holds weeks, branch, any specialisation and one rate', JSON.stringify(full));
-  // edit: back to every rate and any branch
+  check(full.code === 'WTR' && full.qualification === 'Test Award' && full.weeks === 9 && full.branch_name === 'Seaman' && full.specialisation_id === null && full.rank_ids.length === 1 && full.rank_names[0].includes('Lieutenant'), 'the course holds weeks, branch, any specialisation and one rank', JSON.stringify(full));
+  // edit: back to every rank and any branch
   await openRowByName(page, false, name);
-  await dlg.locator('[data-chips="rate_ids"] button').first().click();
+  await dlg.locator('[data-chips="rank_ids"] button').first().click();
   await choose(page, 'branch_id', 'Any Branch');
   await dlg.getByRole('button', { name: 'Save' }).click();
   await dlg.waitFor({ state: 'detached' });
   const again = (await api(page, 'GET', `/api/tables/training/${row.id}`)).body.data;
-  check(again.rate_ids.length === 0 && again.branch_id === null, 'cleared rates mean every rate, and Any Branch stores none', JSON.stringify(again));
+  check(again.rank_ids.length === 0 && again.branch_id === null, 'cleared ranks mean every rank, and Any Branch stores none', JSON.stringify(again));
   check((await api(page, 'DELETE', `/api/tables/training/${row.id}`)).status === 200, 'the course is deleted');
   // an Institution with a course cannot be deleted; its dialog and the API say where
   const inst = (await api(page, 'GET', '/api/tables/institution?q=NNS Quorra')).body.data[0];
@@ -565,8 +565,8 @@ async function trainingRules(browser) {
   // a course needs its institution and weeks
   const bad = await api(page, 'POST', '/api/tables/training', { name: 'WT Bad' });
   check(bad.status === 422 && bad.body.error.fields.institution_id && bad.body.error.fields.weeks, 'a course without institution or weeks is refused (422)');
-  const badRate = await api(page, 'POST', '/api/tables/training', { name: 'WT Bad2', institution_id: inst.id, weeks: 3, rate_ids: [99999] });
-  check(badRate.status === 422 && badRate.body.error.fields.rate_ids, 'a rate that does not exist is refused (422)');
+  const badRank = await api(page, 'POST', '/api/tables/training', { name: 'WT Bad2', institution_id: inst.id, weeks: 3, rank_ids: [99999] });
+  check(badRank.status === 422 && badRank.body.error.fields.rank_ids, 'a rank that does not exist is refused (422)');
   check(ctx.errors.length === 0, 'Training: no browser errors', ctx.errors.join(' | '));
   await ctx.context.close();
 }
@@ -603,14 +603,14 @@ async function lgaRules(browser) {
 }
 
 // ---------------------------------------------------------------------------
-// Privileges: a rating, a viewer, the Static Tables role, one table's grants
+// Privileges: an officer, a viewer, the Static Tables role, one table's grants
 // ---------------------------------------------------------------------------
 async function withoutGrants(browser, theme, viewport) {
   const phone = viewport.width < 700;
-  console.log(`\nA rating (no Static Tables grants), ${phone ? 'phone' : 'desktop'}, ${theme}`);
+  console.log(`\nA officer (no Static Tables grants), ${phone ? 'phone' : 'desktop'}, ${theme}`);
   const ctx = await open(browser, { viewport, theme });
   const { page } = ctx;
-  await signIn(page, RATING);
+  await signIn(page, MEMBER);
   for (const t of TABLES) {
     await page.goto(`${BASE}/app.html#tables/${t.slug}`);
     await page.waitForSelector('#app-main h1');
@@ -638,7 +638,7 @@ async function withoutGrants(browser, theme, viewport) {
   await page.keyboard.type('ships');
   check(!(await page.locator('#palette-results').innerText()).includes('Tables'), 'Ctrl K does not offer the tables');
   await page.keyboard.press('Escape');
-  check(ctx.errors.length === 0, 'rating: no browser errors', ctx.errors.join(' | '));
+  check(ctx.errors.length === 0, 'officer: no browser errors', ctx.errors.join(' | '));
   await ctx.context.close();
 }
 
@@ -674,7 +674,7 @@ async function viewerRun(browser, theme, viewport) {
   await page.keyboard.press('Control+k');
   await page.waitForSelector('[role="dialog"][aria-label="Search"]');
   await page.keyboard.type('specialisation');
-  check((await page.locator('#palette-results').innerText()).includes('Specialisation Area'), 'Ctrl K finds a table by name');
+  check((await page.locator('#palette-results').innerText()).includes('Specialisation'), 'Ctrl K finds a table by name');
   await page.keyboard.press('Escape');
   check(ctx.errors.length === 0, 'viewer: no browser errors', ctx.errors.join(' | '));
   await ctx.context.close();
@@ -720,9 +720,9 @@ async function keeperRun(browser) {
 }
 
 // ---------------------------------------------------------------------------
-// The audit trail holds every write; the ratings forms still have their dropdowns
+// The audit trail holds every write; the officers forms still have their dropdowns
 // ---------------------------------------------------------------------------
-async function auditAndRatings(browser, db) {
+async function auditAndOfficers(browser, db) {
   console.log('\nThe audit trail');
   const ctx = await open(browser, { viewport: DESKTOP, theme: 'light' });
   const { page } = ctx;
@@ -737,28 +737,28 @@ async function auditAndRatings(browser, db) {
   const detail = (await api(page, 'GET', `/api/audit/${trainingRows[0].id}`)).body.data;
   check(detail.changes.some((c) => c.field === 'name') && detail.changes.some((c) => c.field === 'weeks'), 'an INSERT lists the fields filled');
   const refused = (await api(page, 'GET', '/api/audit?pageSize=100&table=ref_branch&action=DELETE')).body.data.length;
-  const [branch] = (await db.query("SELECT id FROM ref_branch WHERE id IN (SELECT branch_id FROM ratings) LIMIT 1"))[0];
+  const [branch] = (await db.query("SELECT id FROM ref_branch WHERE id IN (SELECT branch_id FROM officers) LIMIT 1"))[0];
   await api(page, 'DELETE', `/api/tables/branch/${branch.id}`);
   const after = (await api(page, 'GET', '/api/audit?pageSize=100&table=ref_branch&action=DELETE')).body.data.length;
   check(after === refused, 'a refused delete leaves no audit row');
 
-  console.log('\nThe rating forms still offer the dropdowns');
-  await page.goto(`${BASE}/app.html#ratings/edit/B0539`);
+  console.log('\nThe officer forms still offer the dropdowns');
+  await page.goto(`${BASE}/app.html#officers/edit/B0539`);
   await page.waitForSelector('text=Edit Details');
-  const heldId = (await db.query('SELECT branch_id FROM ratings WHERE service_number = ?', ['B0539']))[0][0].branch_id;
+  const heldId = (await db.query('SELECT branch_id FROM officers WHERE service_number = ?', ['B0539']))[0][0].branch_id;
   check(!!heldId, 'B0539 holds a branch');
   const lookupsBefore = (await api(page, 'GET', '/api/lookups')).body.data;
-  check(lookupsBefore.branches.length > 5 && lookupsBefore.ships.length > 5 && lookupsBefore.rates.length > 5 && lookupsBefore.localGovernments.length > 5, 'GET /api/lookups still lists branches, ships, rates and local governments');
+  check(lookupsBefore.branches.length > 5 && lookupsBefore.ships.length > 5 && lookupsBefore.ranks.length > 5 && lookupsBefore.localGovernments.length > 5, 'GET /api/lookups still lists branches, ships, ranks and local governments');
   // make that branch Inactive: it leaves the list, B0539 still shows it and still can keep it
   const row = (await api(page, 'GET', `/api/tables/branch/${heldId}`)).body.data;
   const off = await api(page, 'PUT', `/api/tables/branch/${heldId}`, { name: row.name, code: row.code, is_active: false });
-  check(off.status === 200, 'Branch made Inactive while a rating holds it');
+  check(off.status === 200, 'Branch made Inactive while an officer holds it');
   const lookupsAfter = (await api(page, 'GET', '/api/lookups')).body.data;
   check(!lookupsAfter.branches.some((b) => b.id === heldId) && lookupsAfter.inactive.branches.some((b) => b.id === heldId), 'the Inactive branch is out of the dropdown list');
   // leave the record and come back WITHOUT a page reload: the record reads the lists afresh each time it opens
-  await page.evaluate(() => { window.location.hash = '#ratings/current'; });
+  await page.evaluate(() => { window.location.hash = '#officers/current'; });
   await page.waitForSelector('#app-main table tbody tr');
-  await page.evaluate(() => { window.location.hash = '#ratings/edit/B0539'; });
+  await page.evaluate(() => { window.location.hash = '#officers/edit/B0539'; });
   await page.waitForSelector('text=Edit Details');
   await page.waitForSelector(`text=${row.name}`);
   check(await page.getByText(row.name).first().isVisible(), 'the record still shows the Inactive branch');
@@ -771,11 +771,11 @@ async function auditAndRatings(browser, db) {
   check(options.some((o) => o.includes('(Inactive)')) && options.length > 5, 'the dialog still offers the other branches', options.slice(0, 3).join('|'));
   await page.keyboard.press('Escape');
   await api(page, 'PUT', `/api/tables/branch/${heldId}`, { name: row.name, code: row.code, is_active: true });
-  // the new-rating dialog has its dropdowns
-  await page.goto(`${BASE}/app.html#ratings/new`);
+  // the new-officer dialog has its dropdowns
+  await page.goto(`${BASE}/app.html#officers/new`);
   await page.waitForSelector('#overlay-root [role="dialog"]');
-  const rateOptions = await dialogOf(page).locator('[name="rate_id"]').first().evaluate((w) => (w.options ? w.options.length : 0)).catch(() => 0);
-  check(rateOptions > 5, 'New Rating offers the Rate dropdown', `${rateOptions}`);
+  const rankOptions = await dialogOf(page).locator('[name="rank_id"]').first().evaluate((w) => (w.options ? w.options.length : 0)).catch(() => 0);
+  check(rankOptions > 5, 'New Officer offers the Rank dropdown', `${rankOptions}`);
   check(ctx.errors.length === 0, 'audit and forms: no browser errors', ctx.errors.join(' | '));
   await ctx.context.close();
 }
@@ -799,7 +799,7 @@ const SPEC = {
   ships: { fields: { name: [150, true], type: [null, true], command_id: [null, false], description: [150, false] } },
   states: { fields: { name: [150, true], code: [5, true], geo_political_zone_id: [null, false] } },
   title: { fields: { name: [150, true], description: [50, false] } },
-  training: { fields: { code: [10, false], name: [60, true], qualification: [50, false], institution_id: [null, true], weeks: [1, true], branch_id: [null, false], specialisation_id: [null, false], rate_ids: [null, false] } },
+  training: { fields: { code: [10, false], name: [60, true], qualification: [50, false], institution_id: [null, true], weeks: [1, true], branch_id: [null, false], specialisation_id: [null, false], rank_ids: [null, false] } },
 };
 const OPTIONS = {
   'offences.category': ['Conduct', 'Discipline', 'Duty', 'Property'],
@@ -850,11 +850,11 @@ async function specification(browser) {
   const noCodeOk = await post('relationship', { name: 'WT No Code Rel' });
   check(noCodeOk.status === 201 && noCodeOk.body.data.code === null, 'an optional code may be left empty (Relationship)');
 
-  // Exit Type: the flag that keeps a rating current
+  // Exit Type: the flag that keeps an officer current
   const exit = await post('exit-type', { name: 'WT Serving Exit', code: 'wz', keeps_current: true });
-  check(exit.status === 201 && exit.body.data.keeps_current === 1, 'an Exit Type stores "Rating stays current"');
+  check(exit.status === 201 && exit.body.data.keeps_current === 1, 'an Exit Type stores "Officer stays current"');
   let lookups = (await api(page, 'GET', '/api/lookups')).body.data;
-  check(lookups.exitTypes.find((x) => x.code === 'A').keepsCurrent === true && lookups.exitTypes.find((x) => x.code === 'M').keepsCurrent === true && lookups.exitTypes.find((x) => x.code === 'C').keepsCurrent === true, 'the old codes A, M and C keep a rating current (seed, in /api/lookups)');
+  check(lookups.exitTypes.find((x) => x.code === 'A').keepsCurrent === true && lookups.exitTypes.find((x) => x.code === 'M').keepsCurrent === true && lookups.exitTypes.find((x) => x.code === 'C').keepsCurrent === true, 'the old codes A, M and C keep an officer current (seed, in /api/lookups)');
   check(lookups.exitTypes.filter((x) => x.isDeath).map((x) => x.code).join() === 'DE' && lookups.exitTypes.every((x) => typeof x.isDeath === 'boolean'), 'only the deceased exit type is marked Death (both flags are in /api/lookups)');
   check(lookups.inactive.entryModes.some((x) => x.name === 'Sportsmen Enlistment'), 'after a fresh seed the demo\'s switched-off entry mode is Inactive');
   check(lookups.exitTypes.find((x) => x.name === 'DECEASED').isDeath === true, 'after a fresh seed the deceased exit type has Death = yes');
@@ -881,30 +881,30 @@ async function specification(browser) {
   check(lookups.ships.some((x) => x.type === 'Land'), 'lookups: ships and bases are told apart (Sea and Land)');
   const tr = lookups.staffBranches.find((x) => x.name === 'Training');
   check(tr.code === 'TRG' && tr.commandId, 'lookups: a staff branch carries its code and command');
-  check(lookups.titles.find((x) => x.name === 'PO').description === 'Petty Officer', 'lookups: a title carries its description');
-  check(lookups.rates.map((r) => r.code).join(',') === 'OS,AB,LS,PO,CPO,WO,MWO,NWO', 'rates have codes, in rank order, lowest first', lookups.rates.map((r) => r.code).join(','));
+  check(lookups.titles.find((x) => x.name === 'LCDR').description === 'Lieutenant Commander', 'lookups: a title carries its description');
+  check(lookups.ranks.map((r) => r.code).join(',') === 'MID,SLT,LT,LCDR,CDR,CAPT,CDRE,RADM,VADM,ADM', 'ranks have codes, in rank order, lowest first', lookups.ranks.map((r) => r.code).join(','));
   check(lookups.institutions.length >= 6 && lookups.trainingCourses.length >= 8 && lookups.appraisalRatings.length === 5 && lookups.offences.length >= 8 && lookups.sanctions.length >= 8, 'lookups: the new tables are served too (institutions, courses, grades, offences, sanctions)');
   const gun = lookups.trainingCourses.find((c) => c.name === 'Gunnery Course');
-  check(gun.rateIds.length === 3 && gun.specialisationId && gun.branchId === null, 'lookups: a course carries its rates, specialisation and "any" branch');
+  check(gun.rankIds.length === 3 && gun.specialisationId && gun.branchId === null, 'lookups: a course carries its ranks, specialisation and "any" branch');
 
-  // a rating's training entry links an institution and a course; the record shows the names
+  // an officer's training entry links an institution and a course; the record shows the names
   const inst = lookups.institutions.find((x) => x.name === 'NNS Quorra');
-  const entry = await api(page, 'POST', '/api/ratings/B0539/records/training', { institution_id: inst.id, training_course_id: gun.id, classification: 'WT', start_date: '2020-01-01' });
+  const entry = await api(page, 'POST', '/api/officers/B0539/records/training', { institution_id: inst.id, training_course_id: gun.id, classification: 'WT', start_date: '2020-01-01' });
   const row = entry.body && entry.body.data && entry.body.data.items.find((r) => r.training_course_id === gun.id);
   check(entry.status === 201 && row && row.institution === 'NNS Quorra' && row.qualification === 'Gunnery Course' && row.institution_id === inst.id, 'a training entry picks its course and institution; the record keeps their names', JSON.stringify(entry.body && entry.body.error));
-  const edu = await api(page, 'POST', '/api/ratings/B0539/records/education', { institution_id: inst.id, qualification: 'WT Cert' });
+  const edu = await api(page, 'POST', '/api/officers/B0539/records/education', { institution_id: inst.id, qualification: 'WT Cert' });
   const eduRow = edu.body && edu.body.data && edu.body.data.items.find((r) => r.qualification === 'WT Cert');
   check(edu.status === 201 && eduRow && eduRow.institution === 'NNS Quorra' && eduRow.institution_id === inst.id, 'an education entry picks its institution');
-  const legacy = await api(page, 'POST', '/api/ratings/B0539/records/education', { institution: 'Old Text School', qualification: 'WT Old' });
+  const legacy = await api(page, 'POST', '/api/officers/B0539/records/education', { institution: 'Old Text School', qualification: 'WT Old' });
   check(legacy.status === 201, 'an entry with only text (before the table) is still accepted');
-  const noInst = await api(page, 'POST', '/api/ratings/B0539/records/training', { qualification: 'x' });
+  const noInst = await api(page, 'POST', '/api/officers/B0539/records/training', { qualification: 'x' });
   check(noInst.status === 422 && noInst.body.error.fields.institution_id, 'a training entry with no institution or course is refused');
   const refusedInst = await api(page, 'DELETE', `/api/tables/institution/${inst.id}`);
   check(refusedInst.status === 409 && /training record/.test(refusedInst.body.error.message) && /education record/.test(refusedInst.body.error.message), 'the in-use check reads declared foreign keys: the institution is held by training and education entries', refusedInst.body && refusedInst.body.error.message);
   const refusedCourse = await api(page, 'DELETE', `/api/tables/training/${gun.id}`);
-  check(refusedCourse.status === 409 && /training record/.test(refusedCourse.body.error.message), 'a course a rating took cannot be deleted either');
+  check(refusedCourse.status === 409 && /training record/.test(refusedCourse.body.error.message), 'a course an officer took cannot be deleted either');
   for (const [tabKey, list] of [['training', entry], ['education', legacy]]) {
-    for (const it of list.body.data.items.filter((r) => r.classification === 'WT' || /^WT /.test(`${r.qualification}`))) await api(page, 'DELETE', `/api/ratings/B0539/records/${tabKey}/${it.id}`);
+    for (const it of list.body.data.items.filter((r) => r.classification === 'WT' || /^WT /.test(`${r.qualification}`))) await api(page, 'DELETE', `/api/officers/B0539/records/${tabKey}/${it.id}`);
   }
   for (const [slug, id] of made.reverse()) await api(page, 'DELETE', `/api/tables/${slug}/${id}`);
   check(ctx.errors.length === 0, 'specification: no browser errors', ctx.errors.join(' | '));
@@ -912,14 +912,14 @@ async function specification(browser) {
 }
 
 // ---------------------------------------------------------------------------
-// The rating form: State fills the zone, Command narrows the Staff Branch list
+// The officer form: State fills the zone, Command narrows the Staff Branch list
 // ---------------------------------------------------------------------------
-async function ratingFormLinks(browser) {
-  console.log('\nThe rating form follows the tables');
+async function officerFormLinks(browser) {
+  console.log('\nThe officer form follows the tables');
   const ctx = await open(browser, { viewport: DESKTOP, theme: 'light' });
   const { page } = ctx;
   await signIn(page, ADMIN);
-  await page.goto(`${BASE}/app.html#ratings/edit/B0539`);
+  await page.goto(`${BASE}/app.html#officers/edit/B0539`);
   await page.waitForSelector('text=Edit Details');
   await page.getByRole('button', { name: /Edit Contact/ }).first().click();
   let dlg = dialogOf(page);
@@ -940,7 +940,7 @@ async function ratingFormLinks(browser) {
   const after = await dlg.locator('[name="staff_branch_id"]').first().evaluate((w) => Array.from(w.options).map((o) => o.text));
   check(after.includes('Logistics') && !after.includes('Training') && !after.includes('Operations'), 'choosing the Logistics Command narrows the Staff Branch list to its staff branches', `${before} -> ${after.join('|')}`);
   await page.keyboard.press('Escape');
-  check(ctx.errors.length === 0, 'rating form: no browser errors', ctx.errors.join(' | '));
+  check(ctx.errors.length === 0, 'officer form: no browser errors', ctx.errors.join(' | '));
   await ctx.context.close();
 }
 
@@ -981,7 +981,7 @@ async function printListPreview(browser, viewport, theme) {
   check(painted > 500, 'Print List: the page has text on it', `${painted}`);
   const download = page.waitForEvent('download');
   await dialogOf(page).getByRole('button', { name: 'Download PDF' }).click();
-  check(/^CIRERMS_states_list\.pdf$/.test((await download).suggestedFilename()), 'Print List: Download PDF saves the file under its name');
+  check(/^NAVALPERS_states_list\.pdf$/.test((await download).suggestedFilename()), 'Print List: Download PDF saves the file under its name');
   await dialogOf(page).getByRole('button', { name: 'Print', exact: true }).click();
   await page.locator('[data-pdf-print-frame]').waitFor({ state: 'attached' });
   const printed = await page.evaluate(() => document.querySelector('[data-pdf-print-frame]').contentDocument.images.length);
@@ -1015,7 +1015,7 @@ async function main() {
       (async () => { await glanceLane(browser, db, PHONE, 'light', '2'); })(),
       (async () => { await glanceLane(browser, db, PHONE, 'dark', '3'); })(),
       (async () => { await printListPreview(browser, DESKTOP, 'light'); await printListPreview(browser, PHONE, 'dark'); })(),
-      (async () => { await trainingRules(browser); await lgaRules(browser); await ratingFormLinks(browser); })(),
+      (async () => { await trainingRules(browser); await lgaRules(browser); await officerFormLinks(browser); })(),
       (async () => {
         await withoutGrants(browser, 'light', DESKTOP);
         await withoutGrants(browser, 'dark', PHONE);
@@ -1025,7 +1025,7 @@ async function main() {
       })(),
     ]);
     await db.query("UPDATE ref_appraisal_rating SET score_high = 44 WHERE code = 'E'");
-    await auditAndRatings(browser, db);
+    await auditAndOfficers(browser, db);
   } finally {
     await browser.close();
     await cleanup(db).catch(() => {});
