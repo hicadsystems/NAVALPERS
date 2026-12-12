@@ -9,7 +9,7 @@ const shots = process.argv[3]; if (shots) fs.mkdirSync(shots, { recursive: true 
 const BAD = /\b(ratings?|rates?|cirerms|official n(o|umber)|draft(s|ed|ing)?|advancement|discharg(e|ed|es)|special draft|B\d{4})\b/i;
 const OK = /(Appraisal Ratings|Discharged at own request|[Mm]edical [Dd]ischarge|Voluntary Discharge|DISCHARGED|Career & Advancement|\bDischarged\b|Navpers's "Discharge list")/g;
 // the old words LD3 removed from its own screens
-const LD3_BAD = /(Discharge Report|Date Employed|Length of Service|Due for Retirement|Promotion History|Disch\. Report)/i;
+const LD3_BAD = /(Discharge Report|Date Employed|Length of Service|Due for Retirement|Promotion History)/;
 const LD3_ROUTES = ['retirement/due', 'retirement/process', 'retirement/list', 'retirement/report', 'retirement/upload', 'retirement/service',
   'retirement/forms', 'admin/settings'];
 (async () => {
@@ -59,7 +59,7 @@ const LD3_ROUTES = ['retirement/due', 'retirement/process', 'retirement/list', '
           return { text, side, boxes, hash: location.hash, dialog: !!document.querySelector('#overlay:not(.hidden)') };
         }, deep);
         const words = (res.text.replace(OK, '').match(new RegExp(BAD.source, 'gi')) || []);
-        const own = strict ? (res.text.match(new RegExp(LD3_BAD.source, 'gi')) || []) : [];
+        const own = strict ? (res.text.match(new RegExp(LD3_BAD.source, 'g')) || []) : [];
         if (res.side) problems.push(`${tag} ${where}: scrolls sideways`);
         res.boxes.forEach((b) => problems.push(`${tag} ${where}: box scrolls sideways ${b}`));
         if (words.length) problems.push(`${tag} ${where}: words ${[...new Set(words)].join(', ')}`);

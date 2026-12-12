@@ -3777,7 +3777,7 @@
   };
   document.addEventListener('click', (e) => { const el = e.target.closest('[data-sd1]'); if (!el) return; const inner = e.target.closest('[data-act],[data-d1],[data-d2]'); if (inner && inner !== el && el.contains(inner)) return; const fn = SD1ACT[el.dataset.sd1]; if (fn) fn(el, e); });
   document.addEventListener('change', (e) => { if (e.target.getAttribute && e.target.getAttribute('name') === 'sd1-conf-officer') { SD1S.confSn = e.target.value; SD1S.confPicked = null; render(); } });
-  return { TABDEF, rf, dt, dateErr, ox, rx, exitTypeOf, recordTab, sectionForm, nf, reqNote, saveNew, isConf, canConf, visibleDocs, visibleCats, lockMark, docIcon, docDesc, privSwitch, uploadDoc, viewConfidential, NA, COMMISSION_TYPES, COUNTRY_NAMES, QUAL_NAMES };
+  return { TABDEF, rf, dt, dateErr, ox, rx, exitTypeOf, profilePdf, recordTab, sectionForm, nf, reqNote, saveNew, isConf, canConf, visibleDocs, visibleCats, lockMark, docIcon, docDesc, privSwitch, uploadDoc, viewConfidential, NA, COMMISSION_TYPES, COUNTRY_NAMES, QUAL_NAMES };
   })();
   // ==== SD1 END ====
 
