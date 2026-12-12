@@ -71,12 +71,22 @@ Where `docs/legacy/differences.md` leaves a choice open and `docs/PLAN.md` secti
 1. **Commission.** The record gets **Commission Type** (a lookup, `ref_commission_type`, seeded with stand-in rows
    until Hicad sends the live ones, `docs/OPEN-QUESTIONS.md` H3; not a Static Tables page, as the live Static Tables
    menu has none) and **Commission Date** (a date, not in the future, not before the date of birth). Navpers's
-   `commissionid` is not carried (its use is unknown).
+   `commissionid` (its use is unknown) is kept for the import only (decision 3).
 2. **Awards** (text, up to 100 characters) on the record, printed as "Awards" (Navpers printed it as "Qual").
-3. **Not carried** until the owner says otherwise (`docs/OPEN-QUESTIONS.md`, Second administrator, S2): PER
-   (`vFingerPrint`), nickname, office address, nationality and country of the officer, passport number and expiry,
-   bank verification number, fingerprint, the "v" verified copies, `Pre_Appt`, `ApptDate`. None is on a live Navpers
-   screen except PER, whose meaning is unknown (H5). Initials are derived in printouts, not stored.
+3. **Identity fields Navpers holds but shows on no screen** (the owner, 12/12/2026: "Just pick office address and
+   nationality but make sure db accommodate the others because we will migrate the data"):
+   - **On the record:** **Office Address** (up to 100) and **Nationality** (up to 30, Nigerian by default), in the
+     record's first tab, New Officers, the row's details, the profile and dossier printouts, the Batch Upload and the
+     audit trail. Neither is required.
+   - **In the database only, for the import:** a column each, sized to hold every Navpers value, for nickname
+     (`NickName`), PER (`vFingerPrint`), passport number and passport expiry, bank verification number, fingerprint
+     (binary), the officer's country (`countryid`, to the new Country table), commission (`commissionid`),
+     `Pre_Appt`, `ApptDate`, and the "v" verified copies of the identity fields. They are on no screen, in no
+     printout, list, search, export or API answer, and nothing edits them but the import. The bank verification
+     number, fingerprint and passport fields are sensitive: the audit trail records that they changed, never their
+     values. The exact Navpers column names and sizes are in `docs/legacy/officers.md` section 1.1 and
+     `docs/legacy/import-map.md`; list each new column against its Navpers column in the report note.
+   - Initials are derived in printouts, not stored.
 4. **Required fields** (PLAN 9, 03/12/2026, point 3): NAVALPERS's three today, plus **Rank** and **Date of Birth**,
    which the promotion and retirement rules read. Nothing else becomes required. The design marks them; the Batch
    Upload's guide sheet says so.
@@ -96,7 +106,7 @@ Where `docs/legacy/differences.md` leaves a choice open and `docs/PLAN.md` secti
 10. **RTD Officers** list keeps Exit Date and Exit Reason and adds **Exit Type** (its name).
 11. **The profile printout.** NAVALPERS's Personnel Details printout becomes the **Nigerian Navy Officers Profile**:
     Service Number, Rank, Surname, Other Names, Initials; Ship/Establishment, Branch, Status, Awards, Commission Type,
-    Commission Date, Age, Years in Service, Seniority Date; Religion, Blood Group, Marital Status, Sex, State, LGA,
+    Commission Date, Age, Years in Service, Seniority Date, Nationality, Office Address; Religion, Blood Group, Marital Status, Sex, State, LGA,
     Geo-Political Zone, Address, E-mail, Telephone; then Children, Next of Kin, Education History, Appointment
     History (No., From, To, Rank, Appointed As, Ship/Establishment, Command, Signal; newest first), Promotion History
     and Training. The Dossier printout gains the new fields in its existing sections. House style unchanged.
@@ -145,8 +155,9 @@ Where `docs/legacy/differences.md` leaves a choice open and `docs/PLAN.md` secti
 ### Design (in `docs/design/demo-src.html`, between `==== SD1 BEGIN` and `==== SD1 END` markers where code is new;
 in place, line by line, where an existing screen gains a field)
 
-1. **New Officers** (the dialog's steps) and the record's first tab: Commission Type, Commission Date, Awards; the
-   required marks of decision 4; errors under the fields.
+1. **New Officers** (the dialog's steps) and the record's first tab: Commission Type, Commission Date, Awards, Office
+   Address, Nationality; the required marks of decision 4; errors under the fields. The import-only columns of
+   decision 3 are not designed: they show nowhere.
 2. **The record's tabs:** Next of Kin (Date of Birth), Spouse (Date of Birth, Date of Marriage), Appointment
    (Appointed As, Staff Branch, State, the derived No.), Training (Country, Qualification, Decoration/Award),
    Education (Country, Qualification). Each in the tab's Add and Edit dialogs, the row's View Details dialog, and
@@ -223,8 +234,10 @@ Each new field goes in five places: its column (one migration per table, block 5
 on a phone) with errors under the fields, the row's View Details dialog, the printouts that show its section, and
 the audit trail (field by field).
 
-1. The officer: Commission Type (with the `ref_commission_type` lookup), Commission Date, Awards; Rank and Date of
-   Birth required (decision 4) in the form, the API and the Batch Upload.
+1. The officer: Commission Type (with the `ref_commission_type` lookup), Commission Date, Awards, Office Address,
+   Nationality; Rank and Date of Birth required (decision 4) in the form, the API and the Batch Upload. The
+   import-only columns of decision 3 (one migration, block 51), kept out of every screen, printout, list, search,
+   export and API answer; the audit trail never stores the sensitive ones' values. The walkthrough proves both.
 2. Next of Kin, Spouse, Appointment, Training and Education entries (decisions 5 to 9); the duplicate-training check;
    the derived No. on the Appointment tab.
 3. Current Officers List and RTD Officers (decision 10).
