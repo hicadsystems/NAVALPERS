@@ -1,6 +1,6 @@
 {
   "title": "DISPOSITION REPORT",
-  "generatedBy": "PO OKONKWO Chukwuemeka",
+  "generatedBy": "LCDR OKONKWO Chukwuemeka",
   "generatedAt": "2026-11-19T10:42:00",
   "subtitle": "As at 19/11/2026",
   "facts": [
@@ -14,7 +14,7 @@
       "kind": "date"
     },
     {
-      "label": "Current Ratings",
+      "label": "Current Officers",
       "value": "70"
     }
   ],
@@ -22,7 +22,7 @@
     "dense": true,
     "columns": [
       {
-        "label": "Official No",
+        "label": "Service No",
         "key": "sn",
         "kind": "code",
         "w": "9%"
@@ -39,8 +39,8 @@
         "w": "14%"
       },
       {
-        "label": "Rate",
-        "key": "rate",
+        "label": "Rank",
+        "key": "rank",
         "w": "6%"
       },
       {
@@ -73,13 +73,13 @@
     ],
     "rows": [
       {
-        "group": "NNS ARADU  (3 ratings)"
+        "group": "NNS ARADU  (3 officers)"
       },
       {
-        "sn": "B0645",
+        "sn": "NN/0645",
         "surname": "BELLO",
         "first": "Bright",
-        "rate": "AB",
+        "rank": "SLT",
         "sex": "M",
         "spec": "Cook",
         "ship": "NNS ARADU",
@@ -90,7 +90,7 @@
         "sn": "C0665",
         "surname": "IBRAHIM",
         "first": "Emeka",
-        "rate": "OS",
+        "rank": "MID",
         "sex": "M",
         "spec": "Signals",
         "ship": "NNS ARADU",
@@ -98,10 +98,10 @@
         "wef": "2025-06-10"
       },
       {
-        "sn": "B0956",
+        "sn": "NN/0956",
         "surname": "IBRAHIM",
         "first": "Musa",
-        "rate": "MPO",
+        "rank": "CDR",
         "sex": "M",
         "spec": "Electrician",
         "ship": "NNS ARADU",
@@ -109,13 +109,13 @@
         "wef": "2025-05-26"
       },
       {
-        "group": "NNS BEECROFT  (4 ratings)"
+        "group": "NNS BEECROFT  (4 officers)"
       },
       {
-        "sn": "B0321",
+        "sn": "NN/0321",
         "surname": "BELLO",
         "first": "Chidi",
-        "rate": "LS",
+        "rank": "LT",
         "sex": "M",
         "spec": "Cook",
         "ship": "NNS BEECROFT",
@@ -126,7 +126,7 @@
         "sn": "C0538",
         "surname": "YAKUBU",
         "first": "Peter",
-        "rate": "LS",
+        "rank": "LT",
         "sex": "M",
         "spec": "Cook",
         "ship": "NNS BEECROFT",
@@ -137,7 +137,7 @@
         "sn": "C0754",
         "surname": "DANJUMA",
         "first": "Chukwuemeka",
-        "rate": "OS",
+        "rank": "MID",
         "sex": "M",
         "spec": "Signals",
         "ship": "NNS BEECROFT",
@@ -148,7 +148,7 @@
         "sn": "A0959",
         "surname": "NWACHUKWU",
         "first": "Emeka",
-        "rate": "MPO",
+        "rank": "CDR",
         "sex": "M",
         "spec": "Nursing",
         "ship": "NNS BEECROFT",
@@ -156,13 +156,13 @@
         "wef": "2024-05-25"
       },
       {
-        "group": "NNS DELTA  (9 ratings)"
+        "group": "NNS DELTA  (9 officers)"
       },
       {
-        "sn": "B0319",
+        "sn": "NN/0319",
         "surname": "ADEYEMI",
         "first": "Kehinde",
-        "rate": "MCPO",
+        "rank": "CDRE",
         "sex": "M",
         "spec": "Steward",
         "ship": "NNS DELTA",
@@ -170,10 +170,10 @@
         "wef": "2024-10-18"
       },
       {
-        "sn": "B0382",
+        "sn": "NN/0382",
         "surname": "AKPAN",
         "first": "Chidi",
-        "rate": "OS",
+        "rank": "MID",
         "sex": "F",
         "spec": "Clerical",
         "ship": "NNS DELTA",
@@ -181,10 +181,10 @@
         "wef": "2025-02-16"
       },
       {
-        "sn": "B0574",
+        "sn": "NN/0574",
         "surname": "FASHOLA",
         "first": "Aminu",
-        "rate": "LS",
+        "rank": "LT",
         "sex": "F",
         "spec": "Steward",
         "ship": "NNS DELTA",
@@ -192,10 +192,10 @@
         "wef": "2024-01-09"
       },
       {
-        "sn": "B0814",
+        "sn": "NN/0048",
         "surname": "NNAMDI",
         "first": "Aminu",
-        "rate": "MPO",
+        "rank": "CDR",
         "sex": "M",
         "spec": "Gunnery",
         "ship": "NNS DELTA",
@@ -203,10 +203,10 @@
         "wef": "2026-08-25"
       },
       {
-        "sn": "B0877",
+        "sn": "NN/0877",
         "surname": "GARBA",
         "first": "Effiong",
-        "rate": "MCPO",
+        "rank": "CDRE",
         "sex": "M",
         "spec": "Signals",
         "ship": "NNS DELTA",
@@ -214,10 +214,10 @@
         "wef": "2026-10-18"
       },
       {
-        "sn": "B0953",
+        "sn": "NN/0953",
         "surname": "EZE",
         "first": "Musa",
-        "rate": "MPO",
+        "rank": "CDR",
         "sex": "F",
         "spec": "Cook",
         "ship": "NNS DELTA",
@@ -228,7 +228,7 @@
         "sn": "A0957",
         "surname": "OBI",
         "first": "Tunde",
-        "rate": "OS",
+        "rank": "MID",
         "sex": "F",
         "spec": "Signals",
         "ship": "NNS DELTA",
@@ -236,10 +236,10 @@
         "wef": "2024-03-20"
       },
       {
-        "sn": "B0978",
+        "sn": "NN/0978",
         "surname": "OLADIPO",
         "first": "Umar",
-        "rate": "PO",
+        "rank": "LCDR",
         "sex": "M",
         "spec": "Gunnery",
         "ship": "NNS DELTA",
@@ -247,10 +247,10 @@
         "wef": "2025-09-24"
       },
       {
-        "sn": "B0990",
+        "sn": "NN/0990",
         "surname": "UDOH",
         "first": "Musa",
-        "rate": "PO",
+        "rank": "LCDR",
         "sex": "M",
         "spec": "Nursing",
         "ship": "NNS DELTA",
@@ -258,13 +258,13 @@
         "wef": "2023-12-28"
       },
       {
-        "group": "NNS KADA  (4 ratings)"
+        "group": "NNS KADA  (4 officers)"
       },
       {
         "sn": "A0359",
         "surname": "OLADIPO",
         "first": "Blessing",
-        "rate": "AB",
+        "rank": "SLT",
         "sex": "M",
         "spec": "Survey",
         "ship": "NNS KADA",
@@ -275,7 +275,7 @@
         "sn": "C0418",
         "surname": "AFOLABI",
         "first": "Peter",
-        "rate": "MCPO",
+        "rank": "CDRE",
         "sex": "M",
         "spec": "Gunnery",
         "ship": "NNS KADA",
@@ -283,10 +283,10 @@
         "wef": "2025-06-14"
       },
       {
-        "sn": "B0652",
+        "sn": "NN/0652",
         "surname": "EZE",
         "first": "Peter",
-        "rate": "CPO",
+        "rank": "CAPT",
         "sex": "F",
         "spec": "Survey",
         "ship": "NNS KADA",
@@ -294,10 +294,10 @@
         "wef": "2024-12-23"
       },
       {
-        "sn": "B0921",
+        "sn": "NN/0921",
         "surname": "ADEYEMI",
         "first": "Segun",
-        "rate": "MPO",
+        "rank": "CDR",
         "sex": "M",
         "spec": "Propulsion",
         "ship": "NNS KADA",
@@ -305,13 +305,13 @@
         "wef": "2023-10-27"
       },
       {
-        "group": "NNS LANA  (8 ratings)"
+        "group": "NNS LANA  (8 officers)"
       },
       {
         "sn": "A0337",
         "surname": "OBI",
         "first": "Danladi",
-        "rate": "PO",
+        "rank": "LCDR",
         "sex": "F",
         "spec": "Steward",
         "ship": "NNS LANA",
@@ -322,7 +322,7 @@
         "sn": "A0450",
         "surname": "OGUNLEYE",
         "first": "Effiong",
-        "rate": "MPO",
+        "rank": "CDR",
         "sex": "M",
         "spec": "Electrician",
         "ship": "NNS LANA",
@@ -330,10 +330,10 @@
         "wef": "2024-09-02"
       },
       {
-        "sn": "B0623",
+        "sn": "NN/0623",
         "surname": "OKONKWO",
         "first": "Grace",
-        "rate": "AB",
+        "rank": "SLT",
         "sex": "M",
         "spec": "Propulsion",
         "ship": "NNS LANA",
@@ -341,10 +341,10 @@
         "wef": "2024-01-02"
       },
       {
-        "sn": "B0687",
+        "sn": "NN/0687",
         "surname": "ABUBAKAR",
         "first": "Umar",
-        "rate": "MCPO",
+        "rank": "CDRE",
         "sex": "M",
         "spec": "Nursing",
         "ship": "NNS LANA",
@@ -352,10 +352,10 @@
         "wef": "2025-12-21"
       },
       {
-        "sn": "B0703",
+        "sn": "NN/0017",
         "surname": "OLADIPO",
         "first": "Aminu",
-        "rate": "AB",
+        "rank": "SLT",
         "sex": "M",
         "spec": "Steward",
         "ship": "NNS LANA",
@@ -366,7 +366,7 @@
         "sn": "A0857",
         "surname": "ONYEKACHI",
         "first": "Grace",
-        "rate": "MCPO",
+        "rank": "CDRE",
         "sex": "M",
         "spec": "Survey",
         "ship": "NNS LANA",
@@ -374,10 +374,10 @@
         "wef": "2023-12-02"
       },
       {
-        "sn": "B0893",
+        "sn": "NN/0893",
         "surname": "IGWE",
         "first": "Taiwo",
-        "rate": "MCPO",
+        "rank": "CDRE",
         "sex": "M",
         "spec": "Nursing",
         "ship": "NNS LANA",
@@ -388,7 +388,7 @@
         "sn": "C0909",
         "surname": "OKONKWO",
         "first": "Ime",
-        "rate": "LS",
+        "rank": "LT",
         "sex": "M",
         "spec": "Cook",
         "ship": "NNS LANA",
@@ -396,13 +396,13 @@
         "wef": "2026-08-05"
       },
       {
-        "group": "NNS NGURU  (3 ratings)"
+        "group": "NNS NGURU  (3 officers)"
       },
       {
-        "sn": "B0485",
+        "sn": "NN/0485",
         "surname": "OKAFOR",
         "first": "Ifeanyi",
-        "rate": "AB",
+        "rank": "SLT",
         "sex": "M",
         "spec": "Electrician",
         "ship": "NNS NGURU",
@@ -413,7 +413,7 @@
         "sn": "C0743",
         "surname": "AFOLABI",
         "first": "Ifeanyi",
-        "rate": "OS",
+        "rank": "MID",
         "sex": "F",
         "spec": "Radar",
         "ship": "NNS NGURU",
@@ -421,10 +421,10 @@
         "wef": "2026-10-19"
       },
       {
-        "sn": "B0840",
+        "sn": "NN/0840",
         "surname": "LAWAL",
         "first": "Kehinde",
-        "rate": "CPO",
+        "rank": "CAPT",
         "sex": "M",
         "spec": "Signals",
         "ship": "NNS NGURU",
@@ -432,13 +432,13 @@
         "wef": "2024-04-05"
       },
       {
-        "group": "NNS OKPABANA  (6 ratings)"
+        "group": "NNS OKPABANA  (6 officers)"
       },
       {
         "sn": "A0323",
         "surname": "EZE",
         "first": "Ime",
-        "rate": "PO",
+        "rank": "LCDR",
         "sex": "M",
         "spec": "Cook",
         "ship": "NNS OKPABANA",
@@ -446,10 +446,10 @@
         "wef": "2025-07-02"
       },
       {
-        "sn": "B0332",
+        "sn": "NN/0332",
         "surname": "IBRAHIM",
         "first": "Umar",
-        "rate": "LS",
+        "rank": "LT",
         "sex": "M",
         "spec": "Clerical",
         "ship": "NNS OKPABANA",
@@ -460,7 +460,7 @@
         "sn": "A0592",
         "surname": "IGWE",
         "first": "Segun",
-        "rate": "MCPO",
+        "rank": "CDRE",
         "sex": "M",
         "spec": "Electrician",
         "ship": "NNS OKPABANA",
@@ -468,10 +468,10 @@
         "wef": "2023-07-25"
       },
       {
-        "sn": "B0726",
+        "sn": "NN/0037",
         "surname": "AKPAN",
         "first": "Kehinde",
-        "rate": "AB",
+        "rank": "SLT",
         "sex": "F",
         "spec": "Electrician",
         "ship": "NNS OKPABANA",
@@ -479,10 +479,10 @@
         "wef": "2023-04-01"
       },
       {
-        "sn": "B0730",
+        "sn": "NN/0041",
         "surname": "CHUKWU",
         "first": "Blessing",
-        "rate": "MPO",
+        "rank": "CDR",
         "sex": "F",
         "spec": "Gunnery",
         "ship": "NNS OKPABANA",
@@ -490,10 +490,10 @@
         "wef": "2023-09-18"
       },
       {
-        "sn": "B0821",
+        "sn": "NN/0055",
         "surname": "OKAFOR",
         "first": "Effiong",
-        "rate": "MPO",
+        "rank": "CDR",
         "sex": "F",
         "spec": "Propulsion",
         "ship": "NNS OKPABANA",
@@ -501,13 +501,13 @@
         "wef": "2023-07-25"
       },
       {
-        "group": "NNS PATHFINDER  (7 ratings)"
+        "group": "NNS PATHFINDER  (7 officers)"
       },
       {
         "sn": "A0374",
         "surname": "UDOH",
         "first": "Tunde",
-        "rate": "LS",
+        "rank": "LT",
         "sex": "M",
         "spec": "Propulsion",
         "ship": "NNS PATHFINDER",
@@ -518,7 +518,7 @@
         "sn": "C0392",
         "surname": "MOHAMMED",
         "first": "Grace",
-        "rate": "CPO",
+        "rank": "CAPT",
         "sex": "F",
         "spec": "Cook",
         "ship": "NNS PATHFINDER",
@@ -529,7 +529,7 @@
         "sn": "A0435",
         "surname": "ETIM",
         "first": "Aminu",
-        "rate": "MPO",
+        "rank": "CDR",
         "sex": "F",
         "spec": "Radar",
         "ship": "NNS PATHFINDER",
@@ -537,10 +537,10 @@
         "wef": "2024-05-02"
       },
       {
-        "sn": "B0560",
+        "sn": "NN/0560",
         "surname": "EDET",
         "first": "Effiong",
-        "rate": "PO",
+        "rank": "LCDR",
         "sex": "M",
         "spec": "Steward",
         "ship": "NNS PATHFINDER",
@@ -551,7 +551,7 @@
         "sn": "C0640",
         "surname": "ADEYEMI",
         "first": "Emeka",
-        "rate": "CPO",
+        "rank": "CAPT",
         "sex": "M",
         "spec": "Propulsion",
         "ship": "NNS PATHFINDER",
@@ -559,10 +559,10 @@
         "wef": "2025-10-07"
       },
       {
-        "sn": "B0728",
+        "sn": "NN/0039",
         "surname": "MOHAMMED",
         "first": "Chinedu",
-        "rate": "MCPO",
+        "rank": "CDRE",
         "sex": "M",
         "spec": "Steward",
         "ship": "NNS PATHFINDER",
@@ -570,10 +570,10 @@
         "wef": "2024-08-05"
       },
       {
-        "sn": "B0769",
+        "sn": "NN/0769",
         "surname": "ETIM",
         "first": "Victor",
-        "rate": "MPO",
+        "rank": "CDR",
         "sex": "F",
         "spec": "Radar",
         "ship": "NNS PATHFINDER",
@@ -581,13 +581,13 @@
         "wef": "2023-05-26"
       },
       {
-        "group": "NNS QUORRA  (6 ratings)"
+        "group": "NNS QUORRA  (6 officers)"
       },
       {
-        "sn": "B0427",
+        "sn": "NN/0427",
         "surname": "DANJUMA",
         "first": "Victor",
-        "rate": "OS",
+        "rank": "MID",
         "sex": "F",
         "spec": "Steward",
         "ship": "NNS QUORRA",
@@ -598,7 +598,7 @@
         "sn": "C0460",
         "surname": "SANI",
         "first": "Ime",
-        "rate": "OS",
+        "rank": "MID",
         "sex": "M",
         "spec": "Propulsion",
         "ship": "NNS QUORRA",
@@ -609,7 +609,7 @@
         "sn": "C0782",
         "surname": "OGUNLEYE",
         "first": "Chinedu",
-        "rate": "MCPO",
+        "rank": "CDRE",
         "sex": "F",
         "spec": "Radar",
         "ship": "NNS QUORRA",
@@ -620,7 +620,7 @@
         "sn": "C0799",
         "surname": "SANI",
         "first": "Danladi",
-        "rate": "CPO",
+        "rank": "CAPT",
         "sex": "F",
         "spec": "Nursing",
         "ship": "NNS QUORRA",
@@ -628,10 +628,10 @@
         "wef": "2024-10-05"
       },
       {
-        "sn": "B0864",
+        "sn": "NN/0864",
         "surname": "EDET",
         "first": "Ayodele",
-        "rate": "OS",
+        "rank": "MID",
         "sex": "M",
         "spec": "Gunnery",
         "ship": "NNS QUORRA",
@@ -642,7 +642,7 @@
         "sn": "C0938",
         "surname": "BELLO",
         "first": "Samuel",
-        "rate": "AB",
+        "rank": "SLT",
         "sex": "F",
         "spec": "Steward",
         "ship": "NNS QUORRA",
@@ -650,13 +650,13 @@
         "wef": "2026-10-12"
       },
       {
-        "group": "NNS SAPELE  (5 ratings)"
+        "group": "NNS SAPELE  (5 officers)"
       },
       {
-        "sn": "B0511",
+        "sn": "NN/0511",
         "surname": "LAWAL",
         "first": "Grace",
-        "rate": "LS",
+        "rank": "LT",
         "sex": "M",
         "spec": "Gunnery",
         "ship": "NNS SAPELE",
@@ -667,7 +667,7 @@
         "sn": "C0523",
         "surname": "AMADI",
         "first": "Chidi",
-        "rate": "MPO",
+        "rank": "CDR",
         "sex": "M",
         "spec": "Gunnery",
         "ship": "NNS SAPELE",
@@ -678,7 +678,7 @@
         "sn": "A0716",
         "surname": "UDOH",
         "first": "Peter",
-        "rate": "AB",
+        "rank": "SLT",
         "sex": "M",
         "spec": "Radar",
         "ship": "NNS SAPELE",
@@ -689,7 +689,7 @@
         "sn": "A0834",
         "surname": "BASSEY",
         "first": "Tunde",
-        "rate": "LS",
+        "rank": "LT",
         "sex": "M",
         "spec": "Nursing",
         "ship": "NNS SAPELE",
@@ -697,10 +697,10 @@
         "wef": "2025-12-05"
       },
       {
-        "sn": "B0969",
+        "sn": "NN/0969",
         "surname": "ABUBAKAR",
         "first": "Joseph",
-        "rate": "MCPO",
+        "rank": "CDRE",
         "sex": "M",
         "spec": "Survey",
         "ship": "NNS SAPELE",
@@ -708,13 +708,13 @@
         "wef": "2024-12-12"
       },
       {
-        "group": "NNS THUNDER  (7 ratings)"
+        "group": "NNS THUNDER  (7 officers)"
       },
       {
         "sn": "C0406",
         "surname": "CHUKWU",
         "first": "Victor",
-        "rate": "AB",
+        "rank": "SLT",
         "sex": "M",
         "spec": "Propulsion",
         "ship": "NNS THUNDER",
@@ -722,10 +722,10 @@
         "wef": "2026-05-13"
       },
       {
-        "sn": "B0607",
+        "sn": "NN/0607",
         "surname": "JOSEPH",
         "first": "Joseph",
-        "rate": "LS",
+        "rank": "LT",
         "sex": "F",
         "spec": "Steward",
         "ship": "NNS THUNDER",
@@ -736,7 +736,7 @@
         "sn": "C0670",
         "surname": "OBI",
         "first": "Joseph",
-        "rate": "LS",
+        "rank": "LT",
         "sex": "M",
         "spec": "Clerical",
         "ship": "NNS THUNDER",
@@ -744,10 +744,10 @@
         "wef": "2023-11-18"
       },
       {
-        "sn": "B0845",
+        "sn": "NN/0845",
         "surname": "AMADI",
         "first": "Chinedu",
-        "rate": "MPO",
+        "rank": "CDR",
         "sex": "M",
         "spec": "Radar",
         "ship": "NNS THUNDER",
@@ -758,7 +758,7 @@
         "sn": "C0855",
         "surname": "YAKUBU",
         "first": "Chukwuemeka",
-        "rate": "PO",
+        "rank": "LCDR",
         "sex": "M",
         "spec": "Cook",
         "ship": "NNS THUNDER",
@@ -769,7 +769,7 @@
         "sn": "A0874",
         "surname": "FASHOLA",
         "first": "Tunde",
-        "rate": "MCPO",
+        "rank": "CDRE",
         "sex": "F",
         "spec": "Clerical",
         "ship": "NNS THUNDER",
@@ -780,7 +780,7 @@
         "sn": "A0905",
         "surname": "JOSEPH",
         "first": "Grace",
-        "rate": "OS",
+        "rank": "MID",
         "sex": "F",
         "spec": "Radar",
         "ship": "NNS THUNDER",
@@ -788,13 +788,13 @@
         "wef": "2024-01-18"
       },
       {
-        "group": "NNS UNITY  (8 ratings)"
+        "group": "NNS UNITY  (8 officers)"
       },
       {
         "sn": "C0311",
         "surname": "OKONKWO",
         "first": "Danladi",
-        "rate": "AB",
+        "rank": "SLT",
         "sex": "M",
         "spec": "Gunnery",
         "ship": "NNS UNITY",
@@ -805,7 +805,7 @@
         "sn": "C0340",
         "surname": "NWACHUKWU",
         "first": "Kehinde",
-        "rate": "MPO",
+        "rank": "CDR",
         "sex": "M",
         "spec": "Steward",
         "ship": "NNS UNITY",
@@ -813,10 +813,10 @@
         "wef": "2023-03-09"
       },
       {
-        "sn": "B0354",
+        "sn": "NN/0354",
         "surname": "ABUBAKAR",
         "first": "Danladi",
-        "rate": "PO",
+        "rank": "LCDR",
         "sex": "M",
         "spec": "Propulsion",
         "ship": "NNS UNITY",
@@ -824,10 +824,10 @@
         "wef": "2025-12-28"
       },
       {
-        "sn": "B0469",
+        "sn": "NN/0469",
         "surname": "NNAMDI",
         "first": "Samuel",
-        "rate": "OS",
+        "rank": "MID",
         "sex": "M",
         "spec": "Cook",
         "ship": "NNS UNITY",
@@ -835,10 +835,10 @@
         "wef": "2024-03-20"
       },
       {
-        "sn": "B0501",
+        "sn": "NN/0501",
         "surname": "BASSEY",
         "first": "Bright",
-        "rate": "AB",
+        "rank": "SLT",
         "sex": "M",
         "spec": "Gunnery",
         "ship": "NNS UNITY",
@@ -849,7 +849,7 @@
         "sn": "A0555",
         "surname": "ONYEKACHI",
         "first": "Tunde",
-        "rate": "MCPO",
+        "rank": "CDRE",
         "sex": "M",
         "spec": "Clerical",
         "ship": "NNS UNITY",
@@ -857,10 +857,10 @@
         "wef": "2026-05-11"
       },
       {
-        "sn": "B0578",
+        "sn": "NN/0578",
         "surname": "GARBA",
         "first": "Umar",
-        "rate": "LS",
+        "rank": "LT",
         "sex": "M",
         "spec": "Survey",
         "ship": "NNS UNITY",
@@ -871,7 +871,7 @@
         "sn": "A0678",
         "surname": "NWACHUKWU",
         "first": "Chukwuemeka",
-        "rate": "LS",
+        "rank": "LT",
         "sex": "M",
         "spec": "Electrician",
         "ship": "NNS UNITY",

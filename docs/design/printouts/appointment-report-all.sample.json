@@ -1,6 +1,6 @@
 {
-  "title": "DRAFT REPORT",
-  "generatedBy": "PO OKONKWO Chukwuemeka",
+  "title": "APPOINTMENT REPORT",
+  "generatedBy": "LCDR OKONKWO Chukwuemeka",
   "generatedAt": "2026-11-19T10:42:00",
   "subtitle": "All postings, 01/01/2026 to 19/11/2026",
   "facts": [
@@ -37,12 +37,12 @@
         "w": "17%"
       },
       {
-        "label": "Rate",
-        "key": "rate",
+        "label": "Rank",
+        "key": "rank",
         "w": "5%"
       },
       {
-        "label": "Official No",
+        "label": "Service No",
         "key": "sn",
         "kind": "code",
         "w": "8%"
@@ -79,8 +79,8 @@
       {
         "batch": "DOD-SM-ALL-ALL-000004",
         "name": "AKPAN Chidi Sunday",
-        "rate": "OS",
-        "sn": "B0382",
+        "rank": "MID",
+        "sn": "NN/0382",
         "from": "NNS DELTA",
         "auth": "NHQ/DOP/DR/101/26",
         "to": "NNS ARADU",
@@ -90,7 +90,7 @@
       {
         "batch": "DOD-SM-ALL-ALL-000005",
         "name": "MOHAMMED Grace Ifeanyi",
-        "rate": "CPO",
+        "rank": "CAPT",
         "sn": "C0392",
         "from": "NNS PATHFINDER",
         "auth": "NHQ/DOP/DR/118/26",
@@ -101,7 +101,7 @@
       {
         "batch": "DOD-SM-ALL-ALL-000006",
         "name": "CHUKWU Victor Dauda",
-        "rate": "AB",
+        "rank": "SLT",
         "sn": "C0406",
         "from": "NNS THUNDER",
         "auth": "NHQ/DOP/DR/133/26",
@@ -112,7 +112,7 @@
       {
         "batch": "DOD-SM-ALL-ALL-000004",
         "name": "AFOLABI Peter Michael",
-        "rate": "MCPO",
+        "rank": "CDRE",
         "sn": "C0418",
         "from": "NNS KADA",
         "auth": "NHQ/DOP/DR/147/26",
@@ -123,8 +123,8 @@
       {
         "batch": "DOD-SM-ALL-ALL-000005",
         "name": "DANJUMA Victor Abdul",
-        "rate": "OS",
-        "sn": "B0427",
+        "rank": "MID",
+        "sn": "NN/0427",
         "from": "NNS QUORRA",
         "auth": "NHQ/DOP/DR/101/26",
         "to": "NNS SAPELE",
@@ -134,7 +134,7 @@
       {
         "batch": "DOD-SM-ALL-ALL-000006",
         "name": "ETIM Aminu Friday",
-        "rate": "MPO",
+        "rank": "CDR",
         "sn": "A0435",
         "from": "NNS PATHFINDER",
         "auth": "NHQ/DOP/DR/118/26",
@@ -145,7 +145,7 @@
       {
         "batch": "DOD-SM-ALL-ALL-000004",
         "name": "OGUNLEYE Effiong Samson",
-        "rate": "MPO",
+        "rank": "CDR",
         "sn": "A0450",
         "from": "NNS LANA",
         "auth": "NHQ/DOP/DR/133/26",
@@ -156,7 +156,7 @@
       {
         "batch": "DOD-SM-ALL-ALL-000005",
         "name": "SANI Ime Friday",
-        "rate": "OS",
+        "rank": "MID",
         "sn": "C0460",
         "from": "NNS QUORRA",
         "auth": "NHQ/DOP/DR/147/26",
@@ -167,8 +167,8 @@
       {
         "batch": "DOD-SM-ALL-ALL-000006",
         "name": "NNAMDI Samuel Obinna",
-        "rate": "OS",
-        "sn": "B0469",
+        "rank": "MID",
+        "sn": "NN/0469",
         "from": "NNS UNITY",
         "auth": "NHQ/DOP/DR/101/26",
         "to": "NNS OKPABANA",
@@ -178,8 +178,8 @@
       {
         "batch": "DOD-SM-ALL-ALL-000004",
         "name": "OKAFOR Ifeanyi Abdul",
-        "rate": "AB",
-        "sn": "B0485",
+        "rank": "SLT",
+        "sn": "NN/0485",
         "from": "NNS NGURU",
         "auth": "NHQ/DOP/DR/118/26",
         "to": "NNS DELTA",
@@ -189,8 +189,8 @@
       {
         "batch": "DOD-SM-ALL-ALL-000005",
         "name": "BASSEY Bright Ifeanyi",
-        "rate": "AB",
-        "sn": "B0501",
+        "rank": "SLT",
+        "sn": "NN/0501",
         "from": "NNS UNITY",
         "auth": "NHQ/DOP/DR/133/26",
         "to": "NNS DELTA",
@@ -200,8 +200,8 @@
       {
         "batch": "DOD-SM-ALL-ALL-000006",
         "name": "LAWAL Grace Dauda",
-        "rate": "LS",
-        "sn": "B0511",
+        "rank": "LT",
+        "sn": "NN/0511",
         "from": "NNS SAPELE",
         "auth": "NHQ/DOP/DR/147/26",
         "to": "NNS PATHFINDER",
@@ -211,7 +211,7 @@
       {
         "batch": "DOD-SM-ALL-ALL-000004",
         "name": "AMADI Chidi Abdul",
-        "rate": "MPO",
+        "rank": "CDR",
         "sn": "C0523",
         "from": "NNS SAPELE",
         "auth": "NHQ/DOP/DR/101/26",
@@ -222,7 +222,7 @@
       {
         "batch": "DOD-SM-ALL-ALL-000005",
         "name": "YAKUBU Peter Ifeanyi",
-        "rate": "LS",
+        "rank": "LT",
         "sn": "C0538",
         "from": "NNS BEECROFT",
         "auth": "NHQ/DOP/DR/118/26",
@@ -233,7 +233,7 @@
       {
         "batch": "DOD-SM-ALL-ALL-000006",
         "name": "ONYEKACHI Tunde Obinna",
-        "rate": "MCPO",
+        "rank": "CDRE",
         "sn": "A0555",
         "from": "NNS UNITY",
         "auth": "NHQ/DOP/DR/133/26",
@@ -244,8 +244,8 @@
       {
         "batch": "DOD-SM-ALL-ALL-000004",
         "name": "EDET Effiong Michael",
-        "rate": "PO",
-        "sn": "B0560",
+        "rank": "LCDR",
+        "sn": "NN/0560",
         "from": "NNS PATHFINDER",
         "auth": "NHQ/DOP/DR/147/26",
         "to": "NNS PATHFINDER",
@@ -255,8 +255,8 @@
       {
         "batch": "DOD-SM-ALL-ALL-000005",
         "name": "FASHOLA Aminu Okon",
-        "rate": "LS",
-        "sn": "B0574",
+        "rank": "LT",
+        "sn": "NN/0574",
         "from": "NNS DELTA",
         "auth": "NHQ/DOP/DR/101/26",
         "to": "NNS NGURU",
@@ -266,8 +266,8 @@
       {
         "batch": "DOD-SM-ALL-ALL-000006",
         "name": "GARBA Umar Olusegun",
-        "rate": "LS",
-        "sn": "B0578",
+        "rank": "LT",
+        "sn": "NN/0578",
         "from": "NNS UNITY",
         "auth": "NHQ/DOP/DR/118/26",
         "to": "NNS KADA",
@@ -277,7 +277,7 @@
       {
         "batch": "DOD-SM-ALL-ALL-000004",
         "name": "IGWE Segun Michael",
-        "rate": "MCPO",
+        "rank": "CDRE",
         "sn": "A0592",
         "from": "NNS OKPABANA",
         "auth": "NHQ/DOP/DR/133/26",
@@ -288,8 +288,8 @@
       {
         "batch": "DOD-SM-ALL-ALL-000005",
         "name": "JOSEPH Joseph Ugochukwu",
-        "rate": "LS",
-        "sn": "B0607",
+        "rank": "LT",
+        "sn": "NN/0607",
         "from": "NNS THUNDER",
         "auth": "NHQ/DOP/DR/147/26",
         "to": "NNS DELTA",
@@ -299,8 +299,8 @@
       {
         "batch": "DOD-SM-ALL-ALL-000006",
         "name": "OKONKWO Grace Peter",
-        "rate": "AB",
-        "sn": "B0623",
+        "rank": "SLT",
+        "sn": "NN/0623",
         "from": "NNS LANA",
         "auth": "NHQ/DOP/DR/101/26",
         "to": "NNS SAPELE",
@@ -310,7 +310,7 @@
       {
         "batch": "DOD-SM-ALL-ALL-000004",
         "name": "ADEYEMI Emeka Ugochukwu",
-        "rate": "CPO",
+        "rank": "CAPT",
         "sn": "C0640",
         "from": "NNS PATHFINDER",
         "auth": "NHQ/DOP/DR/118/26",
@@ -321,8 +321,8 @@
       {
         "batch": "DOD-SM-ALL-ALL-000005",
         "name": "BELLO Bright Ifeanyi",
-        "rate": "AB",
-        "sn": "B0645",
+        "rank": "SLT",
+        "sn": "NN/0645",
         "from": "NNS ARADU",
         "auth": "NHQ/DOP/DR/133/26",
         "to": "NNS ARADU",
@@ -332,8 +332,8 @@
       {
         "batch": "DOD-SM-ALL-ALL-000006",
         "name": "EZE Peter Friday",
-        "rate": "CPO",
-        "sn": "B0652",
+        "rank": "CAPT",
+        "sn": "NN/0652",
         "from": "NNS KADA",
         "auth": "NHQ/DOP/DR/147/26",
         "to": "NNS NGURU",
@@ -343,7 +343,7 @@
       {
         "batch": "DOD-SM-ALL-ALL-000004",
         "name": "IBRAHIM Emeka Ekong",
-        "rate": "OS",
+        "rank": "MID",
         "sn": "C0665",
         "from": "NNS ARADU",
         "auth": "NHQ/DOP/DR/101/26",
@@ -354,7 +354,7 @@
       {
         "batch": "DOD-SM-ALL-ALL-000005",
         "name": "OBI Joseph Michael",
-        "rate": "LS",
+        "rank": "LT",
         "sn": "C0670",
         "from": "NNS THUNDER",
         "auth": "NHQ/DOP/DR/118/26",
@@ -365,7 +365,7 @@
       {
         "batch": "DOD-SM-ALL-ALL-000006",
         "name": "NWACHUKWU Chukwuemeka Sunday",
-        "rate": "LS",
+        "rank": "LT",
         "sn": "A0678",
         "from": "NNS UNITY",
         "auth": "NHQ/DOP/DR/133/26",
@@ -376,8 +376,8 @@
       {
         "batch": "DOD-SM-ALL-ALL-000004",
         "name": "ABUBAKAR Umar Michael",
-        "rate": "MCPO",
-        "sn": "B0687",
+        "rank": "CDRE",
+        "sn": "NN/0687",
         "from": "NNS LANA",
         "auth": "NHQ/DOP/DR/147/26",
         "to": "NNS KADA",
@@ -387,8 +387,8 @@
       {
         "batch": "DOD-SM-ALL-ALL-000005",
         "name": "OLADIPO Aminu Ugochukwu",
-        "rate": "AB",
-        "sn": "B0703",
+        "rank": "SLT",
+        "sn": "NN/0017",
         "from": "NNS LANA",
         "auth": "NHQ/DOP/DR/101/26",
         "to": "NNS QUORRA",
@@ -398,7 +398,7 @@
       {
         "batch": "DOD-SM-ALL-ALL-000006",
         "name": "UDOH Peter Olusegun",
-        "rate": "AB",
+        "rank": "SLT",
         "sn": "A0716",
         "from": "NNS SAPELE",
         "auth": "NHQ/DOP/DR/118/26",
@@ -409,8 +409,8 @@
       {
         "batch": "DOD-SM-ALL-ALL-000004",
         "name": "AKPAN Kehinde Samson",
-        "rate": "AB",
-        "sn": "B0726",
+        "rank": "SLT",
+        "sn": "NN/0037",
         "from": "NNS OKPABANA",
         "auth": "NHQ/DOP/DR/133/26",
         "to": "NNS BEECROFT",
@@ -420,8 +420,8 @@
       {
         "batch": "DOD-SM-ALL-ALL-000005",
         "name": "MOHAMMED Chinedu Ekong",
-        "rate": "MCPO",
-        "sn": "B0728",
+        "rank": "CDRE",
+        "sn": "NN/0039",
         "from": "NNS PATHFINDER",
         "auth": "NHQ/DOP/DR/147/26",
         "to": "NNS QUORRA",
@@ -431,8 +431,8 @@
       {
         "batch": "DOD-SM-ALL-ALL-000006",
         "name": "CHUKWU Blessing Olusegun",
-        "rate": "MPO",
-        "sn": "B0730",
+        "rank": "CDR",
+        "sn": "NN/0041",
         "from": "NNS OKPABANA",
         "auth": "NHQ/DOP/DR/101/26",
         "to": "NNS SAPELE",
@@ -442,7 +442,7 @@
       {
         "batch": "DOD-SM-ALL-ALL-000004",
         "name": "AFOLABI Ifeanyi Ade",
-        "rate": "OS",
+        "rank": "MID",
         "sn": "C0743",
         "from": "NNS NGURU",
         "auth": "NHQ/DOP/DR/118/26",
@@ -453,7 +453,7 @@
       {
         "batch": "DOD-SM-ALL-ALL-000005",
         "name": "DANJUMA Chukwuemeka Dauda",
-        "rate": "OS",
+        "rank": "MID",
         "sn": "C0754",
         "from": "NNS BEECROFT",
         "auth": "NHQ/DOP/DR/133/26",
@@ -464,8 +464,8 @@
       {
         "batch": "DOD-SM-ALL-ALL-000006",
         "name": "ETIM Victor Ugochukwu",
-        "rate": "MPO",
-        "sn": "B0769",
+        "rank": "CDR",
+        "sn": "NN/0769",
         "from": "NNS PATHFINDER",
         "auth": "NHQ/DOP/DR/147/26",
         "to": "NNS NGURU",
@@ -475,7 +475,7 @@
       {
         "batch": "DOD-SM-ALL-ALL-000004",
         "name": "OGUNLEYE Chinedu Okon",
-        "rate": "MCPO",
+        "rank": "CDRE",
         "sn": "C0782",
         "from": "NNS QUORRA",
         "auth": "NHQ/DOP/DR/101/26",
@@ -486,7 +486,7 @@
       {
         "batch": "DOD-SM-ALL-ALL-000005",
         "name": "SANI Danladi Dauda",
-        "rate": "CPO",
+        "rank": "CAPT",
         "sn": "C0799",
         "from": "NNS QUORRA",
         "auth": "NHQ/DOP/DR/118/26",
@@ -497,8 +497,8 @@
       {
         "batch": "DOD-SM-ALL-ALL-000006",
         "name": "NNAMDI Aminu Ugochukwu",
-        "rate": "MPO",
-        "sn": "B0814",
+        "rank": "CDR",
+        "sn": "NN/0048",
         "from": "NNS DELTA",
         "auth": "NHQ/DOP/DR/133/26",
         "to": "NNS SAPELE",
@@ -508,8 +508,8 @@
       {
         "batch": "DOD-SM-ALL-ALL-000004",
         "name": "OKAFOR Effiong Samson",
-        "rate": "MPO",
-        "sn": "B0821",
+        "rank": "CDR",
+        "sn": "NN/0055",
         "from": "NNS OKPABANA",
         "auth": "NHQ/DOP/DR/147/26",
         "to": "NNS BEECROFT",
@@ -519,7 +519,7 @@
       {
         "batch": "DOD-SM-ALL-ALL-000005",
         "name": "BASSEY Tunde Michael",
-        "rate": "LS",
+        "rank": "LT",
         "sn": "A0834",
         "from": "NNS SAPELE",
         "auth": "NHQ/DOP/DR/101/26",
@@ -530,8 +530,8 @@
       {
         "batch": "DOD-SM-ALL-ALL-000006",
         "name": "LAWAL Kehinde Sunday",
-        "rate": "CPO",
-        "sn": "B0840",
+        "rank": "CAPT",
+        "sn": "NN/0840",
         "from": "NNS NGURU",
         "auth": "NHQ/DOP/DR/118/26",
         "to": "NNS LANA",
@@ -541,8 +541,8 @@
       {
         "batch": "DOD-SM-ALL-ALL-000004",
         "name": "AMADI Chinedu Ade",
-        "rate": "MPO",
-        "sn": "B0845",
+        "rank": "CDR",
+        "sn": "NN/0845",
         "from": "NNS THUNDER",
         "auth": "NHQ/DOP/DR/133/26",
         "to": "NNS ARADU",
@@ -552,7 +552,7 @@
       {
         "batch": "DOD-SM-ALL-ALL-000005",
         "name": "YAKUBU Chukwuemeka Chibuike",
-        "rate": "PO",
+        "rank": "LCDR",
         "sn": "C0855",
         "from": "NNS THUNDER",
         "auth": "NHQ/DOP/DR/147/26",
@@ -563,7 +563,7 @@
       {
         "batch": "DOD-SM-ALL-ALL-000006",
         "name": "ONYEKACHI Grace Abdul",
-        "rate": "MCPO",
+        "rank": "CDRE",
         "sn": "A0857",
         "from": "NNS LANA",
         "auth": "NHQ/DOP/DR/101/26",
@@ -574,8 +574,8 @@
       {
         "batch": "DOD-SM-ALL-ALL-000004",
         "name": "EDET Ayodele Ugochukwu",
-        "rate": "OS",
-        "sn": "B0864",
+        "rank": "MID",
+        "sn": "NN/0864",
         "from": "NNS QUORRA",
         "auth": "NHQ/DOP/DR/118/26",
         "to": "NNS NGURU",
@@ -585,7 +585,7 @@
       {
         "batch": "DOD-SM-ALL-ALL-000005",
         "name": "FASHOLA Tunde Ade",
-        "rate": "MCPO",
+        "rank": "CDRE",
         "sn": "A0874",
         "from": "NNS THUNDER",
         "auth": "NHQ/DOP/DR/133/26",
@@ -596,8 +596,8 @@
       {
         "batch": "DOD-SM-ALL-ALL-000006",
         "name": "GARBA Effiong Ifeanyi",
-        "rate": "MCPO",
-        "sn": "B0877",
+        "rank": "CDRE",
+        "sn": "NN/0877",
         "from": "NNS DELTA",
         "auth": "NHQ/DOP/DR/147/26",
         "to": "NNS BEECROFT",

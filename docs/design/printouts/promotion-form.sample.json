@@ -1,21 +1,21 @@
 {
-  "title": "ADVANCEMENT FORM",
-  "generatedBy": "PO OKONKWO Chukwuemeka",
+  "title": "PROMOTION FORM",
+  "generatedBy": "LCDR OKONKWO Chukwuemeka",
   "generatedAt": "2026-11-19T10:42:00",
-  "ref": "DOA-ALL-ALL-LS-000001",
+  "ref": "DOA-ALL-ALL-LT-000001",
   "facts": [
     {
       "label": "Batch Number",
-      "value": "DOA-ALL-ALL-LS-000001",
+      "value": "DOA-ALL-ALL-LT-000001",
       "kind": "code"
     },
     {
-      "label": "Current Rate",
-      "value": "LS"
+      "label": "Current Rank",
+      "value": "LT"
     },
     {
       "label": "Initiated By",
-      "value": "PO OKONKWO Chukwuemeka"
+      "value": "LCDR OKONKWO Chukwuemeka"
     },
     {
       "label": "Date",
@@ -23,14 +23,14 @@
       "kind": "date"
     },
     {
-      "label": "Ratings",
+      "label": "Officers",
       "value": "36"
     }
   ],
   "table": {
     "columns": [
       {
-        "label": "Official No",
+        "label": "Service No",
         "key": "sn",
         "kind": "code",
         "w": "10%"
@@ -42,18 +42,18 @@
         "w": "25%"
       },
       {
-        "label": "Current Rate",
-        "key": "rate",
+        "label": "Current Rank",
+        "key": "rank",
         "w": "11%"
       },
       {
-        "label": "In Rate (months)",
+        "label": "In Rank (months)",
         "key": "mo",
         "kind": "num",
         "w": "12%"
       },
       {
-        "label": "New Rate",
+        "label": "New Rank",
         "key": "to",
         "w": "16%"
       },
@@ -64,45 +64,45 @@
     ],
     "rows": [
       {
-        "sn": "B0623",
+        "sn": "NN/0623",
         "name": "OKONKWO Grace Peter",
-        "rate": "AB",
+        "rank": "SLT",
         "mo": 54,
-        "to": "LS",
+        "to": "LT",
         "remark": "",
         "struck": false
       },
       {
         "sn": "C0640",
         "name": "ADEYEMI Emeka Ugochukwu",
-        "rate": "CPO",
+        "rank": "CAPT",
         "mo": 51,
-        "to": "MCPO",
+        "to": "CDRE",
         "remark": "",
         "struck": false
       },
       {
-        "sn": "B0645",
+        "sn": "NN/0645",
         "name": "BELLO Bright Ifeanyi",
-        "rate": "AB",
+        "rank": "SLT",
         "mo": 61,
-        "to": "LS",
+        "to": "LT",
         "remark": "",
         "struck": false
       },
       {
-        "sn": "B0652",
+        "sn": "NN/0652",
         "name": "EZE Peter Friday",
-        "rate": "CPO",
+        "rank": "CAPT",
         "mo": 58,
-        "to": "MCPO",
+        "to": "CDRE",
         "remark": "",
         "struck": false
       },
       {
         "sn": "C0665",
         "name": "IBRAHIM Emeka Ekong",
-        "rate": "OS",
+        "rank": "MID",
         "mo": 58,
         "to": "NOT RECOMMENDED",
         "remark": "Pending disciplinary case",
@@ -111,79 +111,79 @@
       {
         "sn": "C0670",
         "name": "OBI Joseph Michael",
-        "rate": "LS",
+        "rank": "LT",
         "mo": 48,
-        "to": "PO",
+        "to": "LCDR",
         "remark": "",
         "struck": false
       },
       {
         "sn": "A0678",
         "name": "NWACHUKWU Chukwuemeka Sunday",
-        "rate": "LS",
+        "rank": "LT",
         "mo": 50,
-        "to": "PO",
+        "to": "LCDR",
         "remark": "",
         "struck": false
       },
       {
-        "sn": "B0687",
+        "sn": "NN/0687",
         "name": "ABUBAKAR Umar Michael",
-        "rate": "MCPO",
+        "rank": "CDRE",
         "mo": 57,
-        "to": "WO",
+        "to": "RADM",
         "remark": "",
         "struck": false
       },
       {
-        "sn": "B0703",
+        "sn": "NN/0017",
         "name": "OLADIPO Aminu Ugochukwu",
-        "rate": "AB",
+        "rank": "SLT",
         "mo": 59,
-        "to": "LS",
+        "to": "LT",
         "remark": "",
         "struck": false
       },
       {
         "sn": "A0716",
         "name": "UDOH Peter Olusegun",
-        "rate": "AB",
+        "rank": "SLT",
         "mo": 57,
-        "to": "LS",
+        "to": "LT",
         "remark": "",
         "struck": false
       },
       {
-        "sn": "B0726",
+        "sn": "NN/0037",
         "name": "AKPAN Kehinde Samson",
-        "rate": "AB",
+        "rank": "SLT",
         "mo": 53,
-        "to": "LS",
+        "to": "LT",
         "remark": "",
         "struck": false
       },
       {
-        "sn": "B0728",
+        "sn": "NN/0039",
         "name": "MOHAMMED Chinedu Ekong",
-        "rate": "MCPO",
+        "rank": "CDRE",
         "mo": 52,
-        "to": "WO",
+        "to": "RADM",
         "remark": "",
         "struck": false
       },
       {
-        "sn": "B0730",
+        "sn": "NN/0041",
         "name": "CHUKWU Blessing Olusegun",
-        "rate": "MPO",
+        "rank": "CDR",
         "mo": 53,
-        "to": "CPO",
+        "to": "CAPT",
         "remark": "",
         "struck": false
       },
       {
         "sn": "C0743",
         "name": "AFOLABI Ifeanyi Ade",
-        "rate": "OS",
+        "rank": "MID",
         "mo": 49,
         "to": "NOT RECOMMENDED",
         "remark": "Pending disciplinary case",
@@ -192,79 +192,79 @@
       {
         "sn": "C0754",
         "name": "DANJUMA Chukwuemeka Dauda",
-        "rate": "OS",
+        "rank": "MID",
         "mo": 50,
-        "to": "AB",
+        "to": "SLT",
         "remark": "",
         "struck": false
       },
       {
-        "sn": "B0769",
+        "sn": "NN/0769",
         "name": "ETIM Victor Ugochukwu",
-        "rate": "MPO",
+        "rank": "CDR",
         "mo": 61,
-        "to": "CPO",
+        "to": "CAPT",
         "remark": "",
         "struck": false
       },
       {
         "sn": "C0782",
         "name": "OGUNLEYE Chinedu Okon",
-        "rate": "MCPO",
+        "rank": "CDRE",
         "mo": 49,
-        "to": "WO",
+        "to": "RADM",
         "remark": "",
         "struck": false
       },
       {
         "sn": "C0799",
         "name": "SANI Danladi Dauda",
-        "rate": "CPO",
+        "rank": "CAPT",
         "mo": 53,
-        "to": "MCPO",
+        "to": "CDRE",
         "remark": "",
         "struck": false
       },
       {
-        "sn": "B0814",
+        "sn": "NN/0048",
         "name": "NNAMDI Aminu Ugochukwu",
-        "rate": "MPO",
+        "rank": "CDR",
         "mo": 58,
-        "to": "CPO",
+        "to": "CAPT",
         "remark": "",
         "struck": false
       },
       {
-        "sn": "B0821",
+        "sn": "NN/0055",
         "name": "OKAFOR Effiong Samson",
-        "rate": "MPO",
+        "rank": "CDR",
         "mo": 49,
-        "to": "CPO",
+        "to": "CAPT",
         "remark": "",
         "struck": false
       },
       {
         "sn": "A0834",
         "name": "BASSEY Tunde Michael",
-        "rate": "LS",
+        "rank": "LT",
         "mo": 57,
-        "to": "PO",
+        "to": "LCDR",
         "remark": "",
         "struck": false
       },
       {
-        "sn": "B0840",
+        "sn": "NN/0840",
         "name": "LAWAL Kehinde Sunday",
-        "rate": "CPO",
+        "rank": "CAPT",
         "mo": 54,
-        "to": "MCPO",
+        "to": "CDRE",
         "remark": "",
         "struck": false
       },
       {
-        "sn": "B0845",
+        "sn": "NN/0845",
         "name": "AMADI Chinedu Ade",
-        "rate": "MPO",
+        "rank": "CDR",
         "mo": 56,
         "to": "NOT RECOMMENDED",
         "remark": "Pending disciplinary case",
@@ -273,79 +273,79 @@
       {
         "sn": "C0855",
         "name": "YAKUBU Chukwuemeka Chibuike",
-        "rate": "PO",
+        "rank": "LCDR",
         "mo": 57,
-        "to": "MPO",
+        "to": "CDR",
         "remark": "",
         "struck": false
       },
       {
         "sn": "A0857",
         "name": "ONYEKACHI Grace Abdul",
-        "rate": "MCPO",
+        "rank": "CDRE",
         "mo": 51,
-        "to": "WO",
+        "to": "RADM",
         "remark": "",
         "struck": false
       },
       {
-        "sn": "B0864",
+        "sn": "NN/0864",
         "name": "EDET Ayodele Ugochukwu",
-        "rate": "OS",
+        "rank": "MID",
         "mo": 49,
-        "to": "AB",
+        "to": "SLT",
         "remark": "",
         "struck": false
       },
       {
         "sn": "A0874",
         "name": "FASHOLA Tunde Ade",
-        "rate": "MCPO",
+        "rank": "CDRE",
         "mo": 49,
-        "to": "WO",
+        "to": "RADM",
         "remark": "",
         "struck": false
       },
       {
-        "sn": "B0877",
+        "sn": "NN/0877",
         "name": "GARBA Effiong Ifeanyi",
-        "rate": "MCPO",
+        "rank": "CDRE",
         "mo": 56,
-        "to": "WO",
+        "to": "RADM",
         "remark": "",
         "struck": false
       },
       {
-        "sn": "B0893",
+        "sn": "NN/0893",
         "name": "IGWE Taiwo Ekong",
-        "rate": "MCPO",
+        "rank": "CDRE",
         "mo": 55,
-        "to": "WO",
+        "to": "RADM",
         "remark": "",
         "struck": false
       },
       {
         "sn": "A0905",
         "name": "JOSEPH Grace Michael",
-        "rate": "OS",
+        "rank": "MID",
         "mo": 52,
-        "to": "AB",
+        "to": "SLT",
         "remark": "",
         "struck": false
       },
       {
         "sn": "C0909",
         "name": "OKONKWO Ime Dauda",
-        "rate": "LS",
+        "rank": "LT",
         "mo": 60,
-        "to": "PO",
+        "to": "LCDR",
         "remark": "",
         "struck": false
       },
       {
-        "sn": "B0921",
+        "sn": "NN/0921",
         "name": "ADEYEMI Segun Ekong",
-        "rate": "MPO",
+        "rank": "CDR",
         "mo": 54,
         "to": "NOT RECOMMENDED",
         "remark": "Pending disciplinary case",
@@ -354,42 +354,42 @@
       {
         "sn": "C0938",
         "name": "BELLO Samuel Chibuike",
-        "rate": "AB",
+        "rank": "SLT",
         "mo": 60,
-        "to": "LS",
+        "to": "LT",
         "remark": "",
         "struck": false
       },
       {
-        "sn": "B0953",
+        "sn": "NN/0953",
         "name": "EZE Musa Chibuike",
-        "rate": "MPO",
+        "rank": "CDR",
         "mo": 55,
-        "to": "CPO",
+        "to": "CAPT",
         "remark": "",
         "struck": false
       },
       {
-        "sn": "B0956",
+        "sn": "NN/0956",
         "name": "IBRAHIM Musa Obinna",
-        "rate": "MPO",
+        "rank": "CDR",
         "mo": 56,
-        "to": "CPO",
+        "to": "CAPT",
         "remark": "",
         "struck": false
       },
       {
         "sn": "A0957",
         "name": "OBI Tunde Chibuike",
-        "rate": "OS",
+        "rank": "MID",
         "mo": 59,
-        "to": "AB",
+        "to": "SLT",
         "remark": "",
         "struck": false
       }
     ]
   },
-  "note": "Lines struck through are ratings the board did not recommend.",
+  "note": "Lines struck through are officers the board did not recommend.",
   "signatures": [
     {
       "role": "Personnel Officer"

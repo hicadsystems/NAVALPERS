@@ -1,13 +1,13 @@
 {
-  "title": "DRAFTING RECORD",
-  "generatedBy": "PO OKONKWO Chukwuemeka",
+  "title": "APPOINTMENT RECORD",
+  "generatedBy": "LCDR OKONKWO Chukwuemeka",
   "generatedAt": "2026-11-19T10:42:00",
-  "ref": "B0539",
-  "subtitle": "PO OKONKWO CHUKWUEMEKA IFEANYI (Petty Officer)",
+  "ref": "NN/0005",
+  "subtitle": "LCDR OKONKWO CHUKWUEMEKA IFEANYI (Lieutenant Commander)",
   "facts": [
     {
-      "label": "Official No",
-      "value": "B0539",
+      "label": "Service No",
+      "value": "NN/0005",
       "kind": "code"
     },
     {
@@ -15,8 +15,8 @@
       "value": "OKONKWO Chukwuemeka Ifeanyi"
     },
     {
-      "label": "Rate",
-      "value": "Petty Officer"
+      "label": "Rank",
+      "value": "Lieutenant Commander"
     },
     {
       "label": "Branch",
@@ -41,8 +41,8 @@
         "w": "24%"
       },
       {
-        "label": "Rate",
-        "key": "rate",
+        "label": "Rank",
+        "key": "rank",
         "w": "10%"
       },
       {
@@ -65,63 +65,63 @@
     "rows": [
       {
         "ship": "NNS THUNDER",
-        "rate": "OS",
+        "rank": "MID",
         "from": "2008-03-12",
         "to": "2009-11-28",
         "remarks": "Specialist posting"
       },
       {
         "ship": "NNS OKPABANA",
-        "rate": "AB",
+        "rank": "SLT",
         "from": "2009-03-12",
         "to": "2010-11-28",
         "remarks": "Specialist posting"
       },
       {
         "ship": "NNS KADA",
-        "rate": "AB",
+        "rank": "SLT",
         "from": "2010-03-12",
         "to": "2011-11-28",
-        "remarks": "Annual draft"
+        "remarks": "Annual appointment"
       },
       {
         "ship": "NNS ARADU",
-        "rate": "LS",
+        "rank": "LT",
         "from": "2011-03-12",
         "to": "2012-11-28",
         "remarks": "Specialist posting"
       },
       {
         "ship": "NNS BEECROFT",
-        "rate": "LS",
+        "rank": "LT",
         "from": "2012-03-12",
         "to": "2013-11-28",
         "remarks": "Sea time requirement"
       },
       {
         "ship": "NNS LANA",
-        "rate": "PO",
+        "rank": "LCDR",
         "from": "2013-03-12",
         "to": "2014-11-28",
         "remarks": "Specialist posting"
       },
       {
         "ship": "NNS QUORRA",
-        "rate": "PO",
+        "rank": "LCDR",
         "from": "2014-03-12",
         "to": "2015-11-28",
         "remarks": "Joined on commissioning"
       },
       {
         "ship": "NNS SAPELE",
-        "rate": "MPO",
+        "rank": "CDR",
         "from": "2015-03-12",
         "to": "2016-11-28",
-        "remarks": "Annual draft"
+        "remarks": "Annual appointment"
       },
       {
         "ship": "NNS PATHFINDER",
-        "rate": "MPO",
+        "rank": "CDR",
         "from": "2016-03-12",
         "to": "",
         "remarks": "Normal rotation"

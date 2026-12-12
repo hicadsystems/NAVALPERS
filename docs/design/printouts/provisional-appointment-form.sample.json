@@ -1,6 +1,6 @@
 {
-  "title": "SPECIAL DRAFT FORM",
-  "generatedBy": "PO OKONKWO Chukwuemeka",
+  "title": "PROVISIONAL APPOINTMENT FORM",
+  "generatedBy": "LCDR OKONKWO Chukwuemeka",
   "generatedAt": "2026-11-19T10:42:00",
   "ref": "SD/2026/014",
   "subtitle": "Posting type TY",
@@ -16,7 +16,7 @@
       "kind": "code"
     },
     {
-      "label": "Ratings",
+      "label": "Officers",
       "value": "20"
     },
     {
@@ -26,14 +26,14 @@
     },
     {
       "label": "Prepared By",
-      "value": "PO OKONKWO Chukwuemeka"
+      "value": "LCDR OKONKWO Chukwuemeka"
     }
   ],
   "table": {
     "dense": true,
     "columns": [
       {
-        "label": "Official No",
+        "label": "Service No",
         "key": "sn",
         "kind": "code",
         "w": "8%"
@@ -45,8 +45,8 @@
         "w": "17%"
       },
       {
-        "label": "Rate",
-        "key": "rate",
+        "label": "Rank",
+        "key": "rank",
         "w": "5%"
       },
       {
@@ -67,7 +67,7 @@
         "w": "6%"
       },
       {
-        "label": "Drafted To",
+        "label": "Appointed To",
         "key": "to",
         "w": "11%"
       },
@@ -99,7 +99,7 @@
       {
         "sn": "C0311",
         "name": "OKONKWO Danladi Ifeanyi",
-        "rate": "AB",
+        "rank": "SLT",
         "sex": "M",
         "from": "NNS UNITY",
         "months": 21,
@@ -110,9 +110,9 @@
         "sched": ""
       },
       {
-        "sn": "B0319",
+        "sn": "NN/0319",
         "name": "ADEYEMI Kehinde Samson",
-        "rate": "MCPO",
+        "rank": "CDRE",
         "sex": "M",
         "from": "NNS DELTA",
         "months": 31,
@@ -123,9 +123,9 @@
         "sched": "Scheduled"
       },
       {
-        "sn": "B0321",
+        "sn": "NN/0321",
         "name": "BELLO Chidi Sunday",
-        "rate": "LS",
+        "rank": "LT",
         "sex": "M",
         "from": "NNS BEECROFT",
         "months": 30,
@@ -138,7 +138,7 @@
       {
         "sn": "A0323",
         "name": "EZE Ime Friday",
-        "rate": "PO",
+        "rank": "LCDR",
         "sex": "M",
         "from": "NNS OKPABANA",
         "months": 28,
@@ -149,9 +149,9 @@
         "sched": ""
       },
       {
-        "sn": "B0332",
+        "sn": "NN/0332",
         "name": "IBRAHIM Umar Peter",
-        "rate": "LS",
+        "rank": "LT",
         "sex": "M",
         "from": "NNS OKPABANA",
         "months": 29,
@@ -164,7 +164,7 @@
       {
         "sn": "A0337",
         "name": "OBI Danladi Ade",
-        "rate": "PO",
+        "rank": "LCDR",
         "sex": "F",
         "from": "NNS LANA",
         "months": 23,
@@ -177,7 +177,7 @@
       {
         "sn": "C0340",
         "name": "NWACHUKWU Kehinde Friday",
-        "rate": "MPO",
+        "rank": "CDR",
         "sex": "M",
         "from": "NNS UNITY",
         "months": 19,
@@ -188,9 +188,9 @@
         "sched": "Scheduled"
       },
       {
-        "sn": "B0354",
+        "sn": "NN/0354",
         "name": "ABUBAKAR Danladi Peter",
-        "rate": "PO",
+        "rank": "LCDR",
         "sex": "M",
         "from": "NNS UNITY",
         "months": 29,
@@ -203,7 +203,7 @@
       {
         "sn": "A0359",
         "name": "OLADIPO Blessing Friday",
-        "rate": "AB",
+        "rank": "SLT",
         "sex": "M",
         "from": "NNS KADA",
         "months": 23,
@@ -216,7 +216,7 @@
       {
         "sn": "A0374",
         "name": "UDOH Tunde Ugochukwu",
-        "rate": "LS",
+        "rank": "LT",
         "sex": "M",
         "from": "NNS PATHFINDER",
         "months": 38,
@@ -227,9 +227,9 @@
         "sched": ""
       },
       {
-        "sn": "B0382",
+        "sn": "NN/0382",
         "name": "AKPAN Chidi Sunday",
-        "rate": "OS",
+        "rank": "MID",
         "sex": "F",
         "from": "NNS DELTA",
         "months": 18,
@@ -242,7 +242,7 @@
       {
         "sn": "C0392",
         "name": "MOHAMMED Grace Ifeanyi",
-        "rate": "CPO",
+        "rank": "CAPT",
         "sex": "F",
         "from": "NNS PATHFINDER",
         "months": 26,
@@ -255,7 +255,7 @@
       {
         "sn": "C0406",
         "name": "CHUKWU Victor Dauda",
-        "rate": "AB",
+        "rank": "SLT",
         "sex": "M",
         "from": "NNS THUNDER",
         "months": 14,
@@ -268,7 +268,7 @@
       {
         "sn": "C0418",
         "name": "AFOLABI Peter Michael",
-        "rate": "MCPO",
+        "rank": "CDRE",
         "sex": "M",
         "from": "NNS KADA",
         "months": 39,
@@ -279,9 +279,9 @@
         "sched": ""
       },
       {
-        "sn": "B0427",
+        "sn": "NN/0427",
         "name": "DANJUMA Victor Abdul",
-        "rate": "OS",
+        "rank": "MID",
         "sex": "F",
         "from": "NNS QUORRA",
         "months": 29,
@@ -294,7 +294,7 @@
       {
         "sn": "A0435",
         "name": "ETIM Aminu Friday",
-        "rate": "MPO",
+        "rank": "CDR",
         "sex": "F",
         "from": "NNS PATHFINDER",
         "months": 16,
@@ -307,7 +307,7 @@
       {
         "sn": "A0450",
         "name": "OGUNLEYE Effiong Samson",
-        "rate": "MPO",
+        "rank": "CDR",
         "sex": "M",
         "from": "NNS LANA",
         "months": 14,
@@ -320,7 +320,7 @@
       {
         "sn": "C0460",
         "name": "SANI Ime Friday",
-        "rate": "OS",
+        "rank": "MID",
         "sex": "M",
         "from": "NNS QUORRA",
         "months": 34,
@@ -331,9 +331,9 @@
         "sched": ""
       },
       {
-        "sn": "B0469",
+        "sn": "NN/0469",
         "name": "NNAMDI Samuel Obinna",
-        "rate": "OS",
+        "rank": "MID",
         "sex": "M",
         "from": "NNS UNITY",
         "months": 26,
@@ -344,9 +344,9 @@
         "sched": ""
       },
       {
-        "sn": "B0485",
+        "sn": "NN/0485",
         "name": "OKAFOR Ifeanyi Abdul",
-        "rate": "AB",
+        "rank": "SLT",
         "sex": "M",
         "from": "NNS NGURU",
         "months": 33,
@@ -358,10 +358,10 @@
       }
     ]
   },
-  "note": "WEF dates marked Scheduled are in the future. Printing this form marks the drafts printed.",
+  "note": "WEF dates marked Scheduled are in the future. Printing this form marks the appointments printed.",
   "signatures": [
     {
-      "role": "Drafting Officer"
+      "role": "Appointment Officer"
     },
     {
       "role": "Director of Personnel (Navy)"

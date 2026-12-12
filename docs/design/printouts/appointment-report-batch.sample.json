@@ -1,6 +1,6 @@
 {
-  "title": "DRAFT REPORT",
-  "generatedBy": "PO OKONKWO Chukwuemeka",
+  "title": "APPOINTMENT REPORT",
+  "generatedBy": "LCDR OKONKWO Chukwuemeka",
   "generatedAt": "2026-11-19T10:42:00",
   "ref": "DOD-SM-ALL-ALL-000004",
   "subtitle": "Closed batch",
@@ -29,7 +29,7 @@
       "kind": "date"
     },
     {
-      "label": "Ratings",
+      "label": "Officers",
       "value": "40"
     }
   ],
@@ -37,7 +37,7 @@
     "dense": true,
     "columns": [
       {
-        "label": "Official No",
+        "label": "Service No",
         "key": "sn",
         "kind": "code",
         "w": "9%"
@@ -49,8 +49,8 @@
         "w": "22%"
       },
       {
-        "label": "Rate",
-        "key": "rate",
+        "label": "Rank",
+        "key": "rank",
         "w": "7%"
       },
       {
@@ -79,25 +79,25 @@
       {
         "sn": "C0311",
         "name": "OKONKWO Danladi Ifeanyi",
-        "rate": "AB",
+        "rank": "SLT",
         "from": "NNS UNITY",
         "to": "NNS KADA",
         "vice": "New vacancy",
         "wef": "2026-04-20"
       },
       {
-        "sn": "B0319",
+        "sn": "NN/0319",
         "name": "ADEYEMI Kehinde Samson",
-        "rate": "MCPO",
+        "rank": "CDRE",
         "from": "NNS DELTA",
         "to": "NNS QUORRA",
         "vice": "Vice AKPAN",
         "wef": "2026-01-17"
       },
       {
-        "sn": "B0321",
+        "sn": "NN/0321",
         "name": "BELLO Chidi Sunday",
-        "rate": "LS",
+        "rank": "LT",
         "from": "NNS BEECROFT",
         "to": "NNS SAPELE",
         "vice": "New vacancy",
@@ -106,16 +106,16 @@
       {
         "sn": "A0323",
         "name": "EZE Ime Friday",
-        "rate": "PO",
+        "rank": "LCDR",
         "from": "NNS OKPABANA",
         "to": "NNS SAPELE",
         "vice": "New vacancy",
         "wef": "2026-09-05"
       },
       {
-        "sn": "B0332",
+        "sn": "NN/0332",
         "name": "IBRAHIM Umar Peter",
-        "rate": "LS",
+        "rank": "LT",
         "from": "NNS OKPABANA",
         "to": "NNS OKPABANA",
         "vice": "Vice OKONKWO",
@@ -124,7 +124,7 @@
       {
         "sn": "A0337",
         "name": "OBI Danladi Ade",
-        "rate": "PO",
+        "rank": "LCDR",
         "from": "NNS LANA",
         "to": "NNS LANA",
         "vice": "New vacancy",
@@ -133,16 +133,16 @@
       {
         "sn": "C0340",
         "name": "NWACHUKWU Kehinde Friday",
-        "rate": "MPO",
+        "rank": "CDR",
         "from": "NNS UNITY",
         "to": "NNS ARADU",
         "vice": "New vacancy",
         "wef": "2026-07-25"
       },
       {
-        "sn": "B0354",
+        "sn": "NN/0354",
         "name": "ABUBAKAR Danladi Peter",
-        "rate": "PO",
+        "rank": "LCDR",
         "from": "NNS UNITY",
         "to": "NNS DELTA",
         "vice": "Vice OGUNLEYE",
@@ -151,7 +151,7 @@
       {
         "sn": "A0359",
         "name": "OLADIPO Blessing Friday",
-        "rate": "AB",
+        "rank": "SLT",
         "from": "NNS KADA",
         "to": "NNS OKPABANA",
         "vice": "Deployment",
@@ -160,16 +160,16 @@
       {
         "sn": "A0374",
         "name": "UDOH Tunde Ugochukwu",
-        "rate": "LS",
+        "rank": "LT",
         "from": "NNS PATHFINDER",
         "to": "NNS UNITY",
         "vice": "New vacancy",
         "wef": "2026-06-05"
       },
       {
-        "sn": "B0382",
+        "sn": "NN/0382",
         "name": "AKPAN Chidi Sunday",
-        "rate": "OS",
+        "rank": "MID",
         "from": "NNS DELTA",
         "to": "NNS SAPELE",
         "vice": "New vacancy",
@@ -178,7 +178,7 @@
       {
         "sn": "C0392",
         "name": "MOHAMMED Grace Ifeanyi",
-        "rate": "CPO",
+        "rank": "CAPT",
         "from": "NNS PATHFINDER",
         "to": "NNS BEECROFT",
         "vice": "Deployment",
@@ -187,7 +187,7 @@
       {
         "sn": "C0406",
         "name": "CHUKWU Victor Dauda",
-        "rate": "AB",
+        "rank": "SLT",
         "from": "NNS THUNDER",
         "to": "NNS UNITY",
         "vice": "Vice OKONKWO",
@@ -196,16 +196,16 @@
       {
         "sn": "C0418",
         "name": "AFOLABI Peter Michael",
-        "rate": "MCPO",
+        "rank": "CDRE",
         "from": "NNS KADA",
         "to": "NNS DELTA",
         "vice": "Vice NWACHUKWU",
         "wef": "2026-10-08"
       },
       {
-        "sn": "B0427",
+        "sn": "NN/0427",
         "name": "DANJUMA Victor Abdul",
-        "rate": "OS",
+        "rank": "MID",
         "from": "NNS QUORRA",
         "to": "NNS NGURU",
         "vice": "Vice UDOH",
@@ -214,7 +214,7 @@
       {
         "sn": "A0435",
         "name": "ETIM Aminu Friday",
-        "rate": "MPO",
+        "rank": "CDR",
         "from": "NNS PATHFINDER",
         "to": "NNS KADA",
         "vice": "Vice OKAFOR",
@@ -223,7 +223,7 @@
       {
         "sn": "A0450",
         "name": "OGUNLEYE Effiong Samson",
-        "rate": "MPO",
+        "rank": "CDR",
         "from": "NNS LANA",
         "to": "NNS LANA",
         "vice": "New vacancy",
@@ -232,43 +232,43 @@
       {
         "sn": "C0460",
         "name": "SANI Ime Friday",
-        "rate": "OS",
+        "rank": "MID",
         "from": "NNS QUORRA",
         "to": "NNS QUORRA",
         "vice": "New vacancy",
         "wef": "2026-08-05"
       },
       {
-        "sn": "B0469",
+        "sn": "NN/0469",
         "name": "NNAMDI Samuel Obinna",
-        "rate": "OS",
+        "rank": "MID",
         "from": "NNS UNITY",
         "to": "NNS QUORRA",
         "vice": "Vice ABUBAKAR",
         "wef": "2026-09-22"
       },
       {
-        "sn": "B0485",
+        "sn": "NN/0485",
         "name": "OKAFOR Ifeanyi Abdul",
-        "rate": "AB",
+        "rank": "SLT",
         "from": "NNS NGURU",
         "to": "NNS NGURU",
         "vice": "Deployment",
         "wef": "2026-08-18"
       },
       {
-        "sn": "B0501",
+        "sn": "NN/0501",
         "name": "BASSEY Bright Ifeanyi",
-        "rate": "AB",
+        "rank": "SLT",
         "from": "NNS UNITY",
         "to": "NNS UNITY",
         "vice": "New vacancy",
         "wef": "2026-10-24"
       },
       {
-        "sn": "B0511",
+        "sn": "NN/0511",
         "name": "LAWAL Grace Dauda",
-        "rate": "LS",
+        "rank": "LT",
         "from": "NNS SAPELE",
         "to": "NNS SAPELE",
         "vice": "Deployment",
@@ -277,7 +277,7 @@
       {
         "sn": "C0523",
         "name": "AMADI Chidi Abdul",
-        "rate": "MPO",
+        "rank": "CDR",
         "from": "NNS SAPELE",
         "to": "NNS OKPABANA",
         "vice": "Vice OKAFOR",
@@ -286,7 +286,7 @@
       {
         "sn": "C0538",
         "name": "YAKUBU Peter Ifeanyi",
-        "rate": "LS",
+        "rank": "LT",
         "from": "NNS BEECROFT",
         "to": "NNS PATHFINDER",
         "vice": "New vacancy",
@@ -295,34 +295,34 @@
       {
         "sn": "A0555",
         "name": "ONYEKACHI Tunde Obinna",
-        "rate": "MCPO",
+        "rank": "CDRE",
         "from": "NNS UNITY",
         "to": "NNS ARADU",
         "vice": "New vacancy",
         "wef": "2026-10-17"
       },
       {
-        "sn": "B0560",
+        "sn": "NN/0560",
         "name": "EDET Effiong Michael",
-        "rate": "PO",
+        "rank": "LCDR",
         "from": "NNS PATHFINDER",
         "to": "NNS BEECROFT",
         "vice": "Vice OLADIPO",
         "wef": "2026-02-12"
       },
       {
-        "sn": "B0574",
+        "sn": "NN/0574",
         "name": "FASHOLA Aminu Okon",
-        "rate": "LS",
+        "rank": "LT",
         "from": "NNS DELTA",
         "to": "NNS BEECROFT",
         "vice": "New vacancy",
         "wef": "2026-05-13"
       },
       {
-        "sn": "B0578",
+        "sn": "NN/0578",
         "name": "GARBA Umar Olusegun",
-        "rate": "LS",
+        "rank": "LT",
         "from": "NNS UNITY",
         "to": "NNS LANA",
         "vice": "Vice LAWAL",
@@ -331,25 +331,25 @@
       {
         "sn": "A0592",
         "name": "IGWE Segun Michael",
-        "rate": "MCPO",
+        "rank": "CDRE",
         "from": "NNS OKPABANA",
         "to": "NNS KADA",
         "vice": "New vacancy",
         "wef": "2026-07-20"
       },
       {
-        "sn": "B0607",
+        "sn": "NN/0607",
         "name": "JOSEPH Joseph Ugochukwu",
-        "rate": "LS",
+        "rank": "LT",
         "from": "NNS THUNDER",
         "to": "NNS PATHFINDER",
         "vice": "Vice ABUBAKAR",
         "wef": "2026-10-15"
       },
       {
-        "sn": "B0623",
+        "sn": "NN/0623",
         "name": "OKONKWO Grace Peter",
-        "rate": "AB",
+        "rank": "SLT",
         "from": "NNS LANA",
         "to": "NNS PATHFINDER",
         "vice": "Vice BELLO",
@@ -358,25 +358,25 @@
       {
         "sn": "C0640",
         "name": "ADEYEMI Emeka Ugochukwu",
-        "rate": "CPO",
+        "rank": "CAPT",
         "from": "NNS PATHFINDER",
         "to": "NNS BEECROFT",
         "vice": "Deployment",
         "wef": "2026-09-28"
       },
       {
-        "sn": "B0645",
+        "sn": "NN/0645",
         "name": "BELLO Bright Ifeanyi",
-        "rate": "AB",
+        "rank": "SLT",
         "from": "NNS ARADU",
         "to": "NNS UNITY",
         "vice": "Vice GARBA",
         "wef": "2026-10-19"
       },
       {
-        "sn": "B0652",
+        "sn": "NN/0652",
         "name": "EZE Peter Friday",
-        "rate": "CPO",
+        "rank": "CAPT",
         "from": "NNS KADA",
         "to": "NNS DELTA",
         "vice": "New vacancy",
@@ -385,7 +385,7 @@
       {
         "sn": "C0665",
         "name": "IBRAHIM Emeka Ekong",
-        "rate": "OS",
+        "rank": "MID",
         "from": "NNS ARADU",
         "to": "NNS QUORRA",
         "vice": "Deployment",
@@ -394,7 +394,7 @@
       {
         "sn": "C0670",
         "name": "OBI Joseph Michael",
-        "rate": "LS",
+        "rank": "LT",
         "from": "NNS THUNDER",
         "to": "NNS KADA",
         "vice": "Vice JOSEPH",
@@ -403,25 +403,25 @@
       {
         "sn": "A0678",
         "name": "NWACHUKWU Chukwuemeka Sunday",
-        "rate": "LS",
+        "rank": "LT",
         "from": "NNS UNITY",
         "to": "NNS UNITY",
         "vice": "Vice NNAMDI",
         "wef": "2026-04-08"
       },
       {
-        "sn": "B0687",
+        "sn": "NN/0687",
         "name": "ABUBAKAR Umar Michael",
-        "rate": "MCPO",
+        "rank": "CDRE",
         "from": "NNS LANA",
         "to": "NNS KADA",
         "vice": "Deployment",
         "wef": "2026-10-26"
       },
       {
-        "sn": "B0703",
+        "sn": "NN/0017",
         "name": "OLADIPO Aminu Ugochukwu",
-        "rate": "AB",
+        "rank": "SLT",
         "from": "NNS LANA",
         "to": "NNS QUORRA",
         "vice": "Deployment",
@@ -430,7 +430,7 @@
       {
         "sn": "A0716",
         "name": "UDOH Peter Olusegun",
-        "rate": "AB",
+        "rank": "SLT",
         "from": "NNS SAPELE",
         "to": "NNS BEECROFT",
         "vice": "Deployment",
@@ -440,7 +440,7 @@
   },
   "signatures": [
     {
-      "role": "Drafting Officer"
+      "role": "Appointment Officer"
     },
     {
       "role": "Director of Personnel (Navy)"

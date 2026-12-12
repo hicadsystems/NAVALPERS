@@ -1,6 +1,6 @@
 {
   "title": "REPORT ON APPRAISAL",
-  "generatedBy": "PO OKONKWO Chukwuemeka",
+  "generatedBy": "LCDR OKONKWO Chukwuemeka",
   "generatedAt": "2026-11-19T10:42:00",
   "subtitle": "Period 2025/2026",
   "facts": [
@@ -13,7 +13,7 @@
       "value": "All"
     },
     {
-      "label": "Rate",
+      "label": "Rank",
       "value": "All"
     },
     {
@@ -77,7 +77,7 @@
     "dense": true,
     "columns": [
       {
-        "label": "Official No",
+        "label": "Service No",
         "key": "sn",
         "kind": "code",
         "w": "8%"
@@ -89,8 +89,8 @@
         "w": "15%"
       },
       {
-        "label": "Rate",
-        "key": "rate",
+        "label": "Rank",
+        "key": "rank",
         "w": "5%"
       },
       {
@@ -133,7 +133,7 @@
       {
         "sn": "C0311",
         "name": "OKONKWO Danladi Ifeanyi",
-        "rate": "AB",
+        "rank": "SLT",
         "ship": "NNS UNITY",
         "branch": "Marine Engineering",
         "period": "Jul-Dec 2025",
@@ -145,9 +145,9 @@
         "e": "B"
       },
       {
-        "sn": "B0319",
+        "sn": "NN/0319",
         "name": "ADEYEMI Kehinde Samson",
-        "rate": "MCPO",
+        "rank": "CDRE",
         "ship": "NNS DELTA",
         "branch": "Writer",
         "period": "Jan-Jun 2026",
@@ -159,9 +159,9 @@
         "e": "D"
       },
       {
-        "sn": "B0321",
+        "sn": "NN/0321",
         "name": "BELLO Chidi Sunday",
-        "rate": "LS",
+        "rank": "LT",
         "ship": "NNS BEECROFT",
         "branch": "Communications",
         "period": "Jan-Jun 2026",
@@ -175,7 +175,7 @@
       {
         "sn": "A0323",
         "name": "EZE Ime Friday",
-        "rate": "PO",
+        "rank": "LCDR",
         "ship": "NNS OKPABANA",
         "branch": "Supply",
         "period": "Jan-Jun 2026",
@@ -187,9 +187,9 @@
         "e": "D"
       },
       {
-        "sn": "B0332",
+        "sn": "NN/0332",
         "name": "IBRAHIM Umar Peter",
-        "rate": "LS",
+        "rank": "LT",
         "ship": "NNS OKPABANA",
         "branch": "Writer",
         "period": "Jul-Dec 2025",
@@ -203,7 +203,7 @@
       {
         "sn": "A0337",
         "name": "OBI Danladi Ade",
-        "rate": "PO",
+        "rank": "LCDR",
         "ship": "NNS LANA",
         "branch": "Communications",
         "period": "Jul-Dec 2025",
@@ -217,7 +217,7 @@
       {
         "sn": "C0340",
         "name": "NWACHUKWU Kehinde Friday",
-        "rate": "MPO",
+        "rank": "CDR",
         "ship": "NNS UNITY",
         "branch": "Marine Engineering",
         "period": "Jul-Dec 2025",
@@ -229,9 +229,9 @@
         "e": "D"
       },
       {
-        "sn": "B0354",
+        "sn": "NN/0354",
         "name": "ABUBAKAR Danladi Peter",
-        "rate": "PO",
+        "rank": "LCDR",
         "ship": "NNS UNITY",
         "branch": "Communications",
         "period": "Jan-Jun 2026",
@@ -245,7 +245,7 @@
       {
         "sn": "A0359",
         "name": "OLADIPO Blessing Friday",
-        "rate": "AB",
+        "rank": "SLT",
         "ship": "NNS KADA",
         "branch": "Supply",
         "period": "Jul-Dec 2025",
@@ -259,7 +259,7 @@
       {
         "sn": "A0374",
         "name": "UDOH Tunde Ugochukwu",
-        "rate": "LS",
+        "rank": "LT",
         "ship": "NNS PATHFINDER",
         "branch": "Electrical Engineering",
         "period": "Jul-Dec 2025",
@@ -271,9 +271,9 @@
         "e": "C"
       },
       {
-        "sn": "B0382",
+        "sn": "NN/0382",
         "name": "AKPAN Chidi Sunday",
-        "rate": "OS",
+        "rank": "MID",
         "ship": "NNS DELTA",
         "branch": "Communications",
         "period": "Jul-Dec 2025",
@@ -287,7 +287,7 @@
       {
         "sn": "C0392",
         "name": "MOHAMMED Grace Ifeanyi",
-        "rate": "CPO",
+        "rank": "CAPT",
         "ship": "NNS PATHFINDER",
         "branch": "Electrical Engineering",
         "period": "Jan-Jun 2026",
@@ -301,7 +301,7 @@
       {
         "sn": "C0406",
         "name": "CHUKWU Victor Dauda",
-        "rate": "AB",
+        "rank": "SLT",
         "ship": "NNS THUNDER",
         "branch": "Hydrography",
         "period": "Jul-Dec 2025",
@@ -315,7 +315,7 @@
       {
         "sn": "C0418",
         "name": "AFOLABI Peter Michael",
-        "rate": "MCPO",
+        "rank": "CDRE",
         "ship": "NNS KADA",
         "branch": "Seaman",
         "period": "Jan-Jun 2026",
@@ -327,9 +327,9 @@
         "e": "C"
       },
       {
-        "sn": "B0427",
+        "sn": "NN/0427",
         "name": "DANJUMA Victor Abdul",
-        "rate": "OS",
+        "rank": "MID",
         "ship": "NNS QUORRA",
         "branch": "Supply",
         "period": "Jan-Jun 2026",
@@ -343,7 +343,7 @@
       {
         "sn": "A0435",
         "name": "ETIM Aminu Friday",
-        "rate": "MPO",
+        "rank": "CDR",
         "ship": "NNS PATHFINDER",
         "branch": "Electrical Engineering",
         "period": "Jul-Dec 2025",
@@ -357,7 +357,7 @@
       {
         "sn": "A0450",
         "name": "OGUNLEYE Effiong Samson",
-        "rate": "MPO",
+        "rank": "CDR",
         "ship": "NNS LANA",
         "branch": "Marine Engineering",
         "period": "Jul-Dec 2025",
@@ -371,7 +371,7 @@
       {
         "sn": "C0460",
         "name": "SANI Ime Friday",
-        "rate": "OS",
+        "rank": "MID",
         "ship": "NNS QUORRA",
         "branch": "Marine Engineering",
         "period": "Jul-Dec 2025",
@@ -383,9 +383,9 @@
         "e": "B"
       },
       {
-        "sn": "B0469",
+        "sn": "NN/0469",
         "name": "NNAMDI Samuel Obinna",
-        "rate": "OS",
+        "rank": "MID",
         "ship": "NNS UNITY",
         "branch": "Electrical Engineering",
         "period": "Jul-Dec 2025",
@@ -397,9 +397,9 @@
         "e": "D"
       },
       {
-        "sn": "B0485",
+        "sn": "NN/0485",
         "name": "OKAFOR Ifeanyi Abdul",
-        "rate": "AB",
+        "rank": "SLT",
         "ship": "NNS NGURU",
         "branch": "Communications",
         "period": "Jan-Jun 2026",
@@ -411,9 +411,9 @@
         "e": "B"
       },
       {
-        "sn": "B0501",
+        "sn": "NN/0501",
         "name": "BASSEY Bright Ifeanyi",
-        "rate": "AB",
+        "rank": "SLT",
         "ship": "NNS UNITY",
         "branch": "Electrical Engineering",
         "period": "Jan-Jun 2026",
@@ -425,9 +425,9 @@
         "e": "A"
       },
       {
-        "sn": "B0511",
+        "sn": "NN/0511",
         "name": "LAWAL Grace Dauda",
-        "rate": "LS",
+        "rank": "LT",
         "ship": "NNS SAPELE",
         "branch": "Seaman",
         "period": "Jul-Dec 2025",
@@ -441,7 +441,7 @@
       {
         "sn": "C0523",
         "name": "AMADI Chidi Abdul",
-        "rate": "MPO",
+        "rank": "CDR",
         "ship": "NNS SAPELE",
         "branch": "Communications",
         "period": "Jul-Dec 2025",
@@ -455,7 +455,7 @@
       {
         "sn": "C0538",
         "name": "YAKUBU Peter Ifeanyi",
-        "rate": "LS",
+        "rank": "LT",
         "ship": "NNS BEECROFT",
         "branch": "Writer",
         "period": "Jul-Dec 2025",
@@ -469,7 +469,7 @@
       {
         "sn": "A0555",
         "name": "ONYEKACHI Tunde Obinna",
-        "rate": "MCPO",
+        "rank": "CDRE",
         "ship": "NNS UNITY",
         "branch": "Electrical Engineering",
         "period": "Jul-Dec 2025",
@@ -481,9 +481,9 @@
         "e": "C"
       },
       {
-        "sn": "B0560",
+        "sn": "NN/0560",
         "name": "EDET Effiong Michael",
-        "rate": "PO",
+        "rank": "LCDR",
         "ship": "NNS PATHFINDER",
         "branch": "Writer",
         "period": "Jul-Dec 2025",
@@ -495,9 +495,9 @@
         "e": "C"
       },
       {
-        "sn": "B0574",
+        "sn": "NN/0574",
         "name": "FASHOLA Aminu Okon",
-        "rate": "LS",
+        "rank": "LT",
         "ship": "NNS DELTA",
         "branch": "Electrical Engineering",
         "period": "Jan-Jun 2026",
@@ -509,9 +509,9 @@
         "e": "C"
       },
       {
-        "sn": "B0578",
+        "sn": "NN/0578",
         "name": "GARBA Umar Olusegun",
-        "rate": "LS",
+        "rank": "LT",
         "ship": "NNS UNITY",
         "branch": "Hydrography",
         "period": "Jan-Jun 2026",
@@ -525,7 +525,7 @@
       {
         "sn": "A0592",
         "name": "IGWE Segun Michael",
-        "rate": "MCPO",
+        "rank": "CDRE",
         "ship": "NNS OKPABANA",
         "branch": "Writer",
         "period": "Jul-Dec 2025",
@@ -537,9 +537,9 @@
         "e": "B"
       },
       {
-        "sn": "B0607",
+        "sn": "NN/0607",
         "name": "JOSEPH Joseph Ugochukwu",
-        "rate": "LS",
+        "rank": "LT",
         "ship": "NNS THUNDER",
         "branch": "Supply",
         "period": "Jan-Jun 2026",
@@ -551,9 +551,9 @@
         "e": "D"
       },
       {
-        "sn": "B0623",
+        "sn": "NN/0623",
         "name": "OKONKWO Grace Peter",
-        "rate": "AB",
+        "rank": "SLT",
         "ship": "NNS LANA",
         "branch": "Communications",
         "period": "Jul-Dec 2025",
@@ -567,7 +567,7 @@
       {
         "sn": "C0640",
         "name": "ADEYEMI Emeka Ugochukwu",
-        "rate": "CPO",
+        "rank": "CAPT",
         "ship": "NNS PATHFINDER",
         "branch": "Marine Engineering",
         "period": "Jan-Jun 2026",
@@ -579,9 +579,9 @@
         "e": "C"
       },
       {
-        "sn": "B0645",
+        "sn": "NN/0645",
         "name": "BELLO Bright Ifeanyi",
-        "rate": "AB",
+        "rank": "SLT",
         "ship": "NNS ARADU",
         "branch": "Marine Engineering",
         "period": "Jul-Dec 2025",
@@ -593,9 +593,9 @@
         "e": "C"
       },
       {
-        "sn": "B0652",
+        "sn": "NN/0652",
         "name": "EZE Peter Friday",
-        "rate": "CPO",
+        "rank": "CAPT",
         "ship": "NNS KADA",
         "branch": "Medical",
         "period": "Jul-Dec 2025",
@@ -609,7 +609,7 @@
       {
         "sn": "C0665",
         "name": "IBRAHIM Emeka Ekong",
-        "rate": "OS",
+        "rank": "MID",
         "ship": "NNS ARADU",
         "branch": "Writer",
         "period": "Jan-Jun 2026",
@@ -623,7 +623,7 @@
       {
         "sn": "C0670",
         "name": "OBI Joseph Michael",
-        "rate": "LS",
+        "rank": "LT",
         "ship": "NNS THUNDER",
         "branch": "Supply",
         "period": "Jan-Jun 2026",
@@ -637,7 +637,7 @@
       {
         "sn": "A0678",
         "name": "NWACHUKWU Chukwuemeka Sunday",
-        "rate": "LS",
+        "rank": "LT",
         "ship": "NNS UNITY",
         "branch": "Electrical Engineering",
         "period": "Jan-Jun 2026",
@@ -649,9 +649,9 @@
         "e": "D"
       },
       {
-        "sn": "B0687",
+        "sn": "NN/0687",
         "name": "ABUBAKAR Umar Michael",
-        "rate": "MCPO",
+        "rank": "CDRE",
         "ship": "NNS LANA",
         "branch": "Supply",
         "period": "Jul-Dec 2025",
@@ -663,9 +663,9 @@
         "e": "B"
       },
       {
-        "sn": "B0703",
+        "sn": "NN/0017",
         "name": "OLADIPO Aminu Ugochukwu",
-        "rate": "AB",
+        "rank": "SLT",
         "ship": "NNS LANA",
         "branch": "Seaman",
         "period": "Jul-Dec 2025",
@@ -679,7 +679,7 @@
       {
         "sn": "A0716",
         "name": "UDOH Peter Olusegun",
-        "rate": "AB",
+        "rank": "SLT",
         "ship": "NNS SAPELE",
         "branch": "Hydrography",
         "period": "Jan-Jun 2026",
@@ -691,9 +691,9 @@
         "e": "C"
       },
       {
-        "sn": "B0726",
+        "sn": "NN/0037",
         "name": "AKPAN Kehinde Samson",
-        "rate": "AB",
+        "rank": "SLT",
         "ship": "NNS OKPABANA",
         "branch": "Communications",
         "period": "Jan-Jun 2026",
@@ -705,9 +705,9 @@
         "e": "C"
       },
       {
-        "sn": "B0728",
+        "sn": "NN/0039",
         "name": "MOHAMMED Chinedu Ekong",
-        "rate": "MCPO",
+        "rank": "CDRE",
         "ship": "NNS PATHFINDER",
         "branch": "Marine Engineering",
         "period": "Jan-Jun 2026",
@@ -719,9 +719,9 @@
         "e": "C"
       },
       {
-        "sn": "B0730",
+        "sn": "NN/0041",
         "name": "CHUKWU Blessing Olusegun",
-        "rate": "MPO",
+        "rank": "CDR",
         "ship": "NNS OKPABANA",
         "branch": "Electrical Engineering",
         "period": "Jul-Dec 2025",
@@ -735,7 +735,7 @@
       {
         "sn": "C0743",
         "name": "AFOLABI Ifeanyi Ade",
-        "rate": "OS",
+        "rank": "MID",
         "ship": "NNS NGURU",
         "branch": "Communications",
         "period": "Jan-Jun 2026",
@@ -749,7 +749,7 @@
       {
         "sn": "C0754",
         "name": "DANJUMA Chukwuemeka Dauda",
-        "rate": "OS",
+        "rank": "MID",
         "ship": "NNS BEECROFT",
         "branch": "Hydrography",
         "period": "Jan-Jun 2026",
@@ -761,9 +761,9 @@
         "e": "C"
       },
       {
-        "sn": "B0769",
+        "sn": "NN/0769",
         "name": "ETIM Victor Ugochukwu",
-        "rate": "MPO",
+        "rank": "CDR",
         "ship": "NNS PATHFINDER",
         "branch": "Electrical Engineering",
         "period": "Jul-Dec 2025",
@@ -777,7 +777,7 @@
       {
         "sn": "C0782",
         "name": "OGUNLEYE Chinedu Okon",
-        "rate": "MCPO",
+        "rank": "CDRE",
         "ship": "NNS QUORRA",
         "branch": "Electrical Engineering",
         "period": "Jan-Jun 2026",
@@ -791,7 +791,7 @@
       {
         "sn": "C0799",
         "name": "SANI Danladi Dauda",
-        "rate": "CPO",
+        "rank": "CAPT",
         "ship": "NNS QUORRA",
         "branch": "Electrical Engineering",
         "period": "Jan-Jun 2026",
@@ -803,9 +803,9 @@
         "e": "D"
       },
       {
-        "sn": "B0814",
+        "sn": "NN/0048",
         "name": "NNAMDI Aminu Ugochukwu",
-        "rate": "MPO",
+        "rank": "CDR",
         "ship": "NNS DELTA",
         "branch": "Marine Engineering",
         "period": "Jan-Jun 2026",
@@ -817,9 +817,9 @@
         "e": "D"
       },
       {
-        "sn": "B0821",
+        "sn": "NN/0055",
         "name": "OKAFOR Effiong Samson",
-        "rate": "MPO",
+        "rank": "CDR",
         "ship": "NNS OKPABANA",
         "branch": "Electrical Engineering",
         "period": "Jan-Jun 2026",
@@ -833,7 +833,7 @@
       {
         "sn": "A0834",
         "name": "BASSEY Tunde Michael",
-        "rate": "LS",
+        "rank": "LT",
         "ship": "NNS SAPELE",
         "branch": "Seaman",
         "period": "Jan-Jun 2026",
@@ -845,9 +845,9 @@
         "e": "A"
       },
       {
-        "sn": "B0840",
+        "sn": "NN/0840",
         "name": "LAWAL Kehinde Sunday",
-        "rate": "CPO",
+        "rank": "CAPT",
         "ship": "NNS NGURU",
         "branch": "Marine Engineering",
         "period": "Jan-Jun 2026",

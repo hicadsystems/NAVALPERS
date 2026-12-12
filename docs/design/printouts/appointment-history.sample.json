@@ -1,12 +1,12 @@
 {
-  "title": "DRAFT HISTORY",
-  "generatedBy": "PO OKONKWO Chukwuemeka",
+  "title": "APPOINTMENT HISTORY",
+  "generatedBy": "LCDR OKONKWO Chukwuemeka",
   "generatedAt": "2026-11-19T10:42:00",
-  "ref": "B0539",
+  "ref": "NN/0005",
   "facts": [
     {
-      "label": "Official No",
-      "value": "B0539",
+      "label": "Service No",
+      "value": "NN/0005",
       "kind": "code"
     },
     {
@@ -14,8 +14,8 @@
       "value": "OKONKWO Chukwuemeka Ifeanyi"
     },
     {
-      "label": "Rate",
-      "value": "PO"
+      "label": "Rank",
+      "value": "LCDR"
     }
   ],
   "table": {

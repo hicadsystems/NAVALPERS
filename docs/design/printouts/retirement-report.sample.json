@@ -1,6 +1,6 @@
 {
-  "title": "DISCHARGE REPORT",
-  "generatedBy": "PO OKONKWO Chukwuemeka",
+  "title": "RETIREMENT REPORT",
+  "generatedBy": "LCDR OKONKWO Chukwuemeka",
   "generatedAt": "2026-11-19T10:42:00",
   "subtitle": "Period 01/01/2026 to 31/12/2027",
   "facts": [
@@ -13,7 +13,7 @@
       "value": "All"
     },
     {
-      "label": "Rate",
+      "label": "Rank",
       "value": "All"
     },
     {
@@ -29,7 +29,7 @@
     "dense": true,
     "columns": [
       {
-        "label": "Official No",
+        "label": "Service No",
         "key": "sn",
         "kind": "code",
         "w": "8%"
@@ -41,8 +41,8 @@
         "w": "17%"
       },
       {
-        "label": "Rate",
-        "key": "rate",
+        "label": "Rank",
+        "key": "rank",
         "w": "5%"
       },
       {
@@ -81,9 +81,9 @@
     ],
     "rows": [
       {
-        "sn": "B0726",
+        "sn": "NN/0037",
         "name": "AKPAN Kehinde Samson",
-        "rate": "AB",
+        "rank": "SLT",
         "emp": "1994-07-11",
         "svc": "32 yrs",
         "type": "Voluntary",
@@ -92,9 +92,9 @@
         "by": "DOP"
       },
       {
-        "sn": "B0728",
+        "sn": "NN/0039",
         "name": "MOHAMMED Chinedu Ekong",
-        "rate": "MCPO",
+        "rank": "CDRE",
         "emp": "2018-12-11",
         "svc": "8 yrs",
         "type": "Re-engagement",
@@ -103,9 +103,9 @@
         "by": "FOC WNC"
       },
       {
-        "sn": "B0730",
+        "sn": "NN/0041",
         "name": "CHUKWU Blessing Olusegun",
-        "rate": "MPO",
+        "rank": "CDR",
         "emp": "2011-08-20",
         "svc": "15 yrs",
         "type": "Retirement",
@@ -116,7 +116,7 @@
       {
         "sn": "C0743",
         "name": "AFOLABI Ifeanyi Ade",
-        "rate": "OS",
+        "rank": "MID",
         "emp": "2016-03-26",
         "svc": "10 yrs",
         "type": "Re-engagement",
@@ -127,7 +127,7 @@
       {
         "sn": "C0754",
         "name": "DANJUMA Chukwuemeka Dauda",
-        "rate": "OS",
+        "rank": "MID",
         "emp": "2001-09-21",
         "svc": "25 yrs",
         "type": "Voluntary",
@@ -136,9 +136,9 @@
         "by": "DOP"
       },
       {
-        "sn": "B0769",
+        "sn": "NN/0769",
         "name": "ETIM Victor Ugochukwu",
-        "rate": "MPO",
+        "rank": "CDR",
         "emp": "2009-05-21",
         "svc": "17 yrs",
         "type": "Retirement",
@@ -149,7 +149,7 @@
       {
         "sn": "C0782",
         "name": "OGUNLEYE Chinedu Okon",
-        "rate": "MCPO",
+        "rank": "CDRE",
         "emp": "1997-12-08",
         "svc": "29 yrs",
         "type": "Compulsory",
@@ -160,7 +160,7 @@
       {
         "sn": "C0799",
         "name": "SANI Danladi Dauda",
-        "rate": "CPO",
+        "rank": "CAPT",
         "emp": "2008-09-19",
         "svc": "18 yrs",
         "type": "Re-engagement",
@@ -169,9 +169,9 @@
         "by": "DOP"
       },
       {
-        "sn": "B0814",
+        "sn": "NN/0048",
         "name": "NNAMDI Aminu Ugochukwu",
-        "rate": "MPO",
+        "rank": "CDR",
         "emp": "2014-08-20",
         "svc": "12 yrs",
         "type": "Voluntary",
@@ -180,9 +180,9 @@
         "by": "FOC WNC"
       },
       {
-        "sn": "B0821",
+        "sn": "NN/0055",
         "name": "OKAFOR Effiong Samson",
-        "rate": "MPO",
+        "rank": "CDR",
         "emp": "2016-04-25",
         "svc": "10 yrs",
         "type": "Voluntary",
@@ -193,7 +193,7 @@
       {
         "sn": "A0834",
         "name": "BASSEY Tunde Michael",
-        "rate": "LS",
+        "rank": "LT",
         "emp": "2002-12-09",
         "svc": "24 yrs",
         "type": "Re-engagement",
@@ -202,9 +202,9 @@
         "by": "DOP"
       },
       {
-        "sn": "B0840",
+        "sn": "NN/0840",
         "name": "LAWAL Kehinde Sunday",
-        "rate": "CPO",
+        "rank": "CAPT",
         "emp": "2016-07-28",
         "svc": "10 yrs",
         "type": "Compulsory",
@@ -213,9 +213,9 @@
         "by": "DOP"
       },
       {
-        "sn": "B0845",
+        "sn": "NN/0845",
         "name": "AMADI Chinedu Ade",
-        "rate": "MPO",
+        "rank": "CDR",
         "emp": "1992-08-17",
         "svc": "34 yrs",
         "type": "Re-engagement",
@@ -226,7 +226,7 @@
       {
         "sn": "C0855",
         "name": "YAKUBU Chukwuemeka Chibuike",
-        "rate": "PO",
+        "rank": "LCDR",
         "emp": "1998-06-18",
         "svc": "28 yrs",
         "type": "Re-engagement",
@@ -237,7 +237,7 @@
       {
         "sn": "A0857",
         "name": "ONYEKACHI Grace Abdul",
-        "rate": "MCPO",
+        "rank": "CDRE",
         "emp": "1991-02-24",
         "svc": "35 yrs",
         "type": "Re-engagement",
@@ -246,9 +246,9 @@
         "by": "CNS"
       },
       {
-        "sn": "B0864",
+        "sn": "NN/0864",
         "name": "EDET Ayodele Ugochukwu",
-        "rate": "OS",
+        "rank": "MID",
         "emp": "2006-07-14",
         "svc": "20 yrs",
         "type": "Retirement",
@@ -259,7 +259,7 @@
       {
         "sn": "A0874",
         "name": "FASHOLA Tunde Ade",
-        "rate": "MCPO",
+        "rank": "CDRE",
         "emp": "1990-05-11",
         "svc": "36 yrs",
         "type": "Retirement",
@@ -268,9 +268,9 @@
         "by": "DOP"
       },
       {
-        "sn": "B0877",
+        "sn": "NN/0877",
         "name": "GARBA Effiong Ifeanyi",
-        "rate": "MCPO",
+        "rank": "CDRE",
         "emp": "2008-01-06",
         "svc": "18 yrs",
         "type": "Compulsory",
@@ -279,9 +279,9 @@
         "by": "DOP"
       },
       {
-        "sn": "B0893",
+        "sn": "NN/0893",
         "name": "IGWE Taiwo Ekong",
-        "rate": "MCPO",
+        "rank": "CDRE",
         "emp": "1996-11-05",
         "svc": "30 yrs",
         "type": "Re-engagement",
@@ -292,7 +292,7 @@
       {
         "sn": "A0905",
         "name": "JOSEPH Grace Michael",
-        "rate": "OS",
+        "rank": "MID",
         "emp": "1991-12-17",
         "svc": "35 yrs",
         "type": "Voluntary",
@@ -303,7 +303,7 @@
       {
         "sn": "C0909",
         "name": "OKONKWO Ime Dauda",
-        "rate": "LS",
+        "rank": "LT",
         "emp": "1993-07-06",
         "svc": "33 yrs",
         "type": "Compulsory",
@@ -312,9 +312,9 @@
         "by": "FOC WNC"
       },
       {
-        "sn": "B0921",
+        "sn": "NN/0921",
         "name": "ADEYEMI Segun Ekong",
-        "rate": "MPO",
+        "rank": "CDR",
         "emp": "2013-01-02",
         "svc": "13 yrs",
         "type": "Re-engagement",
@@ -325,7 +325,7 @@
       {
         "sn": "C0938",
         "name": "BELLO Samuel Chibuike",
-        "rate": "AB",
+        "rank": "SLT",
         "emp": "2019-05-03",
         "svc": "7 yrs",
         "type": "Retirement",
@@ -334,9 +334,9 @@
         "by": "FOC WNC"
       },
       {
-        "sn": "B0953",
+        "sn": "NN/0953",
         "name": "EZE Musa Chibuike",
-        "rate": "MPO",
+        "rank": "CDR",
         "emp": "2012-03-05",
         "svc": "14 yrs",
         "type": "Retirement",
@@ -345,9 +345,9 @@
         "by": "CNS"
       },
       {
-        "sn": "B0956",
+        "sn": "NN/0956",
         "name": "IBRAHIM Musa Obinna",
-        "rate": "MPO",
+        "rank": "CDR",
         "emp": "2017-03-12",
         "svc": "9 yrs",
         "type": "Retirement",
@@ -358,7 +358,7 @@
       {
         "sn": "A0957",
         "name": "OBI Tunde Chibuike",
-        "rate": "OS",
+        "rank": "MID",
         "emp": "2012-02-18",
         "svc": "14 yrs",
         "type": "Retirement",
@@ -369,7 +369,7 @@
       {
         "sn": "A0959",
         "name": "NWACHUKWU Emeka Ifeanyi",
-        "rate": "MPO",
+        "rank": "CDR",
         "emp": "2004-01-26",
         "svc": "22 yrs",
         "type": "Re-engagement",
@@ -378,9 +378,9 @@
         "by": "DOP"
       },
       {
-        "sn": "B0969",
+        "sn": "NN/0969",
         "name": "ABUBAKAR Joseph Abdul",
-        "rate": "MCPO",
+        "rank": "CDRE",
         "emp": "2001-09-15",
         "svc": "25 yrs",
         "type": "Retirement",
@@ -389,9 +389,9 @@
         "by": "CNS"
       },
       {
-        "sn": "B0978",
+        "sn": "NN/0978",
         "name": "OLADIPO Umar Ifeanyi",
-        "rate": "PO",
+        "rank": "LCDR",
         "emp": "2016-01-10",
         "svc": "10 yrs",
         "type": "Voluntary",
@@ -400,9 +400,9 @@
         "by": "CNS"
       },
       {
-        "sn": "B0990",
+        "sn": "NN/0990",
         "name": "UDOH Musa Ugochukwu",
-        "rate": "PO",
+        "rank": "LCDR",
         "emp": "1996-06-08",
         "svc": "30 yrs",
         "type": "Compulsory",
@@ -413,7 +413,7 @@
       {
         "sn": "A0997",
         "name": "AKPAN Chidi Ugochukwu",
-        "rate": "MCPO",
+        "rank": "CDRE",
         "emp": "2003-12-26",
         "svc": "23 yrs",
         "type": "Retirement",
@@ -422,9 +422,9 @@
         "by": "DOP"
       },
       {
-        "sn": "B1002",
+        "sn": "NN/0063",
         "name": "MOHAMMED Ayodele Ekong",
-        "rate": "PO",
+        "rank": "LCDR",
         "emp": "2017-12-08",
         "svc": "9 yrs",
         "type": "Compulsory",
@@ -435,7 +435,7 @@
       {
         "sn": "A1016",
         "name": "CHUKWU Emeka Ifeanyi",
-        "rate": "LS",
+        "rank": "LT",
         "emp": "2012-01-16",
         "svc": "14 yrs",
         "type": "Compulsory",
@@ -446,7 +446,7 @@
       {
         "sn": "C1032",
         "name": "AFOLABI Emeka Ekong",
-        "rate": "AB",
+        "rank": "SLT",
         "emp": "2015-02-04",
         "svc": "11 yrs",
         "type": "Voluntary",
@@ -455,9 +455,9 @@
         "by": "FOC WNC"
       },
       {
-        "sn": "B1039",
+        "sn": "NN/1039",
         "name": "DANJUMA Joseph Ugochukwu",
-        "rate": "MCPO",
+        "rank": "CDRE",
         "emp": "2013-03-09",
         "svc": "13 yrs",
         "type": "Voluntary",
@@ -466,9 +466,9 @@
         "by": "FOC WNC"
       },
       {
-        "sn": "B1054",
+        "sn": "NN/1054",
         "name": "ETIM Effiong Ekong",
-        "rate": "LS",
+        "rank": "LT",
         "emp": "2008-03-07",
         "svc": "18 yrs",
         "type": "Retirement",
@@ -477,9 +477,9 @@
         "by": "FOC WNC"
       },
       {
-        "sn": "B1058",
+        "sn": "NN/1058",
         "name": "OGUNLEYE Ime Peter",
-        "rate": "PO",
+        "rank": "LCDR",
         "emp": "2003-09-14",
         "svc": "23 yrs",
         "type": "Re-engagement",
@@ -490,7 +490,7 @@
       {
         "sn": "C1071",
         "name": "SANI Grace Ade",
-        "rate": "OS",
+        "rank": "MID",
         "emp": "2004-12-07",
         "svc": "22 yrs",
         "type": "Voluntary",
@@ -501,7 +501,7 @@
       {
         "sn": "A1083",
         "name": "NNAMDI Blessing Ugochukwu",
-        "rate": "OS",
+        "rank": "MID",
         "emp": "2000-10-22",
         "svc": "26 yrs",
         "type": "Compulsory",
@@ -512,7 +512,7 @@
       {
         "sn": "A1097",
         "name": "OKAFOR Joseph Okon",
-        "rate": "MCPO",
+        "rank": "CDRE",
         "emp": "2010-03-17",
         "svc": "16 yrs",
         "type": "Retirement",

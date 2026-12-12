@@ -1,11 +1,11 @@
 {
-  "title": "CURRENT RATINGS NOMINAL ROLL",
-  "generatedBy": "PO OKONKWO Chukwuemeka",
+  "title": "CURRENT OFFICERS NOMINAL ROLL",
+  "generatedBy": "LCDR OKONKWO Chukwuemeka",
   "generatedAt": "2026-11-19T10:42:00",
   "subtitle": "Total matching records: 74 | Filter: \"Western\"",
   "summary": [
     {
-      "label": "Ratings",
+      "label": "Officers",
       "value": 74
     },
     {
@@ -41,7 +41,7 @@
         "w": "6%"
       },
       {
-        "label": "Official No.",
+        "label": "Service No.",
         "key": "sn",
         "kind": "code",
         "w": "10%"
@@ -53,8 +53,8 @@
         "w": "25%"
       },
       {
-        "label": "Rate",
-        "key": "rate",
+        "label": "Rank",
+        "key": "rank",
         "w": "16%"
       },
       {
@@ -77,23 +77,23 @@
       {
         "sn": "C0311",
         "name": "OKONKWO Danladi Ifeanyi",
-        "rate": "Able Seaman",
+        "rank": "Sub-Lieutenant",
         "ship": "NNS UNITY",
         "branch": "Marine Engineering",
         "cmd": "Western Naval Command"
       },
       {
-        "sn": "B0319",
+        "sn": "NN/0319",
         "name": "ADEYEMI Kehinde Samson",
-        "rate": "Master Chief Petty Officer",
+        "rank": "Commodore",
         "ship": "NNS DELTA",
         "branch": "Writer",
         "cmd": "Central Naval Command"
       },
       {
-        "sn": "B0321",
+        "sn": "NN/0321",
         "name": "BELLO Chidi Sunday",
-        "rate": "Leading Seaman",
+        "rank": "Lieutenant",
         "ship": "NNS BEECROFT",
         "branch": "Communications",
         "cmd": "Western Naval Command"
@@ -101,15 +101,15 @@
       {
         "sn": "A0323",
         "name": "EZE Ime Friday",
-        "rate": "Petty Officer",
+        "rank": "Lieutenant Commander",
         "ship": "NNS OKPABANA",
         "branch": "Supply",
         "cmd": "Eastern Naval Command"
       },
       {
-        "sn": "B0332",
+        "sn": "NN/0332",
         "name": "IBRAHIM Umar Peter",
-        "rate": "Leading Seaman",
+        "rank": "Lieutenant",
         "ship": "NNS OKPABANA",
         "branch": "Writer",
         "cmd": "Eastern Naval Command"
@@ -117,7 +117,7 @@
       {
         "sn": "A0337",
         "name": "OBI Danladi Ade",
-        "rate": "Petty Officer",
+        "rank": "Lieutenant Commander",
         "ship": "NNS LANA",
         "branch": "Communications",
         "cmd": "Western Naval Command"
@@ -125,15 +125,15 @@
       {
         "sn": "C0340",
         "name": "NWACHUKWU Kehinde Friday",
-        "rate": "Master Petty Officer",
+        "rank": "Commander",
         "ship": "NNS UNITY",
         "branch": "Marine Engineering",
         "cmd": "Naval Training Command"
       },
       {
-        "sn": "B0354",
+        "sn": "NN/0354",
         "name": "ABUBAKAR Danladi Peter",
-        "rate": "Petty Officer",
+        "rank": "Lieutenant Commander",
         "ship": "NNS UNITY",
         "branch": "Communications",
         "cmd": "Naval Headquarters"
@@ -141,7 +141,7 @@
       {
         "sn": "A0359",
         "name": "OLADIPO Blessing Friday",
-        "rate": "Able Seaman",
+        "rank": "Sub-Lieutenant",
         "ship": "NNS KADA",
         "branch": "Supply",
         "cmd": "Central Naval Command"
@@ -149,15 +149,15 @@
       {
         "sn": "A0374",
         "name": "UDOH Tunde Ugochukwu",
-        "rate": "Leading Seaman",
+        "rank": "Lieutenant",
         "ship": "NNS PATHFINDER",
         "branch": "Electrical Engineering",
         "cmd": "Central Naval Command"
       },
       {
-        "sn": "B0382",
+        "sn": "NN/0382",
         "name": "AKPAN Chidi Sunday",
-        "rate": "Ordinary Seaman",
+        "rank": "Midshipman",
         "ship": "NNS DELTA",
         "branch": "Communications",
         "cmd": "Central Naval Command"
@@ -165,7 +165,7 @@
       {
         "sn": "C0392",
         "name": "MOHAMMED Grace Ifeanyi",
-        "rate": "Chief Petty Officer",
+        "rank": "Captain",
         "ship": "NNS PATHFINDER",
         "branch": "Electrical Engineering",
         "cmd": "Naval Headquarters"
@@ -173,7 +173,7 @@
       {
         "sn": "C0406",
         "name": "CHUKWU Victor Dauda",
-        "rate": "Able Seaman",
+        "rank": "Sub-Lieutenant",
         "ship": "NNS THUNDER",
         "branch": "Hydrography",
         "cmd": "Naval Headquarters"
@@ -181,15 +181,15 @@
       {
         "sn": "C0418",
         "name": "AFOLABI Peter Michael",
-        "rate": "Master Chief Petty Officer",
+        "rank": "Commodore",
         "ship": "NNS KADA",
         "branch": "Seaman",
         "cmd": "Western Naval Command"
       },
       {
-        "sn": "B0427",
+        "sn": "NN/0427",
         "name": "DANJUMA Victor Abdul",
-        "rate": "Ordinary Seaman",
+        "rank": "Midshipman",
         "ship": "NNS QUORRA",
         "branch": "Supply",
         "cmd": "Central Naval Command"
@@ -197,7 +197,7 @@
       {
         "sn": "A0435",
         "name": "ETIM Aminu Friday",
-        "rate": "Master Petty Officer",
+        "rank": "Commander",
         "ship": "NNS PATHFINDER",
         "branch": "Electrical Engineering",
         "cmd": "Naval Headquarters"
@@ -205,7 +205,7 @@
       {
         "sn": "A0450",
         "name": "OGUNLEYE Effiong Samson",
-        "rate": "Master Petty Officer",
+        "rank": "Commander",
         "ship": "NNS LANA",
         "branch": "Marine Engineering",
         "cmd": "Naval Training Command"
@@ -213,39 +213,39 @@
       {
         "sn": "C0460",
         "name": "SANI Ime Friday",
-        "rate": "Ordinary Seaman",
+        "rank": "Midshipman",
         "ship": "NNS QUORRA",
         "branch": "Marine Engineering",
         "cmd": "Naval Headquarters"
       },
       {
-        "sn": "B0469",
+        "sn": "NN/0469",
         "name": "NNAMDI Samuel Obinna",
-        "rate": "Ordinary Seaman",
+        "rank": "Midshipman",
         "ship": "NNS UNITY",
         "branch": "Electrical Engineering",
         "cmd": "Western Naval Command"
       },
       {
-        "sn": "B0485",
+        "sn": "NN/0485",
         "name": "OKAFOR Ifeanyi Abdul",
-        "rate": "Able Seaman",
+        "rank": "Sub-Lieutenant",
         "ship": "NNS NGURU",
         "branch": "Communications",
         "cmd": "Western Naval Command"
       },
       {
-        "sn": "B0501",
+        "sn": "NN/0501",
         "name": "BASSEY Bright Ifeanyi",
-        "rate": "Able Seaman",
+        "rank": "Sub-Lieutenant",
         "ship": "NNS UNITY",
         "branch": "Electrical Engineering",
         "cmd": "Central Naval Command"
       },
       {
-        "sn": "B0511",
+        "sn": "NN/0511",
         "name": "LAWAL Grace Dauda",
-        "rate": "Leading Seaman",
+        "rank": "Lieutenant",
         "ship": "NNS SAPELE",
         "branch": "Seaman",
         "cmd": "Western Naval Command"
@@ -253,7 +253,7 @@
       {
         "sn": "C0523",
         "name": "AMADI Chidi Abdul",
-        "rate": "Master Petty Officer",
+        "rank": "Commander",
         "ship": "NNS SAPELE",
         "branch": "Communications",
         "cmd": "Naval Headquarters"
@@ -261,7 +261,7 @@
       {
         "sn": "C0538",
         "name": "YAKUBU Peter Ifeanyi",
-        "rate": "Leading Seaman",
+        "rank": "Lieutenant",
         "ship": "NNS BEECROFT",
         "branch": "Writer",
         "cmd": "Naval Training Command"
@@ -269,31 +269,31 @@
       {
         "sn": "A0555",
         "name": "ONYEKACHI Tunde Obinna",
-        "rate": "Master Chief Petty Officer",
+        "rank": "Commodore",
         "ship": "NNS UNITY",
         "branch": "Electrical Engineering",
         "cmd": "Naval Training Command"
       },
       {
-        "sn": "B0560",
+        "sn": "NN/0560",
         "name": "EDET Effiong Michael",
-        "rate": "Petty Officer",
+        "rank": "Lieutenant Commander",
         "ship": "NNS PATHFINDER",
         "branch": "Writer",
         "cmd": "Western Naval Command"
       },
       {
-        "sn": "B0574",
+        "sn": "NN/0574",
         "name": "FASHOLA Aminu Okon",
-        "rate": "Leading Seaman",
+        "rank": "Lieutenant",
         "ship": "NNS DELTA",
         "branch": "Electrical Engineering",
         "cmd": "Eastern Naval Command"
       },
       {
-        "sn": "B0578",
+        "sn": "NN/0578",
         "name": "GARBA Umar Olusegun",
-        "rate": "Leading Seaman",
+        "rank": "Lieutenant",
         "ship": "NNS UNITY",
         "branch": "Hydrography",
         "cmd": "Western Naval Command"
@@ -301,23 +301,23 @@
       {
         "sn": "A0592",
         "name": "IGWE Segun Michael",
-        "rate": "Master Chief Petty Officer",
+        "rank": "Commodore",
         "ship": "NNS OKPABANA",
         "branch": "Writer",
         "cmd": "Western Naval Command"
       },
       {
-        "sn": "B0607",
+        "sn": "NN/0607",
         "name": "JOSEPH Joseph Ugochukwu",
-        "rate": "Leading Seaman",
+        "rank": "Lieutenant",
         "ship": "NNS THUNDER",
         "branch": "Supply",
         "cmd": "Central Naval Command"
       },
       {
-        "sn": "B0623",
+        "sn": "NN/0623",
         "name": "OKONKWO Grace Peter",
-        "rate": "Able Seaman",
+        "rank": "Sub-Lieutenant",
         "ship": "NNS LANA",
         "branch": "Communications",
         "cmd": "Naval Training Command"
@@ -325,23 +325,23 @@
       {
         "sn": "C0640",
         "name": "ADEYEMI Emeka Ugochukwu",
-        "rate": "Chief Petty Officer",
+        "rank": "Captain",
         "ship": "NNS PATHFINDER",
         "branch": "Marine Engineering",
         "cmd": "Naval Training Command"
       },
       {
-        "sn": "B0645",
+        "sn": "NN/0645",
         "name": "BELLO Bright Ifeanyi",
-        "rate": "Able Seaman",
+        "rank": "Sub-Lieutenant",
         "ship": "NNS ARADU",
         "branch": "Marine Engineering",
         "cmd": "Western Naval Command"
       },
       {
-        "sn": "B0652",
+        "sn": "NN/0652",
         "name": "EZE Peter Friday",
-        "rate": "Chief Petty Officer",
+        "rank": "Captain",
         "ship": "NNS KADA",
         "branch": "Medical",
         "cmd": "Central Naval Command"
@@ -349,7 +349,7 @@
       {
         "sn": "C0665",
         "name": "IBRAHIM Emeka Ekong",
-        "rate": "Ordinary Seaman",
+        "rank": "Midshipman",
         "ship": "NNS ARADU",
         "branch": "Writer",
         "cmd": "Western Naval Command"
@@ -357,7 +357,7 @@
       {
         "sn": "C0670",
         "name": "OBI Joseph Michael",
-        "rate": "Leading Seaman",
+        "rank": "Lieutenant",
         "ship": "NNS THUNDER",
         "branch": "Supply",
         "cmd": "Central Naval Command"
@@ -365,23 +365,23 @@
       {
         "sn": "A0678",
         "name": "NWACHUKWU Chukwuemeka Sunday",
-        "rate": "Leading Seaman",
+        "rank": "Lieutenant",
         "ship": "NNS UNITY",
         "branch": "Electrical Engineering",
         "cmd": "Western Naval Command"
       },
       {
-        "sn": "B0687",
+        "sn": "NN/0687",
         "name": "ABUBAKAR Umar Michael",
-        "rate": "Master Chief Petty Officer",
+        "rank": "Commodore",
         "ship": "NNS LANA",
         "branch": "Supply",
         "cmd": "Naval Headquarters"
       },
       {
-        "sn": "B0703",
+        "sn": "NN/0017",
         "name": "OLADIPO Aminu Ugochukwu",
-        "rate": "Able Seaman",
+        "rank": "Sub-Lieutenant",
         "ship": "NNS LANA",
         "branch": "Seaman",
         "cmd": "Naval Headquarters"
@@ -389,31 +389,31 @@
       {
         "sn": "A0716",
         "name": "UDOH Peter Olusegun",
-        "rate": "Able Seaman",
+        "rank": "Sub-Lieutenant",
         "ship": "NNS SAPELE",
         "branch": "Hydrography",
         "cmd": "Naval Headquarters"
       },
       {
-        "sn": "B0726",
+        "sn": "NN/0037",
         "name": "AKPAN Kehinde Samson",
-        "rate": "Able Seaman",
+        "rank": "Sub-Lieutenant",
         "ship": "NNS OKPABANA",
         "branch": "Communications",
         "cmd": "Naval Training Command"
       },
       {
-        "sn": "B0728",
+        "sn": "NN/0039",
         "name": "MOHAMMED Chinedu Ekong",
-        "rate": "Master Chief Petty Officer",
+        "rank": "Commodore",
         "ship": "NNS PATHFINDER",
         "branch": "Marine Engineering",
         "cmd": "Eastern Naval Command"
       },
       {
-        "sn": "B0730",
+        "sn": "NN/0041",
         "name": "CHUKWU Blessing Olusegun",
-        "rate": "Master Petty Officer",
+        "rank": "Commander",
         "ship": "NNS OKPABANA",
         "branch": "Electrical Engineering",
         "cmd": "Western Naval Command"
@@ -421,7 +421,7 @@
       {
         "sn": "C0743",
         "name": "AFOLABI Ifeanyi Ade",
-        "rate": "Ordinary Seaman",
+        "rank": "Midshipman",
         "ship": "NNS NGURU",
         "branch": "Communications",
         "cmd": "Naval Training Command"
@@ -429,15 +429,15 @@
       {
         "sn": "C0754",
         "name": "DANJUMA Chukwuemeka Dauda",
-        "rate": "Ordinary Seaman",
+        "rank": "Midshipman",
         "ship": "NNS BEECROFT",
         "branch": "Hydrography",
         "cmd": "Eastern Naval Command"
       },
       {
-        "sn": "B0769",
+        "sn": "NN/0769",
         "name": "ETIM Victor Ugochukwu",
-        "rate": "Master Petty Officer",
+        "rank": "Commander",
         "ship": "NNS PATHFINDER",
         "branch": "Electrical Engineering",
         "cmd": "Western Naval Command"
@@ -445,7 +445,7 @@
       {
         "sn": "C0782",
         "name": "OGUNLEYE Chinedu Okon",
-        "rate": "Master Chief Petty Officer",
+        "rank": "Commodore",
         "ship": "NNS QUORRA",
         "branch": "Electrical Engineering",
         "cmd": "Central Naval Command"
@@ -453,23 +453,23 @@
       {
         "sn": "C0799",
         "name": "SANI Danladi Dauda",
-        "rate": "Chief Petty Officer",
+        "rank": "Captain",
         "ship": "NNS QUORRA",
         "branch": "Electrical Engineering",
         "cmd": "Naval Training Command"
       },
       {
-        "sn": "B0814",
+        "sn": "NN/0048",
         "name": "NNAMDI Aminu Ugochukwu",
-        "rate": "Master Petty Officer",
+        "rank": "Commander",
         "ship": "NNS DELTA",
         "branch": "Marine Engineering",
         "cmd": "Naval Training Command"
       },
       {
-        "sn": "B0821",
+        "sn": "NN/0055",
         "name": "OKAFOR Effiong Samson",
-        "rate": "Master Petty Officer",
+        "rank": "Commander",
         "ship": "NNS OKPABANA",
         "branch": "Electrical Engineering",
         "cmd": "Western Naval Command"
@@ -477,23 +477,23 @@
       {
         "sn": "A0834",
         "name": "BASSEY Tunde Michael",
-        "rate": "Leading Seaman",
+        "rank": "Lieutenant",
         "ship": "NNS SAPELE",
         "branch": "Seaman",
         "cmd": "Western Naval Command"
       },
       {
-        "sn": "B0840",
+        "sn": "NN/0840",
         "name": "LAWAL Kehinde Sunday",
-        "rate": "Chief Petty Officer",
+        "rank": "Captain",
         "ship": "NNS NGURU",
         "branch": "Marine Engineering",
         "cmd": "Western Naval Command"
       },
       {
-        "sn": "B0845",
+        "sn": "NN/0845",
         "name": "AMADI Chinedu Ade",
-        "rate": "Master Petty Officer",
+        "rank": "Commander",
         "ship": "NNS THUNDER",
         "branch": "Hydrography",
         "cmd": "Naval Training Command"
@@ -501,7 +501,7 @@
       {
         "sn": "C0855",
         "name": "YAKUBU Chukwuemeka Chibuike",
-        "rate": "Petty Officer",
+        "rank": "Lieutenant Commander",
         "ship": "NNS THUNDER",
         "branch": "Supply",
         "cmd": "Naval Headquarters"
@@ -509,15 +509,15 @@
       {
         "sn": "A0857",
         "name": "ONYEKACHI Grace Abdul",
-        "rate": "Master Chief Petty Officer",
+        "rank": "Commodore",
         "ship": "NNS LANA",
         "branch": "Medical",
         "cmd": "Naval Training Command"
       },
       {
-        "sn": "B0864",
+        "sn": "NN/0864",
         "name": "EDET Ayodele Ugochukwu",
-        "rate": "Ordinary Seaman",
+        "rank": "Midshipman",
         "ship": "NNS QUORRA",
         "branch": "Medical",
         "cmd": "Western Naval Command"
@@ -525,23 +525,23 @@
       {
         "sn": "A0874",
         "name": "FASHOLA Tunde Ade",
-        "rate": "Master Chief Petty Officer",
+        "rank": "Commodore",
         "ship": "NNS THUNDER",
         "branch": "Hydrography",
         "cmd": "Central Naval Command"
       },
       {
-        "sn": "B0877",
+        "sn": "NN/0877",
         "name": "GARBA Effiong Ifeanyi",
-        "rate": "Master Chief Petty Officer",
+        "rank": "Commodore",
         "ship": "NNS DELTA",
         "branch": "Communications",
         "cmd": "Western Naval Command"
       },
       {
-        "sn": "B0893",
+        "sn": "NN/0893",
         "name": "IGWE Taiwo Ekong",
-        "rate": "Master Chief Petty Officer",
+        "rank": "Commodore",
         "ship": "NNS LANA",
         "branch": "Hydrography",
         "cmd": "Eastern Naval Command"
@@ -549,7 +549,7 @@
       {
         "sn": "A0905",
         "name": "JOSEPH Grace Michael",
-        "rate": "Ordinary Seaman",
+        "rank": "Midshipman",
         "ship": "NNS THUNDER",
         "branch": "Electrical Engineering",
         "cmd": "Eastern Naval Command"
@@ -557,15 +557,15 @@
       {
         "sn": "C0909",
         "name": "OKONKWO Ime Dauda",
-        "rate": "Leading Seaman",
+        "rank": "Lieutenant",
         "ship": "NNS LANA",
         "branch": "Electrical Engineering",
         "cmd": "Western Naval Command"
       },
       {
-        "sn": "B0921",
+        "sn": "NN/0921",
         "name": "ADEYEMI Segun Ekong",
-        "rate": "Master Petty Officer",
+        "rank": "Commander",
         "ship": "NNS KADA",
         "branch": "Medical",
         "cmd": "Naval Headquarters"
@@ -573,23 +573,23 @@
       {
         "sn": "C0938",
         "name": "BELLO Samuel Chibuike",
-        "rate": "Able Seaman",
+        "rank": "Sub-Lieutenant",
         "ship": "NNS QUORRA",
         "branch": "Communications",
         "cmd": "Naval Headquarters"
       },
       {
-        "sn": "B0953",
+        "sn": "NN/0953",
         "name": "EZE Musa Chibuike",
-        "rate": "Master Petty Officer",
+        "rank": "Commander",
         "ship": "NNS DELTA",
         "branch": "Seaman",
         "cmd": "Eastern Naval Command"
       },
       {
-        "sn": "B0956",
+        "sn": "NN/0956",
         "name": "IBRAHIM Musa Obinna",
-        "rate": "Master Petty Officer",
+        "rank": "Commander",
         "ship": "NNS ARADU",
         "branch": "Seaman",
         "cmd": "Naval Headquarters"
@@ -597,7 +597,7 @@
       {
         "sn": "A0957",
         "name": "OBI Tunde Chibuike",
-        "rate": "Ordinary Seaman",
+        "rank": "Midshipman",
         "ship": "NNS DELTA",
         "branch": "Medical",
         "cmd": "Western Naval Command"
@@ -605,31 +605,31 @@
       {
         "sn": "A0959",
         "name": "NWACHUKWU Emeka Ifeanyi",
-        "rate": "Master Petty Officer",
+        "rank": "Commander",
         "ship": "NNS BEECROFT",
         "branch": "Marine Engineering",
         "cmd": "Western Naval Command"
       },
       {
-        "sn": "B0969",
+        "sn": "NN/0969",
         "name": "ABUBAKAR Joseph Abdul",
-        "rate": "Master Chief Petty Officer",
+        "rank": "Commodore",
         "ship": "NNS SAPELE",
         "branch": "Communications",
         "cmd": "Naval Headquarters"
       },
       {
-        "sn": "B0978",
+        "sn": "NN/0978",
         "name": "OLADIPO Umar Ifeanyi",
-        "rate": "Petty Officer",
+        "rank": "Lieutenant Commander",
         "ship": "NNS DELTA",
         "branch": "Writer",
         "cmd": "Eastern Naval Command"
       },
       {
-        "sn": "B0990",
+        "sn": "NN/0990",
         "name": "UDOH Musa Ugochukwu",
-        "rate": "Petty Officer",
+        "rank": "Lieutenant Commander",
         "ship": "NNS DELTA",
         "branch": "Writer",
         "cmd": "Western Naval Command"
@@ -637,15 +637,15 @@
       {
         "sn": "A0997",
         "name": "AKPAN Chidi Ugochukwu",
-        "rate": "Master Chief Petty Officer",
+        "rank": "Commodore",
         "ship": "NNS OKPABANA",
         "branch": "Medical",
         "cmd": "Naval Headquarters"
       },
       {
-        "sn": "B1002",
+        "sn": "NN/0063",
         "name": "MOHAMMED Ayodele Ekong",
-        "rate": "Petty Officer",
+        "rank": "Lieutenant Commander",
         "ship": "NNS UNITY",
         "branch": "Supply",
         "cmd": "Naval Training Command"
@@ -653,7 +653,7 @@
       {
         "sn": "A1016",
         "name": "CHUKWU Emeka Ifeanyi",
-        "rate": "Leading Seaman",
+        "rank": "Lieutenant",
         "ship": "NNS SAPELE",
         "branch": "Communications",
         "cmd": "Western Naval Command"
@@ -661,7 +661,7 @@
       {
         "sn": "C1032",
         "name": "AFOLABI Emeka Ekong",
-        "rate": "Able Seaman",
+        "rank": "Sub-Lieutenant",
         "ship": "NNS ARADU",
         "branch": "Marine Engineering",
         "cmd": "Naval Training Command"

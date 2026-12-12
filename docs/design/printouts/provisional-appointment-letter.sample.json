@@ -1,24 +1,24 @@
 {
-  "title": "SPECIAL DRAFT LETTER",
-  "generatedBy": "PO OKONKWO Chukwuemeka",
+  "title": "PROVISIONAL APPOINTMENT LETTER",
+  "generatedBy": "LCDR OKONKWO Chukwuemeka",
   "generatedAt": "2026-11-19T10:42:00",
   "ref": "SD/2026/014/07",
   "letterDate": "2026-11-19",
   "subtitle": "Indicative layout",
-  "rating": {
-    "sn": "B0539",
-    "rate": "PO",
+  "officer": {
+    "sn": "NN/0005",
+    "rank": "LCDR",
     "name": "OKONKWO Chukwuemeka Ifeanyi",
     "from": "NNS THUNDER",
     "since": "2024-02-05"
   },
-  "draft": {
+  "appointment": {
     "wef": "2026-12-07"
   },
   "facts": [
     {
-      "label": "Official No",
-      "value": "B0539",
+      "label": "Service No",
+      "value": "NN/0005",
       "kind": "code"
     },
     {
@@ -26,8 +26,8 @@
       "value": "OKONKWO Chukwuemeka Ifeanyi"
     },
     {
-      "label": "Rate",
-      "value": "PO"
+      "label": "Rank",
+      "value": "LCDR"
     },
     {
       "label": "Branch",
@@ -46,7 +46,7 @@
   "table": {
     "columns": [
       {
-        "label": "Drafted To",
+        "label": "Appointed To",
         "key": "to",
         "w": "18%"
       },
@@ -89,10 +89,10 @@
       }
     ]
   },
-  "note": "The letter for one rating. Printing it does not mark the draft printed: print the form on Special Draft Report.",
+  "note": "The letter for one officer. Printing it does not mark the appointment printed: print the form on Provisional Appointment Report.",
   "signatures": [
     {
-      "role": "Drafting Officer"
+      "role": "Appointment Officer"
     },
     {
       "role": "Director of Personnel (Navy)"
