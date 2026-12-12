@@ -1,0 +1,20 @@
+
+> navalpers@1.0.0 migrate:fresh
+> node migrate.js fresh
+
+
+[migrate] ERROR: Migration SEED failed in 053_officers_reports.sql at statement 3 of 4.
+MySQL error [ER_CANT_AGGREGATE_2COLLATIONS]: Illegal mix of collations (utf8mb4_unicode_ci,IMPLICIT) and (utf8mb4_general_ci,IMPLICIT) for operation '='
+
+Failing statement:
+INSERT IGNORE INTO officers (service_number, status, rank_id, surname, first_name, middle_name, gender_id, date_of_birth,
+  nationality, state_id, local_government_id, geo_political_zone_id, email_address, phone, branch_id, command_id,
+  entry_mode_id, specialisation_id, staff_branch_id, mother_base_id, commission_type_id, date_employed, commission_date,
+  seniority_date, exit_type_id, exit_date, exit_reason)
+SELECT x.sn, x.st, (SELECT id FROM ref_rank WHERE code = x.rk), x.sur, x.fst, x.mid, (S…
+
+Files fully completed earlier in this run: 001_lookups.sql, 002_demo_officers.sql, 003_access.sql, 004_static_tables.sql, 005_system_admin.sql, 006_disciplinary.sql, 008_appointment.sql, 009_retirement.sql, 010_promotion.sql, 011_career.sql, 012_provisional_appointment.sql, 013_appointment_reports.sql, 014_reports.sql, 016_forgot_password.sql, 017_record_fields.sql, 050_officers_static_tables.sql, 051_officers_record_fields.sql, 052_officers_documents.sql
+Statements already executed in 053_officers_reports.sql (MySQL commits DDL immediately): 2 of 4
+  1. INSERT IGNORE INTO role_privileges (role_id, privilege_id)
+  2. UPDATE roles SET description = 'The old Report role: the seven report pages (All Personnel, Disposition, Ten Appointment
+Warning: This migration file is partially applied — inspect the schema and fix forward.
