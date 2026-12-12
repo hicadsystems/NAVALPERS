@@ -1,16 +1,20 @@
 'use strict';
 
 /*
- * /api/reports. Six read-only pages, each guarded by its own screen (view). One filtered query feeds a page, its PDF
+ * /api/reports. Seven read-only pages, each guarded by its own screen (view). One filtered query feeds a page, its PDF
  * and its workbook: the same query string goes to all three.
  *
  *   GET /options                                  the pickers' lists                         any reports screen
  *   GET /ship-history?shipId&from&to&page         Ship History (a ship is required)          ship-history view
  *   GET /ship-history/pdf  /ship-history/excel    the printout, the workbook                  ship-history view
- *   GET /personnel?status&rankId&branchId&commandId&shipId&staffBranchId&specialisationId&entryModeId&stateId&zoneId&sort&page
+ *   GET /personnel?status&exitTypeId&rankFrom&rankTo&branchId&commandId&shipId&staffBranchId&specialisationId&courseFrom&courseTo
+ *                 &stateId&lgaId&zoneId&sort&page    (status current, former (RTD) or all; rankId and entryModeId still work)
  *   GET /personnel/pdf  /personnel/excel          Officers Report, workbook                     all-personnel view
  *   GET /disposition?commandId&areaId&specialisationId&page      ships with counts by rank    disposition view
+ *       &view=list                                   one specialisation's officers by name (SB4; a specialisation is required)
  *   GET /disposition/pdf  /disposition/excel                                                  disposition view
+ *   GET /ten-appointments?branchId&commandId&rankId&page   current officers, latest ten each   ten-appointments view
+ *   GET /ten-appointments/pdf  /ten-appointments/excel                                        ten-appointments view
  *   GET /nominal-roll?commandId&shipId&branchId&rankId&page      a ship or a command is required   nominal-roll view
  *   GET /nominal-roll/pdf  /nominal-roll/excel                                                nominal-roll view
  *   GET /manning-state?commandId&shipId&rankId&specialisationId&short=1&page                  manning-state view
@@ -30,7 +34,7 @@ const { asyncHandler } = require('../../shared/errors');
 const router = express.Router();
 router.use(requireAuth);
 
-const SCREENS = ['ship-history', 'all-personnel', 'disposition', 'nominal-roll', 'manning-state', 'retirement-forecast'];
+const SCREENS = ['ship-history', 'all-personnel', 'disposition', 'ten-appointments', 'nominal-roll', 'manning-state', 'retirement-forecast'];
 const ANY = requireAnyPrivilege(SCREENS.map((s) => [`reports.${s}`, 'view']));
 const who = (req) => (req.user && (req.user.fullName || req.user.username)) || '';
 const PDF = 'application/pdf';
@@ -84,11 +88,25 @@ router.get('/disposition', requirePrivilege('reports.disposition', 'view'), asyn
 }));
 router.get('/disposition/pdf', requirePrivilege('reports.disposition', 'view'), asyncHandler(async (req, res) => {
   const p = await service.dispositionForPrint(req.query, 'pdf');
-  pdf(res, await docs.dispositionPdf({ ...p, generatedBy: who(req) }), 'Disposition Report.pdf');
+  pdf(res, await docs.dispositionPdf({ ...p, generatedBy: who(req) }), p.list ? `Disposition Report ${p.filters.specialisation}.pdf` : 'Disposition Report.pdf');
 }));
 router.get('/disposition/excel', requirePrivilege('reports.disposition', 'view'), asyncHandler(async (req, res) => {
   const p = await service.dispositionForPrint(req.query, 'excel');
-  xlsx(res, await docs.dispositionWorkbook({ ...p, generatedBy: who(req) }), 'Disposition Report.xlsx');
+  xlsx(res, await docs.dispositionWorkbook({ ...p, generatedBy: who(req) }), p.list ? `Disposition Report ${p.filters.specialisation}.xlsx` : 'Disposition Report.xlsx');
+}));
+
+// ---- Ten Appointments (SB4) ----
+router.get('/ten-appointments', requirePrivilege('reports.ten-appointments', 'view'), asyncHandler(async (req, res) => {
+  const r = await service.tenAppointments(req.query);
+  res.json({ data: r.items, summary: r.summary, meta: r.meta });
+}));
+router.get('/ten-appointments/pdf', requirePrivilege('reports.ten-appointments', 'view'), asyncHandler(async (req, res) => {
+  const p = await service.tenAppointmentsForPrint(req.query, 'pdf');
+  pdf(res, await docs.tenAppointmentsPdf({ ...p, generatedBy: who(req) }), 'Ten Appointments Report.pdf');
+}));
+router.get('/ten-appointments/excel', requirePrivilege('reports.ten-appointments', 'view'), asyncHandler(async (req, res) => {
+  const p = await service.tenAppointmentsForPrint(req.query, 'excel');
+  xlsx(res, await docs.tenAppointmentsWorkbook({ ...p, generatedBy: who(req) }), 'Ten Appointments Report.xlsx');
 }));
 
 // ---- Nominal Roll ----

@@ -5,10 +5,11 @@ const { passportPhotoUrl } = require('../../shared/officer-photo');
 const appraisalRepo = require('../career/career.repo');
 
 async function getSummary() {
-  const [members, byRank, recent, appraisals, appointment, discipline, retirement] = await Promise.all([
+  const [members, byRank, byBranch, recent, appraisals, appointment, discipline, retirement] = await Promise.all([
     dashboardRepo.getOfficersCounts(),
     dashboardRepo.getCurrentByRank(),
-    dashboardRepo.getRecentlyEnlisted(5),
+    dashboardRepo.getCurrentByBranch(),
+    dashboardRepo.getRecentlyCommissioned(5),
     appraisalRepo.dashboardCounts(),
     dashboardRepo.getAppointmentCounts(),
     dashboardRepo.getDisciplineCounts(),
@@ -16,9 +17,11 @@ async function getSummary() {
   ]);
 
   return {
+    // the Officers tile (every officer, current and RTD), one tile per active branch, Recently Commissioned (SB4)
     members,
     currentByRank: byRank,
-    recentlyEnlisted: recent.map((officer) => {
+    currentByBranch: byBranch,
+    recentlyCommissioned: recent.map((officer) => {
       const { passport_photo_path: photoPath, ...safeOfficer } = officer;
       return {
         ...safeOfficer,

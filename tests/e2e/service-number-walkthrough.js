@@ -122,9 +122,9 @@ async function main() {
   // ---- the seeded numbers ----------------------------------------------------------------------------
   console.log('\nThe seeded numbers');
   const [officers] = await db.query('SELECT service_number FROM officers');
-  // SB2's officers seed NN/1500 to NN/1599, SB3's NN/1600 to NN/1649 (wave 2s)
-  const odd = officers.filter((o) => o.service_number !== 'HICO001' && !/^NN\/0(?!000)[0-9]{3}$/.test(o.service_number) && !/^NN\/15[0-9]{2}$/.test(o.service_number) && !/^NN\/16[0-4][0-9]$/.test(o.service_number));
-  check(officers.length >= 125 && odd.length === 0, 'every officer but HICO001 is NN/0001 to NN/0999, NN/1500 to NN/1599 (SB2) or NN/1600 to NN/1649 (SB3)', odd.map((o) => o.service_number).join(' '));
+  // SB2's officers seed NN/1500 to NN/1599, SB3's NN/1600 to NN/1649, SB4's NN/1650 to NN/1749 (wave 2s)
+  const odd = officers.filter((o) => o.service_number !== 'HICO001' && !/^NN\/0(?!000)[0-9]{3}$/.test(o.service_number) && !/^NN\/15[0-9]{2}$/.test(o.service_number) && !/^NN\/16[0-9]{2}$/.test(o.service_number) && !/^NN\/17[0-4][0-9]$/.test(o.service_number));
+  check(officers.length >= 125 && odd.length === 0, 'every officer but HICO001 is NN/0001 to NN/0999, NN/1500 to NN/1599 (SB2), NN/1600 to NN/1649 (SB3) or NN/1650 to NN/1749 (SB4)', odd.map((o) => o.service_number).join(' '));
   check(officers.some((o) => o.service_number === 'HICO001'), 'HICO001, the system administrator, keeps its number');
   const [accounts] = await db.query('SELECT username, service_number FROM users');
   check(accounts.length > 15 && accounts.every((a) => a.username === a.service_number), 'every account’s user name is its officer’s number', accounts.filter((a) => a.username !== a.service_number).map((a) => a.username).join(' '));

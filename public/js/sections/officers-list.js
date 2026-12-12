@@ -2,7 +2,8 @@
  * Current and Former Officers (#officers/current, #officers/former; #officers/new
  * is the current list with the New Officer dialog open over it).
  *
- * Search (Service No or name) and the Rank and Ship filters above the list;
+ * Search (Service No or name) and the Rank, Ship and Branch filters above the list
+ * (a dashboard branch tile opens #officers/current?branchId=N with Branch chosen, SB4);
  * 25 a page from the server; a table on desktop and cards on a phone. A row
  * shows the officer beside the list at 1280 px and up, in a dialog from 761 to
  * 1279 px and in a bottom sheet on a phone (Open Record, Print Profile,
@@ -113,9 +114,10 @@ async function officerCard(row) {
   ]);
 }
 
-export async function mountOfficersList(outlet, { status = 'current', info, openNew = false } = {}) {
+export async function mountOfficersList(outlet, { status = 'current', info, openNew = false, query = {} } = {}) {
   const isCurrent = status === 'current';
-  const filters = { q: '', rankId: '', shipId: '' };
+  const startBranch = /^\d+$/.test(String(query.branchId || '')) ? String(query.branchId) : '';
+  const filters = { q: '', rankId: '', shipId: '', branchId: startBranch };
   const params = (extra = {}) => {
     const p = new URLSearchParams({ status, ...extra });
     Object.entries(filters).forEach(([k, v]) => { if (v) p.set(k, v); });
@@ -157,6 +159,7 @@ export async function mountOfficersList(outlet, { status = 'current', info, open
     filters: [
       { name: 'rankId', label: 'Ranks', options: [], placeholder: 'All Ranks', width: 'w-56' },
       { name: 'shipId', label: 'Ships', options: [], placeholder: 'All Ships', width: 'w-48' },
+      { name: 'branchId', label: 'Branches', options: [], placeholder: 'All Branches', width: 'w-48', value: startBranch },
     ],
     noun: ['officer', 'officers'],
     actions: [phoneExport],
@@ -192,6 +195,7 @@ export async function mountOfficersList(outlet, { status = 'current', info, open
   getLookups().then((lookups) => {
     tb.setOptions('rankId', (lookups.ranks || []).map((x) => ({ value: x.id, label: x.name })));
     tb.setOptions('shipId', (lookups.ships || []).map((x) => ({ value: x.id, label: x.name })));
+    tb.setOptions('branchId', (lookups.branches || []).map((x) => ({ value: x.id, label: x.name })));
   }).catch(() => {});
 
   if (openNew) {

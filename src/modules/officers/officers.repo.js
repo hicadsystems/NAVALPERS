@@ -78,6 +78,7 @@ async function listOfficers({
   q = '',
   rankId = null,
   shipId = null,
+  branchId = null, // the Branch filter (SB4)
   sortBy = 'service_number',
   sortDir = 'asc',
   page = 1,
@@ -112,6 +113,11 @@ async function listOfficers({
   if (shipId) {
     whereClauses.push('cur_appointment.ship_id = ?');
     params.push(shipId);
+  }
+
+  if (branchId) {
+    whereClauses.push('r.branch_id = ?');
+    params.push(branchId);
   }
 
   const trimmedService = String(serviceNo || '').trim();

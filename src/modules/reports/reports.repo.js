@@ -22,7 +22,7 @@ const CUR_INNER = appointment.CURRENT_POSTING;
 
 const REF_TABLES = new Set([
   'ref_ship', 'ref_command', 'ref_branch', 'ref_rank', 'ref_specialisation', 'ref_mother_base', 'ref_staff_branch',
-  'ref_entry_mode', 'ref_state', 'ref_geo_political_zone',
+  'ref_entry_mode', 'ref_state', 'ref_geo_political_zone', 'ref_local_government', 'ref_exit_type',
 ]);
 
 const paged = (sql, params, { page, pageSize }) => (pageSize
@@ -32,7 +32,7 @@ const paged = (sql, params, { page, pageSize }) => (pageSize
 // ---- options -----------------------------------------------------------------------------------
 
 async function options() {
-  const [ships, commands, branches, ranks, specialisations, areas, staffBranches, entryModes, states, zones] = await Promise.all([
+  const [ships, commands, branches, ranks, specialisations, areas, staffBranches, entryModes, states, zones, lgas, exitTypes] = await Promise.all([
     db.query('SELECT id, name, type, command_id, is_active FROM ref_ship ORDER BY sort_order, name'),
     db.query('SELECT id, name, is_active FROM ref_command ORDER BY sort_order, name'),
     db.query('SELECT id, name, code, is_active FROM ref_branch ORDER BY sort_order, name'),
@@ -43,8 +43,10 @@ async function options() {
     db.query('SELECT id, name, is_active FROM ref_entry_mode ORDER BY sort_order, name'),
     db.query('SELECT id, name, is_active FROM ref_state ORDER BY sort_order, name'),
     db.query('SELECT id, name, is_active FROM ref_geo_political_zone ORDER BY sort_order, name'),
+    db.query('SELECT id, name, state_id, is_active FROM ref_local_government ORDER BY state_id, sort_order, name'),
+    db.query('SELECT id, name, is_active FROM ref_exit_type ORDER BY sort_order, name'),
   ]);
-  return { ships, commands, branches, ranks, specialisations, areas, staffBranches, entryModes, states, zones };
+  return { ships, commands, branches, ranks, specialisations, areas, staffBranches, entryModes, states, zones, lgas, exitTypes };
 }
 
 async function refName(table, id) {
@@ -55,6 +57,13 @@ async function refName(table, id) {
 
 async function allRanks() {
   return db.query('SELECT id, name, code, sort_order FROM ref_rank ORDER BY sort_order, name');
+}
+
+/** A row's place in its list (Rank, Entry Mode), for the From and To ranges of All Personnel (SB4). */
+async function sortOrderOf(table, id) {
+  if (table !== 'ref_rank' && table !== 'ref_entry_mode') throw new Error('Unknown table');
+  const rows = await db.query(`SELECT sort_order FROM ${table} WHERE id = ?`, [id]);
+  return rows[0] ? Number(rows[0].sort_order) : null;
 }
 
 // ---- 1. Ship History ---------------------------------------------------------------------------
@@ -107,6 +116,8 @@ const PERSON_FROM = `FROM officers r
     LEFT JOIN ref_geo_political_zone gz ON gz.id = r.geo_political_zone_id
     LEFT JOIN ref_mother_base mb ON mb.id = r.mother_base_id
     LEFT JOIN ref_gender g ON g.id = r.gender_id
+    LEFT JOIN ref_local_government lg ON lg.id = r.local_government_id
+    LEFT JOIN ref_exit_type ex ON ex.id = r.exit_type_id
     ${CUR_LEFT}
     LEFT JOIN ref_ship sh ON sh.id = cur.ship_id`;
 
@@ -121,6 +132,8 @@ const PERSON_SORTS = {
   rank: 'rt.sort_order IS NULL, rt.sort_order DESC',
   seniority: 'r.seniority_date IS NULL, r.seniority_date',
   state: 'st.name IS NULL, st.name',
+  command: 'cm.name IS NULL, cm.name',
+  course: 'em.sort_order IS NULL, em.sort_order, em.name',
 };
 const PERSON_SORT_KEYS = Object.keys(PERSON_SORTS);
 
@@ -138,6 +151,13 @@ function personWhere(f) {
   eq('r.state_id', f.stateId);
   eq('r.geo_political_zone_id', f.zoneId);
   eq('cur.ship_id', f.shipId);
+  eq('r.local_government_id', f.lgaId);
+  if (f.status === 'former') eq('r.exit_type_id', f.exitTypeId);
+  // the ranges (SB4): a rank between Rank From and Rank To in the Rank list, a course between Course From and Course To
+  if (f.rankFrom !== null && f.rankFrom !== undefined) { sql.push('rt.sort_order >= ?'); params.push(f.rankFrom); }
+  if (f.rankTo !== null && f.rankTo !== undefined) { sql.push('rt.sort_order <= ?'); params.push(f.rankTo); }
+  if (f.courseFrom !== null && f.courseFrom !== undefined) { sql.push('em.sort_order >= ?'); params.push(f.courseFrom); }
+  if (f.courseTo !== null && f.courseTo !== undefined) { sql.push('em.sort_order <= ?'); params.push(f.courseTo); }
   return { sql: sql.length ? `WHERE ${sql.join(' AND ')}` : '', params };
 }
 
@@ -150,7 +170,7 @@ async function personnel(f, { page = 1, pageSize = 25 } = {}) {
   const sql = `SELECT r.service_number, r.status, r.surname, r.first_name, r.middle_name, r.date_of_birth, r.seniority_date,
          r.date_employed, r.exit_date, rt.name AS rank_name, rt.code AS rank_code, br.name AS branch_name, cm.name AS command_name,
          sb.name AS staff_branch_name, sp.name AS specialisation_name, em.name AS entry_mode_name, st.name AS state_name,
-         gz.name AS zone_name, mb.name AS area_name, g.name AS gender,
+         gz.name AS zone_name, mb.name AS area_name, g.name AS gender, lg.name AS lga_name, ex.name AS exit_type_name,
          CASE WHEN r.status = 'current' THEN sh.name END AS ship_name
     ${PERSON_FROM} ${w.sql}
     ORDER BY ${order}`;
@@ -181,10 +201,13 @@ async function dispositionCounts(f) {
       ORDER BY sh.name IS NULL, sh.name`, w.params);
 }
 
-/** Every current officer of the selection with its ship, for the printout: grouped by ship, highest rank first. */
-async function dispositionRows(f) {
+/**
+ * Every current officer of the selection with its ship: grouped by ship, highest rank first. The printout and the
+ * workbook take them all; the List Officers view (SB4) takes them 25 at a time.
+ */
+async function dispositionRows(f, { page = 1, pageSize = 0 } = {}) {
   const w = dispositionWhere(f);
-  return db.query(
+  return paged(
     `SELECT r.service_number, r.surname, r.first_name, r.middle_name, rt.code AS rank_code, rt.name AS rank_name, g.name AS gender,
             sp.name AS specialisation_name, sh.name AS ship_name, mb.name AS area_name, cm.name AS command_name, cur.start_date AS wef
        FROM officers r ${CUR_LEFT}
@@ -195,8 +218,76 @@ async function dispositionRows(f) {
        LEFT JOIN ref_mother_base mb ON mb.id = r.mother_base_id
        LEFT JOIN ref_command cm ON cm.id = r.command_id
        ${w.sql}
-      ORDER BY sh.name IS NULL, sh.name, rt.sort_order DESC, r.seniority_date IS NULL, r.seniority_date, r.surname, r.service_number
-      LIMIT ${MAX_ROWS}`, w.params);
+      ORDER BY sh.name IS NULL, sh.name, rt.sort_order DESC, r.seniority_date IS NULL, r.seniority_date, r.surname, r.service_number`,
+    w.params, { page, pageSize });
+}
+
+// ---- 3b. Ten Appointments (SB4) ----------------------------------------------------------------
+
+/** The current officers of the filters (Branch, Command, Rank). */
+function tenWhere(f) {
+  const sql = ["r.status = 'current'"];
+  const params = [];
+  if (f.branchId) { sql.push('r.branch_id = ?'); params.push(f.branchId); }
+  if (f.commandId) { sql.push('r.command_id = ?'); params.push(f.commandId); }
+  if (f.rankId) { sql.push('r.rank_id = ?'); params.push(f.rankId); }
+  return { sql: `WHERE ${sql.join(' AND ')}`, params };
+}
+
+// the Branch table's order, the most senior rank first, then seniority date, then service number
+const TEN_ORDER = `br.sort_order IS NULL, br.sort_order, br.name, rt.sort_order IS NULL, rt.sort_order DESC,
+    r.seniority_date IS NULL, r.seniority_date, r.service_number`;
+
+/** The figures: current officers, the branches they are in, and how many have ten or more appointments on file. */
+async function tenSummary(f) {
+  const w = tenWhere(f);
+  const [t] = await db.query(
+    `SELECT COUNT(*) AS officers, COUNT(DISTINCT r.branch_id) AS branches,
+            COALESCE(SUM((SELECT COUNT(*) FROM officer_appointment p WHERE p.service_number = r.service_number) >= 10), 0) AS ten_plus
+       FROM officers r ${w.sql}`, w.params);
+  return { officers: Number(t.officers), branches: Number(t.branches), tenPlus: Number(t.ten_plus) };
+}
+
+/**
+ * The one query behind the page, its PDF and its workbook: the officers of the filters in the report's order (a page
+ * of them, or all), each with its latest ten appointment-history entries, newest first, one row per entry (an
+ * officer with none has one row with no entry). on_file counts every entry the officer has.
+ */
+async function tenAppointments(f, { page = 1, pageSize = 0 } = {}) {
+  const w = tenWhere(f);
+  const limit = pageSize ? 'LIMIT ? OFFSET ?' : `LIMIT ${MAX_ROWS}`;
+  const params = pageSize ? [...w.params, pageSize, (page - 1) * pageSize] : w.params;
+  return db.query(
+    `SELECT o.*, a.n AS appt_no, a.start_date AS appt_from, a.ship_name AS appt_ship, a.appointment_name AS appt_as,
+            (SELECT COUNT(*) FROM officer_appointment c WHERE c.service_number = o.service_number) AS on_file
+       FROM (
+         SELECT r.service_number, r.surname, r.first_name, r.middle_name, r.phone, r.date_of_birth, r.seniority_date, r.commission_date,
+                TIMESTAMPDIFF(YEAR, COALESCE(r.commission_date, r.date_employed), CURDATE()) AS years_in_service,
+                rt.name AS rank_name, rt.code AS rank_code, br.name AS branch_name, cm.name AS command_name, sp.name AS specialisation_name,
+                st.name AS state_name, lg.name AS lga_name, sh.name AS ship_name,
+                ROW_NUMBER() OVER (ORDER BY ${TEN_ORDER}) AS pos
+           FROM officers r
+           LEFT JOIN ref_rank rt ON rt.id = r.rank_id
+           LEFT JOIN ref_branch br ON br.id = r.branch_id
+           LEFT JOIN ref_command cm ON cm.id = r.command_id
+           LEFT JOIN ref_specialisation sp ON sp.id = r.specialisation_id
+           LEFT JOIN ref_state st ON st.id = r.state_id
+           LEFT JOIN ref_local_government lg ON lg.id = r.local_government_id
+           ${CUR_LEFT}
+           LEFT JOIN ref_ship sh ON sh.id = cur.ship_id
+           ${w.sql}
+          ORDER BY ${TEN_ORDER}
+          ${limit}) o
+       LEFT JOIN LATERAL (
+         SELECT ROW_NUMBER() OVER (ORDER BY p.start_date IS NULL, p.start_date DESC, p.id DESC) AS n,
+                p.start_date, s.name AS ship_name, ap.name AS appointment_name
+           FROM officer_appointment p
+           JOIN ref_ship s ON s.id = p.ship_id
+           LEFT JOIN ref_appointment ap ON ap.id = p.appointment_id
+          WHERE p.service_number = o.service_number
+          ORDER BY p.start_date IS NULL, p.start_date DESC, p.id DESC
+          LIMIT 10) a ON TRUE
+      ORDER BY o.pos, a.n`, params);
 }
 
 // ---- 4. Nominal Roll ---------------------------------------------------------------------------
@@ -299,6 +390,6 @@ async function dueToday(f) {
 
 module.exports = {
   MAX_ROWS, PERSON_SORT_KEYS,
-  options, refName, allRanks,
-  shipHistory, personnel, dispositionCounts, dispositionRows, nominalRoll, manningLines, forecast, dueToday,
+  options, refName, allRanks, sortOrderOf,
+  shipHistory, personnel, dispositionCounts, dispositionRows, tenSummary, tenAppointments, nominalRoll, manningLines, forecast, dueToday,
 };

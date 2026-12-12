@@ -303,7 +303,7 @@ async function pagesIn(browser, viewport, theme, routes) {
   // the dashboard
   await go(page, 'dashboard');
   const tiles = await page.locator('#app-main .text-2xs.uppercase').allInnerTexts();
-  check(['Members', 'Appointment', 'Disciplinary', 'Retirement', 'Appraisals'].every((t) => tiles.some((x) => x.toLowerCase() === t.toLowerCase())) && !tiles.some((x) => /memos/i.test(x)), `${label}: the dashboard shows its five tiles and no Memos and Mails`, tiles.join(', '));
+  check(['Officers', 'Appointment', 'Disciplinary', 'Retirement', 'Appraisals'].every((t) => tiles.some((x) => x.toLowerCase() === t.toLowerCase())) && !tiles.some((x) => /memos/i.test(x)), `${label}: the dashboard shows its five tiles and no Memos and Mails`, tiles.join(', '));
   await noOverflow(page, `${label} dashboard`);
   await shot(page, `dashboard-${viewport.width}-${theme}`);
   check(errors.length === 0, `${label}: no browser errors`, errors.join(' | '));

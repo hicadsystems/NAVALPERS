@@ -4,7 +4,8 @@
  * Reports printouts and workbooks (WP9). The PDFs are D4's templates (src/templates/printouts):
  *   ship-history                Ship History, Print PDF
  *   officers-report-all          All Personnel, Print PDF (the Officers Report)
- *   disposition-report          Disposition, Print PDF
+ *   disposition-report          Disposition, Print PDF (by ship, or one specialisation's list of officers)
+ *   ten-appointments-report     Ten Appointments Report, Print PDF (SB4)
  *   nominal-roll                Nominal Roll, Print PDF
  *   manning-requirement-report  Manning State, Print PDF (Appointment's own printout: appointment.documents.manningPdf)
  *   retirement-forecast         Retirement Forecast, Print PDF
@@ -75,15 +76,17 @@ async function shipHistoryWorkbook({ ship, period, items, total, aboard, generat
 
 // ---- 2. All Personnel ---------------------------------------------------------------------------
 
+/** Every filter of All Personnel, as the printout lists them (SB4). */
 function personnelFacts(filters, total) {
-  const facts = [f('Status', filters.status), f('Rank', filters.rank), f('Branch', filters.branch), f('Command', filters.command)];
-  if (some(filters.ship)) facts.push(f('Ship or Unit', filters.ship));
+  const facts = [f('Status', filters.status)];
+  if (filters.exitType) facts.push(f('Exit Type', filters.exitType));
+  facts.push(f('Rank', some(filters.rank) ? filters.rank : filters.ranks), f('Branch', filters.branch), f('Command', filters.command));
+  if (some(filters.ship)) facts.push(f('Ship/Establishment', filters.ship));
   if (some(filters.specialisation)) facts.push(f('Specialisation', filters.specialisation));
-  if (some(filters.staffBranch)) facts.push(f('Staff Branch', filters.staffBranch));
-  if (some(filters.entryMode)) facts.push(f('Entry Mode', filters.entryMode));
-  if (some(filters.state)) facts.push(f('State', filters.state));
+  facts.push(f('Course', some(filters.entryMode) ? filters.entryMode : filters.courses), f('Staff Branch', filters.staffBranch), f('State', filters.state));
+  if (some(filters.lga)) facts.push(f('Local Government', filters.lga));
   if (some(filters.zone)) facts.push(f('Geo-Political Zone', filters.zone));
-  facts.push(f('Officers', String(total)));
+  facts.push(f('Sort By', filters.sort), f('Officers', String(total)));
   return facts;
 }
 
@@ -97,14 +100,14 @@ async function personnelPdf({ items, total, filters, subtitle, generatedBy }) {
     table: {
       dense: true,
       columns: [
-        { label: 'Service No', key: 'sn', kind: 'code', w: '8%' }, { label: 'Rank', key: 'rank', w: '5%' }, { label: 'Surname', key: 'surname', kind: 'name', w: '10%' },
-        { label: 'First Name', key: 'first', w: '13%' }, { label: 'Branch', key: 'branch', w: '11%' }, { label: 'Specialisation', key: 'spec', w: '9%' },
-        { label: 'Ship', key: 'ship', w: '10%' }, { label: 'Command', key: 'cmd', w: '12%' }, { label: 'Date of Birth', key: 'dob', kind: 'date', w: '8%' },
-        { label: 'Date Joined', key: 'joined', kind: 'date', w: '8%' },
+        { label: 'Service No', key: 'sn', kind: 'code', w: '8%' }, { label: 'Rank', key: 'rank', w: '5%' }, { label: 'Surname', key: 'surname', kind: 'name', w: '9%' },
+        { label: 'First Name', key: 'first', w: '11%' }, { label: 'Branch', key: 'branch', w: '9%' }, { label: 'Specialisation', key: 'spec', w: '9%' },
+        { label: 'Ship/Establishment', key: 'ship', w: '10%' }, { label: 'Command', key: 'cmd', w: '11%' }, { label: 'Course', key: 'course', w: '10%' },
+        { label: 'State', key: 'state', w: '7%' }, { label: 'Date of Birth', key: 'dob', kind: 'date', w: '8%' },
       ],
       rows: items.map((x) => ({
         sn: x.serviceNumber, rank: x.rankCode, surname: x.surname, first: x.firstName, branch: x.branch, spec: x.specialisation, ship: x.ship,
-        cmd: x.command, dob: x.dateOfBirth, joined: x.dateJoined,
+        cmd: x.command, course: x.course, state: x.state, dob: x.dateOfBirth,
       })),
       empty: 'No officer matches the filters.',
     },
@@ -115,43 +118,46 @@ async function personnelPdf({ items, total, filters, subtitle, generatedBy }) {
 async function personnelWorkbook({ items, total, filters, generatedBy }) {
   const wb = workbook(generatedBy);
   const ws = sheet(wb, 'Officers Report', 'Officers Report (All Personnel)',
-    [`Status: ${filters.status}`, `Rank: ${filters.rank}`, `Branch: ${filters.branch}`, `Command: ${filters.command}`, `Officers: ${total}`, `Printed: ${dmy(todayIso())}`],
-    ['Service Number', 'Rank', 'Surname', 'First Name', 'Sex', 'Status', 'Branch', 'Staff Branch', 'Specialisation', 'Ship or Unit', 'Command', 'Area Office', 'Entry Mode',
-      'State', 'Geo-Political Zone', 'Date of Birth', 'Seniority Date', 'Date Joined', 'Exit Date'],
-    [15, 8, 20, 24, 6, 10, 22, 20, 22, 22, 24, 24, 20, 16, 20, 14, 14, 14, 14]);
+    personnelFacts(filters, total).map((x) => `${x.label}: ${x.value}`).concat(`Printed: ${dmy(todayIso())}`),
+    ['Service Number', 'Rank', 'Surname', 'First Name', 'Sex', 'Status', 'Exit Type', 'Branch', 'Staff Branch', 'Specialisation', 'Ship/Establishment', 'Command',
+      'Area Office', 'Course', 'State', 'Local Government', 'Geo-Political Zone', 'Date of Birth', 'Seniority Date', 'Date Joined', 'Exit Date'],
+    [15, 8, 20, 24, 6, 10, 18, 22, 20, 22, 22, 24, 24, 26, 16, 20, 20, 14, 14, 14, 14]);
   items.forEach((x) => ws.addRow([
-    x.serviceNumber, x.rankCode, x.surname, x.firstName, x.sex ? x.sex[0] : '', x.status === 'current' ? 'Current' : 'Former', x.branch, x.staffBranch, x.specialisation, x.ship,
-    x.command, x.areaOffice, x.entryMode, x.state, x.zone, dmy(x.dateOfBirth), dmy(x.seniorityDate), dmy(x.dateJoined), dmy(x.exitDate),
+    x.serviceNumber, x.rankCode, x.surname, x.firstName, x.sex ? x.sex[0] : '', x.status === 'current' ? 'Current' : 'RTD', x.exitType, x.branch, x.staffBranch,
+    x.specialisation, x.ship, x.command, x.areaOffice, x.course, x.state, x.lga, x.zone, dmy(x.dateOfBirth), dmy(x.seniorityDate), dmy(x.dateJoined), dmy(x.exitDate),
   ]));
   return buffer(wb);
 }
 
 // ---- 3. Disposition -------------------------------------------------------------------------------
 
-/** The ships as groups, each officer under it: service no, surname, first name, rank, sex, trade, ship, area office, WEF. */
-async function dispositionPdf({ rows, ships, summary, filters, asAt, generatedBy }) {
+/**
+ * The officers under the filters: service no, surname, first name, rank, sex, specialisation, ship, area office, date
+ * joined. By ship, each ship a group; in the List Officers view (SB4) one plain list, in the same order.
+ */
+async function dispositionPdf({ rows, ships, summary, filters, asAt, list, generatedBy }) {
   const counts = new Map(ships.map((s) => [s.ship, s.total]));
   const out = [];
   let last = null;
   for (const x of rows) {
-    if (x.ship !== last) { out.push({ group: `${x.ship}  (${plural(counts.get(x.ship) || 0, 'officer')})` }); last = x.ship; }
+    if (!list && x.ship !== last) { out.push({ group: `${x.ship}  (${plural(counts.get(x.ship) || 0, 'officer')})` }); last = x.ship; }
     out.push({ sn: x.serviceNumber, surname: x.surname, first: x.firstName, rank: x.rankCode, sex: x.sex, spec: x.specialisation, ship: x.ship, cmd: x.areaOffice, wef: x.wef });
   }
-  const facts = [f('Area Office', filters.area)];
-  if (some(filters.command)) facts.push(f('Command', filters.command));
-  if (some(filters.specialisation)) facts.push(f('Trade', filters.specialisation));
-  facts.push(f('As At', asAt, 'date'), f('Ships and Units', String(summary.ships)), f('Current Officers', String(summary.officers)));
+  const spec = some(filters.specialisation);
+  const facts = [f('Command', filters.command), f('Area Office', filters.area), f('Specialisation', filters.specialisation), f('As At', asAt, 'date')];
+  if (!list) facts.push(f('Ships and Units', String(summary.ships)));
+  facts.push(f('Current Officers', String(summary.officers)));
   return renderPdf('disposition-report', {
-    title: 'DISPOSITION REPORT',
+    title: spec ? `DISPOSITION REPORT: ${filters.specialisation.toUpperCase()}` : 'DISPOSITION REPORT',
     generatedBy,
-    subtitle: `As at ${dmy(asAt)}`,
+    subtitle: list ? `${filters.specialisation}, officers by name, as at ${dmy(asAt)}` : `As at ${dmy(asAt)}`,
     facts,
     table: {
       dense: true,
       columns: [
-        { label: 'Service No', key: 'sn', kind: 'code', w: '9%' }, { label: 'Surname', key: 'surname', kind: 'name', w: '14%' }, { label: 'First Name', key: 'first', w: '14%' },
-        { label: 'Rank', key: 'rank', w: '6%' }, { label: 'Sex', key: 'sex', kind: 'ctr', w: '5%' }, { label: 'Trade', key: 'spec', w: '12%' },
-        { label: 'Ship or Unit', key: 'ship', w: '13%' }, { label: 'Area Office', key: 'cmd', w: '17%' }, { label: 'WEF', key: 'wef', kind: 'date', w: '9%' },
+        { label: 'Service No', key: 'sn', kind: 'code', w: '9%' }, { label: 'Surname', key: 'surname', kind: 'name', w: '13%' }, { label: 'First Name', key: 'first', w: '14%' },
+        { label: 'Rank', key: 'rank', w: '6%' }, { label: 'Sex', key: 'sex', kind: 'ctr', w: '5%' }, { label: 'Specialisation', key: 'spec', w: '12%' },
+        { label: 'Ship/Establishment', key: 'ship', w: '14%' }, { label: 'Area Office', key: 'cmd', w: '16%' }, { label: 'Date Joined', key: 'wef', kind: 'date', w: '9%' },
       ],
       rows: out,
       empty: 'No current officer matches the filters.',
@@ -160,17 +166,66 @@ async function dispositionPdf({ rows, ships, summary, filters, asAt, generatedBy
   });
 }
 
-async function dispositionWorkbook({ rows, ships, summary, filters, asAt, generatedBy }) {
+async function dispositionWorkbook({ rows, ships, summary, filters, asAt, list, generatedBy }) {
   const wb = workbook(generatedBy);
+  const lines = [`Command: ${filters.command}`, `Area Office: ${filters.area}`, `Specialisation: ${filters.specialisation}`, `As at: ${dmy(asAt)}`];
+  if (list) {
+    // the List Officers view: the list as the page shows it, with the rest of each officer's line
+    const ws = sheet(wb, 'Officers', `Disposition Report: ${filters.specialisation}`, [...lines, `Current officers: ${summary.officers}`],
+      ['Service Number', 'Name', 'Rank', 'Specialisation', 'Ship/Establishment', 'Date Joined', 'Sex', 'Area Office', 'Command'], [15, 32, 8, 22, 24, 12, 6, 26, 24]);
+    rows.forEach((x) => ws.addRow([x.serviceNumber, x.name, x.rankCode, x.specialisation, x.ship, dmy(x.dateJoined), x.sex, x.areaOffice, x.command]));
+    return buffer(wb);
+  }
   const codes = summary.byRank.map((r) => r.code);
-  const wsShips = sheet(wb, 'By Ship', 'Disposition Report: ships and units',
-    [`Area Office: ${filters.area}`, `Command: ${filters.command}`, `Trade: ${filters.specialisation}`, `As at: ${dmy(asAt)}`],
-    ['Ship or Unit', 'Officers', ...codes], [30, 10, ...codes.map(() => 8)]);
+  const wsShips = sheet(wb, 'By Ship', 'Disposition Report: ships and units', lines, ['Ship/Establishment', 'Officers', ...codes], [30, 10, ...codes.map(() => 8)]);
   ships.forEach((s) => wsShips.addRow([s.ship, s.total, ...s.ranks.map((r) => r.count)]));
   wsShips.addRow(['Total', summary.officers, ...summary.byRank.map((r) => r.count)]).font = { bold: true };
   const ws = sheet(wb, 'Officers', 'Disposition Report: officers', [`Current officers: ${summary.officers}`, `As at: ${dmy(asAt)}`],
-    ['Service Number', 'Surname', 'First Name', 'Rank', 'Sex', 'Trade', 'Ship or Unit', 'Area Office', 'Command', 'WEF'], [15, 20, 24, 8, 6, 22, 24, 26, 24, 12]);
+    ['Service Number', 'Surname', 'First Name', 'Rank', 'Sex', 'Specialisation', 'Ship/Establishment', 'Area Office', 'Command', 'Date Joined'], [15, 20, 24, 8, 6, 22, 24, 26, 24, 12]);
   rows.forEach((x) => ws.addRow([x.serviceNumber, x.surname, x.firstName, x.rankCode, x.sex, x.specialisation, x.ship, x.areaOffice, x.command, dmy(x.wef)]));
+  return buffer(wb);
+}
+
+// ---- 3b. Ten Appointments (SB4) -------------------------------------------------------------------
+
+const BRANCHLESS = 'No branch recorded';
+
+/** Landscape, a band per branch with its count, each officer's line and its appointments numbered in two columns. */
+async function tenAppointmentsPdf({ items, summary, filters, generatedBy }) {
+  const groups = [];
+  for (const x of items) {
+    const branch = x.branch || BRANCHLESS;
+    if (!groups.length || groups[groups.length - 1].branch !== branch) groups.push({ branch, officers: [] });
+    groups[groups.length - 1].officers.push({
+      sn: x.serviceNumber, rank: x.rankCode, name: x.name, command: x.command, ship: x.ship, seniority: x.seniorityDate, commissioned: x.commissionDate,
+      years: x.yearsInService, state: x.state, lga: x.lga, phone: x.phone,
+      appointments: x.appointments.map((a) => ({ as: a.appointedAs, ship: a.ship, from: a.from })),
+    });
+  }
+  return renderPdf('ten-appointments-report', {
+    title: 'TEN APPOINTMENTS REPORT',
+    generatedBy,
+    subtitle: 'Current officers, latest ten appointments, newest first',
+    facts: [f('Branch', filters.branch), f('Command', filters.command), f('Rank', filters.rank), f('Officers', String(summary.officers))],
+    groups,
+    signatures: SIGNATURES,
+  });
+}
+
+/** One row per officer: the details, then Appointment 1 (the newest) to Appointment 10. */
+async function tenAppointmentsWorkbook({ items, summary, filters, asAt, generatedBy }) {
+  const wb = workbook(generatedBy);
+  const tens = Array.from({ length: 10 }, (_, i) => `Appointment ${i + 1}`);
+  const ws = sheet(wb, 'Ten Appointments', 'Ten Appointments Report',
+    [`Branch: ${filters.branch}`, `Command: ${filters.command}`, `Rank: ${filters.rank}`, `Officers: ${summary.officers}`, `As at: ${dmy(asAt)}`],
+    ['Service Number', 'Rank', 'Initials', 'Name', 'Command', 'Branch', 'Ship/Establishment', 'Telephone', 'Date of Birth', 'Specialisation', 'Seniority Date',
+      'Commission Date', 'Years in Service', 'State', 'LGA', 'On File', ...tens],
+    [15, 8, 8, 32, 24, 18, 24, 16, 13, 22, 13, 14, 10, 14, 18, 8, ...tens.map(() => 40)]);
+  items.forEach((x) => ws.addRow([
+    x.serviceNumber, x.rankCode, x.initials, x.name, x.command, x.branch, x.ship, x.phone, dmy(x.dateOfBirth), x.specialisation, dmy(x.seniorityDate),
+    dmy(x.commissionDate), x.yearsInService === '' ? '' : Number(x.yearsInService), x.state, x.lga, x.onFile,
+    ...tens.map((_, i) => (x.appointments[i] ? x.appointments[i].text : '')),
+  ]));
   return buffer(wb);
 }
 
@@ -272,6 +327,7 @@ async function retirementForecastWorkbook({ items, total, quarters, months, ageD
 }
 
 module.exports = {
-  shipHistoryPdf, shipHistoryWorkbook, personnelPdf, personnelWorkbook, dispositionPdf, dispositionWorkbook, nominalRollPdf, nominalRollWorkbook,
+  shipHistoryPdf, shipHistoryWorkbook, personnelPdf, personnelWorkbook, dispositionPdf, dispositionWorkbook, tenAppointmentsPdf, tenAppointmentsWorkbook,
+  nominalRollPdf, nominalRollWorkbook,
   manningStatePdf, manningStateWorkbook, retirementForecastPdf, retirementForecastWorkbook,
 };

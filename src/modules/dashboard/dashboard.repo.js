@@ -32,13 +32,25 @@ async function getCurrentByRank() {
   return rows.map((r) => ({ rankId: r.id, rank: r.name, total: Number(r.total) || 0 }));
 }
 
-// The newest enlistments (date employed, else the day the record was added), with the current ship.
-async function getRecentlyEnlisted(limit) {
-  const rows = await db.query(
+// Current officers per active branch, in the Branch table's order; branches with nobody show 0 (SB4, decision 5).
+async function getCurrentByBranch() {
+  const rows = await db.query(`
+    SELECT b.id, b.name, COUNT(r.service_number) AS total
+      FROM ref_branch b
+      LEFT JOIN officers r ON r.branch_id = b.id AND r.status = 'current'
+     WHERE b.is_active = 1
+     GROUP BY b.id, b.name, b.sort_order
+     ORDER BY b.sort_order ASC, b.name ASC
+  `);
+  return rows.map((r) => ({ branchId: r.id, branch: r.name, total: Number(r.total) || 0 }));
+}
+
+// The current officers commissioned most recently (commission date), with the current ship (SB4).
+async function getRecentlyCommissioned(limit) {
+  return db.query(
     `
-    SELECT r.service_number, r.surname, r.first_name, r.middle_name, r.status, r.passport_photo_path,
-           rk.name AS rank_name, rk.code AS rank_code, ship.name AS current_ship_name,
-           COALESCE(r.date_employed, DATE(r.created_at)) AS enlisted
+    SELECT r.service_number, r.surname, r.first_name, r.middle_name, r.status, r.passport_photo_path, r.commission_date,
+           rk.name AS rank_name, rk.code AS rank_code, ship.name AS current_ship_name
       FROM officers r
       LEFT JOIN ref_rank rk ON rk.id = r.rank_id
       LEFT JOIN (
@@ -48,12 +60,12 @@ async function getRecentlyEnlisted(limit) {
             ON o.max_id = d.id
       ) cur ON cur.service_number = r.service_number
       LEFT JOIN ref_ship ship ON ship.id = cur.ship_id
-     ORDER BY enlisted DESC, r.service_number ASC
+     WHERE r.status = 'current' AND r.commission_date IS NOT NULL
+     ORDER BY r.commission_date DESC, r.service_number ASC
      LIMIT ?
     `,
     [limit]
   );
-  return rows;
 }
 
 // Appointment: officers who reported to their new ship this year (WEF in the year), and the batches still open
@@ -87,5 +99,6 @@ module.exports = {
   getDisciplineCounts,
   getRetirementCounts,
   getCurrentByRank,
-  getRecentlyEnlisted,
+  getCurrentByBranch,
+  getRecentlyCommissioned,
 };

@@ -2,8 +2,8 @@
 'use strict';
 
 /*
- * Walk-through of the Reports module (WP9): Ship History, All Personnel, Disposition, Nominal Roll, Manning State and
- * Retirement Forecast. Uses the Playwright installed on the machine (not a project dependency):
+ * Walk-through of the Reports module (WP9, SB4): All Personnel, Disposition Report, Ten Appointments Report, Ship
+ * History, Nominal Roll, Manning State and Retirement Forecast, and the dashboard's tile per branch. Uses the Playwright installed on the machine (not a project dependency):
  *
  *   npm run migrate:fresh && npm run seed       # a fresh demo database
  *   npm start                                   # the app on :3000
@@ -14,13 +14,15 @@
  * non-zero when a check fails. Browser errors fail the run.
  *
  * Through the API as the Administrator: Ship History (a ship is required, the period, the Aboard figure, the workbook,
- * no PDF), All Personnel (every filter against the tables, status, sort, paging, the workbook and PDF from the same
- * query), Disposition (counts by ship and rank, the filters), Nominal Roll (a ship or a command is required, the order,
+ * no PDF), All Personnel (every filter against the tables: Current/RTD, Exit Type, Rank and Course ranges, Local Government
+ * and the rest; status, sort, paging, the workbook and PDF from the same query), Disposition (counts by ship and rank, the
+ * filters, one specialisation's officers by name), Ten Appointments (which ten, the order, fewer than ten, none, the
+ * filters, the PDF and workbook from one query; both PDFs read back), the dashboard's branch tiles, Nominal Roll (a ship or a command is required, the order,
  * the rank groups), Manning State (borne equals Appointment's own count, Short only, the filters), Retirement Forecast
  * (6, 12 and 24 months, the rule read from the settings, nobody List Of Officers Due already lists, the exclusions);
  * the printouts and workbooks; the privileges (the Report role reads, an officer and an appointment officer get 403).
  * Through the screens at 1440 px, light: each page, its filters, its dialog, its printout in the preview and its
- * workbook, Ctrl K and the tabs. Then each layout (1440 and 390 px, light and dark) draws every page and its main
+ * workbook, Ctrl K and the tabs in the live order, the dashboard's branch tiles opening the Current Officers List. Then each layout (1440 and 390 px, light and dark) draws every page and its main
  * dialog with nothing overflowing.
  */
 const fs = require('fs');
@@ -38,6 +40,9 @@ const APPOINTMENT = { username: 'NN/0019', password: 'Admin@123' }; // Appointme
 const MEMBER = { username: 'NN/0005', password: 'Officer@123' };
 const DESKTOP = { width: 1440, height: 900 };
 const PHONE = { width: 390, height: 844 };
+
+// the Report tabs in the live system's order (SB4)
+const LIVE_TABS = ['All Personnel', 'Disposition Report', 'Ten Appointments Report', 'Ship History', 'Nominal Roll', 'Manning State', 'Retirement Forecast'];
 
 const STARTED = Date.now();
 const LIMIT_SECONDS = 300; // the owner's rule: a walk-through runs in five minutes at most
@@ -198,6 +203,34 @@ async function downloadsWorkbook(page, label, pattern) {
   check(pattern.test(download.suggestedFilename()), `${label}: Export Excel downloads a workbook`, download.suggestedFilename());
 }
 
+/** The PDF's bytes, fetched in the page (signed in). */
+const fileBytes = (page, url) => page.evaluate(async (u) => { const r = await fetch(u, { credentials: 'include' }); return Array.from(new Uint8Array(await r.arrayBuffer())); }, url);
+/** The text of a PDF, page by page, read with the project's own pdf.js. */
+async function pdfText(bytes) {
+  const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
+  const doc = await pdfjs.getDocument({ data: new Uint8Array(bytes), useSystemFonts: true, isEvalSupported: false }).promise;
+  const pages = [];
+  for (let i = 1; i <= doc.numPages; i += 1) {
+    const c = await (await doc.getPage(i)).getTextContent();
+    pages.push(c.items.map((x) => x.str).join(' ').replace(/\s+/g, ' '));
+  }
+  await doc.destroy();
+  return pages;
+}
+/** Keeps a printout beside the screenshots (SHOTS), with its text. */
+function keep(name, bytes, pages) {
+  if (!SHOTS) return;
+  fs.mkdirSync(SHOTS, { recursive: true });
+  fs.writeFileSync(path.join(SHOTS, name), Buffer.from(bytes));
+  fs.writeFileSync(path.join(SHOTS, name.replace(/\.pdf$/, '.txt')), pages.map((p, i) => `--- page ${i + 1}\n${p}`).join('\n'));
+}
+const visibleRows = (page, phone) => (phone ? page.locator('#app-main .desk\\:hidden > div > button:visible') : page.locator('#app-main table tbody tr[tabindex]:visible'));
+/** Text with every space taken out, so a PDF's words split across text runs still match. */
+/** A pattern for one option's whole name (Lieutenant, not Sub-Lieutenant). */
+const exactly = (name) => new RegExp(`^\\s*${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*$`);
+const squash = (s) => String(s).replace(/\s+/g, '').toUpperCase();
+const dmy = (isoDate) => (isoDate ? `${isoDate.slice(8, 10)}/${isoDate.slice(5, 7)}/${isoDate.slice(0, 4)}` : '');
+
 const iso = (v) => (v instanceof Date ? `${v.getFullYear()}-${String(v.getMonth() + 1).padStart(2, '0')}-${String(v.getDate()).padStart(2, '0')}` : String(v || '').slice(0, 10));
 const addYears = (isoDate, n) => { const [y, m, d] = isoDate.split('-').map(Number); const t = new Date(Date.UTC(y + n, m - 1, d)); return t.toISOString().slice(0, 10); };
 
@@ -262,6 +295,52 @@ async function apiFlow(browser, db) {
   const pFor = await api(page, 'GET', `${R}/personnel?status=former`);
   check(pCur.body.summary.personnel === curN && pFor.body.summary.personnel === allN - curN && pFor.body.data.every((x) => x.status === 'former'), 'All Personnel: Current and Former');
   check((await api(page, 'GET', `${R}/personnel?status=gone`)).status === 422 && (await api(page, 'GET', `${R}/personnel?sort=drop`)).status === 422, 'All Personnel: a bad status or sort is refused');
+  // SB4: RTD, Exit Type (with RTD only), the Rank and Course ranges, Local Government, the new sorts
+  const pRtd = await api(page, 'GET', `${R}/personnel?status=rtd`);
+  check(pRtd.status === 200 && pRtd.body.summary.personnel === allN - curN, 'All Personnel: RTD (status=rtd) is the officers who have left');
+  const [[exitPick]] = await db.query("SELECT exit_type_id AS id FROM officers WHERE status = 'former' AND exit_type_id IS NOT NULL GROUP BY exit_type_id ORDER BY COUNT(*) DESC LIMIT 1");
+  const exitExpect = await count("SELECT COUNT(*) AS n FROM officers WHERE status = 'former' AND exit_type_id = ?", [exitPick.id]);
+  const pExit = await api(page, 'GET', `${R}/personnel?status=former&exitTypeId=${exitPick.id}`);
+  check(pExit.body.summary.personnel === exitExpect && exitExpect > 0 && pExit.body.data.every((x) => x.status === 'former' && x.exitType), 'All Personnel: the Exit Type filter, with RTD', `${pExit.body.summary.personnel} vs ${exitExpect}`);
+  check((await api(page, 'GET', `${R}/personnel?exitTypeId=${exitPick.id}`)).body.summary.personnel === allN && (await api(page, 'GET', `${R}/personnel?status=current&exitTypeId=${exitPick.id}`)).body.summary.personnel === curN, 'All Personnel: Exit Type counts only with RTD');
+  const [rankRef] = await db.query('SELECT id, code, sort_order FROM ref_rank');
+  const rk = Object.fromEntries(rankRef.map((r) => [r.code, r]));
+  const rankBetween = (lo, hi) => count('SELECT COUNT(*) AS n FROM officers r JOIN ref_rank rt ON rt.id = r.rank_id WHERE rt.sort_order BETWEEN ? AND ?', [lo, hi]);
+  for (const [q2, lo, hi, label] of [
+    [`rankFrom=${rk.SLT.id}&rankTo=${rk.LCDR.id}`, rk.SLT.sort_order, rk.LCDR.sort_order, 'Rank From and Rank To'],
+    [`rankFrom=${rk.CDR.id}`, rk.CDR.sort_order, 99, 'Rank From alone (and up)'],
+    [`rankTo=${rk.LT.id}`, -1, rk.LT.sort_order, 'Rank To alone (and down)'],
+    [`rankFrom=${rk.LT.id}&rankTo=${rk.LT.id}`, rk.LT.sort_order, rk.LT.sort_order, 'one rank as a range'],
+  ]) {
+    const expect = await rankBetween(lo, hi);
+    const got = await api(page, 'GET', `${R}/personnel?${q2}`);
+    check(got.status === 200 && got.body.summary.personnel === expect && expect > 0 && expect < allN, `All Personnel: ${label}`, `${got.body.summary.personnel} vs ${expect}`);
+  }
+  const swapped = await api(page, 'GET', `${R}/personnel?rankFrom=${rk.CAPT.id}&rankTo=${rk.SLT.id}`);
+  check(swapped.status === 422 && swapped.body.error.message === 'Rank From comes after Rank To. Swap them.' && swapped.body.error.fields.rankFrom, 'All Personnel: a Rank From above Rank To is refused, saying so', JSON.stringify(swapped.body.error || {}));
+  check((await fileHead(page, `${R}/personnel/excel?rankFrom=${rk.CAPT.id}&rankTo=${rk.SLT.id}`)).status === 422, 'All Personnel: the workbook refuses the same range');
+  const [courseRef] = await db.query('SELECT id, name, sort_order FROM ref_entry_mode ORDER BY sort_order');
+  const c1 = courseRef[0];
+  const c2 = courseRef[Math.min(2, courseRef.length - 1)];
+  const courseExpect = await count('SELECT COUNT(*) AS n FROM officers r JOIN ref_entry_mode em ON em.id = r.entry_mode_id WHERE em.sort_order BETWEEN ? AND ?', [c1.sort_order, c2.sort_order]);
+  const pCourse = await api(page, 'GET', `${R}/personnel?courseFrom=${c1.id}&courseTo=${c2.id}`);
+  check(pCourse.body.summary.personnel === courseExpect && courseExpect > 0, 'All Personnel: Course From and Course To', `${pCourse.body.summary.personnel} vs ${courseExpect}`);
+  const cSwap = await api(page, 'GET', `${R}/personnel?courseFrom=${c2.id}&courseTo=${c1.id}`);
+  check(cSwap.status === 422 && cSwap.body.error.message === 'Course From comes after Course To. Swap them.', 'All Personnel: a Course From after Course To is refused, saying so');
+  const [[lgaPick]] = await db.query('SELECT local_government_id AS id FROM officers WHERE local_government_id IS NOT NULL GROUP BY local_government_id ORDER BY COUNT(*) DESC LIMIT 1');
+  const lgaExpect = await count('SELECT COUNT(*) AS n FROM officers WHERE local_government_id = ?', [lgaPick.id]);
+  const pLga = await api(page, 'GET', `${R}/personnel?lgaId=${lgaPick.id}`);
+  check(pLga.body.summary.personnel === lgaExpect && lgaExpect > 0 && lgaExpect < allN, 'All Personnel: the Local Government filter', `${pLga.body.summary.personnel} vs ${lgaExpect}`);
+  check(opts.body.data.lgas.length > 30 && opts.body.data.lgas.every((l) => l.stateId) && opts.body.data.exitTypes.length >= 3, 'Options: the Local Governments (each with its state) and the exit types');
+  const comboR = await api(page, 'GET', `${R}/personnel?status=current&rankFrom=${rk.LT.id}&rankTo=${rk.CDR.id}&branchId=${(await db.query("SELECT id FROM ref_branch WHERE name = 'Seaman'"))[0][0].id}`);
+  const comboRExpect = await count("SELECT COUNT(*) AS n FROM officers r JOIN ref_rank rt ON rt.id = r.rank_id JOIN ref_branch br ON br.id = r.branch_id WHERE r.status = 'current' AND br.name = 'Seaman' AND rt.sort_order BETWEEN ? AND ?", [rk.LT.sort_order, rk.CDR.sort_order]);
+  check(comboR.body.summary.personnel === comboRExpect && comboRExpect > 0, 'All Personnel: a rank range, a branch and the status together', `${comboR.body.summary.personnel} vs ${comboRExpect}`);
+  const byCmd = (await api(page, 'GET', `${R}/personnel?sort=command&status=current`)).body.data.map((x) => x.command || '\uffff');
+  check(byCmd.every((n, i) => i === 0 || byCmd[i - 1].localeCompare(n, 'en', { sensitivity: 'base' }) <= 0), 'All Personnel: Sort By command', byCmd.join(','));
+  const courseOrder = Object.fromEntries(courseRef.map((c) => [c.name, c.sort_order]));
+  const byCourse = (await api(page, 'GET', `${R}/personnel?sort=course`)).body.data.map((x) => (x.course ? courseOrder[x.course] : 999));
+  check(byCourse.every((n, i) => i === 0 || byCourse[i - 1] <= n), 'All Personnel: Sort By course (the Course table\'s order)', byCourse.join(','));
+  check(opts.body.data.sorts.some((s) => s.value === 'rank' && /Senior First/.test(s.label)) && opts.body.data.sorts.some((s) => s.value === 'ship' && s.label === 'Ship/Establishment'), 'All Personnel: the Sort By names');
   const some = async (sql) => { const [[x]] = await db.query(sql); return x.id; };
   const filters = [
     ['rankId', await some('SELECT rank_id AS id FROM officers GROUP BY rank_id ORDER BY COUNT(*) DESC LIMIT 1'), 'r.rank_id'],
@@ -293,7 +372,7 @@ async function apiFlow(browser, db) {
   const qn = (await api(page, 'GET', `${R}/personnel?${q}`)).body.summary.personnel;
   const pWb = await workbookOf(page, `${R}/personnel/excel?${q}`);
   check(dataRows(pWb.worksheets[0]) === qn, 'All Personnel: the workbook holds every row of the screen\'s query', `${dataRows(pWb.worksheets[0])} vs ${qn}`);
-  check(['Service Number', 'Surname', 'First Name', 'Status', 'Specialisation', 'Date of Birth'].every((h) => headerOf(pWb.worksheets[0]).includes(h)), 'All Personnel: the workbook headers');
+  check(['Service Number', 'Surname', 'First Name', 'Status', 'Exit Type', 'Specialisation', 'Course', 'Local Government', 'Date of Birth'].every((h) => headerOf(pWb.worksheets[0]).includes(h)), 'All Personnel: the workbook headers', headerOf(pWb.worksheets[0]).join(','));
   for (const [label, url, type, head] of [['Officers Report PDF', `${R}/personnel/pdf?${q}`, 'application/pdf', '%PDF'], ['Officers Report workbook', `${R}/personnel/excel`, 'spreadsheetml', 'PK']]) {
     const f = await fileHead(page, url);
     check(f.status === 200 && f.type.includes(type) && f.head.startsWith(head) && f.size > 2000, `Printout: ${label}`, JSON.stringify(f));
@@ -315,11 +394,124 @@ async function apiFlow(browser, db) {
   check(dArea.body.summary.officers === (await count("SELECT COUNT(*) AS n FROM officers WHERE status = 'current' AND mother_base_id = ?", [area.id])), 'Disposition: the Area Office filter');
   const trade = filters[3][1];
   const dTrade = await api(page, 'GET', `${R}/disposition?specialisationId=${trade}`);
-  check(dTrade.body.summary.officers === (await count("SELECT COUNT(*) AS n FROM officers WHERE status = 'current' AND specialisation_id = ?", [trade])), 'Disposition: the Trade filter');
+  const tradeN = await count("SELECT COUNT(*) AS n FROM officers WHERE status = 'current' AND specialisation_id = ?", [trade]);
+  check(dTrade.body.summary.officers === tradeN, 'Disposition: the Specialisation filter');
   const dWb = await workbookOf(page, `${R}/disposition/excel`);
   check(dWb.worksheets.length === 2 && dataRows(dWb.worksheets[1]) === curN && dataRows(dWb.worksheets[0]) === dAll.body.data.length + 1, 'Disposition: the workbook holds the ships (with a total) and every current officer');
   const dPdf = await fileHead(page, `${R}/disposition/pdf`);
   check(dPdf.status === 200 && dPdf.head.startsWith('%PDF') && dPdf.size > 2000, 'Printout: Disposition Report PDF', JSON.stringify(dPdf));
+  // SB4: one specialisation's officers by name (view=list)
+  const noList = await api(page, 'GET', `${R}/disposition?view=list`);
+  check(noList.status === 422 && noList.body.error.message === 'Choose a Specialisation to list its officers by name.', 'Disposition: listing by name needs a Specialisation');
+  const specName = opts.body.data.specialisations.find((s) => s.id === trade).name;
+  const dList = await api(page, 'GET', `${R}/disposition?view=list&specialisationId=${trade}`);
+  check(dList.status === 200 && dList.body.summary.officers === tradeN && dList.body.meta.total === tradeN && dList.body.data.length === Math.min(25, tradeN) && dList.body.data.every((x) => x.specialisation === specName && x.serviceNumber && x.ship !== undefined), 'Disposition: a specialisation\'s current officers by name, 25 a page', `${dList.body.meta.total} vs ${tradeN}`);
+  const dListCmd = await api(page, 'GET', `${R}/disposition?view=list&specialisationId=${trade}&commandId=${western.id}`);
+  check(dListCmd.body.meta.total === (await count("SELECT COUNT(*) AS n FROM officers WHERE status = 'current' AND specialisation_id = ? AND command_id = ?", [trade, western.id])), 'Disposition: the list with the Command filter');
+  const dListWb = await workbookOf(page, `${R}/disposition/excel?view=list&specialisationId=${trade}`);
+  check(dListWb.worksheets.length === 1 && dataRows(dListWb.worksheets[0]) === tradeN && ['Service Number', 'Name', 'Rank', 'Specialisation', 'Ship/Establishment', 'Date Joined'].every((h) => headerOf(dListWb.worksheets[0]).includes(h)), 'Disposition: the list\'s workbook holds every officer of the same query', headerOf(dListWb.worksheets[0]).join(','));
+  const dListPdf = await fileHead(page, `${R}/disposition/pdf?view=list&specialisationId=${trade}`);
+  check(dListPdf.status === 200 && dListPdf.head.startsWith('%PDF') && dListPdf.disposition.includes(`Disposition Report ${specName}`), 'Printout: the Disposition Report of one specialisation', JSON.stringify(dListPdf));
+  const dListText = squash((await pdfText(await fileBytes(page, `${R}/disposition/pdf?view=list&specialisationId=${trade}`))).join(' '));
+  check(dListText.includes(squash(`DISPOSITION REPORT: ${specName}`)) && dList.body.data.every((x) => dListText.includes(squash(x.serviceNumber))), 'Printout: the specialisation\'s list names it and lists its officers');
+
+  // ---- 3b. Ten Appointments Report (SB4)
+  console.log('  Ten Appointments Report');
+  const T = `${R}/ten-appointments`;
+  const tAll = await api(page, 'GET', T);
+  const tenPlusN = await count("SELECT COUNT(*) AS n FROM officers r WHERE r.status = 'current' AND (SELECT COUNT(*) FROM officer_appointment p WHERE p.service_number = r.service_number) >= 10");
+  const branchesN = await count("SELECT COUNT(DISTINCT branch_id) AS n FROM officers WHERE status = 'current'");
+  check(tAll.status === 200 && tAll.body.summary.officers === curN && tAll.body.summary.branches === branchesN && tAll.body.summary.tenPlus === tenPlusN && tenPlusN > 0, 'Ten Appointments: every current officer, the branches and those with ten or more on file', JSON.stringify(tAll.body.summary));
+  check(tAll.body.data.length === 25 && tAll.body.meta.total === curN && tAll.body.meta.totalPages === Math.ceil(curN / 25), 'Ten Appointments: 25 a page from the server');
+  check(tAll.body.data.every((x) => x.appointments.length <= 10 && x.onFile >= x.appointments.length), 'Ten Appointments: never more than ten entries an officer');
+  // the order: by branch (the Branch table's order), highest rank first, then seniority date, then service number
+  const [orderRows] = await db.query(`SELECT r.service_number FROM officers r LEFT JOIN ref_branch br ON br.id = r.branch_id LEFT JOIN ref_rank rt ON rt.id = r.rank_id
+     WHERE r.status = 'current'
+     ORDER BY br.sort_order IS NULL, br.sort_order, br.name, rt.sort_order IS NULL, rt.sort_order DESC, r.seniority_date IS NULL, r.seniority_date, r.service_number`);
+  const tWb = await workbookOf(page, `${T}/excel`);
+  const tWs = tWb.worksheets[0];
+  const wbSns = [];
+  tWs.eachRow((r, i) => { if (i > 4) wbSns.push(String(r.getCell(1).value)); });
+  check(wbSns.length === curN && wbSns.join() === orderRows.map((r) => r.service_number).join(), 'Ten Appointments: the workbook holds every current officer, by branch, highest rank first, then seniority', `${wbSns.length} vs ${curN}`);
+  check(tAll.body.data.map((x) => x.serviceNumber).join() === wbSns.slice(0, 25).join(), 'Ten Appointments: page 1 on screen is the workbook\'s first 25 rows (one query)');
+  const p2t = await api(page, 'GET', `${T}?page=2`);
+  check(p2t.body.data.map((x) => x.serviceNumber).join() === wbSns.slice(25, 50).join(), 'Ten Appointments: page 2 follows on');
+  const tHead = headerOf(tWs);
+  check(['Service Number', 'Rank', 'Initials', 'Name', 'Command', 'Branch', 'Ship/Establishment', 'Telephone', 'Date of Birth', 'Specialisation', 'Seniority Date', 'Commission Date', 'Years in Service', 'State', 'LGA', 'On File', 'Appointment 1', 'Appointment 10'].every((h) => tHead.includes(h)) && !tHead.includes('Appointment 11'), 'Ten Appointments: the workbook\'s columns (the officer, then appointments 1 to 10)', tHead.join(','));
+  // which ten: the latest ten entries, newest first
+  const findIn = async (q2, sn) => {
+    for (let pg = 1; pg <= 40; pg += 1) {
+      const res = await api(page, 'GET', `${T}?${q2}&page=${pg}`);
+      const hit = res.body.data.find((x) => x.serviceNumber === sn);
+      if (hit) return hit;
+      if (pg >= res.body.meta.totalPages) return null;
+    }
+    return null;
+  };
+  const entriesOf = async (sn) => (await db.query(`SELECT p.start_date, s.name AS ship, a.name AS appt FROM officer_appointment p JOIN ref_ship s ON s.id = p.ship_id
+       LEFT JOIN ref_appointment a ON a.id = p.appointment_id WHERE p.service_number = ? ORDER BY p.start_date IS NULL, p.start_date DESC, p.id DESC`, [sn]))[0];
+  const textOf = (e) => [e.appt, e.ship, e.start_date ? `from ${dmy(iso(e.start_date))}` : ''].filter(Boolean).join(', ');
+  const [[many]] = await db.query(`SELECT r.service_number AS sn, r.branch_id, r.rank_id, COUNT(*) AS n FROM officers r JOIN officer_appointment p ON p.service_number = r.service_number
+     WHERE r.status = 'current' GROUP BY r.service_number, r.branch_id, r.rank_id HAVING COUNT(*) > 10 ORDER BY n DESC, sn LIMIT 1`);
+  const mine = await findIn(`branchId=${many.branch_id}&rankId=${many.rank_id}`, many.sn);
+  const mineAll = await entriesOf(many.sn);
+  check(mine && mine.onFile === Number(many.n) && mine.appointments.length === 10 && mine.appointments.every((a, i) => a.no === i + 1 && iso(a.from) === iso(mineAll[i].start_date) && a.ship === mineAll[i].ship && a.text === textOf(mineAll[i])),
+    `Ten Appointments: ${many.sn}, with ${many.n} on file, shows its latest ten, newest first, numbered 1 to 10`, JSON.stringify(mine && mine.appointments.map((a) => a.text)).slice(0, 300));
+  check(mine && mine.latest === textOf(mineAll[0]) && !mine.appointments.some((a) => iso(a.from) < iso(mineAll[9].start_date)), 'Ten Appointments: the older entries are left out, and the latest is the newest');
+  const [[blankAs]] = await db.query("SELECT p.service_number AS sn FROM officer_appointment p JOIN officers r ON r.service_number = p.service_number WHERE r.status = 'current' AND p.appointment_id IS NULL AND p.service_number LIKE 'NN/1%' ORDER BY p.service_number LIMIT 1");
+  if (blankAs) {
+    const b = await findIn(`branchId=${(await db.query('SELECT branch_id FROM officers WHERE service_number = ?', [blankAs.sn]))[0][0].branch_id}`, blankAs.sn);
+    const bAll = await entriesOf(blankAs.sn);
+    check(b && b.appointments.every((a, i) => a.text === textOf(bAll[i])) && b.appointments.some((a) => !a.appointedAs && /^NNS|^NHQ|^NAVTRAC/.test(a.text)), 'Ten Appointments: an entry with no Appointed As reads from its ship');
+  }
+  const [[few]] = await db.query(`SELECT r.service_number AS sn, r.branch_id, r.rank_id, COUNT(*) AS n FROM officers r JOIN officer_appointment p ON p.service_number = r.service_number
+     WHERE r.status = 'current' GROUP BY r.service_number, r.branch_id, r.rank_id HAVING COUNT(*) BETWEEN 2 AND 9 ORDER BY n, sn LIMIT 1`);
+  const fewOne = await findIn(`branchId=${few.branch_id}&rankId=${few.rank_id}`, few.sn);
+  check(fewOne && fewOne.onFile === Number(few.n) && fewOne.appointments.length === Number(few.n), `Ten Appointments: ${few.sn}, with fewer than ten (${few.n}), shows them all`);
+  const [[none]] = await db.query("SELECT r.service_number AS sn, r.branch_id FROM officers r WHERE r.status = 'current' AND NOT EXISTS (SELECT 1 FROM officer_appointment p WHERE p.service_number = r.service_number) ORDER BY r.service_number LIMIT 1");
+  const noneOne = await findIn(`branchId=${none.branch_id}`, none.sn);
+  check(noneOne && noneOne.onFile === 0 && noneOne.appointments.length === 0 && noneOne.latest === '', `Ten Appointments: ${none.sn}, with no appointment on file, is still listed, with none`);
+  // the filters
+  const [[bigBranch]] = await db.query("SELECT b.id, b.name, COUNT(*) AS n FROM officers r JOIN ref_branch b ON b.id = r.branch_id WHERE r.status = 'current' GROUP BY b.id, b.name ORDER BY n DESC LIMIT 1");
+  const tBr = await api(page, 'GET', `${T}?branchId=${bigBranch.id}`);
+  check(tBr.body.summary.officers === Number(bigBranch.n) && tBr.body.summary.branches === 1 && tBr.body.data.every((x) => x.branch === bigBranch.name), 'Ten Appointments: the Branch filter', `${tBr.body.summary.officers} vs ${bigBranch.n}`);
+  const tCmd = await api(page, 'GET', `${T}?commandId=${western.id}`);
+  check(tCmd.body.summary.officers === (await count("SELECT COUNT(*) AS n FROM officers WHERE status = 'current' AND command_id = ?", [western.id])) && tCmd.body.data.every((x) => x.command === 'Western Naval Command'), 'Ten Appointments: the Command filter');
+  const tRank = await api(page, 'GET', `${T}?rankId=${rk.LCDR.id}`);
+  check(tRank.body.summary.officers === (await count("SELECT COUNT(*) AS n FROM officers WHERE status = 'current' AND rank_id = ?", [rk.LCDR.id])) && tRank.body.data.every((x) => x.rankCode === 'LCDR'), 'Ten Appointments: the Rank filter');
+  const tAnd = await api(page, 'GET', `${T}?branchId=${bigBranch.id}&rankId=${rk.LCDR.id}&commandId=${western.id}`);
+  check(tAnd.body.summary.officers === (await count("SELECT COUNT(*) AS n FROM officers WHERE status = 'current' AND branch_id = ? AND rank_id = ? AND command_id = ?", [bigBranch.id, rk.LCDR.id, western.id])), 'Ten Appointments: the filters combine');
+  // the PDF and the workbook come from the same query; both printouts are read back
+  const tBrWb = await workbookOf(page, `${T}/excel?branchId=${bigBranch.id}`);
+  const brSns = [];
+  tBrWb.worksheets[0].eachRow((r, i) => { if (i > 4) brSns.push(String(r.getCell(1).value)); });
+  const brSet = new Set((await db.query("SELECT service_number FROM officers WHERE status = 'current' AND branch_id = ?", [bigBranch.id]))[0].map((r) => r.service_number));
+  check(brSns.length === Number(bigBranch.n) && brSns.join() === wbSns.filter((sn) => brSet.has(sn)).join(), 'Ten Appointments: one branch\'s workbook holds that branch\'s officers, in the same order');
+  const onePdfBytes = await fileBytes(page, `${T}/pdf?branchId=${bigBranch.id}`);
+  const onePages = await pdfText(onePdfBytes);
+  const oneText = squash(onePages.join(' '));
+  check(String.fromCharCode(...onePdfBytes.slice(0, 4)) === '%PDF' && oneText.includes('TENAPPOINTMENTSREPORT') && oneText.includes(squash(bigBranch.name)), 'Printout: the Ten Appointments Report of one branch is a PDF that names the report and the branch');
+  check(brSns.every((sn) => oneText.includes(squash(sn))), 'Printout: it lists every officer of the branch', `${brSns.filter((sn) => !oneText.includes(squash(sn))).join(' ')}`);
+  const firstOfBranch = tBr.body.data[0];
+  check(firstOfBranch.appointments.length === 0 || oneText.includes(squash(firstOfBranch.appointments[0].ship)), 'Printout: with the officers\' appointments');
+  keep(`ten-appointments-${bigBranch.name.toLowerCase().replace(/[^a-z]+/g, '-')}.pdf`, onePdfBytes, onePages);
+  const allPdfBytes = await fileBytes(page, `${T}/pdf`);
+  const allPages = await pdfText(allPdfBytes);
+  const allText = squash(allPages.join(' '));
+  check(allText.includes('TENAPPOINTMENTSREPORT') && wbSns.every((sn) => allText.includes(squash(sn))) && allPages.length > onePages.length, `Printout: the Ten Appointments Report for all branches lists every current officer (${allPages.length} pages)`, `${wbSns.filter((sn) => !allText.includes(squash(sn))).length} missing`);
+  const [activeBranches] = await db.query("SELECT DISTINCT b.name FROM officers r JOIN ref_branch b ON b.id = r.branch_id WHERE r.status = 'current'");
+  check(activeBranches.every((b) => allText.includes(squash(b.name))), 'Printout: grouped under every branch that has current officers');
+  keep('ten-appointments-all.pdf', allPdfBytes, allPages);
+  check((await fileHead(page, `${T}/pdf`)).disposition.includes('Ten Appointments Report.pdf') && (await fileHead(page, `${T}/excel`)).disposition.includes('Ten Appointments Report.xlsx'), 'Ten Appointments: the files are named for the report');
+
+  // ---- the dashboard's tile per active branch (SB4)
+  console.log('  Dashboard');
+  const dash = await api(page, 'GET', '/api/dashboard/summary');
+  const [brs] = await db.query("SELECT b.id, b.name, (SELECT COUNT(*) FROM officers r WHERE r.status = 'current' AND r.branch_id = b.id) AS n FROM ref_branch b WHERE b.is_active = 1 ORDER BY b.sort_order, b.name");
+  const tilesApi = dash.body.data.currentByBranch;
+  check(tilesApi.length === brs.length && tilesApi.every((x, i) => x.branchId === brs[i].id && x.branch === brs[i].name && x.total === Number(brs[i].n)), 'Dashboard: a tile per active branch, in the Branch table\'s order, each with its current officers', JSON.stringify(tilesApi.map((x) => [x.branch, x.total])));
+  check(dash.body.data.members.current === curN && dash.body.data.members.total === allN, 'Dashboard: the Officers tile counts every officer and the current ones');
+  check(Array.isArray(dash.body.data.recentlyCommissioned) && dash.body.data.recentlyCommissioned.every((x, i, a) => x.commission_date && (i === 0 || iso(a[i - 1].commission_date) >= iso(x.commission_date))), 'Dashboard: Recently Commissioned, newest first');
 
   // ---- 4. Nominal Roll
   console.log('  Nominal Roll');
@@ -476,7 +668,7 @@ async function privileges(browser) {
   const R = '/api/reports';
   const urls = [
     `${R}/options`, `${R}/ship-history?shipId=1`, `${R}/ship-history/excel?shipId=1`, `${R}/personnel`, `${R}/personnel/pdf`, `${R}/personnel/excel`, `${R}/disposition`,
-    `${R}/disposition/pdf`, `${R}/disposition/excel`, `${R}/nominal-roll?shipId=1`, `${R}/nominal-roll/pdf?shipId=1`, `${R}/nominal-roll/excel?shipId=1`, `${R}/manning-state`,
+    `${R}/disposition/pdf`, `${R}/disposition/excel`, `${R}/ten-appointments`, `${R}/ten-appointments/pdf?branchId=9`, `${R}/ten-appointments/excel`, `${R}/nominal-roll?shipId=1`, `${R}/nominal-roll/pdf?shipId=1`, `${R}/nominal-roll/excel?shipId=1`, `${R}/manning-state`,
     `${R}/manning-state/pdf`, `${R}/manning-state/excel`, `${R}/retirement-forecast`, `${R}/retirement-forecast/pdf`, `${R}/retirement-forecast/excel`,
   ];
 
@@ -496,6 +688,8 @@ async function privileges(browser) {
     await go(page, 'reports/nominal-roll');
     check(/Do Not Have Access/i.test(await main(page).innerText()), `${name}: a report page opens as not allowed`);
     check((await page.locator('#module-tabs a', { hasText: 'Nominal Roll' }).count()) === 0, `${name}: the report tabs are hidden`);
+    await go(page, 'reports/ten-appointments');
+    check(/Do Not Have Access/i.test(await main(page).innerText()) && (await page.locator('#module-tabs a', { hasText: 'Ten Appointments' }).count()) === 0, `${name}: the Ten Appointments Report opens as not allowed`);
     await context.close();
   }
 
@@ -507,7 +701,7 @@ async function privileges(browser) {
   check((await api(page, 'GET', '/api/appointment/manning')).status === 403 && (await api(page, 'GET', '/api/retirement/due')).status === 403, 'The Report role: reads nothing outside Reports (Appointment, Retirement: 403)');
   await go(page, 'reports/ship-history');
   const tabs = await page.locator('#module-tabs a').allInnerTexts();
-  check(['Ship History', 'All Personnel', 'Disposition', 'Nominal Roll', 'Manning State', 'Retirement Forecast'].every((t) => tabs.some((x) => x.includes(t))), 'The Report role: sees the six report tabs', tabs.join(', '));
+  check(LIVE_TABS.every((t, i) => tabs[i] && tabs[i].includes(t)) && tabs.length === 7, 'The Report role: sees the seven report tabs, Ten Appointments included', tabs.join(', '));
   check((await page.locator('#rail nav a', { hasText: 'Report' }).count()) > 0, 'The Report role: Report is in the menu');
   check(errors.length === 0, 'The Report role: no browser errors', errors.join(' | '));
   await context.close();
@@ -528,9 +722,10 @@ async function screensFlow(browser, shared) {
   await page.waitForFunction(() => location.hash === '#reports/all-personnel');
   await settle(page);
   const tabs = await page.locator('#module-tabs a').allInnerTexts();
-  check(['Ship History', 'All Personnel', 'Disposition', 'Nominal Roll', 'Manning State', 'Retirement Forecast'].every((t) => tabs.some((x) => x.includes(t))), 'Reports: the six tabs', tabs.join(', '));
+  check(tabs.length === 7 && LIVE_TABS.every((t, i) => tabs[i].includes(t)), 'Reports: the seven tabs in the live order', tabs.join(', '));
   for (const [typed, hash, label] of [['Nominal Roll', '#reports/nominal-roll', 'Nominal Roll'], ['Manning State', '#reports/manning-state', 'Manning State'], ['Retirement Forecast', '#reports/retirement-forecast', 'Retirement Forecast'],
-    ['Ship History', '#reports/ship-history', 'Ship History'], ['All Personnel', '#reports/all-personnel', 'All Personnel'], ['Disposition', '#reports/disposition', 'Disposition']]) {
+    ['Ship History', '#reports/ship-history', 'Ship History'], ['All Personnel', '#reports/all-personnel', 'All Personnel'], ['Disposition', '#reports/disposition', 'Disposition'],
+    ['Ten Appointments', '#reports/ten-appointments', 'Ten Appointments']]) {
     await page.keyboard.press('Control+K');
     await page.locator('#palette-results').waitFor();
     await page.waitForTimeout(150);
@@ -573,21 +768,46 @@ async function screensFlow(browser, shared) {
 
   // ---- All Personnel
   await go(page, 'reports/all-personnel');
-  check(/PERSONNEL\s*\d+/i.test(await main(page).locator('[data-stats]').innerText()) && /CURRENT\s*\d+/i.test(await main(page).locator('[data-stats]').innerText()) && /FORMER\s*\d+/i.test(await main(page).locator('[data-stats]').innerText()), 'All Personnel: the figures');
+  check(/PERSONNEL\s*\d+/i.test(await main(page).locator('[data-stats]').innerText()) && /CURRENT\s*\d+/i.test(await main(page).locator('[data-stats]').innerText()) && /RTD\s*\d+/i.test(await main(page).locator('[data-stats]').innerText()), 'All Personnel: the figures (personnel, current, RTD)');
   check((await rowTexts(page, false)).length === 25, 'All Personnel: 25 a page');
   check((await pickedOf(page, 'status')) === 'All', 'All Personnel: the status says All, spelled properly', await pickedOf(page, 'status'));
-  await filterSelect(page, false, 'status', 'Former');
+  const exitBox = () => main(page).locator('[data-filters] .custom-dropdown-wrapper[name="exitTypeId"]').first();
+  check(!(await exitBox().isVisible()), 'All Personnel: Exit Type is hidden until RTD is chosen');
+  await filterSelect(page, false, 'status', 'RTD');
   const former = await rowTexts(page, false);
-  check(former.length > 0 && former.every((t) => /Former/.test(t)), 'All Personnel: Status Former lists former officers only');
+  check(former.length > 0 && former.every((t) => /RTD/.test(t)), 'All Personnel: Status RTD lists the officers who have left, marked RTD');
+  check(await exitBox().isVisible(), 'All Personnel: Exit Type shows with RTD');
+  const exitName = (await shared.db.query("SELECT e.name, COUNT(*) AS n FROM officers r JOIN ref_exit_type e ON e.id = r.exit_type_id WHERE r.status = 'former' GROUP BY e.name ORDER BY n DESC LIMIT 1"))[0][0];
+  await filterSelect(page, false, 'exitTypeId', exitName.name);
+  check(new RegExp(`\\b${exitName.n} officers?\\b`).test(await main(page).locator('[data-row-count]').innerText()), `All Personnel: Exit Type ${exitName.name} lists its ${exitName.n}`, await main(page).locator('[data-row-count]').innerText());
   await filterSelect(page, false, 'status', 'Current');
+  check(!(await exitBox().isVisible()), 'All Personnel: Exit Type hides again (and clears) without RTD');
   await filterSelect(page, false, 'commandId', 'Western');
   const wcount = Number((/(\d+) officer/.exec(await main(page).locator('[data-row-count]').innerText()) || [])[1]);
   check(wcount > 0 && (await rowTexts(page, false)).every((t) => /Current/.test(t)), 'All Personnel: Command and Status together');
   await rowsOf(page, false).first().click();
   await dialogOf(page).waitFor();
   const ptext = await dialogOf(page).innerText();
-  check(['Service No', 'Branch', 'Specialisation', 'Ship or Unit', 'Command', 'Date of Birth', 'Date Joined', 'Staff Branch', 'AK (Entry Mode)'].every((l) => ptext.includes(l)), 'All Personnel: a row opens the officer\'s details as label and value rows');
+  check(['Service No', 'Branch', 'Specialisation', 'Ship/Establishment', 'Command', 'Date of Birth', 'Date Joined', 'Staff Branch', 'Course', 'Local Government'].every((l) => ptext.includes(l)), 'All Personnel: a row opens the officer\'s details as label and value rows');
   await closeAll(page);
+  // Local Government follows the State
+  await go(page, 'reports/all-personnel');
+  const lgaOff = () => main(page).locator('[data-filters] [name="lgaId"]').first().evaluate((s) => !!s.disabled);
+  check(await lgaOff(), 'All Personnel: Local Government waits for a State');
+  await filterSelect(page, false, 'stateId', 'Lagos');
+  check(!(await lgaOff()), 'All Personnel: a State opens its Local Governments');
+  const lagosLgas = (await shared.db.query("SELECT l.name FROM ref_local_government l JOIN ref_state s ON s.id = l.state_id WHERE s.name = 'Lagos' AND l.is_active = 1 ORDER BY l.sort_order, l.name"))[0].map((r) => r.name);
+  const offered = await optionsOf(page, 'lgaId');
+  check(offered.join('|') === lagosLgas.join('|'), 'All Personnel: Local Government lists only that State\'s', offered.join(', '));
+  await filterSelect(page, false, 'lgaId', 'Apapa');
+  const apapaN = Number((await shared.db.query("SELECT COUNT(*) AS n FROM officers r JOIN ref_local_government l ON l.id = r.local_government_id WHERE l.name = 'Apapa'"))[0][0].n);
+  check(new RegExp(`\\b${apapaN} officers?\\b`).test(await main(page).locator('[data-row-count]').innerText()), `All Personnel: Apapa lists its ${apapaN}`, await main(page).locator('[data-row-count]').innerText());
+  // a Rank From above Rank To says so and lists nothing
+  await go(page, 'reports/all-personnel');
+  await filterSelect(page, false, 'rankFrom', /^Captain/);
+  await filterSelect(page, false, 'rankTo', /^Sub-Lieutenant/);
+  check((await main(page).innerText()).includes('Rank From comes after Rank To. Swap them.') && (await rowsOf(page, false).count()) === 0, 'All Personnel: a Rank From above Rank To says so and lists nothing');
+  await go(page, 'reports/all-personnel');
   await printPreview(page, 'Officers Report');
   await downloadsWorkbook(page, 'All Personnel', /^Personel\.xlsx$/);
 
@@ -596,8 +816,10 @@ async function screensFlow(browser, shared) {
   check(/SHIPS AND UNITS\s*\d+/i.test(await main(page).locator('[data-stats]').innerText()) && (await main(page).locator('[data-rank-strip]').innerText()).includes('MID:'), 'Disposition: the figures and the rank strip');
   const dRows = await rowTexts(page, false);
   check(dRows.length > 5 && dRows.length <= 25, 'Disposition: ships and units, each with its officers and share', `${dRows.length}`);
-  const header = await main(page).locator('table thead th').allInnerTexts();
-  check(header.length === 3 && /Ship or Unit/i.test(header[0]) && /Officers/i.test(header[1]) && /Share/i.test(header[2]), 'Disposition: the key columns are ship, officers and share', header.join(','));
+  const header = (await main(page).locator('table:visible thead th').allInnerTexts());
+  check(header.length === 3 && /Ship\/Establishment/i.test(header[0]) && /Officers/i.test(header[1]) && /Share/i.test(header[2]), 'Disposition: the key columns are ship/establishment, officers and share', header.join(','));
+  check(/As at \d{2}\/\d{2}\/\d{4}/.test(await main(page).locator('[data-as-at]').innerText()), 'Disposition: the As At line');
+  check(await main(page).locator('[data-disposition-hint]').isVisible() && !(await main(page).locator('[data-disposition-view]').isVisible()), 'Disposition: without a Specialisation it says how to list officers by name');
   await openRowByText(page, shared.ship.name);
   const dtx = await dialogOf(page).innerText();
   check(/By Rank/.test(dtx) && /Sub-Lieutenant/.test(dtx) && /Lieutenant Commander/.test(dtx), 'Disposition: a row opens its counts by rank');
@@ -610,6 +832,67 @@ async function screensFlow(browser, shared) {
   await downloadsWorkbook(page, 'Disposition', /^Disposition Report\.xlsx$/);
   await filterSelect(page, false, 'commandId', 'Western');
   check((await rowTexts(page, false)).length > 0 && (await rowTexts(page, false)).length < dRows.length + 1, 'Disposition: the Command filter');
+  // one specialisation's officers by name
+  await filterSelect(page, false, 'specialisationId', 'Navigation');
+  check(await main(page).locator('[data-disposition-view]').isVisible() && !(await main(page).locator('[data-disposition-hint]').isVisible()), 'Disposition: a Specialisation offers Counts by Ship and List Officers');
+  await main(page).locator('[data-disposition-view] button[data-view="list"]').click();
+  await settle(page);
+  const navN = Number((await shared.db.query("SELECT COUNT(*) AS n FROM officers r JOIN ref_specialisation s ON s.id = r.specialisation_id JOIN ref_command c ON c.id = r.command_id WHERE r.status = 'current' AND s.name = 'Navigation' AND c.name = 'Western Naval Command'"))[0][0].n);
+  const listRows = await visibleRows(page, false).allInnerTexts();
+  const listHead = await main(page).locator('table:visible thead th').allInnerTexts();
+  check(listRows.length === Math.min(25, navN) && listRows.every((r) => /Navigation/.test(r)) && new RegExp(`\\b${navN} officers?\\b`).test(await main(page).locator('[data-row-count]').innerText()), `Disposition: List Officers lists Western's ${navN} navigators by name`, `${listRows.length}`);
+  check(['Service No', 'Name', 'Specialisation', 'Ship/Establishment', 'Date Joined'].every((x, i) => listHead[i] && listHead[i].includes(x)), 'Disposition: the list\'s columns', listHead.join(','));
+  await visibleRows(page, false).first().click();
+  await dialogOf(page).waitFor();
+  check(/Date Joined/.test(await dialogOf(page).innerText()) && await dialogOf(page).getByRole('button', { name: 'Open Record' }).count() > 0, 'Disposition: an officer opens with Open Record');
+  await closeAll(page);
+  await printPreview(page, 'Disposition Report of one specialisation');
+  await downloadsWorkbook(page, 'Disposition (list)', /^Disposition Report.*\.xlsx$/);
+  await main(page).locator('[data-disposition-view] button[data-view="counts"]').click();
+  await settle(page);
+  check((await visibleRows(page, false).count()) > 0 && /Ship\/Establishment/.test((await main(page).locator('table:visible thead th').allInnerTexts())[0]), 'Disposition: Counts by Ship comes back');
+
+  // ---- Ten Appointments Report
+  await go(page, 'reports/ten-appointments');
+  const tstats = await main(page).locator('[data-stats]').innerText();
+  check(/CURRENT OFFICERS\s*[\d,]+/i.test(tstats) && /BRANCHES\s*\d+/i.test(tstats) && /TEN OR MORE ON FILE\s*\d+/i.test(tstats), 'Ten Appointments: the figures');
+  check((await rowTexts(page, false)).length === 25, 'Ten Appointments: 25 a page');
+  const theads = await main(page).locator('table thead th').allInnerTexts();
+  check(['Service No', 'Rank', 'Name', 'Branch', 'Ship/Establishment', 'Latest Appointment'].every((x, i) => theads[i] && theads[i].includes(x)), 'Ten Appointments: the columns', theads.join(','));
+  const db = shared.db;
+  const [[many]] = await db.query(`SELECT r.service_number AS sn, b.name AS branch, rt.name AS rank_name, COUNT(*) AS n FROM officers r JOIN officer_appointment p ON p.service_number = r.service_number
+     JOIN ref_branch b ON b.id = r.branch_id JOIN ref_rank rt ON rt.id = r.rank_id WHERE r.status = 'current' GROUP BY r.service_number, b.name, rt.name HAVING COUNT(*) > 10 ORDER BY n DESC, sn LIMIT 1`);
+  await filterSelect(page, false, 'branchId', exactly(many.branch));
+  const brN = Number((await db.query("SELECT COUNT(*) AS n FROM officers r JOIN ref_branch b ON b.id = r.branch_id WHERE r.status = 'current' AND b.name = ?", [many.branch]))[0][0].n);
+  check(new RegExp(`\\b${brN} officers?\\b`).test(await main(page).locator('[data-row-count]').innerText()) && (await rowTexts(page, false)).every((r) => r.includes(many.branch)), `Ten Appointments: the Branch filter (${many.branch}, ${brN})`);
+  await filterSelect(page, false, 'rankId', exactly(many.rank_name));
+  await openRowByText(page, many.sn);
+  const ttext = await dialogOf(page).innerText();
+  check((await dialogOf(page).locator('[data-appointments] li').count()) === 10 && ttext.includes(`Latest Ten Appointments (${many.n} on file)`) && /Newest first/.test(ttext), `Ten Appointments: ${many.sn} opens with its latest ten of ${many.n}, newest first`);
+  check(['Service Number', 'Initials', 'Telephone', 'LGA', 'Commission Date', 'Years in Service', 'Seniority Date'].every((l) => ttext.includes(l)) && await dialogOf(page).getByRole('button', { name: 'Open Record' }).count() > 0, 'Ten Appointments: the officer\'s details and Open Record');
+  await closeAll(page);
+  const [[none]] = await db.query("SELECT r.service_number AS sn, b.name AS branch FROM officers r JOIN ref_branch b ON b.id = r.branch_id WHERE r.status = 'current' AND NOT EXISTS (SELECT 1 FROM officer_appointment p WHERE p.service_number = r.service_number) ORDER BY r.service_number LIMIT 1");
+  await go(page, 'reports/ten-appointments');
+  await filterSelect(page, false, 'branchId', exactly(none.branch));
+  check((await rowsOf(page, false).filter({ hasText: none.sn }).first().innerText()).includes('None on file'), `Ten Appointments: ${none.sn} says None on file`);
+  await openRowByText(page, none.sn);
+  check((await dialogOf(page).innerText()).includes('No appointment on file.'), 'Ten Appointments: and its dialog says so');
+  await closeAll(page);
+  await printPreview(page, 'Ten Appointments Report');
+  await downloadsWorkbook(page, 'Ten Appointments', /^Ten Appointments Report\.xlsx$/);
+
+  // ---- the dashboard: a tile per active branch, opening the Current Officers List for that branch
+  await go(page, 'dashboard');
+  const [brs] = await db.query("SELECT b.id, b.name, (SELECT COUNT(*) FROM officers r WHERE r.status = 'current' AND r.branch_id = b.id) AS n FROM ref_branch b WHERE b.is_active = 1 ORDER BY b.sort_order, b.name");
+  const tileTexts = await main(page).locator('[data-branch-tile]').allInnerTexts();
+  check(tileTexts.length === brs.length && brs.every((b, i) => tileTexts[i].toUpperCase().includes(b.name.toUpperCase()) && new RegExp(`\\b${b.n}\\s*current officers?`).test(tileTexts[i].replace(/\s+/g, ' '))), 'Dashboard: a tile per active branch with its current officers, matching the tables', tileTexts.map((x) => x.replace(/\s+/g, ' ')).join(' | '));
+  const big = brs.reduce((a, b) => (Number(b.n) > Number(a.n) ? b : a));
+  await main(page).locator(`[data-branch-tile="${big.id}"]`).click();
+  await page.waitForFunction((id) => location.hash === `#officers/current?branchId=${id}`, big.id);
+  await settle(page);
+  const picked = await main(page).locator('.custom-dropdown-wrapper[name="branchId"] input:not(.custom-dropdown-hidden)').first().evaluate((i) => i.value);
+  check(picked === big.name && (await main(page).innerText()).includes(`${Number(big.n).toLocaleString()} officer`), `Dashboard: the ${big.name} tile opens the Current Officers List for that branch (${big.n})`, picked);
+  await shot(page, 'dashboard-tile-opens-current-officers');
 
   // ---- Nominal Roll
   await go(page, 'reports/nominal-roll');
@@ -704,6 +987,7 @@ async function layoutPass(browser, viewport, theme, shared) {
     [`reports/ship-history`, async () => { await filterSelect(page, phone, 'shipId', shared.ship.name); await first(); }],
     ['reports/all-personnel', first],
     ['reports/disposition', first],
+    ['reports/ten-appointments', first],
     [`reports/nominal-roll?shipId=${shared.ship.id}`, first],
     ['reports/nominal-roll?commandId=' + shared.western.id, first],
     ['reports/manning-state', first],
@@ -723,6 +1007,25 @@ async function layoutPass(browser, viewport, theme, shared) {
     await shot(page, `${viewport.width}-${theme}-${route.replace(/[/?=]/g, '-')}-dialog`);
     await closeAll(page);
   }
+  // the Disposition Report's officer list, and the dashboard (SB4)
+  await go(page, 'reports/disposition');
+  await filterSelect(page, phone, 'specialisationId', 'Navigation');
+  await main(page).locator('[data-disposition-view] button[data-view="list"]').click();
+  await settle(page);
+  await noOverflow(page, `${label} disposition, List Officers`);
+  await shot(page, `${viewport.width}-${theme}-reports-disposition-list`);
+  await visibleRows(page, phone).first().click();
+  await dialogOf(page).waitFor();
+  check(await dialogOf(page).evaluate((d) => d.scrollWidth <= d.clientWidth + 1 && d.getBoundingClientRect().right <= window.innerWidth + 1), `${label} disposition list: its dialog fits`);
+  await closeAll(page);
+  await go(page, 'dashboard');
+  await main(page).locator('[data-branch-tile]').first().waitFor();
+  await noOverflow(page, `${label} dashboard`);
+  check((await main(page).locator('[data-branch-tile]').count()) >= 10, `${label}: the dashboard shows a tile per branch`);
+  await main(page).locator('[data-branch-tile]').last().scrollIntoViewIfNeeded();
+  await shot(page, `${viewport.width}-${theme}-dashboard`);
+  await go(page, 'reports/ten-appointments');
+  await printPreview(page, `${label}: Ten Appointments Report`);
   // a printout in the preview, on each layout
   await go(page, 'reports/retirement-forecast');
   await printPreview(page, `${label}: Retirement Forecast`);
@@ -732,7 +1035,7 @@ async function layoutPass(browser, viewport, theme, shared) {
     await go(page, 'reports/all-personnel');
     check(await page.locator('#app-main [data-filters] button', { hasText: 'Filters' }).isVisible(), `${label}: the filters fold into a Filters button`);
     check(await rowsOf(page, true).count() > 0, `${label}: the lists are cards`);
-    check(await page.locator('#module-tabs a', { hasText: 'Retirement Forecast' }).count() > 0, `${label}: the six report tabs are there (swipe for the rest)`);
+    check(await page.locator('#module-tabs a', { hasText: 'Retirement Forecast' }).count() > 0 && await page.locator('#module-tabs a', { hasText: 'Ten Appointments' }).count() > 0, `${label}: the seven report tabs are there (swipe for the rest)`);
   } else {
     await go(page, 'reports/all-personnel');
     await rowsOf(page, false).first().hover();
@@ -764,12 +1067,12 @@ async function main_() {
 }
 
 /** The ship and command the screens use (ARADU and Western), found through the options. */
-async function apiShared(browser) {
+async function apiShared(browser, db) {
   const { context, page } = await open(browser, { viewport: DESKTOP, theme: 'light' });
   await signIn(page, ADMIN);
   const o = (await api(page, 'GET', '/api/reports/options')).body.data;
   await context.close();
-  return { ship: o.ships.find((s) => s.name === 'NNS ARADU'), western: o.commands.find((c) => c.name === 'Western Naval Command') };
+  return { db, ship: o.ships.find((s) => s.name === 'NNS ARADU'), western: o.commands.find((c) => c.name === 'Western Naval Command') };
 }
 
 main_().catch((e) => { console.error(e); process.exit(1); });

@@ -6,7 +6,8 @@
  *
  *   Ship History         a ship and a period: the officers posted to it, from the postings (workbook only)
  *   All Personnel        the Officers Report: current, former or all, with the filters the old page had that work
- *   Disposition          where the current officers serve, by ship or unit and rank
+ *   Disposition          where the current officers serve, by ship and rank; or one specialisation's officers by name (SB4)
+ *   Ten Appointments     each current officer's latest ten appointments, by branch (SB4)
  *   Nominal Roll         the officers serving now on one ship or unit, or on every ship of a command
  *   Manning State        every ship's manning requirement against who is aboard (Appointment's own count)
  *   Retirement Forecast  who becomes due for retirement in the next 6, 12 or 24 months (Retirement's own rule)
@@ -60,10 +61,14 @@ async function options() {
     entryModes: act(o.entryModes),
     states: act(o.states),
     zones: act(o.zones),
+    lgas: o.lgas.map((x) => ({ id: x.id, name: x.name, stateId: x.state_id, active: !!x.is_active })),
+    exitTypes: act(o.exitTypes),
+    // All Personnel's Sort By (SB4, decision 2), in this order
     sorts: [
-      { value: 'number', label: 'Service Number' }, { value: 'name', label: 'Name' }, { value: 'dob', label: 'Date of Birth' },
-      { value: 'branch', label: 'Branch' }, { value: 'ship', label: 'Ship or Unit' }, { value: 'specialisation', label: 'Specialisation' },
-      { value: 'rank', label: 'Rank (Highest First)' }, { value: 'seniority', label: 'Seniority Date' }, { value: 'state', label: 'State' },
+      { value: 'number', label: 'Service Number' }, { value: 'name', label: 'Name' }, { value: 'rank', label: 'Rank (Senior First)' },
+      { value: 'seniority', label: 'Seniority Date' }, { value: 'dob', label: 'Date of Birth' }, { value: 'branch', label: 'Branch' },
+      { value: 'command', label: 'Command' }, { value: 'ship', label: 'Ship/Establishment' }, { value: 'course', label: 'Course' },
+      { value: 'state', label: 'State' },
     ],
     today: todayIso(),
   };
@@ -141,12 +146,41 @@ async function shipHistoryForPrint(q = {}, kind = 'excel') {
 // 2. All Personnel
 // =====================================================================================================
 
-function personFilters(q) {
-  const status = text(q.status).toLowerCase();
-  if (status && !['current', 'former', 'all'].includes(status)) throw validationError('Choose Current, Former or All.', { status: 'Choose Current, Former or All.' });
+/**
+ * The filters of All Personnel. Status is Current, RTD (former) or All; Exit Type counts only with RTD. Rank From and
+ * Rank To keep the ranks between them in the Rank list (the lowest first), Course From and Course To the entry modes
+ * between them in Entry Mode's display order (SB4, decision 2).
+ */
+async function personFilters(q) {
+  let status = text(q.status).toLowerCase();
+  if (status === 'rtd') status = 'former';
+  if (status && !['current', 'former', 'all'].includes(status)) throw validationError('Choose Current, RTD or All.', { status: 'Choose Current, RTD or All.' });
   const sort = text(q.sort);
   if (sort && !repo.PERSON_SORT_KEYS.includes(sort)) throw validationError('Choose a sort from the list.', { sort: 'Choose a sort from the list.' });
+  const range = async (table, fromRaw, toRaw, label, fromKey, toKey) => {
+    const fromId = idOrNull(fromRaw);
+    const toId = idOrNull(toRaw);
+    const from = fromId ? await repo.sortOrderOf(table, fromId) : null;
+    const to = toId ? await repo.sortOrderOf(table, toId) : null;
+    if (from !== null && to !== null && from > to) {
+      const msg = `${label} From comes after ${label} To. Swap them.`;
+      throw validationError(msg, { [fromKey]: msg, [toKey]: msg });
+    }
+    return { fromId, toId, from, to };
+  };
+  const rank = await range('ref_rank', q.rankFrom, q.rankTo, 'Rank', 'rankFrom', 'rankTo');
+  const course = await range('ref_entry_mode', q.courseFrom, q.courseTo, 'Course', 'courseFrom', 'courseTo');
   return {
+    rankFromId: rank.fromId,
+    rankToId: rank.toId,
+    rankFrom: rank.from,
+    rankTo: rank.to,
+    courseFromId: course.fromId,
+    courseToId: course.toId,
+    courseFrom: course.from,
+    courseTo: course.to,
+    lgaId: idOrNull(q.lgaId),
+    exitTypeId: status === 'former' ? idOrNull(q.exitTypeId) : null,
     status: status || 'all',
     rankId: idOrNull(q.rankId),
     branchId: idOrNull(q.branchId),
@@ -178,6 +212,9 @@ function shapePerson(x) {
     command: x.command_name || '',
     areaOffice: x.area_name || '',
     entryMode: x.entry_mode_name || '',
+    course: x.entry_mode_name || '',
+    lga: x.lga_name || '',
+    exitType: x.exit_type_name || '',
     state: x.state_name || '',
     zone: x.zone_name || '',
     dateOfBirth: x.date_of_birth || '',
@@ -188,28 +225,39 @@ function shapePerson(x) {
 }
 
 async function personnel(q = {}) {
-  const f = personFilters(q);
+  const f = await personFilters(q);
   const page = pageOf(q);
   const r = await repo.personnel(f, { page, pageSize: PAGE_SIZE });
   return { items: r.items.map(shapePerson), summary: { personnel: r.total, current: r.current, former: r.former }, meta: meta(r.total, page) };
 }
 
-const STATUS_TEXT = { all: 'All', current: 'Current', former: 'Former' };
+const STATUS_TEXT = { all: 'All', current: 'Current', former: 'RTD' };
+const SORT_TEXT = {
+  number: 'Service Number', name: 'Name', rank: 'Rank (Senior First)', seniority: 'Seniority Date', dob: 'Date of Birth', branch: 'Branch',
+  command: 'Command', ship: 'Ship/Establishment', course: 'Course', state: 'State', specialisation: 'Specialisation',
+};
 
 async function personnelForPrint(q = {}, kind = 'pdf') {
-  const f = personFilters(q);
+  const f = await personFilters(q);
   const r = await repo.personnel(f, { pageSize: 0 });
   printLimit(r.total, kind);
-  const [rank, branch, command, ship, staffBranch, specialisation, entryMode, state, zone] = await Promise.all([
-    labelOf('ref_rank', f.rankId), labelOf('ref_branch', f.branchId), labelOf('ref_command', f.commandId), labelOf('ref_ship', f.shipId),
+  const [rank, rankFrom, rankTo, branch, command, ship, staffBranch, specialisation, entryMode, courseFrom, courseTo, state, lga, zone, exitType] = await Promise.all([
+    labelOf('ref_rank', f.rankId), labelOf('ref_rank', f.rankFromId, 'Lowest'), labelOf('ref_rank', f.rankToId, 'Highest'),
+    labelOf('ref_branch', f.branchId), labelOf('ref_command', f.commandId), labelOf('ref_ship', f.shipId),
     labelOf('ref_staff_branch', f.staffBranchId), labelOf('ref_specialisation', f.specialisationId), labelOf('ref_entry_mode', f.entryModeId),
-    labelOf('ref_state', f.stateId), labelOf('ref_geo_political_zone', f.zoneId),
+    labelOf('ref_entry_mode', f.courseFromId, 'First'), labelOf('ref_entry_mode', f.courseToId, 'Last'),
+    labelOf('ref_state', f.stateId), labelOf('ref_local_government', f.lgaId), labelOf('ref_geo_political_zone', f.zoneId), labelOf('ref_exit_type', f.exitTypeId),
   ]);
+  const ranks = f.rankFromId || f.rankToId ? `${rankFrom} to ${rankTo}` : 'All';
+  const courses = f.courseFromId || f.courseToId ? `${courseFrom} to ${courseTo}` : 'All';
   return {
     items: r.items.map(shapePerson),
     total: r.total,
-    filters: { status: STATUS_TEXT[f.status], rank, branch, command, ship, staffBranch, specialisation, entryMode, state, zone },
-    subtitle: [STATUS_TEXT[f.status] === 'All' ? 'Current and former officers' : `${STATUS_TEXT[f.status]} officers`, command === 'All' ? '' : command].filter(Boolean).join(', '),
+    filters: {
+      status: STATUS_TEXT[f.status], exitType: f.status === 'former' ? exitType : '', rank, ranks, branch, command, ship, staffBranch, specialisation,
+      entryMode, courses, state, lga, zone, sort: SORT_TEXT[f.sort] || 'Service Number',
+    },
+    subtitle: [STATUS_TEXT[f.status] === 'All' ? 'Current and RTD officers' : `${STATUS_TEXT[f.status]} officers`, command === 'All' ? '' : command].filter(Boolean).join(', '),
   };
 }
 
@@ -217,9 +265,21 @@ async function personnelForPrint(q = {}, kind = 'pdf') {
 // 3. Disposition
 // =====================================================================================================
 
+/** Command, Area Office and Specialisation (each may be All); view=list lists one specialisation's officers by name (SB4). */
 function dispositionFilters(q) {
-  return { commandId: idOrNull(q.commandId), areaId: idOrNull(q.areaId), specialisationId: idOrNull(q.specialisationId) };
+  const f = { commandId: idOrNull(q.commandId), areaId: idOrNull(q.areaId), specialisationId: idOrNull(q.specialisationId), list: text(q.view).toLowerCase() === 'list' };
+  if (f.list && !f.specialisationId) {
+    const msg = 'Choose a Specialisation to list its officers by name.';
+    throw validationError(msg, { specialisationId: msg });
+  }
+  return f;
 }
+
+const shapeDisposed = (x) => ({
+  serviceNumber: x.service_number, name: nameOf(x), surname: String(x.surname || '').toUpperCase(), firstName: [x.first_name, x.middle_name].filter(Boolean).join(' '),
+  rank: x.rank_name || '', rankCode: rankOf(x), sex: sexOf(x.gender), specialisation: x.specialisation_name || '', ship: x.ship_name || 'No ship or unit recorded',
+  areaOffice: x.area_name || '', command: x.command_name || '', wef: x.wef || '', dateJoined: x.wef || '',
+});
 
 /** The ships (or units) with their counts by rank, in name order, with the figures of the whole selection. */
 async function dispositionAll(f) {
@@ -257,6 +317,12 @@ async function disposition(q = {}) {
   const f = dispositionFilters(q);
   const page = pageOf(q);
   const r = await dispositionAll(f);
+  if (f.list) {
+    // the List Officers view: the same rows as the printout, 25 at a time
+    const rows = await repo.dispositionRows(f, { page, pageSize: PAGE_SIZE });
+    const specialisation = await labelOf('ref_specialisation', f.specialisationId);
+    return { items: rows.map(shapeDisposed), summary: { ...r.summary, specialisation, view: 'list' }, meta: meta(r.summary.officers, page) };
+  }
   return { items: r.ships.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE), summary: r.summary, meta: meta(r.ships.length, page) };
 }
 
@@ -270,15 +336,82 @@ async function dispositionForPrint(q = {}, kind = 'pdf') {
   ]);
   return {
     asAt: todayIso(),
+    list: f.list,
     filters: { command, area, specialisation },
     summary: r.summary,
     ships: r.ships,
-    rows: rows.map((x) => ({
-      serviceNumber: x.service_number, surname: String(x.surname || '').toUpperCase(), firstName: [x.first_name, x.middle_name].filter(Boolean).join(' '),
-      rankCode: rankOf(x), sex: sexOf(x.gender), specialisation: x.specialisation_name || '', ship: x.ship_name || 'No ship or unit recorded',
-      areaOffice: x.area_name || '', command: x.command_name || '', wef: x.wef || '',
-    })),
+    rows: rows.map(shapeDisposed),
   };
+}
+
+// =====================================================================================================
+// 3b. Ten Appointments (SB4, decision 1)
+// =====================================================================================================
+
+function tenFilters(q) {
+  return { branchId: idOrNull(q.branchId), commandId: idOrNull(q.commandId), rankId: idOrNull(q.rankId) };
+}
+
+const initialsOf = (x) => [x.first_name, x.middle_name].filter(Boolean).map((n) => String(n).trim().charAt(0).toUpperCase()).join(' ');
+// an entry as the report words it: "Appointed As, Ship/Establishment, from dd/mm/yyyy" (Appointed As left out when blank)
+const apptText = (a) => [a.appointedAs, a.ship, a.from ? `from ${dmy(a.from)}` : ''].filter(Boolean).join(', ');
+
+/** The query's rows (one per entry) folded into one officer each, in the query's order, with its entries newest first. */
+function foldTen(rows) {
+  const out = [];
+  const bySn = new Map();
+  for (const x of rows) {
+    let o = bySn.get(x.service_number);
+    if (!o) {
+      o = {
+        serviceNumber: x.service_number,
+        rank: x.rank_name || '',
+        rankCode: rankOf(x),
+        initials: initialsOf(x),
+        name: nameOf(x),
+        surname: String(x.surname || '').toUpperCase(),
+        command: x.command_name || '',
+        branch: x.branch_name || '',
+        ship: x.ship_name || '',
+        phone: x.phone || '',
+        dateOfBirth: x.date_of_birth || '',
+        specialisation: x.specialisation_name || '',
+        seniorityDate: x.seniority_date || '',
+        commissionDate: x.commission_date || '',
+        yearsInService: x.years_in_service === null || x.years_in_service === undefined ? '' : String(Math.max(0, Number(x.years_in_service))),
+        state: x.state_name || '',
+        lga: x.lga_name || '',
+        onFile: Number(x.on_file || 0),
+        appointments: [],
+      };
+      bySn.set(x.service_number, o);
+      out.push(o);
+    }
+    if (x.appt_no !== null && x.appt_no !== undefined) {
+      const a = { no: Number(x.appt_no), appointedAs: x.appt_as || '', ship: x.appt_ship || '', from: x.appt_from || '' };
+      a.text = apptText(a);
+      o.appointments.push(a);
+    }
+  }
+  out.forEach((o) => { o.latest = o.appointments[0] ? o.appointments[0].text : ''; });
+  return out;
+}
+
+async function tenAppointments(q = {}) {
+  const f = tenFilters(q);
+  const page = pageOf(q);
+  const [summary, rows] = await Promise.all([repo.tenSummary(f), repo.tenAppointments(f, { page, pageSize: PAGE_SIZE })]);
+  return { items: foldTen(rows), summary, meta: meta(summary.officers, page) };
+}
+
+async function tenAppointmentsForPrint(q = {}, kind = 'pdf') {
+  const f = tenFilters(q);
+  const summary = await repo.tenSummary(f);
+  printLimit(summary.officers, kind);
+  const [rows, branch, command, rank] = await Promise.all([
+    repo.tenAppointments(f, { pageSize: 0 }), labelOf('ref_branch', f.branchId), labelOf('ref_command', f.commandId), labelOf('ref_rank', f.rankId),
+  ]);
+  return { items: foldTen(rows), summary, filters: { branch, command, rank }, asAt: todayIso() };
 }
 
 // =====================================================================================================
@@ -492,6 +625,6 @@ async function retirementForecastForPrint(q = {}, kind = 'pdf') {
 
 module.exports = {
   PAGE_SIZE, PDF_MAX, XLSX_MAX, diffText, yearsMonths, sexOf,
-  options, shipHistory, shipHistoryForPrint, personnel, personnelForPrint, disposition, dispositionForPrint,
+  options, shipHistory, shipHistoryForPrint, personnel, personnelForPrint, disposition, dispositionForPrint, tenAppointments, tenAppointmentsForPrint,
   nominalRoll, nominalRollForPrint, manningState, manningStateForPrint, retirementForecast, retirementForecastForPrint,
 };

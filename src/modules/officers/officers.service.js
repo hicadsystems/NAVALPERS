@@ -312,6 +312,7 @@ function parseListFilters(queryParams = {}) {
     q: String(queryParams.q || '').trim().slice(0, 100),
     rankId: positiveId(queryParams.rankId),
     shipId: positiveId(queryParams.shipId),
+    branchId: positiveId(queryParams.branchId), // the Branch filter (SB4)
     sortBy: String(queryParams.sortBy || 'service_number'),
     sortDir: String(queryParams.sortDir || 'asc').toLowerCase() === 'desc' ? 'desc' : 'asc',
   };
@@ -1306,13 +1307,15 @@ async function exportOfficersList(queryParams = {}, generatedBy = '') {
   // the report's filter line names the rank and ship rather than their ids
   let lookupRank = null;
   let lookupShip = null;
-  if (filters.rankId || filters.shipId) {
+  let lookupBranch = null;
+  if (filters.rankId || filters.shipId || filters.branchId) {
     const lookups = await lookupsRepo.fetchAllLookups();
     lookupRank = (lookups.ranks || []).find((x) => Number(x.id) === filters.rankId) || null;
     lookupShip = (lookups.ships || []).find((x) => Number(x.id) === filters.shipId) || null;
+    lookupBranch = (lookups.branches || []).find((x) => Number(x.id) === filters.branchId) || null;
   }
   const { serviceNo, name, search, q } = filters;
-  const filterSummary = [q, serviceNo, name, search, lookupRank && lookupRank.name, lookupShip && lookupShip.name]
+  const filterSummary = [q, serviceNo, name, search, lookupRank && lookupRank.name, lookupShip && lookupShip.name, lookupBranch && lookupBranch.name]
     .filter(Boolean)
     .join(' / ');
 
