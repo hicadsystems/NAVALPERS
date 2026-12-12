@@ -32,6 +32,13 @@ jobs:
           - service-number-walkthrough
           - static-tables-walkthrough
           - system-admin-walkthrough
+          - installable-walkthrough~2
+          - installable-walkthrough~3
+          - installable-walkthrough~4
+          - installable-walkthrough-on-main
+          - installable-walkthrough-on-main~2
+          - installable-walkthrough-on-main~3
+          - installable-walkthrough-on-main~4
     services:
       mysql:
         image: mysql:8.0

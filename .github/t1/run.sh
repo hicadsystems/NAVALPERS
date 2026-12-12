@@ -8,10 +8,12 @@ out=.github/t1/out
 mkdir -p "$out/results"
 log="$out/results/$name.txt"
 # <check>-on-main runs the same check against main's app and tests, to tell what T1 changed from what was there
-case "$name" in *-on-main)
+# a trailing ~N runs the same check again in its own job (to tell a timing failure from a real one)
+base="${name%~*}"
+case "$base" in *-on-main)
   git fetch -q origin main && git checkout -q FETCH_HEAD -- public src tests migrate.js || exit 1
-  name_="${name%-on-main}"; shots="" ;;
-  *) name_="$name"; shots="$out/shots" ;;
+  name_="${base%-on-main}"; shots="" ;;
+  *) name_="$base"; shots="$out/shots" ;;
 esac
 if [ "$name_" = smoke ]; then file=.github/t1/smoke.js; seed=1; else
   file="tests/e2e/$name_.js"
