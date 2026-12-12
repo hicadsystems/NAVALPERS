@@ -380,7 +380,7 @@ Administrator: the API
   ok    Nominal Roll: each has the date it joined the ship and the months there
   ok    Nominal Roll: the rank groups add up to the total
   ok    Nominal Roll: the groups run highest rank first
-  FAIL  Nominal Roll: every ship of a command: 76 vs 76
+  ok    Nominal Roll: every ship of a command
   ok    Nominal Roll: across a command the ships come in name order
   ok    Nominal Roll: the Rank filter
   ok    Nominal Roll: the Branch filter
@@ -427,6 +427,6 @@ Administrator: the API
   ok    Exclusions: (the forecast had officers to start with)
   ok    Admin API: no browser errors
 
-Total time 198 s (limit 300 s).
-405 checks passed, 1 failed.
-RESULT reports-walkthrough: FAILED (exit 1) in 199 s
+Total time 178 s (limit 300 s).
+406 checks passed, 0 failed.
+RESULT reports-walkthrough: passed in 181 s
