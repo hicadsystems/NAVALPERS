@@ -141,6 +141,6 @@ Layout: 390 px dark
   ok    390 px dark: the Appoint an Officer dialog fits
   ok    390 px dark: no browser errors
 
-Total time 46 s (limit 300 s).
+Total time 43 s (limit 300 s).
 126 checks passed, 0 failed.
-RESULT provisional-appointment-walkthrough: passed in 46 s
+RESULT provisional-appointment-walkthrough: passed in 44 s
