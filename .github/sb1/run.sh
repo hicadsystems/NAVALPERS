@@ -35,6 +35,8 @@ done
 start=$(date +%s)
 if [ "$name_" = smoke ]; then
   NODE_PATH=$(npm root -g) node "$file" $shots > "$log" 2>&1
+elif [ "$name_" = static-tables-walkthrough ] && [ -n "$shots" ]; then
+  SHOTS="$shots/walkthrough" NODE_PATH=$(npm root -g) node "$file" > "$log" 2>&1
 else
   NODE_PATH=$(npm root -g) node "$file" > "$log" 2>&1
 fi
