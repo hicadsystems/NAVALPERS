@@ -1,11 +1,1 @@
-visits 268, dialogs 66, problems 10, 77.3 s
- - light 1440 dialog ten-officer: did not open
- - light 1440 dialog audit-row: did not open
- - light 390 list by branch: expected Marine Engineering
- - light 390 dialog ten-officer: did not open
- - light 390 dialog audit-row: did not open
- - dark 1440 dialog ten-officer: did not open
- - dark 1440 dialog audit-row: did not open
- - dark 390 list by branch: expected Marine Engineering
- - dark 390 dialog ten-officer: did not open
- - dark 390 dialog audit-row: did not open
+visits 268, dialogs 74, problems 0, 81.9 s
