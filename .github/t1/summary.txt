@@ -1,16 +1,18 @@
-RESULT access-walkthrough: FAILED (exit 1) in 95 s
-RESULT appointment-reports-walkthrough: passed in 47 s
-RESULT appointment-walkthrough: passed in 54 s
-RESULT career-walkthrough: passed in 37 s
-RESULT demo-walkthrough: passed in 40 s
+RESULT access-walkthrough-on-main: passed in 95 s
+RESULT access-walkthrough: passed in 87 s
+RESULT appointment-reports-walkthrough: passed in 41 s
+RESULT appointment-walkthrough: passed in 68 s
+RESULT career-walkthrough: passed in 35 s
+RESULT demo-walkthrough: passed in 64 s
 RESULT disciplinary-walkthrough: passed in 54 s
-RESULT installable-walkthrough: passed in 32 s
-RESULT promotion-walkthrough: passed in 64 s
-RESULT provisional-appointment-walkthrough: passed in 40 s
-RESULT record-fields-walkthrough: passed in 32 s
-RESULT reports-walkthrough: passed in 90 s
-RESULT retirement-walkthrough: passed in 108 s
-RESULT service-number-walkthrough: passed in 32 s
-RESULT smoke: FAILED (exit 1) in 135 s
-RESULT static-tables-walkthrough: passed in 145 s
-RESULT system-admin-walkthrough: passed in 101 s
+RESULT installable-walkthrough: passed in 29 s
+RESULT promotion-walkthrough: passed in 62 s
+RESULT provisional-appointment-walkthrough: passed in 45 s
+RESULT record-fields-walkthrough: passed in 36 s
+RESULT reports-walkthrough: passed in 80 s
+RESULT retirement-walkthrough: passed in 123 s
+RESULT service-number-walkthrough: passed in 34 s
+RESULT smoke-on-main: FAILED (exit 1) in 88 s
+RESULT smoke: FAILED (exit 1) in 160 s
+RESULT static-tables-walkthrough: passed in 146 s
+RESULT system-admin-walkthrough: passed in 91 s
