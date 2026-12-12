@@ -27,7 +27,7 @@ const SD1_ROUTES = ['officers/current', 'officers/former', 'officers/documents',
       const go = async (h) => { await page.evaluate((x) => { location.hash = x; }, h); await page.waitForTimeout(80); };
       const click = async (sel) => page.evaluate((s) => { const el = document.querySelector(s); if (!el) return false; el.click(); return true; }, sel);
       const wait = (ms = 60) => page.waitForTimeout(ms);
-      const shot = async (name) => { if (shots) await page.screenshot({ path: `${shots}/${name}-${width}-${theme}.png` }); };
+      const shot = async (name) => { if (shots) await page.screenshot({ path: `${shots}/${name}-${width}-${theme}.jpg`, type: 'jpeg', quality: 70 }); };
       const check = async (where, deep) => {
         const res = await page.evaluate((deep) => {
           const text = (document.querySelector('#shell') || document.body).innerText + '\n' + (document.querySelector('#dialog') ? document.querySelector('#dialog').innerText : '');
@@ -35,7 +35,7 @@ const SD1_ROUTES = ['officers/current', 'officers/former', 'officers/documents',
           const boxes = [];
           if (deep) {
             for (const e of document.querySelectorAll('#view *, #dialog *')) {
-              if (e.closest('#tabs')) continue;
+              if (e.closest('#tabs') || e.querySelector('[data-act="record-tab"],[data-act="doc-cat"],[data-act="role-pick"]')) continue; // tab and chip strips scroll on a phone by design
               const ox = getComputedStyle(e).overflowX;
               if (!(ox === 'auto' || ox === 'scroll')) continue;
               if (e.offsetParent === null || e.scrollWidth <= e.clientWidth + 1) continue;

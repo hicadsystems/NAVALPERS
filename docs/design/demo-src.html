@@ -1224,8 +1224,8 @@
             ${ic(r === 'Administrator' ? 'shield-user' : r === 'Officer' ? 'user-round' : 'users', 'icon')}<span class="flex-1 whitespace-nowrap font-medium">${r}</span><span class="rounded-full px-2 text-2xs font-semibold ${r === role ? 'bg-brand-foreground/15' : 'bg-muted text-muted-foreground'}">${count(r)}</span></button>`).join('')}</div>
           <section class="${CARD} col-span-3 overflow-hidden phone:col-span-1">
             <div class="flex items-center gap-3 border-b border-border/70 px-4 py-3"><h2 class="text-sm font-semibold">${role}</h2><span class="${pill.neutral}">${count(role)} ${count(role) === 1 ? 'user' : 'users'}</span>${role === 'Administrator' ? `<span class="${pill.warning} ml-auto">${ic('lock-keyhole', 'icon h-3 w-3')}Full access</span>` : ''}</div>
-            <div class="overflow-x-auto"><table class="w-full text-sm"><thead class="text-left"><tr><th class="${TH}">Module</th>${OPS.map((o) => `<th class="${TH} text-center">${o}</th>`).join('')}</tr></thead>
-            <tbody>${PERM_MODULES.map((m) => `<tr class="border-t border-border/70"><td class="whitespace-nowrap px-4 py-3 font-medium">${m}</td>${OPS.map((o) => `<td class="px-4 py-2 text-center">${sw(m, o)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+            <div class="overflow-x-auto"><table class="w-full text-sm"><thead class="text-left"><tr><th class="${TH} phone:pl-3 phone:pr-1">Module</th>${OPS.map((o) => `<th class="${TH} text-center phone:px-0.5">${o}</th>`).join('')}</tr></thead>
+            <tbody>${PERM_MODULES.map((m) => `<tr class="border-t border-border/70"><td class="whitespace-nowrap px-4 py-3 font-medium phone:whitespace-normal phone:pl-3 phone:pr-1">${m}</td>${OPS.map((o) => `<td class="px-4 py-2 text-center phone:px-0.5">${sw(m, o)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
           </section></div>`;
     }
     if (sub === 'password') {
@@ -3408,6 +3408,10 @@
     ['NN/1505', 'Tanko', 'Danladi', 'Bashir', 'Commander (CDR)', 'NNS VICTORY', 'Weapon Engineering', 'Western Naval Command', 'Kaduna', d(1996, 1, 22), d(1971, 5, 30), 'Male', { commissionType: 'Regular Combatant', commissionDate: d(1996, 1, 22), awards: 'Forces Service Star', officeAddress: 'Headquarters Western Naval Command, Apapa, Lagos' }, { exitDate: d(2026, 5, 31), exitReason: 'Retired on reaching the age limit', exitType: 'Retired' }],
   ].forEach(([sn, surname, first, middle, rank, ship, branch, command, st, enlisted, dob, gender, x, gone]) => {
     officers.push(Object.assign({ sn, surname, first, middle, rank, ship, shipSince: d(2023, 2, 6), branch, command, state: st, enlisted, dob, phone: `0805 ${sn.slice(3, 6)} ${pad(4100 + +sn.slice(5), 4)}`, gender, status: gone ? 'former' : 'current', exitDate: null, exitReason: null, sd1x: Object.assign({ nationality: 'Nigerian' }, x) }, gone || {}));
+  });
+  // the lists of Promotion and Appointment read a specialisation and a date in rank (rank dates match the record's promotions)
+  [['NN/1500', d(2019, 7, 1)], ['NN/1501', d(2022, 1, 1)], ['NN/1502', d(2021, 7, 1)], ['NN/1503', d(2024, 1, 1)], ['NN/1504', d(2020, 1, 1)], ['NN/1505', null]].forEach(([sn, since], i) => {
+    const r = bySn(sn); r.spec = SPEC_OF[r.branch][i % SPEC_OF[r.branch].length]; r.rankSince = since || addMonths(r.exitDate, -30);
   });
   (function sd1Records() {
     const at = (sn) => record(bySn(sn));
