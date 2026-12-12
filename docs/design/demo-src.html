@@ -762,7 +762,7 @@
     const from = rows.length ? (ls.page - 1) * PAGE_SIZE + 1 : 0;
     const to = Math.min(ls.page * PAGE_SIZE, rows.length);
 
-    const header = pageHeader(isCurrent ? 'Current Officers' : 'Former Officers', isCurrent ? 'Serving officers on the nominal roll' : 'RTD officers: retired, discharged or otherwise gone from the service', `
+    const header = pageHeader(isCurrent ? 'Current Officers List' : 'Former Officers List', isCurrent ? 'Serving officers on the nominal roll' : 'RTD officers: retired, discharged or otherwise gone from the service', `
       <div class="relative">
         <button type="button" data-act="export" aria-haspopup="menu" class="${btn.blue}">${ic('download')}Export${ic('chevron-down')}</button>
         <div id="export-menu" role="menu" class="absolute right-0 top-full z-30 mt-1.5 hidden w-44 rounded-card border border-border/70 bg-popover p-1 text-sm shadow-pop phone:left-0 phone:right-auto">
