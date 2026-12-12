@@ -11,7 +11,7 @@ const router = express.Router();
 router.use(requireAuth);
 router.use(requirePrivilege('admin.audit', 'view'));
 
-// GET /api/audit?from=YYYY-MM-DD&to=YYYY-MM-DD&user=&userId=&action=&table=&record=&page=1
+// GET /api/audit?from=YYYY-MM-DD&to=YYYY-MM-DD&user=&userId=&action=&table=&record=&officer=&page=1
 router.get(
   '/',
   asyncHandler(async (req, res) => {

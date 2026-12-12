@@ -23,7 +23,9 @@
  * forced first change, a reset ending the person's session, a role change applying on the next
  * request, the accounts without grants (no buttons, 403 from the API), and the audit trail
  * holding every write and no password. Settings (admin.settings): the page, an edit through the dialog, the
- * refusals, a 403 without the grant and the audit row.
+ * refusals, a 403 without the grant and the audit row. The Audit Trail's Officer (SB5), in each layout and theme: a change
+ * to an officer's record found by the Officer filter and shown in the column, a row older than the column shown as "-"
+ * and left out by the filter, sign-ins and account changes belonging to no officer; the Record Key filter.
  */
 const fs = require('fs');
 const path = require('path');
@@ -207,6 +209,54 @@ async function auditGo(page, name) {
   await page.locator('#app-main').getByRole('button', { name, exact: true }).click();
   await answered;
   await listReady(page);
+}
+
+/**
+ * The Audit Trail's Officer (SB5). A change to an officer's record (a language added through the API)
+ * is found by the Officer filter and shows the officer in its column; a row written before the column
+ * existed (service_number empty) shows "-" and is never found by it; sign-ins belong to no officer.
+ * Each layout and theme uses its own demo officer from seed 054 (NN/1770 to NN/1773).
+ */
+async function officerTrail(page, phone, theme) {
+  const sn = `NN/${1770 + (phone ? 2 : 0) + (theme === 'dark' ? 1 : 0)}`;
+  const kind = phone ? 'phone' : 'desktop';
+  const [[lang]] = await dbExec("SELECT id FROM ref_language WHERE name = 'English'");
+  const added = await api(page, 'POST', `/api/officers/${encodeURIComponent(sn)}/records/language`, { language_id: lang.id, can_read: 1 });
+  check(added.status === 201, `Officer filter (${sn}): a change to the officer's record is saved`, `${added.status}`);
+  // a row as the trail held it before the Officer column: no officer
+  await dbExec("INSERT INTO audit_trail (username, action, table_name, record_id) VALUES ('HICO001', 'UPDATE', 'officers', ?)", [sn]);
+  await go(page, 'admin/audit');
+  await pickOfficer(page, page.locator('#app-main'), 'Officer', sn, sn);
+  await auditGo(page, 'Search');
+  const found = await rowsOf(page, phone).allInnerTexts();
+  check(found.length === 1 && /officer_language/.test(found[0]) && found[0].includes(sn), 'Audit filter: by officer finds the officer\'s change, and only it', found.join(' || '));
+  if (phone) check(found[0].includes(`Officer ${sn}`), 'the card names the officer');
+  else check((await rowsOf(page, phone).first().locator('td').nth(4).innerText()).trim() === sn, 'the Officer column shows the officer');
+  await shot(page, `audit-officer-${kind}-${theme}`);
+  await rowsOf(page, phone).first().click();
+  const dlg = dialogOf(page);
+  await dlg.getByText('What Changed').waitFor();
+  check((await dlg.innerText()).includes(sn), 'the entry names the officer');
+  await page.keyboard.press('Escape');
+  await dlg.waitFor({ state: 'detached' });
+  await auditGo(page, 'Reset');
+  await page.locator('#app-main form [name="record"]').fill(sn);
+  await auditGo(page, 'Search');
+  const byKey = await rowsOf(page, phone).allInnerTexts();
+  check(byKey.length === 2, 'Audit filter: the record key finds both rows, old and new', byKey.join(' || '));
+  if (!phone) {
+    const cells = await page.locator('#app-main table tbody tr[tabindex] td:nth-child(5)').allInnerTexts();
+    check(cells.map((t) => t.trim()).sort().join('|') === ['-', sn].sort().join('|'), 'the older row\'s Officer is empty ("-")', cells.join('|'));
+  } else {
+    check(byKey.filter((t) => t.includes(`Officer ${sn}`)).length === 1, 'the older row\'s card names no officer');
+  }
+  await auditGo(page, 'Reset');
+  const viaApi = (await api(page, 'GET', `/api/audit?officer=${encodeURIComponent(sn)}&pageSize=100`)).body.data;
+  check(viaApi.length === 1 && viaApi[0].officer === sn && viaApi[0].table === 'officer_language', 'the API: the officer filter leaves the older row out', JSON.stringify(viaApi.map((e) => [e.table, e.officer])));
+  const signIns = (await api(page, 'GET', '/api/audit?action=SIGN%20IN&pageSize=100')).body.data;
+  check(signIns.length > 0 && signIns.every((e) => e.officer === null), 'sign-ins belong to no officer', `${signIns.length}`);
+  const accounts = (await api(page, 'GET', '/api/audit?table=users&pageSize=100')).body.data;
+  check(accounts.length > 0 && accounts.every((e) => e.officer === null), 'account changes belong to no officer', `${accounts.length}`);
 }
 
 async function connect() {
@@ -663,9 +713,9 @@ async function adminSuite(browser, viewport, theme, idx) {
   await auditGo(page, 'Search');
   let pills = await rowsOf(page, phone).allInnerTexts();
   check(pills.length > 0 && pills.every((t) => /INSERT/.test(t)), 'Audit filter: by action', `${pills.length}`);
-  await pickOfficer(page, page.locator('#app-main'), 'Service No', newUser, newUser);
+  await filterIn('record').fill(newUser);
   await auditGo(page, 'Search');
-  check((await rowsOf(page, phone).count()) === 1, 'Audit filter: by record (the new account’s INSERT)');
+  check((await rowsOf(page, phone).count()) === 1, 'Audit filter: by record key (the new account’s INSERT)');
   await rowsOf(page, phone).first().click();
   dlg = dialogOf(page);
   await dlg.waitFor();
@@ -678,13 +728,13 @@ async function adminSuite(browser, viewport, theme, idx) {
   await dlg.waitFor({ state: 'detached' });
   await auditGo(page, 'Reset');
   await selectFilter('action', 'UPDATE');
-  await pickOfficer(page, page.locator('#app-main'), 'Service No', newUser, newUser);
+  await filterIn('record').fill(newUser);
   await filterIn('user').fill('HICO001');
   await filterIn('from').fill(new Date().toLocaleDateString('en-GB'));
   await filterIn('to').fill(new Date().toLocaleDateString('en-GB'));
   await auditGo(page, 'Search');
   const upd = await rowsOf(page, phone).count();
-  check(upd >= 5, 'Audit filter: dates, user, action and record together (edit, deactivate, reactivate, two resets)', `${upd}`);
+  check(upd >= 5, 'Audit filter: dates, user, action and record key together (edit, deactivate, reactivate, two resets)', `${upd}`);
   await filterIn('from').fill('31/02/2026');
   await page.locator('#app-main').getByRole('button', { name: 'Search', exact: true }).click();
   await page.locator('#app-main').getByText('Use dd/mm/yyyy').waitFor();
@@ -692,6 +742,7 @@ async function adminSuite(browser, viewport, theme, idx) {
   await filterIn('from').fill('');
   await auditGo(page, 'Reset');
   check((await rowsOf(page, phone).count()) === auditCount || (await rowsOf(page, phone).count()) === 25, 'Audit filter: Reset clears the filters');
+  await officerTrail(page, phone, theme);
 
   // ---- Change Password from the account menu
   await changePasswordFromMenu(browser, viewport, theme, idx, newUser, otp3);
@@ -825,6 +876,7 @@ async function glance(browser, viewport, theme) {
   await dlg.getByText('What Changed').waitFor();
   check(await dialogFits(dlg), 'Audit Trail: the entry dialog fits');
   await page.keyboard.press('Escape');
+  await officerTrail(page, phone, theme);
 
   if (phone) await page.click('#phone-header button[aria-label="Account"]');
   else await page.click('#rail button[aria-haspopup="menu"]');
