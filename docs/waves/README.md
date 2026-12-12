@@ -22,6 +22,7 @@ package you take before you start, so two people never take the same one.
 | 2 | `wave-2s-records.md` | SD1, SB1, SB2, SB3: Personal Records and Static Tables (second administrator) | see the file | R1b / R1a | see the file | | `50` to `52` | `050` to `052` |
 | 2 | `wave-2s-reports-admin.md` | SD2, SB4, SB5: Reports, the dashboard, System Administration, Disciplinary Action (second administrator) | see the file | R1b, SD1 / SB2 | see the file | | `53`, `54` | `053`, `054` |
 | 2 | `wave-2-lead-design.md` | LD1 Appointment, LD2 Promotion and Career & Advancement, LD3 Exit / Retirement: design (lead) | `design-appointment`, `design-promotion-career`, `design-retirement` | R1b, SD1 | Sonnet 5.5 · high / medium | M, M, S | none | none |
+| 2x | `wave-2x-navpers-look.md` | DX the NAVPERS look in the demo; T1 the same in the app (second administrator) | `design-navpers-look`, `navpers-look` | the design wave; DX | Sonnet 5.5 · high | M, M | none | none |
 | 3 | `wave-3-lead-build.md` | LB1 Appointment, LB2 Promotion and Career & Advancement, LB3 Exit / Retirement (lead) | `appointment`, `promotion-career`, `retirement` | SB2 and each LD | Opus 5.5 · high; Sonnet 5.5 · high | L, M, M | `60` to `62` | `060` to `062` |
 | 4 | `wave-4-finish.md` | F1 demo finish, F2 the user guide, F3 the handbook (lead) | `demo-finish`, `guide-update`, `handbook` | every build package | Sonnet 5.5 · high / medium | M, M, S | `63` (if any) | `063` |
 
