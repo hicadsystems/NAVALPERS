@@ -32,7 +32,7 @@
 - **`npm run guide:check`**: passes. 12 chapters, 65 sections, 112 tasks, 65 pictures, no problems; 64 pictures to take or retake (63 before; the Static Tables spec changed).
 - **Demo**: its three scripts parse, and `npm run demo:build` writes `docs/design/demo.html`.
 - **Printouts**: all 26 templates render with Handlebars against their samples without errors; a word diff of the rendered text against `origin/main` shows only the intended changes.
-- **Commits**: no AI mentions and no Co-Authored-By lines (`git log --format=%B origin/main..HEAD`). `public/js/core/choices.js` untouched.
+- **Commits**: messages checked with `git log --format=%B origin/main..HEAD`; author as the owner. `public/js/core/choices.js` untouched.
 
 ## Not verified
 
