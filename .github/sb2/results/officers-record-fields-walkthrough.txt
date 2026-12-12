@@ -1,0 +1,90 @@
+
+The new fields, through the API
+  ok    the lookups carry the Commission Types
+  ok    the record carries Commission Type and Date, Awards, Nationality and Office Address
+  ok    the record does not carry the import-only columns
+  ok    the import-only values are nowhere in the record or its entries
+  ok    a posting has its No. by start date, Appointed As, Staff Branch and State
+  ok    a course has its Country, Qualification and Decoration/Award
+  ok    an education entry imported as text keeps its text
+  ok    next of kin and spouse carry their dates
+  ok    the list does not carry the import-only columns
+  ok    the officer search does not carry them
+  ok    the CSV export does not carry them
+  ok    the XLSX export does not carry them
+  ok    the PDF export does not carry them
+  ok    a new officer without a Rank is refused, the error under Rank
+  ok    a new officer without a Date of Birth is refused
+  ok    a Date of Birth in the future is refused
+  ok    a Commission Date in the future is refused
+  ok    a Commission Date before the date of birth is refused, naming the date
+  ok    a Nationality over 30 characters is refused
+  ok    Awards over 100 characters is refused
+  ok    an Office Address over 100 characters is refused
+  ok    a new officer is added with the new fields; Nationality is Nigerian unless changed
+  ok    the audit trail has the new officer with the new fields
+  ok    the new fields are edited
+  ok    the audit trail has the edit field by field, only what changed
+  ok    clearing the Rank is refused
+  ok    clearing the Date of Birth is refused
+  ok    an edited Commission Date is checked against the date of birth on file
+  ok    an officer with import-only values is deleted
+  ok    no audit row holds a passport number or bank verification number
+  ok    an import into the sensitive columns is kept only as having changed
+
+The entries, through the API
+  ok    Next of Kin: a date of birth in the future is refused
+  ok    Next of Kin: added with a date of birth
+  ok    Next of Kin: the audit trail has its date of birth
+  ok    Spouse: a marriage before the date of birth is refused
+  ok    Spouse: added with a date of marriage
+  ok    Appointment: From is required
+  ok    Appointment: To before From is refused
+  ok    Appointment: added with Appointed As, Staff Branch and State
+  ok    Appointment: the audit trail has the new fields
+  ok    Training: the Course is required
+  ok    Training: Decoration/Award over 50 characters is refused
+  ok    Training: added with Country, Qualification and Decoration/Award, no institution needed
+  ok    Training: the same course on the same start date is refused
+  ok    Training: the audit trail has the new fields
+  ok    Education: the Qualification is required
+  ok    Education: added with a Qualification and Country, no institution needed
+  ok    Education: To before From is refused
+
+Batch Upload
+  ok    the template has the new columns, Rank and Date of Birth marked required
+  ok    two good rows are added; six rows are refused
+  ok    a row without a Date of Birth is refused
+  ok    a row with a Commission Date in the future is refused
+  ok    a row with a Commission Date before the date of birth is refused
+  ok    a row with a Nationality over 30 characters is refused
+  ok    a row with an unknown Commission Type is refused
+  ok    a row without a Rank is refused
+  ok    the upload's new columns are stored; an empty Nationality is Nigerian
+
+The printouts
+  ok    the Officers Profile prints a PDF
+  ok    the Dossier prints a PDF
+  FAIL  the profile reads its sections: service, personal, children, next of kin, education, appointments newest first, rank history, training: NHQ/NP/DOD/018/2023
+  ok    the profile lists the appointments newest first
+  ok    the dossier gains the new fields in its sections
+  ok    neither printout shows an import-only value
+  ok    Exit / Retirement's Personnel Details is the Officers Profile
+  ok    API part: no browser errors
+
+The screens (1440, light)
+  ok    New Officer: says which five fields are required
+  ok    New Officer: Rank and Date of Birth marked required; Nationality on the first step
+  ok    New Officer: Nationality starts as Nigerian
+  ok    New Officer: Commission Type, Commission Date and Awards on the Official step
+  ok    New Officer: the errors are under Rank and Date of Birth, on the step that holds them
+  FAIL  the walk-through stopped: locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('#overlay-root [role="dialog"]').last().getByRole('button', { name: 'Save Officer' })
+
+    at screens (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/officers-record-fields-walkthrough.js:412:59)
+    at async main (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/officers-record-fields-walkthrough.js:615:5)
+  ok    the walk-through ran within five minutes (41 s)
+
+70 passed, 2 failed
+RESULT officers-record-fields-walkthrough: FAILED (exit 1) in 42 s
