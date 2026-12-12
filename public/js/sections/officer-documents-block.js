@@ -209,7 +209,7 @@ export function documentsBlock({
     if (!ok) return;
     try {
       const res = await api.del(`/api/officers/${sn}/documents/${d.id}`);
-      docs = res.data.documents || [];
+      docs = shown(res.data.documents);
       if (picked && picked.id === d.id) picked = null;
       if (host) host.close();
       toast('Document deleted.');
@@ -253,7 +253,7 @@ export function documentsBlock({
       dlg.setDismissible(false);
       try {
         const res = await api.upload(`/api/officers/${sn}/documents`, fd);
-        docs = res.data.documents || [];
+        docs = shown(res.data.documents);
         const added = categories.find((c) => String(c.id) === String(catId));
         if (!confidentialOnly && cat !== 'ALL' && added && added.code !== cat) cat = added.code;
         picked = docs.find((d) => d.original_name === file.name && (!added || d.category_code === added.code)) || null;
@@ -270,6 +270,12 @@ export function documentsBlock({
     }
   }
 
+  // After an upload or a delete the server answers with every document the user may see; the
+  // confidential page keeps only the confidential ones.
+  function shown(list) {
+    return (list || []).filter((d) => !confidentialOnly || d.confidential);
+  }
+
   function changed() {
     draw();
     if (typeof onCount === 'function') onCount(docs.length);
@@ -280,7 +286,7 @@ export function documentsBlock({
     try {
       const [lookups, res] = await Promise.all([getLookups(), api.get(`/api/officers/${sn}/documents${confidentialOnly ? '?confidential=1' : ''}`)]);
       categories = (lookups.documentCategories || []).filter((c) => !confidentialOnly || c.confidential);
-      docs = res.data.documents || [];
+      docs = shown(res.data.documents);
       changed();
     } catch (err) {
       fill(listCard, emptyState({ icon: 'circle-alert', title: 'Could Not Load Documents', text: err.message || '' }));

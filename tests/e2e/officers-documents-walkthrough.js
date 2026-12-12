@@ -156,7 +156,7 @@ async function apiRules(browser, db) {
   await signIn(w.page, WITHOUT);
   const p = w.page;
   let r = await api(p, 'GET', `/api/officers/${enc(BOTH)}/documents`);
-  check(r.status === 200 && docsOf(r).length === 3 && docsOf(r).every((d) => !d.confidential) && !/onfidential/.test(r.text), 'without: the list has only the three ordinary documents, and no word of a confidential one', `${r.status} ${docsOf(r).length}`);
+  check(r.status === 200 && docsOf(r).length === 3 && docsOf(r).every((d) => !d.confidential) && !/Board of Inquiry|Medical Board|"Confidential"|CONFIDENTIAL/.test(r.text), 'without: the list has only the three ordinary documents, and no word of a confidential one', `${r.status} ${docsOf(r).length}`);
   r = await api(p, 'GET', `/api/officers/${enc(BOTH)}/documents?confidential=1`);
   check(r.status === 200 && docsOf(r).length === 0, 'without: asking for the confidential ones gives none');
   r = await api(p, 'GET', `/api/officers/${enc(ONLY)}/documents`);
