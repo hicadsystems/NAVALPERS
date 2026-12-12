@@ -103,7 +103,7 @@ The search finds any screen you may open. If you may open the ratings lists, it 
 
 1. On a desktop, hold `Ctrl` and press `K`. On a phone, press the magnifier at the top.
 2. Type a few letters of what you want, for example `reports`.
-3. {needs="ratings.list view, ratings.edit view"} To find a rating, type its Official Number or any part of its name.
+3. {needs="officers.list view, officers.edit view"} To find a rating, type its Official Number or any part of its name.
 4. Press the arrow keys to move down the list, then press `Enter`. You can also press a result.
 5. Press `Esc` to close the search without choosing.
 
@@ -117,7 +117,7 @@ Press the account button to open the menu. It holds everything that belongs to y
 
 | Item | What it does |
 | --- | --- |
-| {needs="ratings.my-details view"} **View My Details** | Opens your own service record. You can read it but not change it here. |
+| {needs="officers.my-details view"} **View My Details** | Opens your own service record. You can read it but not change it here. |
 | **Change Password** | Lets you choose a new password. |
 | **Lock Screen** | Hides your work until you type your password. |
 | **Dark Mode** | Changes the colours for dim light. The item then reads **Light Mode**. |
@@ -254,7 +254,7 @@ On a desktop you can read the guide without leaving the page you are on.
 
 ### Go back to the guide {#getting-started-guide-back}
 
-Some steps name a screen, such as [Current Ratings](#ratings/current). Press it to open that screen.
+Some steps name a screen, such as [Current Ratings](#officers/current). Press it to open that screen.
 
 1. Press the name of the screen in the step.
 2. The screen opens. A chip with **Back to Guide** stays at the bottom of the screen.
@@ -296,7 +296,7 @@ marks:
 ```
 
 ```shot getting-started-layout-desktop
-open: #ratings/current
+open: #officers/current
 as: admin
 device: desktop
 marks:
@@ -307,7 +307,7 @@ marks:
 ```
 
 ```shot getting-started-layout-phone
-open: #ratings/current
+open: #officers/current
 as: admin
 device: phone
 marks:
@@ -317,7 +317,7 @@ marks:
 ```
 
 ```shot getting-started-more-sheet
-open: #ratings/current
+open: #officers/current
 as: admin
 device: phone
 do:
@@ -409,7 +409,7 @@ marks:
 ```
 
 ```shot getting-started-guide-panel
-open: #ratings/current
+open: #officers/current
 as: admin
 device: desktop
 do:

@@ -56,7 +56,7 @@ The page lists the cases that wait for a decision. Press **Print List** for them
 2. Type an Official Number or name in **Official No or Name**, or choose an **Offence**.
 3. Press a case to read it.
 4. Press **Print Case** to print the Case Sheet.
-5. {needs="ratings.edit view"} Press **Open Record** to see the rating's record.
+5. {needs="officers.edit view"} Press **Open Record** to see the rating's record.
 
 ### Conclude a case {#disciplinary-conclude needs="disciplinary.pending approve"}
 

@@ -1,7 +1,7 @@
-# CIRERMS — Conventions
+# NAVALPERS — Conventions
 
-Rebuild of the CIRERMS ratings HR platform (ASP.NET MVC) as a Node/Express + vanilla JS SPA.
-NAVY-PAYROLL is the reference for patterns; CIRERMS keeps its own look and its own database.
+NAVALPERS, the Nigerian Navy officers' personnel system: the old officers' system, Navpers (ASP.NET MVC), rebuilt as a
+Node/Express + vanilla JS SPA. NAVY-PAYROLL is the reference for patterns; NAVALPERS keeps its own look and its own database.
 
 ## Decisions
 
@@ -16,15 +16,15 @@ NAVY-PAYROLL is the reference for patterns; CIRERMS keeps its own look and its o
 | Database | MySQL 8+ (compatible with MariaDB 11; Postgres under discussion). All SQL stays in `*.repo.js` so a DB switch stays cheap. No stored procedures, functions, triggers or views: logic is code in `*.service.js` with plain parameterised SQL in `*.repo.js`, and the old system's procedures are rewritten that way |
 | Data | Own database. No data shared with payroll |
 | Organisation | Module-first: one folder per sidebar menu |
-| Look & feel | CIRERMS colours (`#0074a8` sidebar, `#02a9f4` active pill, `#1caf9a` teal, `#d9534f` red, `#428bca` blue, `#1d2939` dark navy, `#e4e7ea` canvas), held as tokens in `public/css/input.css` and named by role (see Frontend). No white anywhere: ivory surfaces on an ivory-to-pale-blue page gradient. Light and dark mode (dark is "Navy Night"), following the device until the person chooses. Rounded corners, soft shadows, blue scrollbars. Nigerian Navy crest, sidebar, stat cards, Lucide icons. The approved look and layout is `docs/design/demo.html`. Payroll-style SPA behaviour |
-| Auth | Payroll-style JWT login against `users` table (separate from `ratings`), in an HttpOnly cookie naming a `user_sessions` row (so a session can be signed out, locked and refused). Every account belongs to a rating (owner's rule, 19/11/2026): `users.service_number` is required, unique, and is the account's user name, the Hicad administrator `HICO001` included (a rating of that official number is in the demo data); it also decides *View My Details*, which so works for every account. **An account's name is its rating's** (`src/shared/rating-name.js`: rate abbreviation, surname, first name, as the rest of the app writes a rating's name); `users.full_name` is not read. Each user has one role (`users.role_id`); a role holds privileges, each one action (view, add, edit, delete, approve) on one screen id, checked on every route and used to hide what a person may not do (see *Access, audit and modules*) |
+| Look & feel | NAVALPERS colours (`#0074a8` sidebar, `#02a9f4` active pill, `#1caf9a` teal, `#d9534f` red, `#428bca` blue, `#1d2939` dark navy, `#e4e7ea` canvas), held as tokens in `public/css/input.css` and named by role (see Frontend). No white anywhere: ivory surfaces on an ivory-to-pale-blue page gradient. Light and dark mode (dark is "Navy Night"), following the device until the person chooses. Rounded corners, soft shadows, blue scrollbars. Nigerian Navy crest, sidebar, stat cards, Lucide icons. The approved look and layout is `docs/design/demo.html`. Payroll-style SPA behaviour |
+| Auth | Payroll-style JWT login against `users` table (separate from `officers`), in an HttpOnly cookie naming a `user_sessions` row (so a session can be signed out, locked and refused). Every account belongs to an officer (owner's rule, 19/11/2026): `users.service_number` is required, unique, and is the account's user name, the Hicad administrator `HICO001` included (an officer of that service number is in the demo data); it also decides *View My Details*, which so works for every account. **An account's name is its officer's** (`src/shared/officer-name.js`: rank abbreviation, surname, first name, as the rest of the app writes an officer's name); `users.full_name` is not read. Each user has one role (`users.role_id`); a role holds privileges, each one action (view, add, edit, delete, approve) on one screen id, checked on every route and used to hide what a person may not do (see *Access, audit and modules*) |
 | Out of scope (for now) | CI pipelines. Importing the real records from the old database (later, once the tables are settled) |
 | Current focus | Phase 1 is built: every module of the old menu works end to end on demo data (`docs/PLAN.md`) |
 
 ## Folder layout
 
 ```
-CIRERMS/
+NAVALPERS/
 ├─ src/
 │  ├─ server.js                 # boot + listen
 │  ├─ app.js                    # express: middleware, /api, static public/, SPA fallback
@@ -33,7 +33,7 @@ CIRERMS/
 │  │  ├─ index.js               # pool, query(), transaction(), close()
 │  │  ├─ migrator.js            # migration & seed engine
 │  │  ├─ migrations/            # YYYYMMDD_HHMMSS_name.sql
-│  │  └─ seeds/                 # 001_lookups.sql, 002_demo_ratings.sql
+│  │  └─ seeds/                 # 001_lookups.sql, 002_demo_officers.sql
 │  ├─ middleware/               # auth.js (session), access.js (privileges), error.js, upload.js
 │  ├─ shared/                   # audit.js (the audit trail helper), password.js (hash, rules, one-time passwords), excel.js, mail/ (send an e-mail, or write it to storage/mail/ in development), printouts/ (renderPdf: Chromium and Handlebars), dates.js, errors.js,
 │  │                            # settings/ (values the business may change: the due rules), scheduled/ (changes that take effect on a later date)
@@ -46,7 +46,7 @@ CIRERMS/
 │     ├─ users/                 # Manage Users and Manage Password: accounts, one-time passwords, deactivation, reset
 │     ├─ tables/                # Static Tables: tables.module.js  tables.config.js (one config per table)  tables.routes.js  tables.service.js  tables.repo.js
 │     ├─ dashboard/             # dashboard.module.js  dashboard.routes.js  dashboard.service.js  dashboard.repo.js
-│     ├─ ratings/               # ratings.module.js  ratings.routes.js  ratings.service.js  ratings.repo.js
+│     ├─ officers/               # officers.module.js  officers.routes.js  officers.service.js  officers.repo.js
 │     └─ lookups/               # lookups.module.js  lookups.routes.js  lookups.service.js  lookups.repo.js
 ├─ public/
 │  ├─ index.html                # sign in (auth.login): the sea canvas (js/sections/login-canvas.js; day or night), crest, form, light / dark switch
@@ -55,9 +55,9 @@ CIRERMS/
 │  │                            # dates, dom, lookups, icons, choices, theme-boot (light or dark before the page draws) and theme (the switch)
 │  ├─ js/shell/                 # rail, module-tabs, phone (header, bottom bar, More sheet), search-palette, session, lock (the session lock)
 │  ├─ js/ui/                    # the component kit (docs/design/components.md)
-│  ├─ js/sections/              # one file per screen (dashboard, ratings-list, rating-record, ratings-upload, ratings-documents, static-table,
+│  ├─ js/sections/              # one file per screen (dashboard, officers-list, officer-record, officers-upload, officers-documents, static-table,
 │                            # admin-users, admin-roles, admin-password, admin-audit),
-│  │                            # the record's parts (rating-*.js) and app-shell.js (loads each page's screen from nav.js)
+│  │                            # the record's parts (officer-*.js) and app-shell.js (loads each page's screen from nav.js)
 │  ├─ css/                      # tailwind input.css (design tokens) + compiled output.css
 │  └─ assets/                   # navy-logo.png (app crest), navy-crest.webp (large crest, sign in), icons.svg (built by scripts/build-icons.js)
 ├─ docs/PLAN.md                # the project plan: work packages, models, order, status
@@ -81,7 +81,7 @@ CIRERMS/
 └─ package.json
 ```
 
-New modules (drafting, advancement, discipline, ...) are added as a folder under `src/modules/` with a
+New modules (appointment, promotion, discipline, ...) are added as a folder under `src/modules/` with a
 manifest (`<module>.module.js`: its routes and privileges), their screens as files in `public/js/sections/`,
 and their pages (with `screen`, `action` and `view`) and tabs in `public/js/core/nav.js`; nothing else moves
 (see *Access, audit and modules*).
@@ -103,10 +103,10 @@ Every module has three files, each with one job:
 
 ## API
 
-- Routes: `/api/<module>/<resource>` — e.g. `GET /api/ratings`, `POST /api/ratings/:serviceNumber/next-of-kin`.
+- Routes: `/api/<module>/<resource>` — e.g. `GET /api/officers`, `POST /api/officers/:serviceNumber/next-of-kin`.
 - Success: `{ "data": ..., "meta": { "page", "pageSize", "total", "totalPages" } }` (`meta` only on lists).
-- Error: `{ "error": { "code": "DUPLICATE_OFFICIAL_NO", "message": "...", "fields": { ... } } }`.
-- Lists are paged (25), filtered and sorted on the server: `GET /api/ratings?status=current|former|all&q=<Official No or name>&rateId=&shipId=&page=1&pageSize=25`.
+- Error: `{ "error": { "code": "DUPLICATE_SERVICE_NO", "message": "...", "fields": { ... } } }`.
+- Lists are paged (25), filtered and sorted on the server: `GET /api/officers?status=current|former|all&q=<Service No or name>&rankId=&shipId=&page=1&pageSize=25`.
 - Exports (Excel/CSV/PDF) are server endpoints that use the same filters as the list; Copy copies the visible rows to the clipboard.
 
 ## Naming
@@ -115,71 +115,96 @@ Every module has three files, each with one job:
 |---|---|---|
 | Files & folders | kebab-case | `my-details.js`, `filter-bar.js` |
 | JS variables/functions | camelCase | `findByServiceNumber` |
-| DB tables & columns | snake_case | `rating_next_of_kin.service_number` |
-| Lookup tables | `ref_` prefix | `ref_rate`, `ref_title`, `ref_branch` |
-| Screen ID | `module.screen` | `ratings.list`, `ratings.new` |
+| DB tables & columns | snake_case | `officer_next_of_kin.service_number` |
+| Lookup tables | `ref_` prefix | `ref_rank`, `ref_ship`, `ref_branch` |
+| Screen ID | `module.screen` | `officers.list`, `officers.new` |
 
 The **screen ID** is the single name for a screen: its page in `js/core/nav.js` (`screen`), the menu item, and
 the privilege key (with an action: view, add, edit, delete, approve). UI labels preserve familiar
-naval wording ("Official Number" / "Service No") while the DB and API standardise on `service_number`.
+naval wording ("Service Number" / "Service No") while the DB and API standardise on `service_number`.
+
+### Names (the officers' words in code)
+
+Every package uses these identifiers (R1a, 12/12/2026; the words are `docs/PLAN.md` section 4a's). The left column is
+what the code said before it was renamed; it is listed only so an old name can be found.
+
+| Was | Now (code) | On screen |
+|---|---|---|
+| `ratings`, `rating_*` tables (`rating_drafting`, `rating_advancement`, ...) | `officers`, `officer_*` (`officer_appointment`, `officer_promotion`, `officer_next_of_kin`, `officer_spouse`, `officer_children`, `officer_training`, `officer_education`, `officer_language`, `officer_documents`) | Officer, Officers |
+| `ref_rate` and `ref_title` (two lists) | `ref_rank` (one list: `name`, `code`, `sort_order`); `rank_id`, `new_rank_id`, `old_rank_id`; `ref_training_rank` | Rank (Static Tables, `tables.rank`) |
+| official number | `service_number` (unchanged) | Service Number, Service No (2 to 10 characters) |
+| module `ratings`, `/api/ratings`, `#ratings/...`, screens `ratings.*` | `officers`, `/api/officers`, `#officers/...`, `officers.*` | Personal Records |
+| module `drafting`, `draft_rows`, screens `drafting.*`, settings `drafting.*` | `appointment`, `appointment_rows`, `appointment.*` | Appointment |
+| module `special-drafting`, `special_drafts`, `special_draft_forms`, screens `special-drafting.proposal`, `.report`, `.upload` | module `provisional-appointment` (`/api/provisional-appointment`), `provisional_appointments`, `provisional_appointment_forms`, screens `appointment.provisional`, `appointment.provisional-report`, `appointment.upload`, routes `#appointment/provisional`, `provisional-report`, `upload` | Provisional Appointment, Provisional Appointment Report, Excel Upload (under Appointment) |
+| module `advancement`, `advancement_rows`, `advancement_uploads`, `rates.service.js`, screens `advancement.*` | `promotion`, `promotion_rows`, `promotion_uploads`, `ranks.service.js`, `promotion.*` | Promotion |
+| module `appraisal` (route `#assessment/...`), screens `appraisal.*` | `career` (`/api/career`, `#career/...`), screens `career.*`; the tables keep `appraisals`, `appraisal_periods`, `ref_appraisal_rating` | Career & Advancement |
+| module `discharge`, `discharge_proposals`, `discharge_rows`, `discharge_reengagements`, `discharge_uploads`, screens and settings `discharge.*`, scheduled kind `discharge` | `retirement`, `retirement_proposals`, `retirement_rows`, `retirement_reengagements`, `retirement_uploads`, `retirement.*`, kind `retirement` | Exit / Retirement |
+| `ratingSearch` (`js/ui/rating-search.js`), `ratingName`, `shortRate` | `officerSearch` (`js/ui/officer-search.js`), `officerName`, `shortRank` | |
+| `src/shared/rating-name.js`, `rating-photo.js` | `officer-name.js`, `officer-photo.js` | |
+| templates `rating-report`, `ratings-list`, `ratings-report-all`, `draft-*`, `advancement-*`, `discharge-report`, `special-draft-form`, `special-draft-letter` | `officer-report`, `officers-list`, `officers-report-all`, `appointment-*`, `promotion-*`, `retirement-report`, `provisional-appointment-form`, `provisional-appointment-letter` | |
+| `cirerms_session`, `cirerms-theme`, `.cirerms-scroll`, `.cirerms-progress-*` | `navalpers_session`, `navalpers-theme`, `.navalpers-scroll`, `.navalpers-progress-*` | NAVALPERS |
+
+Kept as they were (not ratings words, or changed later by the design and build packages): the batch flows and codes
+`DOD` (appointment) and `DOA` (promotion) until the `APPT-` codes come; `batches`, `batch_approvals`,
+`manning_requirements`, `scheduled_changes`, `settings`; the exit types' own names (`DISCHARGED`, `MEDICAL DISCHARGE`,
+...); "Discharge Report", the live Navpers menu's word.
 
 ## Database
 
-- **`ratings` uses `service_number VARCHAR(20)` as its natural primary key** (no surrogate `id`).
-  Every child table (`rating_*`) references `ratings(service_number)` with `ON DELETE CASCADE ON UPDATE CASCADE`,
-  and `users.service_number` references it with `ON DELETE RESTRICT ON UPDATE CASCADE` (a rating that has an account
+- **`officers` uses `service_number VARCHAR(20)` as its natural primary key** (no surrogate `id`).
+  Every child table (`officer_*`) references `officers(service_number)` with `ON DELETE CASCADE ON UPDATE CASCADE`,
+  and `users.service_number` references it with `ON DELETE RESTRICT ON UPDATE CASCADE` (an officer that has an account
   cannot be deleted: accounts are deactivated), so correcting a service number cascades cleanly across all related records.
-- **All other tables** (`users`, `ref_*`, `rating_*`) have `id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY`,
+- **All other tables** (`users`, `ref_*`, `officer_*`) have `id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY`,
   plus `created_at`, `updated_at`, `created_by`.
-- **Login accounts (`users`) are separate from personnel records (`ratings`)**; `users.service_number` is required
-  and unique: every account belongs to exactly one rating, and a rating has at most one account.
+- **Login accounts (`users`) are separate from personnel records (`officers`)**; `users.service_number` is required
+  and unique: every account belongs to exactly one officer, and an officer has at most one account.
 - **Lookup tables (`ref_*`)** carry `name`, `sort_order`, `is_active` (plus `code` on `ref_document_category`,
   `religion_id` on `ref_religion_denomination`, and `state_id` on `ref_local_government`). Dropdown queries filter
   `is_active = 1` and sort by `sort_order, name`; a record that holds a value since made inactive still shows it,
   and its edit form still offers it (`/api/lookups` keeps the inactive rows apart, `optionsWithHeld` in
   `js/core/lookups.js`). The 16 Static Tables are maintained through one engine (see *Access, audit and modules*).
-- **`ratings.status`** is `ENUM('current','former')` paired with optional `exit_type_id`, `exit_date`, `exit_reason`.
+- **`officers.status`** is `ENUM('current','former')` paired with optional `exit_type_id`, `exit_date`, `exit_reason`.
 - Real `DATE` / `DATETIME` columns. Missing date = `NULL` — never `0001-01-01`.
-- Derived values (**current ship** from the open `rating_drafting` row where `end_date IS NULL`,
+- Derived values (**current ship** from the open `officer_appointment` row where `end_date IS NULL`,
   **duration on current ship**, **previous ships**, and **age** from `date_of_birth`) are calculated from history,
   not stored as columns.
-- Child tables `rating_training` and `rating_language` join `ratings` when displaying the rating's `Name` column.
+- Child tables `officer_training` and `officer_language` join `officers` when displaying the officer's `Name` column.
 - Dates go over the wire as ISO `YYYY-MM-DD`; the UI shows `dd/mm/yyyy`.
 
 ## Migrations
 
 Based on NAVY-PAYROLL's migrator, with fixes.
 
-**File format** — `src/db/migrations/20261116_090200_create_ratings.sql`:
+**File format** — `src/db/migrations/20261116_090200_create_officers.sql`:
 
 ```sql
 -- UP
-CREATE TABLE ratings ( ... );
+CREATE TABLE officers ( ... );
 
 -- DOWN
-DROP TABLE ratings;
+DROP TABLE officers;
 ```
 
 **Initial migration order**
 
 1. `20261116_090000_create_users.sql` — `users` login table
-2. `20261116_090100_create_lookups.sql` — 28 `ref_*` lookup tables
-3. `20261116_090200_create_ratings.sql` — `ratings` table + `fk_users_rating` on `users`
-4. `20261116_090300_create_rating_records.sql` — 9 `rating_*` child tables
-5. `20261120_010000_create_roles_privileges.sql` — `roles`, `privileges`, `role_privileges`; the Administrator and Rating roles
+2. `20261116_090100_create_lookups.sql` — 27 `ref_*` lookup tables
+3. `20261116_090200_create_officers.sql` — `officers` table + `fk_users_officer` on `users`
+4. `20261116_090300_create_officer_records.sql` — 9 `officer_*` child tables
+5. `20261120_010000_create_roles_privileges.sql` — `roles`, `privileges`, `role_privileges`; the Administrator and Officer roles
 6. `20261120_010100_users_role_id.sql` — `users.role` (a string) becomes `users.role_id` (existing values moved across)
 7. `20261120_010200_create_user_sessions.sql` — `user_sessions`: open, locked or ended sign-ins
 8. `20261120_010300_create_audit_trail.sql` — `audit_trail`
 9. `20261120_020000_create_static_tables.sql` — the Static Tables' columns and new tables (WP2)
 10. `20261120_030000_users_admin.sql` — `users`: e-mail, phone, Specialisation, `must_change_password`, `password_changed_at` (WP3)
-11. `20261120_030100_users_require_rating.sql` — `users.service_number` becomes required (an account with none gets a rating of its user name first) and the link `ON DELETE RESTRICT` (WP3)
-12. `20261120_030200_users_name_from_rating.sql` — `users.full_name` becomes nullable and unused (an account's name is its rating's, `src/shared/rating-name.js`) (WP3)
-13. `20261120_070000_create_drafting.sql` — `settings`, `scheduled_changes`, `manning_requirements`, `batches`, `batch_approvals`, `draft_rows` (WP7a)
-14. `20261120_080000_create_advancement.sql` — `advancement_rows` (the DOA flow's rows), `advancement_uploads` (WP8)
-15. `20261120_060000_create_training_batches.sql` — `training_batches` and `training_batch_ratings` (WP6)
-16. `20261120_050000_create_discharge.sql` — `discharge_proposals`, `discharge_rows`, `discharge_reengagements`, `discharge_uploads` (WP5)
-17. `20261120_110000_create_special_drafting.sql` — `special_draft_forms`, `special_drafts` (WP11)
-18. `20261120_150000_create_password_reset_codes.sql` — `password_reset_codes`: the e-mailed Forgot Password codes, hashed (K2)
+11. `20261120_030100_users_require_officer.sql` — `users.service_number` becomes required (an account with none gets an officer of its user name first) and the link `ON DELETE RESTRICT` (WP3)
+12. `20261120_030200_users_name_from_officer.sql` — `users.full_name` becomes nullable and unused (an account's name is its officer's, `src/shared/officer-name.js`) (WP3)
+13. `20261120_070000_create_appointment.sql` — `settings`, `scheduled_changes`, `manning_requirements`, `batches`, `batch_approvals`, `appointment_rows` (WP7a)
+14. `20261120_080000_create_promotion.sql` — `promotion_rows` (the DOA flow's rows), `promotion_uploads` (WP8)
+15. `20261120_050000_create_retirement.sql` — `retirement_proposals`, `retirement_rows`, `retirement_reengagements`, `retirement_uploads` (WP5)
+16. `20261120_110000_create_provisional_appointment.sql` — `provisional_appointment_forms`, `provisional_appointments` (WP11)
+17. `20261120_150000_create_password_reset_codes.sql` — `password_reset_codes`: the e-mailed Forgot Password codes, hashed (K2)
 
 Each work package numbers its migrations in its own block, `20261120_WW####_name.sql` (WP1 is `01`).
 
@@ -208,7 +233,7 @@ Each work package numbers its migrations in its own block, `20261120_WW####_name
 
 - `app.html` is the shell; the router runs the route's mount function (`js/sections/app-shell.js` `SCREENS`),
   which draws the whole screen, its page header included, with the kit in `js/ui/` (there are no HTML templates).
-- Every "add" opens in a dialog (a bottom sheet on a phone), New Rating included; Ctrl K opens the search palette
+- Every "add" opens in a dialog (a bottom sheet on a phone), New Officer included; Ctrl K opens the search palette
   (`js/shell/search-palette.js`).
 - Details read as label and value on one row with a divider (`facts`, `factPanels`), never small capital labels above values.
   A label wraps at its spaces and after a slash ("Vice/" then "Deployment"), never inside a word. `factPanels` lays two or more
@@ -221,7 +246,7 @@ Each work package numbers its migrations in its own block, `20261120_WW####_name
   (`js/core/pwa.js`) offers **Reload**; never reload by itself. New static files are picked up by the list on their own. The CSP
   allows `manifest-src 'self'` and `worker-src 'self'`. The manifest's two colours mirror `--sidebar` and `--background`: the only hex
   allowed in the app, and they change with the tokens. Icons are made from the crest by `npm run icons:pwa`.
-- **Offline.** A request that cannot reach the server throws `ApiClientError` (status 0, code `NETWORK`) reading "CIRERMS cannot
+- **Offline.** A request that cannot reach the server throws `ApiClientError` (status 0, code `NETWORK`) reading "NAVALPERS cannot
   reach the server. Check your connection and try again."; a list that failed to load shows that as its error state, never "No ... Found"
   (`ui/list-view.js`, so every list does the same); `js/core/pwa.js` shows the offline banner while the browser is offline.
 - All requests go through one api client in `js/core/api.js` (adds token, handles JSON/FormData/blob downloads and errors).
@@ -234,13 +259,13 @@ Each work package numbers its migrations in its own block, `20261120_WW####_name
   - toolbar (`toolbar.js`), list view (`list-view.js`, server paging at 25), pager (`pager.js`),
     list and record (`list-record.js`)
   - in-page tabs (`tabs.js`), stepper (`stepper.js`), completeness bar (`progress.js`)
-  - screen parts shared by the record, My Details and New Rating: `js/sections/rating-*.js` (fields catalogue,
+  - screen parts shared by the record, My Details and New Officer: `js/sections/officer-*.js` (fields catalogue,
     list tabs, documents block, names; see `docs/design/components.md`)
   - small DOM helpers in `js/core/dom.js` (`el`, `clear`, `populateSelect`, `previewBlobModal`, `formatBytes`)
-- **A rating is always picked with the rating search select** (`ratingSearch`, `js/ui/rating-search.js`), never a
-  typed official number or a hand-made list: from 2 characters it suggests ratings by official number or any name,
-  10 at a time from `GET /api/ratings/search` (the next 10 on scroll), each as `B0539 — PO OKONKWO CHUKWUEMEKA
-  IFEANYI`. Options `status` (`current`, `former`) and `account` (`with`, `without`); read `.value`, `.rating` or a
+- **An officer is always picked with the officer search select** (`officerSearch`, `js/ui/officer-search.js`), never a
+  typed service number or a hand-made list: from 2 characters it suggests officers by service number or any name,
+  10 at a time from `GET /api/officers/search` (the next 10 on scroll), each as `B0539 — PO OKONKWO CHUKWUEMEKA
+  IFEANYI`. Options `status` (`current`, `former`) and `account` (`with`, `without`); read `.value`, `.officer` or a
   `change` event. A general list search box that matches many fields stays a plain search input.
 - **Colours are tokens.** `public/css/input.css` (`:root`) is the only place a colour value lives;
   `tailwind.config.js` names each by its role: `bg-background`, `text-foreground`, `bg-muted` (the page
@@ -248,7 +273,7 @@ Each work package numbers its migrations in its own block, `20261120_WW####_name
   the main action), `bg-secondary` (blue), `bg-destructive`, the status pairs `text-success bg-success-soft`
   (and `warning`, `info`, `error`), and `bg-sidebar` with its `sidebar-*` parts. Each text pair records its
   contrast ratio. Markup uses only these: no hex, no `rgb()`, no Tailwind palette colour (`gray-*`,
-  `red-*` ...). The only `cirerms-*` classes left are `.cirerms-scroll` and the completeness bar's.
+  `red-*` ...). The only `navalpers-*` classes left are `.navalpers-scroll` and the completeness bar's.
 - **No white.** Nothing is `#fff`, `bg-white` or `text-white`. Surfaces are `bg-background` / `bg-card`
   (ivory `#faf9f0`, sampled from the reference screen), text and icons on a coloured fill are `text-on-fill`
   (the same ivory), and faint tints on the sidebar are `bg-on-fill/10`. The app shell's `<body>` carries
@@ -266,7 +291,7 @@ Each work package numbers its migrations in its own block, `20261120_WW####_name
   `<head>` of every page, before the stylesheet: it sets `data-theme` before the page draws (the person's
   choice, else the device's), so nothing flashes. `js/core/theme.js` switches it (`currentTheme`,
   `setTheme`, `toggleTheme`, `onThemeChange`, `bindThemeButton`), keeps the choice in `localStorage`
-  (`cirerms-theme`), follows the device until a choice is made, and carries a choice to the other tabs.
+  (`navalpers-theme`), follows the device until a choice is made, and carries a choice to the other tabs.
   The switches: the top bar's button (desktop), *Dark Mode* / *Light Mode* in the account menu (sidebar and
   phone), and the button at the top right of the sign-in page; all share the one setting. A fill's text
   is its `*-foreground` token (`bg-primary text-primary-foreground`): in dark mode the bright fills carry
@@ -277,7 +302,7 @@ Each work package numbers its migrations in its own block, `20261120_WW####_name
   in light mode, plain black in dark); actions are gentle gradients (`bg-gradient-to-b
   from-primary to-primary-hover`). Focus is a soft glow: `focus:ring-4 focus:ring-ring/15`.
 - **Scrollbars** are thin and the theme blue everywhere (`--scrollbar`); on the blue sidebar the thumb is
-  translucent ivory (`.cirerms-scroll`). Rows of tabs and chips show no scrollbar: they scroll sideways by
+  translucent ivory (`.navalpers-scroll`). Rows of tabs and chips show no scrollbar: they scroll sideways by
   swipe, trackpad or mouse wheel (`scrollRow` from `js/ui/scroll-row.js`, class `scrollbar-none`). Tables
   keep their vertical scrollbar and never scroll sideways (Wide tables, below).
 - **Type scales with the screen** (owner's decision, 19/11/2026). Font sizes are fluid: every step of
@@ -308,8 +333,8 @@ Each work package numbers its migrations in its own block, `20261120_WW####_name
   bottom sheet on a phone). On desktop, hovering a row shows a tooltip just below the pointer, as the
   folded sidebar's do, reading "View Details"; the row also gets the pointer cursor and the hover
   tint, and it opens with Enter from the keyboard. On a phone the list is cards and a tap opens the
-  sheet. Where the list already shows the picked record beside it (the ratings lists), that stays.
-- **Completeness bars** (`.cirerms-progress-track` / `.cirerms-progress-bar`) are thin and plain; set
+  sheet. Where the list already shows the picked record beside it (the officers lists), that stays.
+- **Completeness bars** (`.navalpers-progress-track` / `.navalpers-progress-bar`) are thin and plain; set
   `data-level` with the width: `low` (red, 0 to 49%), `mid` (amber, 50 to 79%), `high` (green, 80 to 100%).
 - **Two layouts.** `phone:` is 760 px and below (and wins over `sm:` there); `desk:` is 761 px and up.
   Shared sizes: `h-tap` (44 px, the smallest touch target on a phone), `h-control` (36 px fields and buttons
@@ -368,13 +393,13 @@ Each work package numbers its migrations in its own block, `20261120_WW####_name
 
 ```js
 module.exports = {
-  key: 'drafting',                       // the folder name
-  label: 'Drafting',                     // the module's name in the privilege catalogue
-  basePath: '/api/drafting',             // where its router is mounted
-  routes: './drafting.routes',           // its router
+  key: 'appointment',                       // the folder name
+  label: 'Appointment',                     // the module's name in the privilege catalogue
+  basePath: '/api/appointment',             // where its router is mounted
+  routes: './appointment.routes',           // its router
   privileges: [                          // screen ids from public/js/core/nav.js, and their actions
-    { screen: 'drafting.proposal', label: 'Print Draft Proposal', actions: ['view', 'add'] },
-    { screen: 'drafting.approval', label: 'Draft Approval', actions: ['view', 'approve'] },
+    { screen: 'appointment.proposal', label: 'List Of Officers Due', actions: ['view', 'add'] },
+    { screen: 'appointment.approval', label: 'Approval', actions: ['view', 'approve'] },
   ],
 };
 ```
@@ -382,7 +407,7 @@ module.exports = {
 - **Privileges** are one action (`view`, `add`, `edit`, `delete`, `approve`) on one screen id. The manifests
   form the catalogue, written to `privileges` before the seeds run and when the server starts; roles with
   `full_access` (the Administrator) get every privilege, new ones included. A module's seed grants its
-  privileges to other roles (`src/db/seeds/003_access.sql` gives the Rating role View My Details).
+  privileges to other roles (`src/db/seeds/003_access.sql` gives the Officer role View My Details).
 - **Every route is guarded.** After `requireAuth`, each route (or the router, before its routes) carries
   `requirePrivilege(screen, action)` or `requireAnyPrivilege([[screen, action], ...])` from
   `src/middleware/access.js`; without the grant the answer is 403 `FORBIDDEN` in the error shape. The server
@@ -417,7 +442,7 @@ module.exports = {
   a row in use is refused with 409 `IN_USE` and says where it is used**; it is made Inactive instead. "In
   use" is read from the database's declared foreign keys (`information_schema`, cascading links excepted):
   **declare a foreign key for every link you add** and the check covers it (WP4's incidents at Offences and
-  Sanctions, WP6's training history at Training). To add a table: its `ref_` migration, an entry in `TABLES`
+  Sanctions, an officer's Training entries at Training). To add a table: its `ref_` migration, an entry in `TABLES`
   in `tables.config.js` and in `js/core/nav.js`, and its seed. To add a column: the migration and an entry in
   its `columns` (`text`, `select`, `number`, `bool`, `ref`, `multi`, with `required`, `max`, `upper`,
   `unique`, `list`). Every table carries the codes, flags and links the other modules need and every old
@@ -436,7 +461,7 @@ module.exports = {
   else. Changing or resetting a password ends the person's other sessions (a reset, all of them); deactivating
   ends them all. **Forgot Password** (`auth.reset.js`, `POST /api/auth/forgot-password` and `reset-password`, public and
   throttled): a 6-digit code kept only as an HMAC, 10 minutes, once, 5 wrong tries, 3 codes an account an hour; the answer to a
-  request is the same for every Official Number; a success ends every session, and no code is ever logged or audited.
+  request is the same for every Service Number; a success ends every session, and no code is ever logged or audited.
   Accounts are never deleted. Guards (409 with a code): `SELF_DEACTIVATE`, `SELF_ROLE_CHANGE`,
   `SELF_RESET`, `LAST_ADMIN` (the last active full-access administrator), `ROLE_PROTECTED` (the Administrator
   role), `ROLE_IN_USE`, `DUPLICATE_ROLE`, `DUPLICATE_USERNAME`. **A later module's screens appear in Manage Roles
@@ -445,117 +470,109 @@ module.exports = {
   every request). The screens' shared parts (the View Details row tooltip, the one-time password dialog) are in
   `js/sections/admin-common.js`.
 - **Disciplinary Action** (`src/modules/disciplinary/`, WP4): screens `disciplinary.initiate` (add: find a current
-  rating, open a case), `disciplinary.pending` (view; **approve** concludes a case, **delete** cancels it with a
+  officer, open a case), `disciplinary.pending` (view; **approve** concludes a case, **delete** cancels it with a
   reason), `disciplinary.concluded` (view; **edit** is Correct, with a reason and the before and after kept) and
   `disciplinary.report` (view: screen, PDF, Excel from one filtered query). A case's state is a `status` column
   (`pending`, `concluded`, `cancelled`); nothing is deleted; a concluded case is final apart from Correct. Its
   foreign keys to `ref_disciplinary_offence` and `ref_disciplinary_sanction` feed the Static Tables in-use check. The
-  screens take their dropdowns from `GET /api/disciplinary/options` (the module's own guarded source). The rating's
-  record shows a **Discipline** tab to whoever may view Concluded Cases (`rating-record.js`; never on My Details, not
+  screens take their dropdowns from `GET /api/disciplinary/options` (the module's own guarded source). The officer's
+  record shows a **Discipline** tab to whoever may view Concluded Cases (`officer-record.js`; never on My Details, not
   in the completeness). Lists are 25 a page with four key columns, a row opens the case in a dialog (View Details
   tooltip on desktop; `rowTips` in `js/sections/disciplinary-parts.js`), and filters are in a bar that folds into a
   Filters button on a phone.
-- **Drafting** (`src/modules/drafting/`, WP7a): screens `drafting.manning` (view, add, edit, delete),
-  `drafting.proposal` (view; **add** makes a batch), `drafting.review` (view, add, edit, delete), `drafting.approval`
-  (view, **approve**), `drafting.close` (view; **edit** closes), `drafting.wef` (view; **edit** sets the WEF), and the
-  read-only reports of WP7b: `drafting.batches` (Batch/Signal Content), `drafting.history` (Rate DOD History) and
-  `drafting.report` (Draft Report), all view (`reports.service.js`, `reports.repo.js`, `reports.documents.js`; the pages
-  in `js/sections/drafting-reports.js`). One filtered query feeds a report's screen, its PDF and its workbook. A user
+- **Appointment** (`src/modules/appointment/`, WP7a): screens `appointment.manning` (view, add, edit, delete),
+  `appointment.proposal` (view; **add** makes a batch), `appointment.review` (view, add, edit, delete), `appointment.approval`
+  (view, **approve**), `appointment.close` (view; **edit** closes), `appointment.wef` (view; **edit** sets the WEF), and the
+  read-only reports of WP7b: `appointment.batches` (Batch/Signal Content), `appointment.history` (Appointment History) and
+  `appointment.report` (Appointment Report), all view (`reports.service.js`, `reports.repo.js`, `reports.documents.js`; the pages
+  in `js/sections/appointment-reports.js`). One filtered query feeds a report's screen, its PDF and its workbook. A user
   with a Specialisation (`req.user.specialisationId`, from `users.specialisation_id`) is held to that department by
   the service. Three parts are written to be reused:
-  - **The batch cycle** (`cycle.service.js`, its SQL in `cycle.repo.js`): `batches` (a `flow`: DOD for drafting, DOA
-    for advancement), `batch_approvals` and a flow's own rows table. A package registers its flow
+  - **The batch cycle** (`cycle.service.js`, its SQL in `cycle.repo.js`): `batches` (a `flow`: DOD for appointment, DOA
+    for promotion), `batch_approvals` and a flow's own rows table. A package registers its flow
     (`cycle.registerFlow('DOA', { rowsTable, target, targetLabel, closedStatus, noun })`; the rows table has `id`,
-    `batch_id`, `service_number`, `rate_id`, `specialisation_id`, `approval_id`, `status` with `proposed`,
+    `batch_id`, `service_number`, `rank_id`, `specialisation_id`, `approval_id`, `status` with `proposed`,
     `not_recommended` and its closed status) and calls `batchCode`, `previewBatch`, `openOrCreateBatch` (numbering:
     the code and a six-digit counter per code), `refreshStatus` (open or approved, after any change to rows),
-    `clearApproval`, `departments` (the approval list with the rate groups in the Rates table's order),
+    `clearApproval`, `departments` (the approval list with the rank groups in the Ranks table's order),
     `approveDepartment`, `readiness` and `closeBatch` (final; the authority unique across every batch) inside its own
     transaction. Each audits what it writes.
   - **The posting move** (`postings.service.js`): `move(tx, actor, { serviceNumber, shipId, wef, authority, remarks,
     source: { table, id } })` ends the open posting the day before the WEF and opens the new one on it, or, for a WEF
     after today, schedules it; `onSource(table, { applied, cancelled })` tells the caller's record when a scheduled
-    move is made (or cannot be); `scheduledFor(serviceNumber)` is what is still to come (the record's Drafting tab
-    shows it, `js/sections/drafting-record.js`). Never write `rating_drafting` for a move any other way. The posting it
-    makes carries the new ship's Command (`ref_ship.command_id`), the rating's Branch, the authority it was given (the
-    batch's authority, or the special draft's signal) and the Active status (`ref_exit_type` named Active).
-  - **The record's fields** (`ratings.service.js`, `CHILD_TAB_CONFIG`): each tab's `sanitise` holds its required fields and
+    move is made (or cannot be); `scheduledFor(serviceNumber)` is what is still to come (the record's Appointment tab
+    shows it, `js/sections/appointment-record.js`). Never write `officer_appointment` for a move any other way. The posting it
+    makes carries the new ship's Command (`ref_ship.command_id`), the officer's Branch, the authority it was given (the
+    batch's authority, or the provisional appointment's signal) and the Active status (`ref_exit_type` named Active).
+  - **The record's fields** (`officers.service.js`, `CHILD_TAB_CONFIG`): each tab's `sanitise` holds its required fields and
     formats, `refs` names the Static Tables rows a field may pick (an id that is not in the table is refused under its
     field), and `prepareFields` checks a local government belongs to its state and gives a new posting its defaults
-    (the ship's Command, the rating's Branch, Active) when the request leaves them out; an update writes only the keys it
+    (the ship's Command, the officer's Branch, Active) when the request leaves them out; an update writes only the keys it
     sends. The audit trail needs nothing more: it keeps every changed column of the row. A relative's name is stored as
     typed. A new field on a record tab goes in five places: its migration column, the tab's `fields` and `details` in
-    `public/js/sections/rating-children.js` (the Add and Edit dialog and View Details), the dossier in
-    `ratings.printouts.js`, and the audit (automatic).
+    `public/js/sections/officer-children.js` (the Add and Edit dialog and View Details), the dossier in
+    `officers.printouts.js`, and the audit (automatic).
   - **Scheduled changes** (`src/shared/scheduled`): `register(kind, { apply, cancelled })` at load, `schedule(tx,
-    actor, { kind, serviceNumber, effectiveDate, payload, source })`, `cancel`, `forRating`, `applyDue({ today })`. The
+    actor, { kind, serviceNumber, effectiveDate, payload, source })`, `cancel`, `forOfficer`, `applyDue({ today })`. The
     server (`src/server.js`) applies the changes due at start and then every hour, each in its own transaction (actor
     `SYSTEM` in the audit trail); a handler's AppError cancels the change with its message, any other error leaves it
     for the next run.
   - **Settings** (`src/shared/settings`, table `settings`: `setting_key`, `value`, `description`): `number(key)`,
     `numbers(keys)`, `list(prefix)`, `set(tx, actor, key, value)` (audited). The due rules live here, named
-    `<module>.<rule>` (`drafting.due_months`, `drafting.band_green_to`, `drafting.band_amber_to`); a package adds its
+    `<module>.<rule>` (`appointment.due_months`, `appointment.band_green_to`, `appointment.band_amber_to`); a package adds its
     rows with `INSERT IGNORE` in its seed, so a value someone changed is kept.
     **To add a setting** a package adds its seed row and one entry (label, unit, limits) in the group list of the Settings page, `src/modules/settings/settings.groups.js`, so the real value can be entered under System Administration > Settings.
-- **Discharge Administration** (`src/modules/discharge/`, WP5): screens `discharge.process` (view; **add** makes a
-  proposal and adds a rating; **edit** processes and re-engages; **delete** removes a rating), `discharge.service`,
-  `discharge.forms` and `discharge.report` (view) and `discharge.upload` (view; **add** imports). `applyExit(tx, actor,
-  serviceNumber, { exitTypeId, exitDate, exitReason })` in `discharge.service.js` is the only place a rating leaves:
-  Former (status, exit type, date, reason), the open `rating_drafting` posting ends on the exit date, the user
-  account is deactivated and its sessions end, and every other scheduled change of the rating dated on or after the exit date is cancelled (`scheduled.cancel`), each step audited, all in the caller's transaction; Process, Upload
-  Discharge and the scheduled change all call it. A later exit date is scheduled with
-  `scheduled.schedule(tx, actor, { kind: 'discharge', ... })` and the handler registered for `discharge` applies it (or,
-  if the rating can no longer leave, puts the row back to pending). Re-engagement is its own table
-  (`discharge_reengagements`) and never changes the rating. Exit types offered are the ones with `keeps_current = 0`;
+- **Exit / Retirement** (`src/modules/retirement/`, WP5): screens `retirement.process` (view; **add** makes a
+  proposal and adds an officer; **edit** processes and re-engages; **delete** removes an officer), `retirement.service`,
+  `retirement.forms` and `retirement.report` (view) and `retirement.upload` (view; **add** imports). `applyExit(tx, actor,
+  serviceNumber, { exitTypeId, exitDate, exitReason })` in `retirement.service.js` is the only place an officer leaves:
+  Former (status, exit type, date, reason), the open `officer_appointment` posting ends on the exit date, the user
+  account is deactivated and its sessions end, and every other scheduled change of the officer dated on or after the exit date is cancelled (`scheduled.cancel`), each step audited, all in the caller's transaction; Process, Upload
+  Retirement and the scheduled change all call it. A later exit date is scheduled with
+  `scheduled.schedule(tx, actor, { kind: 'retirement', ... })` and the handler registered for `retirement` applies it (or,
+  if the officer can no longer leave, puts the row back to pending). Re-engagement is its own table
+  (`retirement_reengagements`) and never changes the officer. Exit types offered are the ones with `keeps_current = 0`;
   the death documents are kept only for `is_death`. The due rule and its pill bands are settings
-  (`discharge.age_due`, `discharge.service_due`, `discharge.age_band_1` to `3`, `discharge.service_band_1` to `3`).
-  Demo ratings and the Discharge account (`B1000`) are in `009_discharge.sql` (official numbers `B1000` to `B1042`):
-  a seed takes official numbers no other seed uses, because `INSERT IGNORE` would otherwise quietly keep the earlier
-  seed's rating and account.
-- **Training Drafting** (`src/modules/training-drafting/`, WP6): screens `training.process` (view; add makes a
-  batch and adds ratings), `training.review` (view; edit adds and removes a batch's ratings), `training.history`
-  (view; edit sets Attended, a rating's own dates and confirms the history), `training.reports` (view) and
-  `training.upload` (view; add imports). A batch is `open` or `closed` (a `status` column); closing is confirming
-  its history, which adds a Training entry to each attending rating's record in one transaction, and a closed batch
-  is final. Eligibility is one SQL fragment (`eligibleWhere` in the repo) used by the count, the bulk add and the
-  checks, so the dialog's count and what is added cannot differ. The batch number is made from the course's id,
-  never its optional code. The screens take their dropdowns from `GET /api/training-drafting/options`, and the
-  Excel upload reads every row before writing any (`upload/review`, then `upload/import`, which reads the file again).
-- **Advancement Processing** (`src/modules/advancement/`, WP8): screens `advancement.due` (view; **add** makes a batch),
-  `advancement.review` (view, add, edit, delete), `advancement.approval` (view, **approve**), `advancement.close` (view;
-  **edit** closes), `advancement.board` (view; **edit** enters board dates), `advancement.promoted` (view) and
-  `advancement.upload` (view; **add** checks and imports). It registers the `DOA` flow on WP7a's batch cycle
-  (`cycle.registerFlow('DOA', { rowsTable: 'advancement_rows', target: 'new_rate_id', closedStatus: 'awaiting_board',
-  rateColumn: 'new_rate_id', ... })`; `rateColumn` makes the approval's totals count the new rate) and does not copy it.
+  (`retirement.age_due`, `retirement.service_due`, `retirement.age_band_1` to `3`, `retirement.service_band_1` to `3`).
+  Demo officers and the Retirement account (`B1000`) are in `009_retirement.sql` (service numbers `B1000` to `B1042`):
+  a seed takes service numbers no other seed uses, because `INSERT IGNORE` would otherwise quietly keep the earlier
+  seed's officer and account.
+
+- **Promotion** (`src/modules/promotion/`, WP8): screens `promotion.due` (view; **add** makes a batch),
+  `promotion.review` (view, add, edit, delete), `promotion.approval` (view, **approve**), `promotion.close` (view;
+  **edit** closes), `promotion.board` (view; **edit** enters board dates), `promotion.promoted` (view) and
+  `promotion.upload` (view; **add** checks and imports). It registers the `DOA` flow on WP7a's batch cycle
+  (`cycle.registerFlow('DOA', { rowsTable: 'promotion_rows', target: 'new_rank_id', closedStatus: 'awaiting_board',
+  rankColumn: 'new_rank_id', ... })`; `rankColumn` makes the approval's totals count the new rank) and does not copy it.
   Its own reusable part:
-  - **The rate change** (`rates.service.js`): `advance(tx, actor, { serviceNumber, fromRateId, toRateId, date, authority,
-    decoration, source })` ends the open `rating_advancement` line the day before the date, opens the new rate's line on
-    it and sets `ratings.rate_id`, or, for a date after today, schedules it (kind `advancement`); `applyNow` (no
+  - **The rank change** (`ranks.service.js`): `promote(tx, actor, { serviceNumber, fromRankId, toRankId, date, authority,
+    decoration, source })` ends the open `officer_promotion` line the day before the date, opens the new rank's line on
+    it and sets `officers.rank_id`, or, for a date after today, schedules it (kind `promotion`); `applyNow` (no
     scheduling: the upload), `onSource(table, { applied, cancelled })`, `scheduledFor(serviceNumber)` (the record's
-    Advancement tab shows it, `js/sections/advancement-record.js`). Never change a rating's rate for an advancement any
-    other way. The next rate is the next active rate by Rates `sort_order`.
-  - Its due rule is in `settings` (`advancement.due_months`, `advancement.band_green_to`, `advancement.band_amber_to`);
-    time in rate counts from the latest `rating_advancement` line of the current rate, else `seniority_date`.
-- **Special Drafting** (`src/modules/special-drafting/`, WP11): screens `special-drafting.proposal` (view, add, delete),
-  `special-drafting.report` (view; **edit** prints) and `special-drafting.upload` (view; **add** checks and imports).
-  A special draft (`special_drafts`) moves a rating only when its form (`special_draft_forms`, `SDF-YYYY-NNNN`) is
-  printed, through WP7a's `postings.move` with `source: { table: 'special_drafts', id }`; a WEF after today is scheduled
-  and the module's `postings.onSource('special_drafts', ...)` hook sets the draft to `moved` or `cancelled`. Posting
-  types are the fixed codes in `POSTING_TYPES`. See `docs/reports/WP11.md`.
-- **Naval Character Assessment** (`src/modules/appraisal/`, WP12): screens `appraisal.periods` (view, add, **edit** also closes),
-  `appraisal.grading` (view, add initiates, edit, **delete** cancels) and `appraisal.report` (view). Grades are
-  `ref_appraisal_rating` rows; an appraisal keeps the rate and ship at the time. `appraisals.active_slot` (1, or NULL
-  once cancelled) under a unique key gives one active appraisal per rating per period. A closed period is read-only for
-  periods and appraisals alike. The record's list is `appraisal-record.js`, under the Advancement tab. See `docs/reports/WP12.md`.
+    Promotion tab shows it, `js/sections/promotion-record.js`). Never change an officer's rank for a promotion any
+    other way. The next rank is the next active rank by Ranks `sort_order`.
+  - Its due rule is in `settings` (`promotion.due_months`, `promotion.band_green_to`, `promotion.band_amber_to`);
+    time in rank counts from the latest `officer_promotion` line of the current rank, else `seniority_date`.
+- **Provisional Appointment** (`src/modules/provisional-appointment/`, WP11): screens `appointment.provisional` (view, add, delete),
+  `appointment.provisional-report` (view; **edit** prints) and `appointment.upload` (view; **add** checks and imports).
+  A provisional appointment (`provisional_appointments`) moves an officer only when its form (`provisional_appointment_forms`, `SDF-YYYY-NNNN`) is
+  printed, through WP7a's `postings.move` with `source: { table: 'provisional_appointments', id }`; a WEF after today is scheduled
+  and the module's `postings.onSource('provisional_appointments', ...)` hook sets the appointment to `moved` or `cancelled`. Posting
+  types are the fixed codes in `POSTING_TYPES`.
+- **Career & Advancement** (`src/modules/career/`, WP12): screens `career.periods` (view, add, **edit** also closes),
+  `career.grading` (view, add initiates, edit, **delete** cancels) and `career.report` (view). Grades are
+  `ref_appraisal_rating` rows; an appraisal keeps the rank and ship at the time. `appraisals.active_slot` (1, or NULL
+  once cancelled) under a unique key gives one active appraisal per officer per period. A closed period is read-only for
+  periods and appraisals alike. The record's list is `career-record.js`, under the Promotion tab.
 - **Reports** (`src/modules/reports/`, WP9): six read-only screens, each needing only `view`: `reports.ship-history`,
   `reports.all-personnel`, `reports.disposition`, `reports.nominal-roll`, `reports.manning-state` and
   `reports.retirement-forecast` (the pages in `js/sections/reports.js`; `reports.service.js`, `reports.repo.js` and
   `reports.documents.js`). One filtered query feeds a page, its PDF and its workbook, and nothing is written, the audit
-  trail included. Two parts are borrowed, never copied: **who is aboard** (Manning State reads `drafting.repo.allManning`,
+  trail included. Two parts are borrowed, never copied: **who is aboard** (Manning State reads `appointment.repo.allManning`,
   the query Update Manning Requirement lists with, so the two pages never disagree) and **who is due** (Retirement Forecast
-  reads Discharge's settings `discharge.age_due` and `discharge.service_due` through `discharge.service.rule`, and its due
-  rule and exclusions exported from `discharge.repo.js`, `DUE_RULE`, `DUE_EXCLUSIONS` and `dueWhere`). Ship History is a
-  workbook only. A PDF holds 3,000 lines at most and a workbook 50,000 (a 422 asks for narrower filters). See `docs/reports/WP9.md`.
+  reads Retirement's settings `retirement.age_due` and `retirement.service_due` through `retirement.service.rule`, and its due
+  rule and exclusions exported from `retirement.repo.js`, `DUE_RULE`, `DUE_EXCLUSIONS` and `dueWhere`). Ship History is a
+  workbook only. A PDF holds 3,000 lines at most and a workbook 50,000 (a 422 asks for narrower filters).
 - **User Guide** (`src/modules/guide/`, wave U): the chapters are Markdown files in `docs/manual/` with their pictures in
   `docs/manual/img/<chapter>/` (`docs/manual/README.md` is the writers' page). `guide.format.js` reads a chapter (sections with a `screen`, tasks and
   steps with `needs`, links, notes, tables, picture specs); `guide.cut.js` cuts every chapter to the signed-in person's privileges (steps numbered
@@ -576,37 +593,36 @@ module.exports = {
 ## Not carried over from the old app
 
 - Unused theme content (chat panel/icon, hidden charts, sample tables).
-- Known bugs & markup glitches: Ship Requirement Report's wrong record count; "Report on Appraisal" pointing
+- Known bugs & markup glitches: Ship Requirement Report's wrong record count; "Appraisal Report" pointing
   to the dashboard; Concluded Cases and Disciplinary Report sharing one URL; `Next Of Kin Type/th>` broken tag;
-  `Qualificatin` and `Religion Denomiation` typos; bare `Ratings Information of ,` heading; `..` placeholder panel text.
+  `Qualificatin` and `Religion Denomiation` typos; bare `Officers Information of ,` heading; `..` placeholder panel text.
 - `0001-01-01` placeholder dates.
 
-## Demo scope — Ratings Management
+## Demo scope — Personal Records
 
 | Screen ID | Screen |
 |---|---|
 | `auth.login` | Login (`public/index.html`) |
-| `dashboard.home` | Dashboard: five live tiles (Members, Drafting, Disciplinary, Discharge, Appraisals), each counted from its own tables in `dashboard.repo.js`; Recently Enlisted; Current Ratings by Rate |
-| `ratings.list` | Current / Former Ratings (one screen, `status`): search, Rate and Ship filters, 25 a page, the picked rating beside the list (1280 px and up) or in a dialog or sheet; Export (Copy Rows, Excel, PDF, CSV) and New Rating |
-| `ratings.new` | New Rating: a dialog with the four steps (Basic Details, Contact, Health, Official); `#ratings/new` opens it over the current list |
-| `ratings.edit` | The rating's record: head row, completeness bar, ten tabs (Details as four cards with Edit dialogs; Next of Kin, Spouse, Children, Advancement, Drafting, Training, Education, Language with Add / Edit / Delete; Documents) |
-| `ratings.upload` | Batch Upload: Download Template, Upload Workbook, Review and Commit (duplicates and rows with errors skipped, the rest added in one transaction) |
-| `ratings.my-details` | My Details: the record read-only for the signed-in user's `service_number`, or a notice for an account with none |
-| `ratings.documents` | Documents: find a rating by Official No or name, then its files by category, preview, download and upload |
+| `dashboard.home` | Dashboard: five live tiles (Members, Appointment, Disciplinary, Retirement, Appraisals), each counted from its own tables in `dashboard.repo.js`; Recently Enlisted; Current Officers by Rank |
+| `officers.list` | Current / Former Officers (one screen, `status`): search, Rank and Ship filters, 25 a page, the picked officer beside the list (1280 px and up) or in a dialog or sheet; Export (Copy Rows, Excel, PDF, CSV) and New Officer |
+| `officers.new` | New Officer: a dialog with the four steps (Basic Details, Contact, Health, Official); `#officers/new` opens it over the current list |
+| `officers.edit` | The officer's record: head row, completeness bar, ten tabs (Details as four cards with Edit dialogs; Next of Kin, Spouse, Children, Promotion, Appointment, Training, Education, Language with Add / Edit / Delete; Documents) |
+| `officers.upload` | Batch Upload: Download Template, Upload Workbook, Review and Commit (duplicates and rows with errors skipped, the rest added in one transaction) |
+| `officers.my-details` | My Details: the record read-only for the signed-in user's `service_number`, or a notice for an account with none |
+| `officers.documents` | Documents: find an officer by Service No or name, then its files by category, preview, download and upload |
 
 Every screen has both layouts (desktop 761 px and up, phone 760 px and below) and is found by Ctrl K (`tests/e2e/demo-walkthrough.js` opens every page of every module and checks that Ctrl K finds each).
 
 Static Tables is built (16 tabs, `tables.<slug>`), and so is System Administration (4 tabs: `admin/users`, `admin/roles`, `admin/password`, `admin/audit`).
-Discharge Administration is built (WP5: 5 tabs, `discharge/process`, `service`, `forms`, `report`, `upload`).
-Drafting is built (WP7a: 6 tabs, `drafting/manning`, `proposal`, `review`, `approval`, `close`, `wef`; WP7b: 3 report tabs, `drafting/batches` (and `drafting/batches/:id`), `history`, `report`).
-Advancement Processing is built (WP8: 7 tabs, `advancement/due`, `review`, `approval`, `close`, `board`, `promoted`, `upload`).
-Training Drafting is built (WP6: 5 tabs, `training/process`, `review`, `history`, `reports`, `upload`).
-Special Drafting is built (WP11: 3 tabs, `special-drafting/proposal`, `report`, `upload`).
-Naval Character Assessment is built (WP12: 3 tabs, `assessment/grading`, `report`, `periods`; screens `appraisal.*`).
-Reports is built (WP9: 6 tabs, `reports/ship-history`, `all-personnel`, `disposition`, `nominal-roll`, `manning-state`, `retirement-forecast`; screens `reports.*`).
+Exit / Retirement is built (WP5: 5 tabs, `retirement/process`, `service`, `forms`, `report`, `upload`).
+Appointment is built (WP7a: 6 tabs, `appointment/manning`, `proposal`, `review`, `approval`, `close`, `wef`; WP7b: 3 report tabs, `appointment/batches` (and `appointment/batches/:id`), `history`, `report`).
+Promotion is built (WP8: 7 tabs, `promotion/due`, `review`, `approval`, `close`, `board`, `promoted`, `upload`).
+Provisional Appointment is built (WP11: 3 of Appointment's tabs, `appointment/provisional`, `provisional-report`, `upload`).
+Career & Advancement is built (WP12: 3 tabs, `career/grading`, `report`, `periods`; screens `career.*`).
+Report is built (WP9: 6 tabs, `reports/ship-history`, `all-personnel`, `disposition`, `nominal-roll`, `manning-state`, `retirement-forecast`; screens `reports.*`).
 
 ## Open items
 
-- Real dropdown values (rate, title, religion denomination, tribe, state/LGA, ship, ...) — realistic placeholders seeded until official lists are supplied. The other open questions (the due rules, the posting types TY and DW, the verification forms) are in `docs/OPEN-QUESTIONS.md`.
-- Demo data: generated synthetic ratings shaped like the real records (`HICO001` the administrator, itself a rating, and `B0539`; every login account is a rating). Every name is in capitals, in the seeds as in the app (the app writes a rating's surname, first name and middle name in capitals), and a user name is its rating's official number: changing a rating's number changes its account's user name in the same transaction.
+- Real dropdown values (religion denomination, tribe, state/LGA, ship, ...) — realistic placeholders seeded until official lists are supplied. The other open questions (the due rules, the posting types TY and DW, the verification forms) are in `docs/OPEN-QUESTIONS.md`.
+- Demo data: generated synthetic officers shaped like the real records (`HICO001` the administrator, itself an officer, and `B0539`; every login account is an officer). Every name is in capitals, in the seeds as in the app (the app writes an officer's surname, first name and middle name in capitals), and a user name is its officer's service number: changing an officer's number changes its account's user name in the same transaction.
 - MySQL vs Postgres — final call pending (all SQL isolated in `src/modules/*/*.repo.js`).

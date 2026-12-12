@@ -2,22 +2,22 @@
 title: Ratings Management
 summary: Find a rating, read and update its record, add ratings one by one or in a batch, keep its documents, and read your own details.
 order: 20
-module: ratings
+module: officers
 ---
 
 Ratings Management holds the service record of every rating. This chapter covers the Current and Former lists, adding a rating, the record and its tabs, Batch Upload, Documents and My Details.
 
 You see only the pages and buttons your role may use. A Records Clerk, for example, can look up and update records but cannot add new ratings.
 
-## Current Ratings {#ratings-current screen=ratings.list}
+## Current Ratings {#ratings-current screen=officers.list}
 
 **Current** lists the ratings who serve now. It is the first page of **Ratings Management**. On a desktop it is a table. On a phone each rating is a card.
 
 ![The Current Ratings list](shot:ratings-current-list)
 
-### Find a rating {#ratings-find needs="ratings.list view"}
+### Find a rating {#ratings-find needs="officers.list view"}
 
-1. Open [Current Ratings](#ratings/current).
+1. Open [Current Ratings](#officers/current).
 2. Type an Official Number or part of a name in **Search**. The list narrows as you type.
 3. Choose a **Rate** to see one rate only.
 4. Choose a **Ship** to see one ship or unit only.
@@ -27,44 +27,44 @@ The number under the search box says how many ratings match, for example **119 f
 
 > **Tip:** Clear the search box and the filters to see everyone again.
 
-### Open a rating {#ratings-open-rating needs="ratings.list view"}
+### Open a rating {#ratings-open-rating needs="officers.list view"}
 
 1. Press a row in the list.
 2. On a wide screen the rating opens beside the list, and the first rating is already open when the page loads. On a phone, or a narrow screen, it opens in a dialog or a sheet from the bottom.
 3. Read the quick facts: Official Number, name, rate, ship and branch.
 4. Press **Open Record** to see the whole record.
-5. {needs="ratings.edit view"} Press **Print Report** to print the rating's report.
+5. {needs="officers.edit view"} Press **Print Report** to print the rating's report.
 6. Press **Documents** to open the rating's documents.
 
-### Export the list {#ratings-export needs="ratings.list view"}
+### Export the list {#ratings-export needs="officers.list view"}
 
-1. Open [Current Ratings](#ratings/current) and set the search and filters you need.
+1. Open [Current Ratings](#officers/current) and set the search and filters you need.
 2. Press **Export** at the top right.
 3. Choose **Copy Rows**, **Excel**, **PDF** or **CSV**.
 4. The file holds the rows that match your filters, not only the page you are on.
 
-## Former Ratings {#ratings-former screen=ratings.list}
+## Former Ratings {#ratings-former screen=officers.list}
 
 **Former** lists ratings who have left the service by retirement, discharge or death. It works like Current. Search, filters, a row that opens the rating, and **Export** all behave the same way.
 
-### Read a former rating {#ratings-read-former needs="ratings.list view"}
+### Read a former rating {#ratings-read-former needs="officers.list view"}
 
-1. Open [Former Ratings](#ratings/former).
+1. Open [Former Ratings](#officers/former).
 2. Search by Official Number or name.
 3. Press a row, then press **Open Record**.
 4. Read the record. **Status** shows **Former**, and **Exit Type**, **Exit Date** and **Exit Reason** say how the rating left.
 
 > **Important:** A former rating cannot be drafted, advanced, appraised or charged. Disciplinary Action refuses a former rating with a message.
 
-## Adding a Rating {#ratings-new-rating screen=ratings.new}
+## Adding a Rating {#ratings-new-rating screen=officers.new}
 
 A rating is added in a dialog with four steps: **Basic Details**, **Contact**, **Health** and **Official**. On a phone the dialog is a sheet from the bottom.
 
 ![The New Rating dialog](shot:ratings-new-rating-dialog)
 
-### Add a rating {#ratings-add-rating needs="ratings.new add"}
+### Add a rating {#ratings-add-rating needs="officers.new add"}
 
-1. Open [Current Ratings](#ratings/current).
+1. Open [Current Ratings](#officers/current).
 2. Press **New Rating** at the top right. On a phone press the green plus button at the bottom right. The dialog opens at **Basic Details**.
 3. Type the **Official Number**, **Surname** and **First Name**. These three are required.
 4. Fill in the other fields you know, such as **Date of Birth**, **Gender** and **Rate**.
@@ -84,9 +84,9 @@ Everything except the Official Number, Surname and First Name can be added later
 | **Date of Birth** | dd/mm/yyyy | No |
 | **Rate** | From the list | No |
 
-If the page says the **Official Number already exists in CIRERMS**, a rating with that number is on file. Check the number. Search for the rating in [Current Ratings](#ratings/current) and open it instead.
+If the page says the **Official Number already exists in CIRERMS**, a rating with that number is on file. Check the number. Search for the rating in [Current Ratings](#officers/current) and open it instead.
 
-## The Rating's Record {#ratings-record screen=ratings.edit}
+## The Rating's Record {#ratings-record screen=officers.edit}
 
 The record shows everything held about one rating. At the top are the photograph, the name, the labels and a **Record** completeness bar. The bar is red below 50%, amber to 79% and green from 80%.
 
@@ -107,16 +107,16 @@ Below the bar are ten tabs.
 
 ![A rating's record](shot:ratings-record)
 
-### Read a record {#ratings-read-record needs="ratings.edit view"}
+### Read a record {#ratings-read-record needs="officers.edit view"}
 
-1. Open a rating from [Current Ratings](#ratings/current) with **Open Record**.
+1. Open a rating from [Current Ratings](#officers/current) with **Open Record**.
 2. Read the top of the page: rate, ship, branch and command.
 3. Press a tab to read that part of the record. A small number on a tab is how many entries it holds.
 4. Press **Print Dossier** at the top to print the whole record as a PDF. It opens in a preview with **Download** and **Print**.
 
 > **Tip:** A **Discipline** tab shows pending and concluded cases. It is for reading only, and only if your role may see Concluded Cases.
 
-### Change a rating's details {#ratings-edit-details needs="ratings.edit edit"}
+### Change a rating's details {#ratings-edit-details needs="officers.edit edit"}
 
 1. Open the record and stay on **Details**.
 2. Press **Edit** on the card you want to change, for example **Basic Details**.
@@ -125,7 +125,7 @@ Below the bar are ten tabs.
 
 > **Important:** When you change the **Official Number**, the rating's user name changes with it.
 
-### Add an entry to a tab {#ratings-add-entry needs="ratings.edit add"}
+### Add an entry to a tab {#ratings-add-entry needs="officers.edit add"}
 
 1. Open the record and press a tab, for example **Next of Kin**.
 2. Press the add button at the bottom of the tab, for example **Add Next of Kin**.
@@ -134,7 +134,7 @@ Below the bar are ten tabs.
 
 ![Adding a next of kin](shot:ratings-add-next-of-kin)
 
-### Read an entry in full {#ratings-view-details needs="ratings.edit view"}
+### Read an entry in full {#ratings-view-details needs="officers.edit view"}
 
 The lists on **Next of Kin**, **Spouse**, **Children** and **Drafting** show only the main facts of each entry. To read all of it:
 
@@ -145,7 +145,7 @@ The lists on **Next of Kin**, **Spouse**, **Children** and **Drafting** show onl
 
 ![An entry in full](shot:ratings-view-details)
 
-### What each tab asks for {#ratings-tab-fields needs="ratings.edit view"}
+### What each tab asks for {#ratings-tab-fields needs="officers.edit view"}
 
 Fields with a star are required. Dates are dd/mm/yyyy. Names are kept as you type them.
 
@@ -167,9 +167,9 @@ Fields with a star are required. Dates are dd/mm/yyyy. Names are kept as you typ
 
 To change an entry, press its edit icon.
 
-{needs="ratings.edit delete"} To remove an entry, press its delete icon and confirm.
+{needs="officers.edit delete"} To remove an entry, press its delete icon and confirm.
 
-### Delete a rating {#ratings-delete-rating needs="ratings.edit delete"}
+### Delete a rating {#ratings-delete-rating needs="officers.edit delete"}
 
 1. Open the record.
 2. Press **Delete** at the top.
@@ -178,15 +178,15 @@ To change an entry, press its edit icon.
 
 > **Important:** Deleting cannot be undone. The Audit Trail keeps a note of who deleted it. A rating who has left the service should stay on file as a former rating, not be deleted.
 
-## Batch Upload {#ratings-batch-upload screen=ratings.upload}
+## Batch Upload {#ratings-batch-upload screen=officers.upload}
 
 Batch Upload adds many ratings from one Excel workbook. It has three steps: **Download Template**, **Upload Workbook** and **Review and Commit**.
 
 ![The Batch Upload page](shot:ratings-batch-upload)
 
-### Add ratings from a workbook {#ratings-upload-workbook needs="ratings.upload add"}
+### Add ratings from a workbook {#ratings-upload-workbook needs="officers.upload add"}
 
-1. Open [Batch Upload](#ratings/upload).
+1. Open [Batch Upload](#officers/upload).
 2. Press **Download Template**. A workbook opens with every column and its allowed values.
 3. Fill in one row for each rating. Keep the first row as it is.
 4. Press **Choose an .xlsx workbook** and pick your file.
@@ -201,22 +201,22 @@ If the page says **Choose an .xlsx workbook.**, the file is not an Excel file. S
 
 > **Tip:** Fix the rows under **Rows Not Added** in the same workbook, remove the rows already added, and upload it again.
 
-## Documents {#ratings-documents screen=ratings.documents}
+## Documents {#ratings-documents screen=officers.documents}
 
 Documents holds the scanned papers of each rating, sorted by category: Drafting, Certificate, Request Forms, Emolument / Re-engage Forms, General Forms and Other.
 
 ![The Documents page](shot:ratings-documents-page)
 
-### Find a rating's documents {#ratings-find-documents needs="ratings.documents view"}
+### Find a rating's documents {#ratings-find-documents needs="officers.documents view"}
 
-1. Open [Documents](#ratings/documents).
+1. Open [Documents](#officers/documents).
 2. Press **Choose a Rating** and type at least two characters of the Official Number or name.
 3. Press the rating in the list.
 4. Press a category chip, for example **Certificate**, to show that category.
 5. Press a file to open it. A PDF opens in the preview.
 6. Press **Download** to save the file.
 
-### Upload a document {#ratings-upload-document needs="ratings.documents add"}
+### Upload a document {#ratings-upload-document needs="officers.documents add"}
 
 1. Find the rating as in [Find a rating's documents](#ratings-find-documents).
 2. Press **Upload Document**.
@@ -226,27 +226,27 @@ Documents holds the scanned papers of each rating, sorted by category: Drafting,
 
 If the page says **Choose a category.** or **Choose a file.**, fill in the field it names.
 
-### Delete a document {#ratings-delete-document needs="ratings.documents delete"}
+### Delete a document {#ratings-delete-document needs="officers.documents delete"}
 
 1. Open the document.
 2. Press **Delete**.
 3. Press **Delete Document** to confirm.
 
-## My Details {#ratings-my-details screen=ratings.my-details}
+## My Details {#ratings-my-details screen=officers.my-details}
 
 My Details is your own record, for reading. Every person with an account has one. You cannot change it here. Ask the Records office to correct a mistake.
 
 ![My Details](shot:ratings-my-details-page)
 
-### Read your own record {#ratings-read-my-details needs="ratings.my-details view"}
+### Read your own record {#ratings-read-my-details needs="officers.my-details view"}
 
-1. Open [My Details](#ratings/my-details). On a phone press **My Details** in the bottom bar.
+1. Open [My Details](#officers/my-details). On a phone press **My Details** in the bottom bar.
 2. Read the cards under **Details**.
 3. Press a tab to read the rest of your record.
 4. Press **Print Dossier** to print it.
 
 ```shot ratings-current-list
-open: #ratings/current
+open: #officers/current
 as: admin
 crop: #app-main
 height: 520
@@ -256,7 +256,7 @@ marks:
 ```
 
 ```shot ratings-new-rating-dialog
-open: #ratings/new
+open: #officers/new
 as: admin
 do:
   - wait: label "Surname *"
@@ -266,7 +266,7 @@ marks:
 ```
 
 ```shot ratings-view-details
-open: #ratings/edit/B0539
+open: #officers/edit/B0539
 as: admin
 do:
   - click: tab "Next of Kin 2"
@@ -278,7 +278,7 @@ marks:
   2: button "Edit" | Change the entry
 ```
 ```shot ratings-add-posting
-open: #ratings/edit/B0539
+open: #officers/edit/B0539
 as: admin
 do:
   - click: tab "Drafting 3"
@@ -291,7 +291,7 @@ marks:
   2: button "Save" | Save the posting
 ```
 ```shot ratings-record
-open: #ratings/edit/B0539
+open: #officers/edit/B0539
 as: admin
 crop: #app-main
 height: 480
@@ -302,7 +302,7 @@ marks:
 ```
 
 ```shot ratings-add-next-of-kin
-open: #ratings/edit/B0539
+open: #officers/edit/B0539
 as: admin
 do:
   - click: tab "Next of Kin 2"
@@ -315,7 +315,7 @@ marks:
 ```
 
 ```shot ratings-batch-upload
-open: #ratings/upload
+open: #officers/upload
 as: admin
 crop: #app-main
 marks:
@@ -324,7 +324,7 @@ marks:
 ```
 
 ```shot ratings-documents-page
-open: #ratings/documents
+open: #officers/documents
 as: admin
 crop: #app-main
 height: 360
@@ -333,7 +333,7 @@ marks:
 ```
 
 ```shot ratings-my-details-page
-open: #ratings/my-details
+open: #officers/my-details
 as: admin
 crop: #app-main
 height: 500

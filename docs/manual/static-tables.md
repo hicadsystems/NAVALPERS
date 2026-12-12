@@ -53,9 +53,9 @@ If the page says **This ... is in use** and names where, for example **(5 rating
 
 | Tab | What is special |
 |---|---|
-| **Appraisal Ratings** | Each grade has a **Code**, a name, a **Lowest Score** and a **Highest Score** from 0 to 100. The score ranges must not overlap. The grades feed [Recommendation and Grading](#assessment/grading) |
+| **Appraisal Ratings** | Each grade has a **Code**, a name, a **Lowest Score** and a **Highest Score** from 0 to 100. The score ranges must not overlap. The grades feed [Recommendation and Grading](#career/grading) |
 | **Branch** | A two letter **Code**, such as `SM`. It appears in the drafting and advancement batch numbers |
-| **Exit Type** | A two letter **Code**. **Rating Stays Current** says whether the rating stays on the Current list. **Death** marks the exit type that asks for the death documents in [Process Discharge](#discharge/process) |
+| **Exit Type** | A two letter **Code**. **Rating Stays Current** says whether the rating stays on the Current list. **Death** marks the exit type that asks for the death documents in [Process Discharge](#retirement/process) |
 | **Entry Mode** | A **Code** of up to five letters |
 | **Offences** | A **Code** and a **Category**: **Conduct**, **Discipline**, **Duty** or **Property**. A case in [Disciplinary Action](#disciplinary/initiate) picks one |
 | **Sanctions** | A **Severity**: **Minor** or **Major**. A concluded case picks one |
