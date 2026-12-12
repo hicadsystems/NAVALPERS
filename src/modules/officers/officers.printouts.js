@@ -216,8 +216,8 @@ async function profilePdf({ officer, children, generatedBy }) {
       ...table(6, 'Appointment History', [
         { label: 'No.', key: 'entry_no', kind: 'ctr', w: '5%' }, { label: 'From', key: 'start_date', kind: 'date', w: '11%' },
         { label: 'To', key: 'end', kind: 'date', w: '11%' }, { label: 'Rank', key: 'rank', w: '7%' },
-        { label: 'Appointed As', key: 'appointment_name', w: '17%' }, { label: 'Ship/Establishment', key: 'ship_name', kind: 'name', w: '16%' },
-        { label: 'Command', key: 'command_name', w: '16%' }, { label: 'Signal', key: 'authority', kind: 'code' },
+        { label: 'Appointed As', key: 'appointment_name', w: '15%' }, { label: 'Ship/Establishment', key: 'ship_name', kind: 'name', w: '15%' },
+        { label: 'Command', key: 'command_name', w: '14%' }, { label: 'Signal', key: 'authority', kind: 'code' },
       ], [...(children.appointment || [])]
         .sort((a, b) => Number(b.entry_no) - Number(a.entry_no))
         .map((p) => ({ ...p, rank: short(p), end: p.end_date || 'Present' }))),
