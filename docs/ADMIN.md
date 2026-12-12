@@ -68,6 +68,11 @@ git log --format=%B origin/main..origin/<branch> | grep -ciE "co-authored|sessio
 git worktree add /home/user/wt-<branch> origin/<branch>
 ```
 
+**The owner (12/12/2026): the administrator runs the walkthroughs only when it merges or combines branches
+together** (for example two packages tested as one before they reach `main`). For a single branch, the session's
+own walkthrough results stand: read them in its report, check the commits, the files, the rules and the code, look
+at its screenshots, and tell the owner. The owner should not wait for the walkthroughs to run twice.
+
 Then, by package type:
 
 - **Every branch:** no `choices.js` change; in source (not `public/css/output.css`) no `bg-white`, `text-white`,
@@ -82,7 +87,8 @@ Then, by package type:
   `NODE_PATH=$(npm root -g) node script.js`; never install it), sign in, visit the new routes at 1440 and 390 px in
   both themes, check for browser errors and sideways overflow, look at the screenshots, then send the owner the demo
   file (`SendUserFile`).
-- **Build branches:** run the app and every walkthrough on a fresh database yourself, and look at the screens:
+- **Build branches:** when branches are combined, run the app and every walkthrough on a fresh database yourself, and
+  look at the screens:
   - MySQL 8 in Docker: if the daemon is down, `setsid nohup dockerd >/tmp/dockerd.log 2>&1 < /dev/null &`; then
     `docker run -d --name navalpers-db -e MYSQL_ROOT_PASSWORD=rootpw -e MYSQL_DATABASE=<db> -e MYSQL_USER=<user> -e MYSQL_PASSWORD=<pw> -p 3306:3306 mirror.gcr.io/library/mysql:8.0`
     (Docker Hub rate-limits; use the mirror), the names matching `.env.example`.
