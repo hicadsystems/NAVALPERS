@@ -2,42 +2,42 @@
   "title": "ENGAGEMENT FORM",
   "generatedBy": "LCDR OKONKWO Chukwuemeka",
   "generatedAt": "2026-11-19T10:42:00",
-  "ref": "NN/0005",
+  "ref": "NN/0491",
   "subtitle": "Layout indicative: the owner supplies the real form",
   "facts": [
     {
       "label": "Service No",
-      "value": "NN/0005",
+      "value": "NN/0491",
       "kind": "code"
     },
     {
       "label": "Name",
-      "value": "OKONKWO Chukwuemeka Ifeanyi"
+      "value": "OKORO Emeka Abdullahi"
     },
     {
       "label": "Rank",
-      "value": "Lieutenant Commander"
+      "value": "Captain (CAPT)"
     },
     {
-      "label": "Date Employed",
-      "value": "2008-03-12",
+      "label": "Date of Commission",
+      "value": "1996-01-18",
       "kind": "date"
     },
     {
-      "label": "Length of Service",
-      "value": "18 years"
+      "label": "Years of Service",
+      "value": "30 years"
     },
     {
       "label": "Age",
-      "value": "38 years"
+      "value": "55 years"
     },
     {
       "label": "Branch",
-      "value": "Seaman"
+      "value": "Logistics"
     },
     {
       "label": "Entry Mode",
-      "value": "Direct entry"
+      "value": "Direct Short Service Course"
     }
   ],
   "table": {
@@ -72,25 +72,18 @@
     ],
     "rows": [
       {
-        "e": "First engagement",
-        "d": "2008-03-12",
+        "e": "Commission",
+        "d": "1996-01-18",
         "p": "",
         "n": "",
-        "a": "Recruitment board"
+        "a": "Commissioning board"
       },
       {
         "e": "Re-engagement 1",
-        "d": "2016-12-01",
-        "p": "60 months",
-        "n": "2021-11-30",
-        "a": "CNS"
-      },
-      {
-        "e": "Re-engagement 2",
-        "d": "2021-12-01",
-        "p": "60 months",
-        "n": "2026-11-30",
-        "a": "CNS"
+        "d": "2026-07-01",
+        "p": "12 months",
+        "n": "2027-07-01",
+        "a": "Chief of Naval Staff"
       }
     ]
   },

@@ -245,7 +245,7 @@
     },
     {
       "label": "Commission Date",
-      "value": "2002-09-16",
+      "value": "2005-09-16",
       "kind": "date"
     },
     {
@@ -382,7 +382,7 @@
   },
   "promotion": {
     "no": 7,
-    "heading": "Promotion History",
+    "heading": "Rank History",
     "columns": [
       {
         "label": "Rank",
@@ -419,20 +419,12 @@
     ],
     "rows": [
       {
-        "rank": "MID",
-        "start": "2002-09-16",
-        "end": "2004-06-30",
-        "dec": "",
-        "sig": "NHQ/NP/PROM/041/2002",
-        "remark": "Commissioned"
-      },
-      {
         "rank": "SLT",
-        "start": "2004-07-01",
+        "start": "2005-09-16",
         "end": "2007-12-31",
         "dec": "",
-        "sig": "NHQ/NP/PROM/019/2004",
-        "remark": ""
+        "sig": "",
+        "remark": "Commissioned"
       },
       {
         "rank": "LT",
@@ -555,13 +547,13 @@
       },
       {
         "no": "1",
-        "from": "2002-09-16",
+        "from": "2005-09-16",
         "to": "2006-08-31",
         "rank": "SLT",
         "as": "Training Officer",
         "ship": "NNS QUORRA",
         "cmd": "Naval Training Command",
-        "sig": "NHQ/DOP/AP/52/02",
+        "sig": "NHQ/DOP/AP/52/05",
         "sb": "Training",
         "st": "Lagos",
         "rem": "Initial training"
@@ -616,7 +608,7 @@
         "c": "Nigeria",
         "cls": "Credit",
         "award": "",
-        "period": "16/09/2002 – 28/03/2003"
+        "period": "19/09/2005 – 31/03/2006"
       },
       {
         "kind": "Training",

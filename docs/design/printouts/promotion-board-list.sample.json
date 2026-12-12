@@ -19,7 +19,7 @@
     },
     {
       "label": "Initiated By",
-      "value": "LCDR OKONKWO Chukwuemeka"
+      "value": "NAVPERS01"
     },
     {
       "label": "Date",
@@ -28,7 +28,7 @@
     },
     {
       "label": "Officers",
-      "value": "13"
+      "value": "4"
     }
   ],
   "table": {
@@ -84,172 +84,52 @@
     ],
     "rows": [
       {
-        "sn": "NN/0410",
-        "name": "OKAFOR Uduak Kemi",
-        "dept": "Navigation",
+        "sn": "NN/0419",
+        "name": "OKAFOR Uduak Kelechi",
+        "dept": "Catering",
         "rank": "LT",
-        "since": "2022-11-01",
-        "mo": 48,
+        "since": "2022-07-18",
+        "mo": 52,
         "to": "LCDR",
         "reason": "Due",
         "remark": "Outstanding performance",
         "struck": false
       },
       {
-        "sn": "NN/0419",
-        "name": "IBRAHIM Bola Amaka",
-        "dept": "Catering",
-        "rank": "LT",
-        "since": "2022-06-01",
-        "mo": 53,
-        "to": "LCDR",
-        "reason": "Due",
-        "remark": "",
-        "struck": false
-      },
-      {
-        "sn": "NN/0428",
-        "name": "EFFIONG Amaka Peter",
+        "sn": "NN/0446",
+        "name": "IBRAHIM Ese Yemi",
         "dept": "Medical Assistant",
         "rank": "LT",
-        "since": "2022-01-01",
-        "mo": 58,
+        "since": "2022-09-18",
+        "mo": 50,
         "to": "LCDR",
         "reason": "Due",
         "remark": "",
         "struck": false
       },
       {
-        "sn": "NN/0437",
-        "name": "NDUKWE Ngozi Segun",
-        "dept": "Regulating",
-        "rank": "LT",
-        "since": "2022-11-01",
-        "mo": 48,
-        "to": "LCDR",
-        "reason": "Due",
-        "remark": "",
-        "struck": false
-      },
-      {
-        "sn": "NN/0446",
-        "name": "ADEBAYO Ebere Kelechi",
-        "dept": "Marine Propulsion",
-        "rank": "LT",
-        "since": "2022-06-01",
-        "mo": 53,
-        "to": "LCDR",
-        "reason": "Due",
-        "remark": "",
-        "struck": false
-      },
-      {
-        "sn": "NN/0455",
-        "name": "BELLO Danladi Ebere",
-        "dept": "Hull Maintenance",
-        "rank": "LT",
-        "since": "2022-01-01",
-        "mo": 58,
-        "to": "LCDR",
-        "reason": "Due",
-        "remark": "",
-        "struck": false
-      },
-      {
-        "sn": "NN/0464",
-        "name": "OGUNLEYE Ifeanyi Grace",
-        "dept": "Communications",
-        "rank": "LT",
-        "since": "2022-11-01",
-        "mo": 48,
-        "to": "LCDR",
-        "reason": "Due",
-        "remark": "",
-        "struck": false
-      },
-      {
-        "sn": "NN/0473",
-        "name": "ETIM Peter Samson",
-        "dept": "Supply",
-        "rank": "LT",
-        "since": "2022-06-01",
-        "mo": 53,
-        "to": "LCDR",
-        "reason": "Due",
-        "remark": "",
-        "struck": false
-      },
-      {
-        "sn": "NN/0482",
-        "name": "OLATUNJI Chinedu Bola",
+        "sn": "NN/0554",
+        "name": "EFFIONG Ebere Bashir",
         "dept": "Navigation",
         "rank": "LT",
-        "since": "2022-01-01",
-        "mo": 58,
+        "since": "2022-09-18",
+        "mo": 50,
         "to": "LCDR",
         "reason": "Due",
         "remark": "",
         "struck": false
       },
       {
-        "sn": "NN/0491",
-        "name": "DANJUMA Grace Ifeanyi",
-        "dept": "Catering",
+        "sn": "NN/0599",
+        "name": "NDUKWE Kemi Kelechi",
+        "dept": "Regulating (Provost)",
         "rank": "LT",
-        "since": "2022-11-01",
-        "mo": 48,
-        "to": "LCDR",
-        "reason": "Due",
-        "remark": "",
-        "struck": false
-      },
-      {
-        "sn": "NN/0500",
-        "name": "EZE Bashir Ese",
-        "dept": "Medical Assistant",
-        "rank": "LT",
-        "since": "2022-06-01",
+        "since": "2022-06-18",
         "mo": 53,
         "to": "LCDR",
         "reason": "Due",
         "remark": "",
         "struck": false
-      },
-      {
-        "sn": "NN/0509",
-        "name": "LAWAL Ese Tosin",
-        "dept": "Regulating",
-        "rank": "LT",
-        "since": "2023-07-01",
-        "mo": 40,
-        "to": "LCDR",
-        "reason": "Outstanding",
-        "remark": "Commended by the Fleet Commander after the fleet exercise",
-        "struck": false
-      },
-      {
-        "sn": "NN/0518",
-        "name": "BASSEY Segun Ngozi",
-        "dept": "Marine Propulsion",
-        "rank": "LT",
-        "since": "2023-08-01",
-        "mo": 39,
-        "to": "LCDR",
-        "reason": "Special Request",
-        "remark": "",
-        "struck": false
-      },
-      {
-        "sn": "NN/0527",
-        "name": "NWACHUKWU Yemi Chinedu",
-        "dept": "Hull Maintenance",
-        "rank": "LT",
-        "since": "2022-06-01",
-        "mo": 53,
-        "to": "LCDR",
-        "reason": "Not Recommended",
-        "remark": "Disciplinary action pending",
-        "struck": true
       }
     ]
   },
