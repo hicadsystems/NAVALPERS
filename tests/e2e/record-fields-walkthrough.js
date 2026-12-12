@@ -203,7 +203,7 @@ async function apiRules(browser, db) {
   const own = await api(page, 'PUT', `${base}/appointment/${pRow.id}`, { ship_id: ship.id, start_date: '2019-01-01', end_date: '2020-12-31', branch_id: branch.id, command_id: '', exit_type_id: '', remarks: 'Walk-through posting' });
   const own2 = (own.body.data.items || []).find((p) => p.id === pRow.id) || {};
   check(own.status === 200 && own2.branch_id === branch.id && own2.command_id === null && own2.exit_type_id === null, 'Appointment: the person can change what the form prefilled, or leave it empty');
-  const badBranch = await api(page, 'POST', `${base}/appointment`, { ship_id: ship.id, branch_id: 999999 });
+  const badBranch = await api(page, 'POST', `${base}/appointment`, { ship_id: ship.id, start_date: '2019-01-01', branch_id: 999999 });
   check(badBranch.status === 422 && badBranch.body.error.fields.branch_id, 'Appointment: a Branch that is not in the table is refused');
 
   // a posting NAVPERS makes itself

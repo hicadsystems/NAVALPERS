@@ -31,9 +31,9 @@ The number under the search box says how many officers match, for example **119 
 
 1. Press a row in the list.
 2. On a wide screen the officer opens beside the list, and the first officer is already open when the page loads. On a phone, or a narrow screen, it opens in a dialog or a sheet from the bottom.
-3. Read the quick facts: Service Number, name, rank, ship and branch.
+3. Read the quick facts: Service Number, name, rank, ship and branch, with the **Commission Type** and **Nationality**.
 4. Press **Open Record** to see the whole record.
-5. {needs="officers.edit view"} Press **Print Report** to print the officer's report.
+5. {needs="officers.edit view"} Press **Print Profile** to print the **Nigerian Navy Officers Profile**. It opens in a preview with **Download** and **Print**.
 6. Press **Documents** to open the officer's documents.
 
 ### Export the list {#ratings-export needs="officers.list view"}
@@ -45,7 +45,7 @@ The number under the search box says how many officers match, for example **119 
 
 ## RTD Officers {#ratings-former screen=officers.list}
 
-**RTD Officers** lists officers who have left the service by retirement, discharge or death. It works like Current Officers List. Search, filters, a row that opens the officer, and **Export** all behave the same way.
+**RTD Officers** lists officers who have left the service by retirement, discharge or death. It works like Current Officers List. Search, filters, a row that opens the officer, and **Export** all behave the same way. The list shows each officer's **Exit Date**, **Exit Type** and **Exit Reason**.
 
 ### Read a former officer {#ratings-read-former needs="officers.list view"}
 
@@ -66,23 +66,30 @@ An officer is added in a dialog with four steps: **Basic Details**, **Contact**,
 
 1. Open [Current Officers List](#officers/current).
 2. Press **New Officer** at the top right. On a phone press the green plus button at the bottom right. The dialog opens at **Basic Details**.
-3. Type the **Service Number**, **Surname** and **First Name**. These three are required.
-4. Fill in the other fields you know, such as **Date of Birth**, **Gender** and **Rank**.
+3. Choose the **Rank** and type the **Service Number**, **Surname**, **First Name** and **Date of Birth**. These five are required.
+4. Fill in the other fields you know, such as **Gender**. **Nationality** starts as Nigerian; change it if the officer is not.
 5. Press **Choose Photo** to add a passport photograph. It can be a JPG, PNG or WebP file up to 5 MB.
 6. Press **Next** to go to **Contact**, then **Health**, then **Official**. What you typed is kept when you move between steps.
-7. At **Official**, choose the branch, command, specialisation, entry mode, ship and the dates.
-8. Press **Save**.
+7. At **Official**, choose the branch, command, specialisation, entry mode, ship and the dates, and the **Commission Type**, **Commission Date** and **Awards** if you know them.
+8. Press **Save Officer**.
 9. The record opens.
 
-Everything except the Service Number, Surname and First Name can be added later from the record.
+If a required field is empty or a date is wrong, the dialog goes back to the step that holds it and the message is under the field.
+
+Everything except the Rank, Service Number, Surname, First Name and Date of Birth can be added later from the record.
 
 | Field | What to enter | Needed |
 |---|---|---|
 | **Service Number** | The officer's number, for example `NN/0005`. It is also the officer's user name | Yes |
 | **Surname** | Family name. The system writes it in capitals | Yes |
 | **First Name** | Given name | Yes |
-| **Date of Birth** | dd/mm/yyyy | No |
-| **Rank** | From the list | No |
+| **Date of Birth** | dd/mm/yyyy, not in the future | Yes |
+| **Rank** | From the list | Yes |
+| **Nationality** | Up to 30 characters. Nigerian unless you change it | No |
+| **Office Address** | Up to 100 characters, on the **Contact** step | No |
+| **Commission Type** | From the list, on the **Official** step | No |
+| **Commission Date** | dd/mm/yyyy, not in the future and not before the date of birth | No |
+| **Awards** | Up to 100 characters | No |
 
 If the page says the **Service Number already exists in NAVPERS**, an officer with that number is on file. Check the number. Search for the officer in [Current Officers List](#officers/current) and open it instead.
 
@@ -99,9 +106,9 @@ Below the bar are ten tabs.
 | **Spouse** | The officer's spouse, with the address |
 | **Children** | The officer's children, with the address, sex, date of birth and school |
 | **Promotion** | Every rank the officer has held, with dates, decoration and authority |
-| **Appointment** | The postings, as a timeline with the current one at the top, each with its command, branch and status |
-| **Training** | Courses attended |
-| **Education** | Schools and qualifications |
+| **Appointment** | The postings, as a timeline with the current one at the top, each with its number, what the officer was appointed as, its command, branch and status |
+| **Training** | Courses attended, with the country, qualification and any decoration or award |
+| **Education** | Qualifications, with the institution and country |
 | **Language** | Languages spoken |
 | **Documents** | Scanned papers by category |
 
@@ -113,6 +120,8 @@ Below the bar are ten tabs.
 2. Read the top of the page: rank, ship, branch and command.
 3. Press a tab to read that part of the record. A small number on a tab is how many entries it holds.
 4. Press **Print Dossier** at the top to print the whole record as a PDF. It opens in a preview with **Download** and **Print**.
+
+The **Details** tab shows the **Nationality** with Basic Details, the **Office Address** with Contact, and the **Commission Type**, **Commission Date** and **Awards** with Official. An empty field shows **N/A**.
 
 > **Tip:** A **Discipline** tab shows pending and concluded cases. It is for reading only, and only if your role may see Concluded Cases.
 
@@ -136,7 +145,7 @@ Below the bar are ten tabs.
 
 ### Read an entry in full {#ratings-view-details needs="officers.edit view"}
 
-The lists on **Next of Kin**, **Spouse**, **Children** and **Appointment** show only the main facts of each entry. To read all of it:
+The lists on **Next of Kin**, **Spouse**, **Children**, **Appointment**, **Training** and **Education** show only the main facts of each entry. To read all of it:
 
 1. Open the record and press the tab.
 2. Press the entry's row or card.
@@ -151,14 +160,21 @@ Fields with a star are required. Dates are dd/mm/yyyy. Names are kept as you typ
 
 | Tab | Fields |
 |---|---|
-| **Next of Kin** | **First Name** \*, **Last Name** \*, **Next of Kin Type** (**Main** or **Alternate**), **Relationship** \*, **Mobile Number** \*, **Home Number**, **Email Address** \*, **Place of Work**, **Full Address** \* |
-| **Spouse** | **Full Name** \*, **Phone Number**, **Email Address**, **Street**, **Town**, **State**, **Local Government**, **P.O. Box** |
+| **Next of Kin** | **First Name** \*, **Last Name** \*, **Next of Kin Type** (**Main** or **Alternate**), **Relationship** \*, **Date of Birth**, **Mobile Number** \*, **Home Number**, **Email Address** \*, **Place of Work**, **Full Address** \* |
+| **Spouse** | **Full Name** \*, **Date of Birth**, **Date of Marriage**, **Phone Number**, **Email Address**, **Street**, **Town**, **State**, **Local Government**, **P.O. Box** |
 | **Children** | **Full Name** \*, **Sex**, **Date of Birth**, **Phone Number**, **Email Address**, **Street**, **Town**, **State**, **Local Government**, **P.O. Box**, **School**, **Occupation**, **Office Address** |
-| **Appointment** | **Ship or Unit** \*, **Command**, **Branch**, **Rank at Posting**, **From**, **To**, **Authority**, **Decoration/Award**, **Status**, **Remarks** |
+| **Appointment** | **Ship or Unit** \*, **Appointed As**, **Command**, **Branch**, **Staff Branch**, **State**, **Rank at Posting**, **Authority**, **From** \*, **To**, **Decoration/Award**, **Status**, **Remarks** |
+| **Training** | **Course** \*, **Institution**, **Country**, **Qualification**, **Result or Class**, **Decoration/Award**, **From** \*, **To** |
+| **Education** | **Qualification** \*, **Institution**, **Country**, **Class or Grade**, **From**, **To** |
 
 - **Relationship** is picked from [Static Tables](#tables/relationship).
 - **Local Government** lists only the local governments of the **State** you chose. Choose the **State** first.
-- **Date of Birth** of a child cannot be in the future. The list shows the child's age.
+- A **Date of Birth** cannot be in the future. The lists show the child's or next of kin's age. A **Date of Marriage** cannot be in the future or before the spouse's date of birth.
+- **To** cannot be before **From**.
+- A posting's **No.** is its place in the officer's history by its **From** date. It is worked out each time it is shown, so it changes when an earlier posting is added.
+- **Appointed As** is picked from [Static Tables](#tables/appointment), **Course** from [Training](#tables/training) and **Qualification** from [Qualification](#tables/qualification). **Country** starts as Nigeria.
+- The same course with the same start date cannot be added twice for one officer. **Decoration/Award** on a course takes up to 50 characters.
+- An education entry brought in from the old system may show **Qualification (as recorded)**, the old text. It cannot be typed over. Pick a **Qualification** to replace it on the screens and the printouts.
 - On **Appointment**, picking the **Ship or Unit** fills its **Command**. You may change it. **Branch** starts as the officer's branch and **Status** starts as **Active**.
 - **Authority** is the signal that posted the officer, for example `NHQ/NP/DOD/135/2026`.
 - When an appointment takes effect, the new posting is made for you with the ship's command, the officer's branch, the batch's authority and the status **Active**.
@@ -187,13 +203,15 @@ Batch Upload adds many officers from one Excel workbook. It has three steps: **D
 ### Add officers from a workbook {#ratings-upload-workbook needs="officers.upload add"}
 
 1. Open [Batch Upload](#officers/upload).
-2. Press **Download Template**. A workbook opens with every column and its allowed values.
+2. Press **Download Template**. A workbook opens with every column and its allowed values. Press **View Columns** to read the columns and what each takes on the page; the columns added lately are marked **New**.
 3. Fill in one row for each officer. Keep the first row as it is.
 4. Press **Choose an .xlsx workbook** and pick your file.
 5. Press **Check and Commit**.
 6. Read the three counts: **Added**, **Skipped** and **Errors**.
 7. Read **Rows Not Added**. Each row says why it was left out.
 8. Press a Service Number under **Officers Added** to open that record.
+
+Each row needs a **Service Number**, **Rank**, **Surname**, **First Name** and **Date of Birth**. Dates are YYYY-MM-DD. The **Commission Date** cannot be in the future or before the date of birth, and an empty **Nationality** is Nigerian.
 
 Service Numbers already on file are skipped. Rows with a mistake are left out and named. All the other rows are added together.
 

@@ -46,7 +46,7 @@ INSERT IGNORE INTO officers (
   '2005-09-16',
   'Distinguished Service Star',
   '2002-09-16',
-  '2020-09-16',
+  '2024-09-16',
   NULL,
   NULL,
   NULL
@@ -87,7 +87,7 @@ INSERT IGNORE INTO officers (
   NULL,
   NULL,
   '2016-01-11',
-  NULL,
+  '2024-03-11',
   NULL,
   NULL,
   NULL
@@ -128,7 +128,7 @@ INSERT IGNORE INTO officers (
   '2009-04-06',
   NULL,
   '2009-04-06',
-  '2021-04-06',
+  '2024-04-06',
   NULL,
   NULL,
   NULL
@@ -169,7 +169,7 @@ INSERT IGNORE INTO officers (
   '2021-06-14',
   NULL,
   '2021-06-14',
-  '2021-06-14',
+  '2024-06-14',
   NULL,
   NULL,
   NULL
@@ -210,7 +210,7 @@ INSERT IGNORE INTO officers (
   '1998-03-02',
   'Meritorious Service Star',
   '1998-03-02',
-  '2019-03-02',
+  '2024-03-02',
   NULL,
   NULL,
   NULL
@@ -261,7 +261,7 @@ INSERT IGNORE INTO officers (
 UPDATE officers
    SET nickname = 'IFY', per_number = 'PER-TEST-1500', passport_number = 'A00TEST1500', passport_expiry_date = '2031-03-31 00:00:00',
        bvn = '22200001500', fingerprint = X'0F15', country_id = (SELECT id FROM ref_country WHERE name = 'Nigeria'),
-       commission_id = 1500, appt_date = '2023-02-06 00:00:00', pre_appt = 'Divisional Officer',
+       commission_id = 1500, appt_date = '2026-07-06 00:00:00', pre_appt = 'Divisional Officer',
        v_driver_license_number = 'TEST-DL-1500', v_driver_license_expiry_date = '2029-12-31 00:00:00', v_identity_number = 'TEST-ID-1500',
        v_passport_number = 'A00TEST1500', v_passport_expiry_date = '2031-03-31 00:00:00', v_bvn = '22200001500'
  WHERE service_number = 'NN/1500' AND nickname IS NULL;
@@ -299,12 +299,12 @@ SELECT 'NN/1500', (SELECT id FROM ref_rank WHERE code = 'LT'), '2008-09-16', '20
 WHERE NOT EXISTS (SELECT 1 FROM officer_promotion WHERE service_number = 'NN/1500' AND start_date = '2008-09-16');
 
 INSERT INTO officer_promotion (service_number, rank_id, start_date, end_date, authority)
-SELECT 'NN/1500', (SELECT id FROM ref_rank WHERE code = 'LCDR'), '2014-09-16', '2020-09-16', 'NHQ/NP/DOA/052/2014'
+SELECT 'NN/1500', (SELECT id FROM ref_rank WHERE code = 'LCDR'), '2014-09-16', '2024-09-16', 'NHQ/NP/DOA/052/2014'
 WHERE NOT EXISTS (SELECT 1 FROM officer_promotion WHERE service_number = 'NN/1500' AND start_date = '2014-09-16');
 
 INSERT INTO officer_promotion (service_number, rank_id, start_date, end_date, authority)
-SELECT 'NN/1500', (SELECT id FROM ref_rank WHERE code = 'CDR'), '2020-09-16', NULL, 'NHQ/NP/DOA/077/2020'
-WHERE NOT EXISTS (SELECT 1 FROM officer_promotion WHERE service_number = 'NN/1500' AND start_date = '2020-09-16');
+SELECT 'NN/1500', (SELECT id FROM ref_rank WHERE code = 'CDR'), '2024-09-16', NULL, 'NHQ/NP/DOA/077/2024'
+WHERE NOT EXISTS (SELECT 1 FROM officer_promotion WHERE service_number = 'NN/1500' AND start_date = '2024-09-16');
 
 -- NN/1500: postings, with Appointed As, Staff Branch and State (the No. is worked out from the From date)
 INSERT INTO officer_appointment (service_number, ship_id, appointment_id, rank_id, branch_id, staff_branch_id, state_id, start_date, end_date, authority, command_id, decoration, exit_type_id, remarks)
@@ -312,12 +312,12 @@ SELECT 'NN/1500', (SELECT id FROM ref_ship WHERE name = 'NNS VICTORY'), (SELECT 
 WHERE NOT EXISTS (SELECT 1 FROM officer_appointment WHERE service_number = 'NN/1500' AND start_date = '2009-01-12');
 
 INSERT INTO officer_appointment (service_number, ship_id, appointment_id, rank_id, branch_id, staff_branch_id, state_id, start_date, end_date, authority, command_id, decoration, exit_type_id, remarks)
-SELECT 'NN/1500', (SELECT id FROM ref_ship WHERE name = 'NNS PATHFINDER'), (SELECT id FROM ref_appointment WHERE name = 'Executive Officer'), (SELECT id FROM ref_rank WHERE code = 'LCDR'), (SELECT id FROM ref_branch WHERE name = 'Seaman'), (SELECT id FROM ref_staff_branch WHERE name = 'Administration'), (SELECT id FROM ref_state WHERE name = 'Rivers'), '2014-10-01', '2023-01-31', 'NHQ/NP/DOD/205/2014', (SELECT id FROM ref_command WHERE name = 'Eastern Naval Command'), NULL, (SELECT id FROM ref_exit_type WHERE name = 'Active'), 'Second in command of the base'
+SELECT 'NN/1500', (SELECT id FROM ref_ship WHERE name = 'NNS PATHFINDER'), (SELECT id FROM ref_appointment WHERE name = 'Executive Officer'), (SELECT id FROM ref_rank WHERE code = 'LCDR'), (SELECT id FROM ref_branch WHERE name = 'Seaman'), (SELECT id FROM ref_staff_branch WHERE name = 'Administration'), (SELECT id FROM ref_state WHERE name = 'Rivers'), '2014-10-01', '2026-06-30', 'NHQ/NP/DOD/205/2014', (SELECT id FROM ref_command WHERE name = 'Eastern Naval Command'), NULL, (SELECT id FROM ref_exit_type WHERE name = 'Active'), 'Second in command of the base'
 WHERE NOT EXISTS (SELECT 1 FROM officer_appointment WHERE service_number = 'NN/1500' AND start_date = '2014-10-01');
 
 INSERT INTO officer_appointment (service_number, ship_id, appointment_id, rank_id, branch_id, staff_branch_id, state_id, start_date, end_date, authority, command_id, decoration, exit_type_id, remarks)
-SELECT 'NN/1500', (SELECT id FROM ref_ship WHERE name = 'NNS UNITY'), (SELECT id FROM ref_appointment WHERE name = 'Commanding Officer'), (SELECT id FROM ref_rank WHERE code = 'CDR'), (SELECT id FROM ref_branch WHERE name = 'Seaman'), (SELECT id FROM ref_staff_branch WHERE name = 'Operations'), (SELECT id FROM ref_state WHERE name = 'Cross River'), '2023-02-06', NULL, 'NHQ/NP/DOD/018/2023', (SELECT id FROM ref_command WHERE name = 'Eastern Naval Command'), NULL, (SELECT id FROM ref_exit_type WHERE name = 'Active'), 'Command of the ship'
-WHERE NOT EXISTS (SELECT 1 FROM officer_appointment WHERE service_number = 'NN/1500' AND start_date = '2023-02-06');
+SELECT 'NN/1500', (SELECT id FROM ref_ship WHERE name = 'NNS UNITY'), (SELECT id FROM ref_appointment WHERE name = 'Commanding Officer'), (SELECT id FROM ref_rank WHERE code = 'CDR'), (SELECT id FROM ref_branch WHERE name = 'Seaman'), (SELECT id FROM ref_staff_branch WHERE name = 'Operations'), (SELECT id FROM ref_state WHERE name = 'Cross River'), '2026-07-06', NULL, 'NHQ/NP/DOD/018/2026', (SELECT id FROM ref_command WHERE name = 'Eastern Naval Command'), NULL, (SELECT id FROM ref_exit_type WHERE name = 'Active'), 'Command of the ship'
+WHERE NOT EXISTS (SELECT 1 FROM officer_appointment WHERE service_number = 'NN/1500' AND start_date = '2026-07-06');
 
 -- NN/1500: training, one course abroad (Country, Qualification and Decoration/Award)
 INSERT INTO officer_training (service_number, training_course_id, institution_id, institution, qualification, qualification_id, country_id, classification, decoration, start_date, end_date)
@@ -349,19 +349,19 @@ SELECT 'NN/1500', id, 0, 0, 1 FROM ref_language WHERE name = 'Efik'
 -- the current posting of the other current officers, so the lists show their ship
 
 INSERT INTO officer_appointment (service_number, ship_id, rank_id, start_date, command_id, exit_type_id)
-SELECT 'NN/1501', (SELECT id FROM ref_ship WHERE name = 'NNS KADA'), (SELECT id FROM ref_rank WHERE code = 'LT'), '2023-02-06', (SELECT id FROM ref_command WHERE name = 'Central Naval Command'), (SELECT id FROM ref_exit_type WHERE name = 'Active')
+SELECT 'NN/1501', (SELECT id FROM ref_ship WHERE name = 'NNS KADA'), (SELECT id FROM ref_rank WHERE code = 'LT'), '2026-08-03', (SELECT id FROM ref_command WHERE name = 'Central Naval Command'), (SELECT id FROM ref_exit_type WHERE name = 'Active')
 WHERE NOT EXISTS (SELECT 1 FROM officer_appointment WHERE service_number = 'NN/1501');
 
 INSERT INTO officer_appointment (service_number, ship_id, rank_id, start_date, command_id, exit_type_id)
-SELECT 'NN/1502', (SELECT id FROM ref_ship WHERE name = 'NNS THUNDER'), (SELECT id FROM ref_rank WHERE code = 'LCDR'), '2022-05-09', (SELECT id FROM ref_command WHERE name = 'Western Naval Command'), (SELECT id FROM ref_exit_type WHERE name = 'Active')
+SELECT 'NN/1502', (SELECT id FROM ref_ship WHERE name = 'NNS THUNDER'), (SELECT id FROM ref_rank WHERE code = 'LCDR'), '2026-09-07', (SELECT id FROM ref_command WHERE name = 'Western Naval Command'), (SELECT id FROM ref_exit_type WHERE name = 'Active')
 WHERE NOT EXISTS (SELECT 1 FROM officer_appointment WHERE service_number = 'NN/1502');
 
 INSERT INTO officer_appointment (service_number, ship_id, rank_id, start_date, command_id, exit_type_id)
-SELECT 'NN/1503', (SELECT id FROM ref_ship WHERE name = 'NNS PROSPERITY'), (SELECT id FROM ref_rank WHERE code = 'SLT'), '2024-01-15', (SELECT id FROM ref_command WHERE name = 'Eastern Naval Command'), (SELECT id FROM ref_exit_type WHERE name = 'Active')
+SELECT 'NN/1503', (SELECT id FROM ref_ship WHERE name = 'NNS PROSPERITY'), (SELECT id FROM ref_rank WHERE code = 'SLT'), '2026-07-13', (SELECT id FROM ref_command WHERE name = 'Eastern Naval Command'), (SELECT id FROM ref_exit_type WHERE name = 'Active')
 WHERE NOT EXISTS (SELECT 1 FROM officer_appointment WHERE service_number = 'NN/1503');
 
 INSERT INTO officer_appointment (service_number, ship_id, rank_id, start_date, command_id, exit_type_id)
-SELECT 'NN/1504', (SELECT id FROM ref_ship WHERE name = 'NNS DELTA'), (SELECT id FROM ref_rank WHERE code = 'CAPT'), '2021-09-20', (SELECT id FROM ref_command WHERE name = 'Logistics Command'), (SELECT id FROM ref_exit_type WHERE name = 'Active')
+SELECT 'NN/1504', (SELECT id FROM ref_ship WHERE name = 'NNS DELTA'), (SELECT id FROM ref_rank WHERE code = 'CAPT'), '2026-10-05', (SELECT id FROM ref_command WHERE name = 'Logistics Command'), (SELECT id FROM ref_exit_type WHERE name = 'Active')
 WHERE NOT EXISTS (SELECT 1 FROM officer_appointment WHERE service_number = 'NN/1504');
 
 -- NN/1505's last posting, ended when the officer retired

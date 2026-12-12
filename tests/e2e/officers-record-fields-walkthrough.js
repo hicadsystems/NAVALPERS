@@ -119,6 +119,12 @@ const dialogFits = (page) => dialogOf(page).evaluate((el) => el.scrollWidth <= e
 const body = (page) => page.locator('#app-main');
 const saveBtn = (page) => dialogOf(page).getByRole('button', { name: /^Save/ });
 const fieldError = (page, name) => dialogOf(page).locator(`[name="${name}"]`).first().locator('xpath=ancestor::*[@data-field][1]').locator('[data-field-error]');
+// New Officer: on to the last step (the dialog goes back to the step with an error), then Save Officer
+async function saveNewOfficer(page) {
+  const dlg = dialogOf(page);
+  for (let i = 0; i < 4 && !(await dlg.getByRole('button', { name: 'Save Officer' }).isVisible()); i += 1) await dlg.getByRole('button', { name: 'Next' }).click();
+  await dlg.getByRole('button', { name: 'Save Officer' }).click();
+}
 const labelsOf = async (page) => (await dialogOf(page).locator('label').allInnerTexts()).map((x) => x.trim());
 
 async function toastText(page, re) {
@@ -360,8 +366,9 @@ async function apiRules(browser, db) {
   const dt = await pdfText(dBuf);
   const has = (t, words) => words.filter((w) => !t.toLowerCase().includes(w.toLowerCase()));
   const pMissing = has(pt, ['NIGERIAN NAVY OFFICERS PROFILE', 'BASSEY', 'Regular Combatant', '16/09/2005', 'Distinguished Service Star', 'Nigerian', 'Headquarters Eastern Naval Command, Calabar',
-    'Inyang Etim Bassey', 'Etim', 'University of Lagos', 'WASC O LEVEL', 'Commanding Officer', 'NNS UNITY', 'NHQ/NP/DOD/018/2023', 'Lieutenant Commander Course', 'India', 'Rank History', 'Appointment History']);
+    'Inyang Etim Bassey', 'Etim', 'University of Lagos', 'WASC O LEVEL', 'Commanding Officer', 'NNS UNITY', 'Lieutenant Commander Course', 'India', 'Rank History', 'Appointment History']);
   check(pMissing.length === 0, 'the profile reads its sections: service, personal, children, next of kin, education, appointments newest first, rank history, training', pMissing.join(', '));
+  check(pt.replace(/\s+/g, '').includes('NHQ/NP/DOD/018/2026'), "the profile's appointments carry their Signal");
   check(pt.toUpperCase().indexOf('NNS UNITY') < pt.toUpperCase().indexOf('NNS VICTORY'), 'the profile lists the appointments newest first');
   const dMissing = has(dt, ['Commission Type', 'Regular Combatant', 'Commission Date', 'Awards', 'Distinguished Service Star', 'Nationality', 'Office Address', 'Commanding Officer', 'Staff Branch', 'No. 3', 'Best Overall Student', 'India']);
   check(dMissing.length === 0, 'the dossier gains the new fields in its sections', dMissing.join(', '));
@@ -403,17 +410,17 @@ async function screens(browser, db) {
   await choose(page, 'commission_type_id', 'Special Duty');
   await dlg.locator('[name="commission_date"]').fill('01/01/1980');
   await dlg.locator('[name="awards"]').fill('Passed Staff Course');
-  await dlg.getByRole('button', { name: 'Save Officer' }).click();
+  await saveNewOfficer(page);
   await fieldError(page, 'rank_id').filter({ hasText: /Rank is required/ }).first().waitFor({ timeout: 6000 });
   check(await fieldError(page, 'date_of_birth').filter({ hasText: /Date of Birth is required/ }).count() === 1, 'New Officer: the errors are under Rank and Date of Birth, on the step that holds them');
   await shot(page, 'new-officer-errors');
   await choose(page, 'rank_id', 'Lieutenant Commander');
   await dlg.locator('[name="date_of_birth"]').fill('12/06/1988');
-  await dlg.getByRole('button', { name: 'Save Officer' }).click();
+  await saveNewOfficer(page);
   await fieldError(page, 'commission_date').filter({ hasText: /before the date of birth \(12\/06\/1988\)/ }).first().waitFor({ timeout: 6000 });
   check(true, 'New Officer: a Commission Date before the date of birth shows under Commission Date');
   await dlg.locator('[name="commission_date"]').fill('05/03/2010');
-  await dlg.getByRole('button', { name: 'Save Officer' }).click();
+  await saveNewOfficer(page);
   await toastText(page, /Officer NN\/1580 added/);
   await page.waitForURL(/officers\/edit\/NN%2F1580/);
   await page.waitForSelector('#app-main [role="tablist"]');
