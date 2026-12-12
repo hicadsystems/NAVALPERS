@@ -1,6 +1,7 @@
 /* NAVPERS printouts: the one shared stylesheet.
    Kept from NAVPERS's own PDFs: the header, the footer, the colours.
-   Copied from NAVY-PAYROLL: the crest watermark, the faint blue page, the fonts.
+   Copied from NAVY-PAYROLL: the crest watermark, the tinted page, the fonts.
+   Colours: the app's light-mode teals (public/css/input.css), in place of the old blue.
    Everything is a local file: nothing is fetched when a PDF is made. */
 
 @font-face { font-family: 'Inter'; font-weight: 400; src: url('fonts/inter-latin-400-normal.woff2') format('woff2'); }
@@ -11,20 +12,26 @@
 @font-face { font-family: 'Libre Baskerville'; font-weight: 700; src: url('fonts/libre-baskerville-latin-700-normal.woff2') format('woff2'); }
 
 :root {
-  --navy: #0074a8;
+  /* the name is kept; the colour is now the app's --brand teal. #00756e: 5.27:1 as text on the page, 5.19:1 on stripe, 4.83:1 on band-soft; page text on it 5.27:1 */
+  --navy: #00756e;
+  /* unchanged: the short rule under section headings, note edges, section numbers. #1caf9a: 2.60:1 on the page (2.65:1 before), under 4.5:1 as before */
   --teal: #1caf9a;
   --ink: #1d2939;
   --muted: #556070;
   --border: #d3d7db;
   --stripe: #f5f7f9;
-  --band: #0074a8;
-  --page: #f8fbff;
+  /* the same --brand teal. #00756e: white on it 5.57:1, page ivory on it 5.27:1 */
+  --band: #00756e;
+  /* pale teal for total, group and branch rows. #e6f1f0 (--brand at 10% on white): navy text on it 4.83:1, ink 12.74:1 */
+  --band-soft: #e6f1f0;
+  /* the app's ivory --paper, as its PDF preview already shows the page. #faf9f0: ink 13.91:1, muted 6.03:1, navy 5.27:1 */
+  --page: #faf9f0;
   --font-text: 'Inter', Helvetica, Arial, sans-serif;
   --font-head: 'Libre Baskerville', Georgia, serif;
   --font-mono: 'Courier New', Courier, monospace;
 }
 
-/* the faint blue page (NAVY-PAYROLL); the size and margins are set per printout */
+/* the tinted page (NAVY-PAYROLL's idea, now the app's ivory); the size and margins are set per printout */
 @page { background-color: var(--page); }
 
 * { box-sizing: border-box; }
@@ -120,8 +127,8 @@ table.data td.date { white-space: nowrap; }
 table.data td.nowrap { white-space: nowrap; }
 table.data td.empty { color: var(--muted); }
 table.data td.pre { white-space: pre-line; }              /* long text keeps its line breaks */
-table.data tr.total td { background: #e6f0f6; border-top: 1.2pt solid var(--navy); border-bottom: 1.2pt solid var(--navy); font-weight: 700; }
-table.data tr.group td { background: #e6f0f6; color: var(--navy); font-weight: 700; font-size: 8pt; border-bottom: 0.5pt solid var(--navy); }
+table.data tr.total td { background: var(--band-soft); border-top: 1.2pt solid var(--navy); border-bottom: 1.2pt solid var(--navy); font-weight: 700; }
+table.data tr.group td { background: var(--band-soft); color: var(--navy); font-weight: 700; font-size: 8pt; border-bottom: 0.5pt solid var(--navy); }
 table.data tr.struck td { color: var(--muted); text-decoration: line-through; }
 table.data tr.struck td.flag { text-decoration: none; font-weight: 700; color: var(--ink); }
 table.data tr.none td { text-align: center; color: var(--muted); font-style: italic; padding: 4mm; }
