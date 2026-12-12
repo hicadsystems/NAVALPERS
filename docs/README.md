@@ -1,4 +1,4 @@
-# CIRERMS Documentation
+# NAVALPERS Documentation
 
 Use this index to find project, development, and operations information.
 

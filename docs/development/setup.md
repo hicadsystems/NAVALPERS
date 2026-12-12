@@ -26,8 +26,8 @@ The Compose setup provides:
 
 - MySQL on port `3306`
 - the Node application on port `3000`
-- persistent MySQL data in `cirerms_mysql_data`
-- persistent uploads in `cirerms_uploads`
+- persistent MySQL data in `navpers_mysql_data`
+- persistent uploads in `navpers_uploads`
 - migrations and seeds before application startup
 
 Stop the stack:
@@ -43,9 +43,9 @@ Do not use `docker compose down -v` unless deleting the MySQL and upload volumes
 Create an empty database and a user for it. Run this as the MySQL administrator (use your own password):
 
 ```sql
-CREATE DATABASE cirerms CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-CREATE USER 'cirerms'@'%' IDENTIFIED BY 'cirerms_password';
-GRANT ALL ON cirerms.* TO 'cirerms'@'%';
+CREATE DATABASE navpers CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER 'navpers'@'%' IDENTIFIED BY 'navpers_password';
+GRANT ALL ON navpers.* TO 'navpers'@'%';
 ```
 
 Create configuration:
@@ -61,9 +61,9 @@ NODE_ENV=development
 PORT=3000
 DB_HOST=127.0.0.1
 DB_PORT=3306
-DB_USER=cirerms
-DB_PASSWORD=cirerms_password
-DB_NAME=cirerms
+DB_USER=navpers
+DB_PASSWORD=navpers_password
+DB_NAME=navpers
 JWT_SECRET=any-long-random-text-for-local-use
 ```
 

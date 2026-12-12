@@ -1,6 +1,6 @@
 # Frontend Setup and Maintenance
 
-The CIRERMS browser application is a zero-framework SPA built with HTML5, Tailwind CSS, and vanilla JavaScript ES modules. It does not use React, Vue, Vite, or a bundler.
+The NAVALPERS browser application is a zero-framework SPA built with HTML5, Tailwind CSS, and vanilla JavaScript ES modules. It does not use React, Vue, Vite, or a bundler.
 
 ## Frontend layout
 
@@ -32,13 +32,13 @@ There are only two HTML files in `public/`, and that is by design. **A screen is
                 |
                 |  loads js/sections/app-shell.js, which signs the person in and starts the router
                 v
-#ratings/current   (the part after "#" is the route)
+#officers/current   (the part after "#" is the route)
                 |
 js/core/router.js  matches the route against PAGES in js/core/nav.js
                 |
                 |  PAGES entry: { pattern, screen, view: { file, mount } }
                 v
-js/sections/ratings-list.js   is imported on demand; its exported mount function
+js/sections/officers-list.js   is imported on demand; its exported mount function
                               builds the screen and draws it into #app-main
 ```
 
@@ -143,7 +143,7 @@ Commit the regenerated `public/css/output.css` and `public/assets/icons.svg` wit
 
 ## Navigation and routes
 
-All application routes use hash URLs such as `#ratings/current`.
+All application routes use hash URLs such as `#officers/current`.
 
 To add or maintain a screen:
 
@@ -178,7 +178,7 @@ Important components include:
 - `dialog.js`
 - `field.js`
 - `facts.js`
-- `rating-search.js`
+- `officer-search.js`
 - `toast.js`
 - `table.js`
 - `pill.js`

@@ -5,8 +5,8 @@
 - MySQL 8 or compatible MariaDB
 - `utf8mb4_unicode_ci`
 - Real `DATE` and `DATETIME` values
-- `ratings.service_number` is the natural primary key
-- Child personnel tables reference `ratings.service_number`
+- `officers.service_number` is the natural primary key
+- Child personnel tables reference `officers.service_number`
 - Surrogate integer primary keys use `INT UNSIGNED AUTO_INCREMENT`
 - Lookup tables use the `ref_` prefix
 - Parameterised SQL is used for every query
@@ -19,7 +19,7 @@ Migrations live in `src/db/migrations/`.
 Filename pattern:
 
 ```text
-20261120_070000_create_drafting.sql
+20261120_070000_create_appointment.sql
 ```
 
 Each file has both sections:
@@ -88,7 +88,7 @@ Name keys and constraints (`idx_<table>_<what>`, `fk_<table>_<what>`), say what 
 
 Seeds live in `src/db/seeds/` and run in filename order. **They run again every time**, so they must be safe to rerun: use `INSERT IGNORE`, or `INSERT ... SELECT ... WHERE NOT EXISTS`.
 
-The existing seeds contain **demo data** (demo ratings and demo accounts with documented passwords). See [Deployment](../runbooks/deployment.md#read-this-first-what-the-seeds-do) before running them anywhere that is not a development machine.
+The existing seeds contain **demo data** (demo officers and demo accounts with documented passwords). See [Deployment](../runbooks/deployment.md#read-this-first-what-the-seeds-do) before running them anywhere that is not a development machine.
 
 ```bash
 npm run seed

@@ -1,6 +1,6 @@
 # Developer Onboarding
 
-This guide is for engineers working on the CIRERMS Node.js/MySQL application.
+This guide is for engineers working on the NAVALPERS Node.js/MySQL application.
 
 ## Start here
 
@@ -16,7 +16,7 @@ When something breaks, go to [Troubleshooting](../runbooks/incident-troubleshoot
 
 ## Project in one minute
 
-CIRERMS is a browser-based personnel management system with a vanilla JavaScript SPA in `public/` and an Express 4 API in `src/`. MySQL 8 stores application data. The server serves both the browser files and `/api/*` routes.
+NAVALPERS is a browser-based personnel management system with a vanilla JavaScript SPA in `public/` and an Express 4 API in `src/`. MySQL 8 stores application data. The server serves both the browser files and `/api/*` routes.
 
 The application uses:
 

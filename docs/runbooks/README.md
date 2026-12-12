@@ -1,4 +1,4 @@
-# CIRERMS Runbooks
+# NAVALPERS Runbooks
 
 Use these when you maintain the system, or when something is broken and you need to know where to look and what to do.
 
@@ -65,7 +65,7 @@ Set in `.env` (see `.env.example`) or in the Compose environment. Defaults are i
 | `SESSION_SERVER_GRACE_SECONDS` | 120 | Seconds added to the idle time before the server itself treats the session as idle |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE` | empty, 587, false | The mail server Forgot Password sends its code through. With no `SMTP_HOST`, production starts with a warning and sends no code (the page still answers the same); development writes the message to `MAIL_DIR` |
 | `SMTP_USER`, `SMTP_PASSWORD` | empty | The mail server's sign-in, when it needs one |
-| `MAIL_FROM` | `CIRERMS <no-reply@cirerms.example>` | The sender of that e-mail |
+| `MAIL_FROM` | `NAVALPERS <no-reply@navalpers.example>` | The sender of that e-mail |
 | `MAIL_DIR` | `./storage/mail` | Where development mail is written when `SMTP_HOST` is empty |
 | `UPLOAD_DIR` | `./storage/uploads` | Where uploads are stored |
 | `MAX_PHOTO_SIZE_MB`, `MAX_DOC_SIZE_MB`, `MAX_EXCEL_SIZE_MB` | 5, 15, 10 | Upload limits |

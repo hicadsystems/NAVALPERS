@@ -1,6 +1,6 @@
 # Creating and Maintaining Modules
 
-This is the guide for adding a feature to CIRERMS from the database to the screen, changing it later, and removing it. It is written as a tutorial you can follow with copy and paste. Every file in it was built from this text and tested against a running copy of the application.
+This is the guide for adding a feature to NAVALPERS from the database to the screen, changing it later, and removing it. It is written as a tutorial you can follow with copy and paste. Every file in it was built from this text and tested against a running copy of the application.
 
 **You will build the Notice Board:** a screen where staff post short notices. It is small on purpose, but it uses every layer a real module uses: a table, an API, privileges, an audit trail, a navigation entry and a screen with a list, a form, validation messages and a delete confirmation.
 
@@ -118,10 +118,10 @@ npm run migrate:status
 You should see `+ <stamp>_create_notices.sql` applied, and `APPLIED` next to it in the status list. To look at the table:
 
 ```bash
-mysql -h127.0.0.1 -ucirerms -p cirerms -e "DESCRIBE notices"
+mysql -h127.0.0.1 -unavpers -p navpers -e "DESCRIBE notices"
 ```
 
-(With Docker: `docker compose exec db mysql -ucirerms -pcirerms_password cirerms -e "DESCRIBE notices"`.)
+(With Docker: `docker compose exec db mysql -unavpers -pnavpers_password navpers -e "DESCRIBE notices"`.)
 
 ### Step 2. Write the manifest
 
@@ -403,7 +403,7 @@ SELECT r.id, p.id FROM roles r JOIN privileges p
 
 Note the two techniques that make a seed safe to repeat: `WHERE NOT EXISTS` for rows, and `INSERT IGNORE` for grants.
 
-> **Seeds in this project contain demo data.** The existing seeds create demo ratings and demo accounts with documented passwords. Keep your seed to what your module needs, and read the warning in the [deployment runbook](../runbooks/deployment.md) before running seeds anywhere that is not a development machine.
+> **Seeds in this project contain demo data.** The existing seeds create demo officers and demo accounts with documented passwords. Keep your seed to what your module needs, and read the warning in the [deployment runbook](../runbooks/deployment.md) before running seeds anywhere that is not a development machine.
 
 Run it:
 
@@ -422,12 +422,12 @@ Save this script as `notices-smoke.js` **outside the repository** (for example i
 ```js
 'use strict';
 // Smoke test for the Notice Board API. Writes data (and deletes what it wrote): local development only.
-const BASE = (process.env.CIRERMS_BASE_URL || 'http://localhost:3000').replace(/\/+$/, '');
-const USER = process.env.CIRERMS_TEST_USERNAME || 'HICO001';
-const PASS = process.env.CIRERMS_TEST_PASSWORD || 'Admin@123';
+const BASE = (process.env.NAVALPERS_BASE_URL || 'http://localhost:3000').replace(/\/+$/, '');
+const USER = process.env.NAVALPERS_TEST_USERNAME || 'HICO001';
+const PASS = process.env.NAVALPERS_TEST_PASSWORD || 'Admin@123';
 
-if (!/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(BASE) && process.env.CIRERMS_ALLOW_REMOTE !== '1') {
-  console.error(`Refusing to write test data to ${BASE}. Use a local app, or set CIRERMS_ALLOW_REMOTE=1.`);
+if (!/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(BASE) && process.env.NAVALPERS_ALLOW_REMOTE !== '1') {
+  console.error(`Refusing to write test data to ${BASE}. Use a local app, or set NAVALPERS_ALLOW_REMOTE=1.`);
   process.exit(1);
 }
 
@@ -519,12 +519,12 @@ The script stops at the first failure and prints what it received. It refuses to
 Check the audit trail recorded the writes:
 
 ```bash
-mysql -h127.0.0.1 -ucirerms -p cirerms -e "SELECT id, username, action, table_name, record_id FROM audit_trail WHERE table_name='notices' ORDER BY id DESC LIMIT 5"
+mysql -h127.0.0.1 -unavpers -p navpers -e "SELECT id, username, action, table_name, record_id FROM audit_trail WHERE table_name='notices' ORDER BY id DESC LIMIT 5"
 ```
 
 You should see an `INSERT`, `UPDATE` and `DELETE` by `HICO001` for the notice the script made. The same rows appear on the **Audit Trail** screen.
 
-Finally, check that privileges are enforced. Save this as `notices-403.js` next to the smoke script. It signs in as a role with no notice privileges (`HICO004` / `Auditor@123`, the Auditor) and calls the API:
+Finally, check that privileges are enforced. Save this as `notices-403.js` next to the smoke script. It signs in as a role with no notice privileges (`NN/0123` / `Auditor@123`, the Auditor) and calls the API:
 
 ```js
 (async () => {
@@ -532,7 +532,7 @@ Finally, check that privileges are enforced. Save this as `notices-403.js` next 
   const login = await fetch(`${base}/api/auth/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ username: 'HICO004', password: 'Auditor@123' }),
+    body: JSON.stringify({ username: 'NN/0123', password: 'Auditor@123' }),
   });
   const session = await login.json();
   const res = await fetch(`${base}/api/notices`, { headers: { Authorization: `Bearer ${session.data.token}` } });
@@ -782,8 +782,8 @@ Expected: `PASS #notices/board: heading shown, N of N notice(s) drawn`. A failur
 | Sign in as | Expected on the Notice Board |
 |---|---|
 | `HICO001` / `Admin@123` (Administrator) | List, **New Notice**, edit, **Delete** |
-| `HICO002` / `Officer@123` (Records Officer, after the seed above) | List, **New Notice**, edit; **no Delete** |
-| `HICO004` / `Auditor@123` (Auditor) | "You Do Not Have Access to This Page" |
+| `NN/0121` / `Officer@123` (Records Officer, after the seed above) | List, **New Notice**, edit; **no Delete** |
+| `NN/0123` / `Auditor@123` (Auditor) | "You Do Not Have Access to This Page" |
 
 If a role sees something different, check its privileges in **Manage Roles**. Changes to a role take effect on the person's next request.
 
@@ -873,7 +873,7 @@ Rules live in the **service**. Change `validate()` or the service method, restar
    ```
 6. **Check:** the server starts, `GET /api/notices` is `404 Endpoint not found`, the menu entry is gone, and:
    ```bash
-   mysql -h127.0.0.1 -ucirerms -p cirerms -e "SELECT COUNT(*) FROM privileges WHERE screen LIKE 'notices%'; SHOW TABLES LIKE 'notices'"
+   mysql -h127.0.0.1 -unavpers -p navpers -e "SELECT COUNT(*) FROM privileges WHERE screen LIKE 'notices%'; SHOW TABLES LIKE 'notices'"
    ```
    returns `0` and no rows.
 
