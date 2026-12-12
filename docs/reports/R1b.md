@@ -33,11 +33,11 @@
 - **Demo**: its three scripts parse, and `npm run demo:build` writes `docs/design/demo.html`.
 - **Printouts**: all 26 templates render with Handlebars against their samples without errors; a word diff of the rendered text against `origin/main` shows only the intended changes.
 - **Commits**: messages checked with `git log --format=%B origin/main..HEAD`; author as the owner. `public/js/core/choices.js` untouched.
+- **The demo in a browser** (run on GitHub's own runners, since this machine has no browser and blocks the download; the workflow and the run's logs are on the separate branch `officers-docs-checks`, which never merges): signed in, visited every tab of every menu group plus two officers' records, 62 screens each at 1440 and 390 px in light and dark, 248 visits in 42.5 s. No browser errors, nothing scrolls sideways, no screen redirects. The only ratings-era word on a screen is "discharged" in the Former Officers List subtitle ("RTD officers: retired, discharged or otherwise gone from the service"), which is the app's own subtitle. 84 screenshots, a few per group, are in `docs/reports/R1b-shots/`.
+- **`npm run printouts:render`** (same run): all 26 sample PDFs rendered again in `docs/design/printouts/pdf/`; their text has no old words or old numbers.
 
 ## Not verified
 
-- **The demo in a browser** (sign-in, every menu group at 1440 and 390 px in light and dark, browser errors, sideways scrolling, no ratings word on a screen) and the screenshots for `docs/reports/R1b-shots/`: Playwright is installed but its Chromium is not, and this environment turns browser downloads off (the download address is set to one that does not answer), so it could not be fetched even with the owner's yes. The script is ready; it needs a machine with Playwright's Chromium.
-- **`npm run printouts:render`**: needs the same browser. The sample PDFs in `docs/design/printouts/pdf/` are renamed but still show the old words until they are rendered again.
 - **The guide's pictures** still show the old screens (64 stale); they are retaken with the app, not here.
 
 ## Files outside the package's own module
@@ -49,4 +49,4 @@
 - `docs/handbook/README.md` (out of scope here) still links `docs/examples/ratings-flow/` and `printouts/docs-book.hbs`; the first should become `officers-flow/`.
 - `docs/examples/officers-flow/officers-browser-smoke.js` checks the record's heading for `Officer <Service Number>`, but the record's heading is the officer's name. This was already so before the rename.
 - The guide's ids and picture files still say `ratings`, `drafting`, `special-drafting`, `advancement`, `discharge`; renaming them goes with retaking the pictures.
-- Render the printout PDFs again (`npm run printouts:render`) and take the R1b screenshots once a browser is available.
+- The branch `officers-docs-checks` holds only the check workflow and its run; it can be deleted once this package is accepted.
