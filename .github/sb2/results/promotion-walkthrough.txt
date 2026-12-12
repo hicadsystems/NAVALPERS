@@ -14,9 +14,9 @@ Administrator, desktop, light: the whole cycle
   ok    Due: the Naval Police branch lists its three due officers
   ok    Due: the count
   ok    Due: a search makes no batch (the list only reads)
-  FAIL  Due: months in rank as a pill, 48-50 green, 51-54 amber, over 54 red (from the settings): undefined warning error
+  ok    Due: months in rank as a pill, 48-50 green, 51-54 amber, over 54 red (from the settings)
   ok    Due: under 48 months and the top rank are not due
-  FAIL  Due: an officer not recommended is back on the due list
+  ok    Due: an officer not recommended is back on the due list
   ok    Due: a row opens the officer; a pending case is shown as information only
   ok    Due: Create Promotion Batch shows the batch number (DOA-NP-ALL-ALL-000001), the filters and the count
   ok    Due: the batch is made only when confirmed
@@ -255,5 +255,5 @@ Layout 390px dark
   ok    390px dark: no browser errors
 
 Total time 59 s (limit 300 s).
-241 checks passed, 2 failed.
-RESULT promotion-walkthrough: FAILED (exit 1) in 59 s
+243 checks passed, 0 failed.
+RESULT promotion-walkthrough: passed in 59 s

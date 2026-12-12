@@ -24,17 +24,17 @@ Administrator, desktop, light: the whole cycle
   ok    Manning Requirement Report: opens in the preview with its pages (1 page)
   ok    Manning Requirement Report: no browser PDF viewer
   ok    Manning: the report for all ships is a PDF
-  FAIL  Proposal: the Medical branch lists its four due officers: NN/1504 CAPT ONYEKA EBERE NKECHI Female NNS DELTA 62 mo | NN/0011 SLT SULEIMAN HALIMA ZAINAB Female NHQ ABUJA 33 mo | NN/0034 LT OBI NKECHI RITA Female NAVTRAC EBUTE-ERO 19 mo | NN/0033 SLT TANKO HADIZA AMINA Female NHQ ABUJA 19 mo | NN/0035 MID AKPAN ANIEKAN JOSEPH Male NNS BEECROFT 18 mo
-  FAIL  Proposal: the count
+  ok    Proposal: the Medical branch lists its four due officers
+  ok    Proposal: the count
   ok    Proposal: a search makes no batch (the list only reads)
   ok    Proposal: months on the ship as a coloured band from the settings
   ok    Proposal: a row opens the officer with its postings
-  FAIL  Proposal: Create Appointment Batch shows the batch number, the filters and the count: Create Appointment Batch Batch Number DOD-MD-ALL-ALL-000001 Branch Medical Specialisation All specialisations Rank All ranks Officers to Add 5 Cancel Create Batch
-  FAIL  Proposal: the batch is made only when confirmed
+  ok    Proposal: Create Appointment Batch shows the batch number, the filters and the count
+  ok    Proposal: the batch is made only when confirmed
   ok    Proposal: everyone in a batch is left out of a new one (409)
-  FAIL  Proposal: the new batch holds the four officers
+  ok    Proposal: the new batch holds the four officers
   ok    Review: opens on the new batch
-  FAIL  Review: progress 0 of 4
+  ok    Review: progress 0 of 4
   ok    Review: the proposed ship must differ from the current one (422)
   ok    Review: Edit Posting needs a ship
   ok    Review: the ship list (the current ship left out)
@@ -46,53 +46,166 @@ Administrator, desktop, light: the whole cycle
   ok    Add Personnel: an officer in another batch is refused, naming it
   ok    Add Personnel: added (officer search select)
   ok    Add Personnel: the request is saved
-  FAIL  Review: progress 3 of 3 (the not recommended one left out)
+  ok    Review: progress 3 of 3 (the not recommended one left out)
   ok    Appointment Form: opens in the preview with its pages (1 page)
   ok    Appointment Form: no browser PDF viewer
   ok    Review: Export Excel opens with the batch rows
   ok    Review: the Under by n pill against the manning requirement
   ok    Approval: refused while an officer has no proposed ship (the button is off and says why)
   ok    Approval: the API refuses it too (409)
-  FAIL  Approval: totals by rank group, in the rank order of the Ranks table: ["MID:1","SLT:2","LT:0","LCDR:0","CDR:0","CAPT:1","CDRE:0","RADM:0","VADM:0","ADM:0"]
-  FAIL  Approval: the department's list and its rank groups
-locator.click: Timeout 30000ms exceeded.
-Call log:
-  - waiting for locator('#overlay-root [role="dialog"]').last().getByRole('button', { name: 'Approve', exact: true })
-    - locator resolved to <button disabled type="button" class="inline-flex h-control items-center justify-center gap-1.5 whitespace-nowrap rounded-ctl px-3.5 text-sm font-medium transition-all active:translate-y-px focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 phone:h-tap bg-gradient-to-b from-primary to-primary-hover text-primary-foreground shadow-btn hover:brightness-105 focus-visible:ring-4 focus-visible:ring-primary/25">…</button>
-  - attempting click action
-    2 × waiting for element to be visible, enabled and stable
-      - element is not stable
-    - retrying click action
-    - waiting 20ms
-    2 × waiting for element to be visible, enabled and stable
-      - element is not enabled
-    - retrying click action
-      - waiting 100ms
-    57 × waiting for element to be visible, enabled and stable
-       - element is not enabled
-     - retrying click action
-       - waiting 500ms
+  ok    Approval: totals by rank group, in the rank order of the Ranks table
+  ok    Approval: the department's list and its rank groups
+  ok    Approval: rank, name and appointment are required
+  ok    Approval: the department is approved
+  ok    Approval: the row shows Approved and who
+  ok    Approval: approving again warns it replaces the earlier approval
+  ok    Close: each open batch with its readiness
+  ok    Close: a batch not ready cannot be closed (and says why)
+  ok    Close: the API refuses a batch not ready (409)
+  ok    Close: an authority used before is refused, naming the batch
+  ok    Close: a close date in the future is refused
+  ok    Close: a close date before the batch began is refused
+  ok    Close: the batch is closed
+  ok    Close: a closed batch is final (409, no reopen)
+  ok    Review: a closed batch can no longer be edited (409)
+  ok    WEF: opens on the batch just closed
+  ok    WEF: a date before the authority date is refused
+  ok    WEF: a WEF today moves the officer now
+  ok    WEF: the row is Reported
+  ok    WEF: the old posting ends the day before, the new one starts on the WEF, the current ship follows
+  ok    WEF for Department: says how many
+  ok    WEF for Department: a WEF after today is Scheduled
+  ok    WEF: the rows show Scheduled
+  ok    Record: the Appointment tab shows the scheduled move
+  ok    Record: the ship does not change before the WEF
+  ok    Scheduled: the moves due are made on their date
+  ok    Scheduled: the current ship follows
+  ok    Scheduled: the appointment rows are Reported
+  ok    Clear Appointment asks first
+  ok    Clear Appointment empties the batch
+  ok    no browser errors
 
-    at press (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/appointment-walkthrough.js:178:89)
-    at adminFlow (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/appointment-walkthrough.js:386:9)
-    at async main_ (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/appointment-walkthrough.js:609:5) {
-  log: [
-    `  - waiting for locator('#overlay-root [role="dialog"]').last().getByRole('button', { name: 'Approve', exact: true })`,
-    '    - locator resolved to <button disabled type="button" class="inline-flex h-control items-center justify-center gap-1.5 whitespace-nowrap rounded-ctl px-3.5 text-sm font-medium transition-all active:translate-y-px focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 phone:h-tap bg-gradient-to-b from-primary to-primary-hover text-primary-foreground shadow-btn hover:brightness-105 focus-visible:ring-4 focus-visible:ring-primary/25">…</button>',
-    '  - attempting click action',
-    '    2 × waiting for element to be visible, enabled and stable',
-    '      - element is not stable',
-    '    - retrying click action',
-    '    - waiting 20ms',
-    '    2 × waiting for element to be visible, enabled and stable',
-    '      - element is not enabled',
-    '    - retrying click action',
-    '      - waiting 100ms',
-    '    57 × waiting for element to be visible, enabled and stable',
-    '       - element is not enabled',
-    '     - retrying click action',
-    '       - waiting 500ms'
-  ],
-  name: 'TimeoutError'
-}
-RESULT appointment-walkthrough: FAILED (exit 1) in 57 s
+Privileges, departments and the audit trail
+  ok    Appointment role: the module is in the sidebar
+  ok    Appointment role: reads who is due
+  ok    Appointment role: may not approve a department (403)
+  ok    Appointment role: may not close a batch (403)
+  ok    Appointment role: may not set a WEF (403)
+  ok    Appointment role: may not add a manning requirement (403)
+  ok    Appointment role: the approval dialog has no Approve button
+  ok    no browser errors
+  ok    Approver role: may not make a batch (403)
+  ok    Approver role: may not add personnel (403)
+  ok    Approver role: no Create Appointment Batch button
+  ok    no browser errors
+  ok    Department officer: sees only their department's approval
+  ok    Department officer: the due list is their department
+  ok    Department officer: other departments' batches are not listed
+  ok    Department officer: another department's batch is refused (403)
+  ok    Department officer: may not appointment another department (403)
+  ok    Department officer: a batch is made for their department
+  ok    Department officer: the page says which department
+  ok    no browser errors
+  ok    Officer: /api/appointment/options answers 403
+  ok    Officer: /api/appointment/due answers 403
+  ok    Officer: /api/appointment/manning answers 403
+  ok    Officer: /api/appointment/batches?stage=open answers 403
+  ok    Officer: /api/appointment/approvals answers 403
+  ok    Officer: /api/appointment/officer/NN%2F0033/scheduled answers 403
+  ok    Officer: reads the moves to come on their own record
+  ok    Officer: the page shows the not-allowed state
+  ok    no browser errors
+  ok    Audit trail: every write of the cycle is recorded
+  ok    Audit trail: the scheduled moves are recorded as made by SYSTEM
+
+Layout 1440px light
+  ok    1440px light appointment/manning: nothing scrolls sideways
+  ok    1440px light appointment/manning: its dialog fits
+  ok    1440px light appointment/manning: no null, undefined or NaN on the page or in the dialog
+  ok    1440px light appointment/proposal: nothing scrolls sideways
+  ok    1440px light appointment/proposal: its dialog fits
+  ok    1440px light appointment/proposal: no null, undefined or NaN on the page or in the dialog
+  ok    1440px light appointment/review: nothing scrolls sideways
+  ok    1440px light appointment/review: its dialog fits
+  ok    1440px light appointment/review: no null, undefined or NaN on the page or in the dialog
+  ok    1440px light appointment/approval: nothing scrolls sideways
+  ok    1440px light appointment/approval: its dialog fits
+  ok    1440px light appointment/approval: no null, undefined or NaN on the page or in the dialog
+  ok    1440px light appointment/close: nothing scrolls sideways
+  ok    1440px light appointment/close: its dialog fits
+  ok    1440px light appointment/close: no null, undefined or NaN on the page or in the dialog
+  ok    1440px light appointment/wef: nothing scrolls sideways
+  ok    1440px light appointment/wef: its dialog fits
+  ok    1440px light appointment/wef: no null, undefined or NaN on the page or in the dialog
+  ok    1440px light: no browser errors
+
+Layout 1440px dark
+  ok    1440px dark appointment/manning: nothing scrolls sideways
+  ok    1440px dark appointment/manning: its dialog fits
+  ok    1440px dark appointment/manning: no null, undefined or NaN on the page or in the dialog
+  ok    1440px dark appointment/proposal: nothing scrolls sideways
+  ok    1440px dark appointment/proposal: its dialog fits
+  ok    1440px dark appointment/proposal: no null, undefined or NaN on the page or in the dialog
+  ok    1440px dark appointment/review: nothing scrolls sideways
+  ok    1440px dark appointment/review: its dialog fits
+  ok    1440px dark appointment/review: no null, undefined or NaN on the page or in the dialog
+  ok    1440px dark appointment/approval: nothing scrolls sideways
+  ok    1440px dark appointment/approval: its dialog fits
+  ok    1440px dark appointment/approval: no null, undefined or NaN on the page or in the dialog
+  ok    1440px dark appointment/close: nothing scrolls sideways
+  ok    1440px dark appointment/close: its dialog fits
+  ok    1440px dark appointment/close: no null, undefined or NaN on the page or in the dialog
+  ok    1440px dark appointment/wef: nothing scrolls sideways
+  ok    1440px dark appointment/wef: its dialog fits
+  ok    1440px dark appointment/wef: no null, undefined or NaN on the page or in the dialog
+  ok    1440px dark: no browser errors
+
+Layout 390px light
+  ok    390px light appointment/manning: nothing scrolls sideways
+  ok    390px light appointment/manning: its dialog fits
+  ok    390px light appointment/manning: no null, undefined or NaN on the page or in the dialog
+  ok    390px light appointment/proposal: nothing scrolls sideways
+  ok    390px light appointment/proposal: its dialog fits
+  ok    390px light appointment/proposal: no null, undefined or NaN on the page or in the dialog
+  ok    390px light appointment/review: nothing scrolls sideways
+  ok    390px light appointment/review: its dialog fits
+  ok    390px light appointment/review: no null, undefined or NaN on the page or in the dialog
+  ok    390px light appointment/approval: nothing scrolls sideways
+  ok    390px light appointment/approval: its dialog fits
+  ok    390px light appointment/approval: no null, undefined or NaN on the page or in the dialog
+  ok    390px light appointment/close: nothing scrolls sideways
+  ok    390px light appointment/close: its dialog fits
+  ok    390px light appointment/close: no null, undefined or NaN on the page or in the dialog
+  ok    390px light appointment/wef: nothing scrolls sideways
+  ok    390px light appointment/wef: its dialog fits
+  ok    390px light appointment/wef: no null, undefined or NaN on the page or in the dialog
+  ok    390px light: the filters fold into a Filters button
+  ok    390px light: the lists are cards
+  ok    390px light: no browser errors
+
+Layout 390px dark
+  ok    390px dark appointment/manning: nothing scrolls sideways
+  ok    390px dark appointment/manning: its dialog fits
+  ok    390px dark appointment/manning: no null, undefined or NaN on the page or in the dialog
+  ok    390px dark appointment/proposal: nothing scrolls sideways
+  ok    390px dark appointment/proposal: its dialog fits
+  ok    390px dark appointment/proposal: no null, undefined or NaN on the page or in the dialog
+  ok    390px dark appointment/review: nothing scrolls sideways
+  ok    390px dark appointment/review: its dialog fits
+  ok    390px dark appointment/review: no null, undefined or NaN on the page or in the dialog
+  ok    390px dark appointment/approval: nothing scrolls sideways
+  ok    390px dark appointment/approval: its dialog fits
+  ok    390px dark appointment/approval: no null, undefined or NaN on the page or in the dialog
+  ok    390px dark appointment/close: nothing scrolls sideways
+  ok    390px dark appointment/close: its dialog fits
+  ok    390px dark appointment/close: no null, undefined or NaN on the page or in the dialog
+  ok    390px dark appointment/wef: nothing scrolls sideways
+  ok    390px dark appointment/wef: its dialog fits
+  ok    390px dark appointment/wef: no null, undefined or NaN on the page or in the dialog
+  ok    390px dark: the filters fold into a Filters button
+  ok    390px dark: the lists are cards
+  ok    390px dark: no browser errors
+
+Total time 59 s (limit 300 s).
+195 checks passed, 0 failed.
+RESULT appointment-walkthrough: passed in 60 s

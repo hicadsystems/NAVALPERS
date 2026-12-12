@@ -62,6 +62,6 @@ Every page (74), desktop light and phone dark side by side
   ok    390px dark dashboard: nothing scrolls sideways
   ok    390px dark: no browser errors
 
-Total time 42 s (limit 300 s).
+Total time 63 s (limit 300 s).
 57 checks passed, 0 failed.
-RESULT demo-walkthrough: passed in 42 s
+RESULT demo-walkthrough: passed in 64 s
