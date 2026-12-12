@@ -1,8 +1,8 @@
 'use strict';
 
-const BASE_URL = (process.env.CIRERMS_BASE_URL || 'http://localhost:3000').replace(/\/+$/, '');
-const USERNAME = process.env.CIRERMS_TEST_USERNAME || '';
-const PASSWORD = process.env.CIRERMS_TEST_PASSWORD || '';
+const BASE_URL = (process.env.NAVALPERS_BASE_URL || 'http://localhost:3000').replace(/\/+$/, '');
+const USERNAME = process.env.NAVALPERS_TEST_USERNAME || '';
+const PASSWORD = process.env.NAVALPERS_TEST_PASSWORD || '';
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
@@ -38,7 +38,7 @@ async function checkJson(path, token, label, validate) {
 }
 
 async function main() {
-  assert(USERNAME && PASSWORD, 'Set CIRERMS_TEST_USERNAME and CIRERMS_TEST_PASSWORD first.');
+  assert(USERNAME && PASSWORD, 'Set NAVALPERS_TEST_USERNAME and NAVALPERS_TEST_PASSWORD first.');
 
   const healthResponse = await request('/api/health');
   const health = await readJson(healthResponse, 'health');
@@ -57,46 +57,46 @@ async function main() {
   console.log(`PASS login: HTTP ${loginResponse.status}`);
 
   const list = await checkJson(
-    '/api/ratings?status=current&page=1&pageSize=25',
+    '/api/officers?status=current&page=1&pageSize=25',
     token,
-    'current ratings list',
+    'current officers list',
     (payload) => {
-      assert(Array.isArray(payload.data), 'current ratings list: data must be an array');
-      assert(payload.data.length <= 25, 'current ratings list: returned more than 25 rows');
-      assert(payload.meta && Number.isInteger(payload.meta.page), 'current ratings list: missing paging metadata');
+      assert(Array.isArray(payload.data), 'current officers list: data must be an array');
+      assert(payload.data.length <= 25, 'current officers list: returned more than 25 rows');
+      assert(payload.meta && Number.isInteger(payload.meta.page), 'current officers list: missing paging metadata');
     }
   );
 
-  const rating = list.data[0];
-  if (!rating) {
-    throw new Error('No current demo ratings were returned. Run npm run seed against a development database.');
+  const officer = list.data[0];
+  if (!officer) {
+    throw new Error('No current demo officers were returned. Run npm run seed against a development database.');
   }
-  assert(typeof rating.service_number === 'string', 'current ratings list: first row has no service_number');
-  const serviceNumber = encodeURIComponent(rating.service_number);
+  assert(typeof officer.service_number === 'string', 'current officers list: first row has no service_number');
+  const serviceNumber = encodeURIComponent(officer.service_number);
 
   await checkJson(
-    `/api/ratings/${serviceNumber}`,
+    `/api/officers/${serviceNumber}`,
     token,
-    `rating dossier ${rating.service_number}`,
+    `officer dossier ${officer.service_number}`,
     (payload) => {
-      assert(payload.data.rating, 'rating dossier: response is missing data.rating');
+      assert(payload.data.officer, 'officer dossier: response is missing data.officer');
       assert(
-        String(payload.data.rating.service_number).toUpperCase() === decodeURIComponent(serviceNumber).toUpperCase(),
-        'rating dossier: returned a different service number'
+        String(payload.data.officer.service_number).toUpperCase() === decodeURIComponent(serviceNumber).toUpperCase(),
+        'officer dossier: returned a different service number'
       );
     }
   );
 
   await checkJson(
-    `/api/ratings/${serviceNumber}/documents`,
+    `/api/officers/${serviceNumber}/documents`,
     token,
-    `documents for ${rating.service_number}`,
+    `documents for ${officer.service_number}`,
     (payload) => {
-      assert(payload.data.rating, 'documents: response is missing data.rating');
+      assert(payload.data.officer, 'documents: response is missing data.officer');
     }
   );
 
-  const templateResponse = await request('/api/ratings/batch-template', { token });
+  const templateResponse = await request('/api/officers/batch-template', { token });
   assert(
     templateResponse.status === 200,
     `batch template: expected HTTP 200, got ${templateResponse.status}`
@@ -110,10 +110,10 @@ async function main() {
   assert(templateBytes.byteLength > 4, 'batch template: received an empty workbook');
   console.log(`PASS batch template: HTTP ${templateResponse.status}, xlsx bytes received`);
 
-  console.log('Ratings API smoke test passed.');
+  console.log('Officers API smoke test passed.');
 }
 
 main().catch((err) => {
-  console.error(`Ratings API smoke test failed: ${err.message}`);
+  console.error(`Officers API smoke test failed: ${err.message}`);
   process.exitCode = 1;
 });

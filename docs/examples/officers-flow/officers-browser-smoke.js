@@ -3,10 +3,10 @@
   const appMain = document.getElementById('app-main');
 
   if (!appMain) {
-    throw new Error('Open the signed-in CIRERMS application at /app before running this script.');
+    throw new Error('Open the signed-in NAVALPERS application at /app before running this script.');
   }
 
-  const originalHash = window.location.hash || '#ratings/current';
+  const originalHash = window.location.hash || '#officers/current';
   const results = [];
 
   async function checkApi(label, path) {
@@ -44,31 +44,31 @@
 
   try {
     const list = await checkApi(
-      'current ratings',
-      '/api/ratings?status=current&page=1&pageSize=25'
+      'current officers',
+      '/api/officers?status=current&page=1&pageSize=25'
     );
-    if (!Array.isArray(list.data)) throw new Error('Current ratings response data is not an array.');
-    if (!list.data.length) throw new Error('No current ratings found. Seed the development database first.');
+    if (!Array.isArray(list.data)) throw new Error('Current officers response data is not an array.');
+    if (!list.data.length) throw new Error('No current officers found. Seed the development database first.');
 
-    const rating = list.data[0];
-    if (!rating.service_number) throw new Error('First current rating has no service_number.');
-    const sn = encodeURIComponent(rating.service_number);
+    const officer = list.data[0];
+    if (!officer.service_number) throw new Error('First current officer has no service_number.');
+    const sn = encodeURIComponent(officer.service_number);
 
-    await checkApi('rating dossier', `/api/ratings/${sn}`);
-    await checkApi('rating documents', `/api/ratings/${sn}/documents`);
-    await checkApi('upload template', '/api/ratings/batch-template');
+    await checkApi('officer dossier', `/api/officers/${sn}`);
+    await checkApi('officer documents', `/api/officers/${sn}/documents`);
+    await checkApi('upload template', '/api/officers/batch-template');
 
-    await openRoute('#ratings/current', 'Current Ratings');
-    await openRoute('#ratings/former', 'Former Ratings');
-    await openRoute(`#ratings/edit/${sn}`, `Rating ${rating.service_number}`);
-    await openRoute('#ratings/upload', 'Batch Upload');
-    await openRoute('#ratings/documents', 'Documents');
+    await openRoute('#officers/current', 'Current Officers List');
+    await openRoute('#officers/former', 'Former Officers List');
+    await openRoute(`#officers/edit/${sn}`, `Officer ${officer.service_number}`);
+    await openRoute('#officers/upload', 'Batch Upload');
+    await openRoute('#officers/documents', 'Documents');
 
     console.table(results.map((result) => ({ result })));
-    console.info('Ratings browser smoke test passed. No rating records were changed.');
+    console.info('Officers browser smoke test passed. No officer records were changed.');
   } finally {
     window.location.hash = originalHash;
   }
 })().catch((err) => {
-  console.error('Ratings browser smoke test failed:', err);
+  console.error('Officers browser smoke test failed:', err);
 });
