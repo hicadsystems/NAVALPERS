@@ -61,6 +61,8 @@ Administrator, desktop, light: every action
   ok    Decision is saved whole: 4,000 characters, line breaks kept
   ok    Case Sheet: both 4,000-character texts are printed whole
   ok    Case Sheet: the paragraphs are kept
+  ok    Case Sheet: the long texts run on from page to page, no page left nearly empty
+  ok    Pending Cases printout: prints the long case
   ok    the concluded case leaves Pending Cases
   ok    API: a concluded case cannot be concluded again
   ok    API: a concluded case cannot be cancelled (it is final)
@@ -117,7 +119,7 @@ Administrator, desktop, light: every action
   ok    Audit: the opening, the conclusion and the corrections of a case
   ok    Audit: the opening and the cancellation
   ok    Audit: the cancellation keeps its reason
-  FAIL  Audit: a correction keeps its reason and what changed
+  ok    Audit: a correction keeps its reason and what changed
   ok    desktop light: nothing scrolls sideways
   ok    no browser errors
 
@@ -216,6 +218,6 @@ Roles that may not do everything
   ok    API: nor the two lists
   ok    no browser errors
 
-Total time 66 s (limit 300 s).
-204 checks passed, 1 failed.
-RESULT disciplinary-walkthrough: FAILED (exit 1) in 66 s
+Total time 64 s (limit 300 s).
+207 checks passed, 0 failed.
+RESULT disciplinary-walkthrough: passed in 65 s

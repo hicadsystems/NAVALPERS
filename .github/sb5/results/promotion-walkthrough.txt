@@ -254,6 +254,6 @@ Layout 390px dark
   ok    390px dark: the lists are cards
   ok    390px dark: no browser errors
 
-Total time 57 s (limit 300 s).
+Total time 62 s (limit 300 s).
 243 checks passed, 0 failed.
-RESULT promotion-walkthrough: passed in 58 s
+RESULT promotion-walkthrough: passed in 62 s

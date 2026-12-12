@@ -208,4 +208,4 @@ Layout 390px dark
 
 Total time 70 s (limit 300 s).
 195 checks passed, 0 failed.
-RESULT appointment-walkthrough: passed in 71 s
+RESULT appointment-walkthrough: passed in 72 s

@@ -408,7 +408,7 @@ The audit trail
   ok    a role added is in the trail (INSERT roles)
   ok    a role edited is in the trail (UPDATE roles)
   ok    a role deleted is in the trail (DELETE roles)
-  FAIL  every row names who and where from
+  ok    every row names who and where from
   ok    no password or one-time password is in the audit trail
   ok    no password field or hash is in the audit trail
   ok    a reset is recorded, with the sessions it ended
@@ -419,5 +419,5 @@ The audit trail
   ok    POST /api/audit: no such route
   ok    no browser errors
 
-385 passed, 1 failed, 99 s
-RESULT system-admin-walkthrough: FAILED (exit 1) in 99 s
+386 passed, 0 failed, 89 s
+RESULT system-admin-walkthrough: passed in 89 s

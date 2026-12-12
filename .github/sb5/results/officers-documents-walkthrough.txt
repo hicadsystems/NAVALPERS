@@ -2,7 +2,7 @@
 The API, with and without View Confidential Doc
   ok    the seed: NN/1601 has ordinary and confidential documents, and the Confidential category exists
   ok    the catalogue: View Confidential Doc has view, add and delete
-  FAIL  the seed grants View Confidential Doc to the Administrator and the demo role only: Administrator, Confidential Records, Navpers ViewConfidentialDocument
+  ok    the seed grants View Confidential Doc to the Administrator and the demo roles only
   ok    without: the list has only the three ordinary documents, and no word of a confidential one
   ok    without: asking for the confidential ones gives none
   ok    without: an officer with only a confidential document has none (count 0)
@@ -171,7 +171,7 @@ The screens at 390 px, dark
   ok    without-390-dark: the record's Documents tab lists no confidential document
   ok    without-390-dark: the record's Documents tab does not scroll sideways
   ok    without-390-dark: no browser errors
-  ok    the walk-through ran within five minutes (44 s)
+  ok    the walk-through ran within five minutes (43 s)
 
-163 passed, 1 failed
-RESULT officers-documents-walkthrough: FAILED (exit 1) in 44 s
+164 passed, 0 failed
+RESULT officers-documents-walkthrough: passed in 43 s
