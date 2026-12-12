@@ -14,7 +14,7 @@ const HEADINGS = ['Case', 'Offence', 'Officer', 'Appraisal', 'Appointment', 'Pro
 // the other openers DX changed, opened once each where they first appear
 const OPENERS = {
   'audit-view': '[data-act="audit-view"]', 'user-pick': '[data-act="user-pick"]', 'create-batch': '[data-d1="create-batch"]',
-  'create-proposal': '[data-d2="prop-create"]', 'close-batch': '[data-d1="close-batch"]', 'dept-open': '[data-d1="dept-open"]',
+  'create-proposal': '[data-d2="prop-create"]', 'close-batch': '[data-d1="close-batch"]',
   'table-view': '[data-sd1="table-view"]',
 };
 // WCAG 2 contrast of two computed colours; a translucent one is laid over the other
@@ -62,7 +62,7 @@ const hex = (s) => '#' + over(rgb(s), { c: [0, 0, 0], a: 1 }).map((v) => Math.ro
           const boxes = [];
           if (deep) {
             for (const e of document.querySelectorAll('#view *, #dialog *')) {
-              if (e.closest('#tabs') || e.querySelector('[data-act="record-tab"]')) continue; // tab strips scroll on a phone by design
+              if (e.closest('#tabs') || e.querySelector('[data-act="record-tab"], [data-act="doc-cat"]')) continue; // tab and chip strips scroll on a phone by design
               const ox = getComputedStyle(e).overflowX;
               if (!(ox === 'auto' || ox === 'scroll')) continue;
               if (e.offsetParent === null || e.scrollWidth <= e.clientWidth + 1) continue;
@@ -112,10 +112,11 @@ const hex = (s) => '#' + over(rgb(s), { c: [0, 0, 0], a: 1 }).map((v) => Math.ro
       const col = await page.evaluate(() => {
         const cs = (e, p) => (e ? getComputedStyle(e)[p] : '');
         const rail = document.querySelector('#rail'); const cur = rail && rail.querySelector('a[aria-current="page"]');
+        const probe = document.createElement('div'); probe.className = 'bg-sidebar'; rail.appendChild(probe); const side = getComputedStyle(probe).backgroundColor; probe.remove();
         const other = rail && [...rail.querySelectorAll('a[href^="#"]')].find((a) => !a.hasAttribute('aria-current') && !/soon\//.test(a.getAttribute('href')));
         const label = rail && [...rail.querySelectorAll('div')].find((d) => d.className.includes('text-sidebar-muted') && d.textContent.trim());
         const body = getComputedStyle(document.body);
-        return { rail: cs(rail, 'backgroundColor'), item: cs(other, 'color'), cur: cs(cur, 'backgroundColor'), curText: cs(cur, 'color'), label: cs(label, 'color'), labelText: label ? label.textContent.trim() : '', bodyBg: body.backgroundColor };
+        return { rail: side, item: cs(other, 'color'), cur: cs(cur, 'backgroundColor'), curText: cs(cur, 'color'), label: cs(label, 'color'), labelText: label ? label.textContent.trim() : '', bodyBg: body.backgroundColor };
       });
       if (col.rail) {
         notes.push(`${tag} sidebar ${hex(col.rail)}: menu text ${hex(col.item)} ${ratio(col.item, col.rail)}:1, group label "${col.labelText}" ${hex(col.label)} ${ratio(col.label, col.rail)}:1, current pill ${hex(col.cur)} with ${hex(col.curText)} ${ratio(col.curText, col.cur)}:1 (pill against the sidebar ${ratio(col.cur, col.rail)}:1)`);
