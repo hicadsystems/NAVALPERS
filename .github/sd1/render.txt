@@ -1,0 +1,31 @@
+
+> navalpers@1.0.0 printouts:render
+> node docs/design/printouts/render.js
+
+ok   appointment-batch-summary
+ok   appointment-form
+ok   appointment-history
+ok   appointment-report-all
+ok   appointment-report-batch
+ok   disciplinary-case-sheet
+ok   disciplinary-pending-cases
+ok   disciplinary-report
+ok   disposition-report
+ok   engagement-form
+ok   manning-requirement-report
+ok   officer-report
+ok   officers-list
+ok   officers-report-all
+ok   personnel-details
+ok   personnel-dossier
+ok   promotion-batch-summary
+ok   promotion-form
+ok   promotion-report
+ok   provisional-appointment-form
+ok   provisional-appointment-letter
+ok   re-engagement-verification
+ok   report-on-appraisal
+ok   retirement-report
+ok   retirement-routine
+ok   static-table-list
+26 PDFs in docs/design/printouts/pdf
