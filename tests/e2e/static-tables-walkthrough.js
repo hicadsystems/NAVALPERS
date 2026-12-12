@@ -54,7 +54,7 @@ const TABLES = [
   { slug: 'specialisation', item: 'Specialisation', table: 'ref_specialisation', lookup: 'specialisations', holder: ['officers', 'specialisation_id'] },
   { slug: 'ships', item: 'Ship', table: 'ref_ship', lookup: 'ships', holder: ['officer_appointment', 'ship_id'] },
   { slug: 'states', item: 'State', table: 'ref_state', lookup: 'states', holder: ['officers', 'state_id'] },
-  { slug: 'title', item: 'Title', table: 'ref_title', lookup: 'titles', holder: ['officers', 'title_id'] },
+  { slug: 'rank', item: 'Rank', table: 'ref_rank', lookup: 'ranks', holder: ['officers', 'rank_id'] },
   { slug: 'training', item: 'Course', table: 'ref_training', holder: ['officer_training', 'training_course_id'] },
 ];
 
@@ -798,7 +798,7 @@ const SPEC = {
   specialisation: { fields: { name: [150, true], code: [15, true], second_description: [20, false] } },
   ships: { fields: { name: [150, true], type: [null, true], command_id: [null, false], description: [150, false] } },
   states: { fields: { name: [150, true], code: [5, true], geo_political_zone_id: [null, false] } },
-  title: { fields: { name: [150, true], description: [50, false] } },
+  rank: { fields: { name: [150, true], code: [5, true], sort_order: [1, true] } },
   training: { fields: { code: [10, false], name: [60, true], qualification: [50, false], institution_id: [null, true], weeks: [1, true], branch_id: [null, false], specialisation_id: [null, false], rank_ids: [null, false] } },
 };
 const OPTIONS = {
@@ -881,7 +881,7 @@ async function specification(browser) {
   check(lookups.ships.some((x) => x.type === 'Land'), 'lookups: ships and bases are told apart (Sea and Land)');
   const tr = lookups.staffBranches.find((x) => x.name === 'Training');
   check(tr.code === 'TRG' && tr.commandId, 'lookups: a staff branch carries its code and command');
-  check(lookups.titles.find((x) => x.name === 'LCDR').description === 'Lieutenant Commander', 'lookups: a title carries its description');
+  check(lookups.ranks.find((x) => x.name === 'Lieutenant Commander').code === 'LCDR', 'lookups: a rank carries its code');
   check(lookups.ranks.map((r) => r.code).join(',') === 'MID,SLT,LT,LCDR,CDR,CAPT,CDRE,RADM,VADM,ADM', 'ranks have codes, in rank order, lowest first', lookups.ranks.map((r) => r.code).join(','));
   check(lookups.institutions.length >= 6 && lookups.trainingCourses.length >= 8 && lookups.appraisalRatings.length === 5 && lookups.offences.length >= 8 && lookups.sanctions.length >= 8, 'lookups: the new tables are served too (institutions, courses, grades, offences, sanctions)');
   const gun = lookups.trainingCourses.find((c) => c.name === 'Gunnery Course');

@@ -68,7 +68,7 @@ If the page says **This ... is in use** and names where, for example **(5 rating
 | **Ships** | A **Type**: **Sea**, **Land** or **Training**, and an optional **Command**. The list shows the name, type, command and status. The description is in the dialog. Drafting uses the active ships, and a posting takes its command from its ship |
 | **States** | A **Code** and a **Geo-Political Zone**. The rating form fills the zone from the state |
 | **Title** | A name and a description |
-| **Training** | A course. It needs an **Institution** and the **Weeks**, 1 to 104. **Branch** and **Specialisation** empty mean any. **Rates** are picked from a list that adds a chip. None picked means every rate. [Training Drafting](#training/process) offers these courses |
+| **Training** | A course. It needs an **Institution** and the **Weeks**, 1 to 104. **Branch** and **Specialisation** empty mean any. **Rates** are picked from a list that adds a chip. None picked means every rate. |
 
 > **Tip:** The optional codes (Institution, Local Government, Relationship, Staff Branch and Training) may be left empty, but two rows never share a code.
 

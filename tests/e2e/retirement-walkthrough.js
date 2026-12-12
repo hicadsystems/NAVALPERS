@@ -248,7 +248,7 @@ async function adminFlow(browser, db, state) {
     check(await page.locator('#module-tabs a', { hasText: t }).count() > 0, `tab: ${t}`);
   }
   await page.keyboard.press('Control+K');
-  await page.keyboard.type('Excel Upload');
+  await page.keyboard.type('Retirement · Excel Upload');
   await page.locator('#palette-results').getByText('Excel Upload').first().waitFor();
   await page.keyboard.press('Enter');
   await page.waitForFunction(() => location.hash === '#retirement/upload');

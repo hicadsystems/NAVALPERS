@@ -31,6 +31,7 @@ const BASE = process.env.BASE || 'http://localhost:3000';
 const SHOTS = process.env.SHOTS || '';
 const ADMIN = { username: 'HICO001', password: 'Admin@123' };
 const VIEWER = { username: 'B1201', password: 'Admin@123' }; // Career & Advancement: no officer changes, no discipline
+const OWN = { username: 'B0539', password: 'Officer@123' }; // Officer: its own record only, no dashboard
 const DESKTOP = { width: 1440, height: 900 };
 const PHONE = { width: 390, height: 844 };
 
@@ -161,7 +162,7 @@ async function rules(browser, db) {
   check(noToken.status() === 401, 'the dashboard needs a sign-in (401)');
   await bare.close();
   const viewer = await open(browser, { viewport: DESKTOP, theme: 'light' });
-  await signIn(viewer.page, VIEWER);
+  await signIn(viewer.page, OWN);
   check((await api(viewer.page, 'PUT', '/api/officers/B0539', { first_name: 'X' })).status === 403, 'a role without officers.edit may not change an officer (403)');
   check((await api(viewer.page, 'GET', '/api/dashboard/summary')).status === 403, 'a role without the dashboard grant is refused its numbers (403)');
   await viewer.context.close();

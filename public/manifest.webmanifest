@@ -1,7 +1,7 @@
 {
   "name": "NAVALPERS",
   "short_name": "NAVALPERS",
-  "description": "The Nigerian Navy's officers records system: service records, appointment, promotion, training, retirement and reports.",
+  "description": "The Nigerian Navy officers' personnel system: personal records, appointment, promotion, career, discipline, exit and retirement, and reports.",
   "id": "/app.html",
   "start_url": "/app.html",
   "scope": "/",

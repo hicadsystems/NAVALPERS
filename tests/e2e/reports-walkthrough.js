@@ -525,7 +525,7 @@ async function screensFlow(browser, shared) {
   const railReports = page.locator('#rail nav a', { hasText: 'Report' }).first();
   check(!/Soon/.test(await railReports.innerText()), 'Reports: the menu item has lost its Soon badge');
   await railReports.click();
-  await page.waitForFunction(() => location.hash === '#reports/ship-history');
+  await page.waitForFunction(() => location.hash === '#reports/all-personnel');
   await settle(page);
   const tabs = await page.locator('#module-tabs a').allInnerTexts();
   check(['Ship History', 'All Personnel', 'Disposition', 'Nominal Roll', 'Manning State', 'Retirement Forecast'].every((t) => tabs.some((x) => x.includes(t))), 'Reports: the six tabs', tabs.join(', '));
