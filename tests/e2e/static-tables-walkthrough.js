@@ -802,11 +802,11 @@ async function viewerRun(browser, theme, viewport) {
   await page.keyboard.type('specialisation');
   check((await page.locator('#palette-results').innerText()).includes('Specialisation'), 'Ctrl K finds a table by name');
   await page.keyboard.press('Escape');
-  for (const [word, title] of [['country', 'Countries'], ['qualification', 'Qualifications'], ['appointment', 'Appointments'], ['genotype', 'Genotypes']]) {
+  for (const tab of ['Country', 'Qualification', 'Appointment', 'Genotype', 'Blood Group', 'Commands']) {
     await page.keyboard.press('Control+k');
     await page.waitForSelector('[role="dialog"][aria-label="Search"]');
-    await page.keyboard.type(word);
-    check((await page.locator('#palette-results').innerText()).includes(title), `Ctrl K finds ${title}`);
+    await page.keyboard.type(`tables ${tab.toLowerCase()}`);
+    check(new RegExp(`Tables · ${tab}`).test(await page.locator('#palette-results').innerText()), `Ctrl K finds the ${tab} page`);
     await page.keyboard.press('Escape');
   }
   // a viewer's Country row opens View Details with Close only
