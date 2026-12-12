@@ -5,7 +5,7 @@ order: 20
 module: officers
 ---
 
-Personal Records holds the service record of every officer. This chapter covers the Current Officers List and RTD Officers, adding an officer, the record and its tabs, Batch Upload, Documents and My Details.
+Personal Records holds the service record of every officer. This chapter covers the Current Officers List and RTD Officers, adding an officer, the record and its tabs, Batch Upload, Documents, View Confidential Doc and My Details.
 
 You see only the pages and buttons your role may use. A Records Clerk, for example, can look up and update records but cannot add new officers.
 
@@ -221,7 +221,9 @@ If the page says **Choose an .xlsx workbook.**, the file is not an Excel file. S
 
 ## Documents {#ratings-documents screen=officers.documents}
 
-Documents holds the scanned papers of each officer, sorted by category: Appointment, Certificate, Request Forms, Emolument / Re-engage Forms, General Forms and Other.
+Documents holds the scanned papers of each officer, sorted by category: Appointment, Certificate, Request Forms, Emolument / Re-engage Forms, General Forms and Other. Each document can carry a short **Description**, shown under its file name.
+
+If your role has **View Confidential Doc**, you also see the **Confidential** category and the officer's confidential documents, each marked with a lock. Without it you do not see them at all, nor count them. See [View Confidential Doc](#ratings-confidential).
 
 ![The Documents page](shot:ratings-documents-page)
 
@@ -239,12 +241,40 @@ Documents holds the scanned papers of each officer, sorted by category: Appointm
 1. Find the officer as in [Find an officer's documents](#ratings-find-documents).
 2. Press **Upload Document**.
 3. Choose the **Category**.
-4. Choose the **File**. It can be a PDF, an image or a Word document.
-5. Press **Upload**.
+4. Type a **Description** if you wish: what the document is, in up to 200 characters.
+5. Choose the **File**. It can be a PDF, an image or a Word document.
+6. Press **Upload**.
 
 If the page says **Choose a category.** or **Choose a file.**, fill in the field it names.
 
 ### Delete a document {#ratings-delete-document needs="officers.documents delete"}
+
+1. Open the document.
+2. Press **Delete**.
+3. Press **Delete Document** to confirm.
+
+## View Confidential Doc {#ratings-confidential screen=officers.confidential}
+
+View Confidential Doc shows an officer's confidential documents only: papers in the **Confidential** category, such as a board of inquiry statement or a medical board report. Only roles with **View Confidential Doc** see this page, the Confidential category and those documents, wherever documents are shown. Each time someone opens, downloads, uploads or deletes a confidential document, the **Audit Trail** records it with the file name.
+
+### Read an officer's confidential documents {#ratings-read-confidential needs="officers.confidential view"}
+
+1. Open [View Confidential Doc](#officers/confidential).
+2. Type at least two characters of the officer's Service Number or name and press the officer in the list.
+3. Read how many confidential documents the officer has, beside the officer.
+4. Press a document to open it. A PDF opens in the preview.
+5. Press **Download** to save the file.
+
+### Upload a confidential document {#ratings-upload-confidential needs="officers.confidential add"}
+
+1. Find the officer as in [Read an officer's confidential documents](#ratings-read-confidential).
+2. Press **Upload Confidential Document**. The **Category** is already **Confidential**.
+3. Type a **Description** if you wish, in up to 200 characters.
+4. Choose the **File** and press **Upload**.
+
+You can also upload a confidential document from [Documents](#ratings-documents) or the record's **Documents** tab: choose the **Confidential** category.
+
+### Delete a confidential document {#ratings-delete-confidential needs="officers.confidential delete"}
 
 1. Open the document.
 2. Press **Delete**.

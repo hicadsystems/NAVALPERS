@@ -149,6 +149,7 @@ what the code said before it was renamed; it is listed only so an old name can b
 | Navpers `employmenthist.Appointmentid`, `staffbranchid`, `Stateid`; `apptno` | `officer_appointment.appointment_id` (`ref_appointment`), `staff_branch_id`, `state_id`; the No. is `entry_no`, worked out by start date in `listAppointment`, not stored (SB2) | Appointed As, Staff Branch, State, No. |
 | Navpers `traininghist.countryid`, `Qualificationid`, the award kept in `country`; `EducationHist.countryid`, `Qualificationid` | `officer_training.country_id`, `qualification_id`, `decoration`; `officer_education.country_id`, `qualification_id`; the old text `qualification` stays for imported entries (SB2) | Country, Qualification, Decoration/Award; Qualification (as recorded) |
 | Navpers `NextOfKin.dateofbirth`, `Spouse.dateofbirth`, `marrieddate` | `officer_next_of_kin.date_of_birth`, `officer_spouse.date_of_birth`, `date_of_marriage` (SB2) | Date of Birth, Date of Marriage |
+| Navpers View Confidential Doc, the confidential document category, a document's description | `officers.confidential` (view, add, delete); `ref_document_category.is_confidential`, the seeded `CONFIDENTIAL` row; `officer_documents.description` (up to 200); audit action `DOWNLOAD` (SB3) | View Confidential Doc, Confidential, Description |
 
 Kept as they were (not ratings words, or changed later by the design and build packages): the batch flows and codes
 `DOD` (appointment) and `DOA` (promotion) until the `APPT-` codes come; `batches`, `batch_approvals`,
@@ -681,6 +682,7 @@ module.exports = {
 | `officers.upload` | Batch Upload: Download Template, Upload Workbook, Review and Commit (duplicates and rows with errors skipped, the rest added in one transaction) |
 | `officers.my-details` | My Details: the record read-only for the signed-in user's `service_number`, or a notice for an account with none |
 | `officers.documents` | Documents: find an officer by Service No or name, then its files by category, preview, download and upload |
+| `officers.confidential` | View Confidential Doc: an officer's confidential documents only (open, download, upload, delete); the same privilege lets the record, Documents and the dossier show them (SB3) |
 
 Every screen has both layouts (desktop 761 px and up, phone 760 px and below) and is found by Ctrl K (`tests/e2e/demo-walkthrough.js` opens every page of every module and checks that Ctrl K finds each).
 

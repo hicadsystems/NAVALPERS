@@ -22,7 +22,7 @@ import { emptyState } from '../ui/empty-state.js';
 import { toast } from '../ui/toast.js';
 import { rowTooltip, stamp } from './admin-common.js';
 
-const TONE = { INSERT: 'success', UPDATE: 'info', DELETE: 'error', 'SIGN IN': 'neutral', 'SIGN OUT': 'neutral', LOCK: 'warning', UNLOCK: 'warning' };
+const TONE = { INSERT: 'success', UPDATE: 'info', DELETE: 'error', 'SIGN IN': 'neutral', 'SIGN OUT': 'neutral', LOCK: 'warning', UNLOCK: 'warning', DOWNLOAD: 'info' };
 const actionPill = (a) => pill(a, TONE[a] || 'neutral');
 
 export async function mountAdminAudit(outlet, { info } = {}) {

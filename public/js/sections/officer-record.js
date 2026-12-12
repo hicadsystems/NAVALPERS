@@ -59,9 +59,12 @@ function recordView(outlet, { data, readOnly, lookups, initialTab = 'details', d
     add: !readOnly && can('officers.edit', 'add'),
     edit: !readOnly && can('officers.edit', 'edit'),
     remove: !readOnly && can('officers.edit', 'delete'),
-    docs: readOnly || can('officers.documents'),
+    docs: readOnly || can('officers.documents') || can('officers.confidential'),
     upload: !readOnly && can('officers.documents', 'add'),
     removeDoc: !readOnly && can('officers.documents', 'delete'),
+    // confidential documents (SB3): View Confidential Doc's add and delete
+    uploadConfidential: !readOnly && can('officers.confidential', 'add'),
+    removeConfidential: !readOnly && can('officers.confidential', 'delete'),
   };
   // the Discipline tab (WP4): for whoever may view Concluded Cases, never on My Details, not counted in the completeness
   const mayDiscipline = !readOnly && can('disciplinary.concluded', 'view');
@@ -126,6 +129,8 @@ function recordView(outlet, { data, readOnly, lookups, initialTab = 'details', d
         readOnly,
         canUpload: may.upload,
         canDelete: may.removeDoc,
+        canUploadConfidential: may.uploadConfidential,
+        canDeleteConfidential: may.removeConfidential,
         onCount: (n) => {
           state.children.documents = new Array(n).fill(null);
           drawHead();

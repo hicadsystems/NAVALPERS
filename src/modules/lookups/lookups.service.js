@@ -3,8 +3,16 @@
 const lookupsRepo = require('./lookups.repo');
 const { badRequest } = require('../../shared/errors');
 
-async function getAllLookups() {
-  return lookupsRepo.fetchAllLookups();
+/**
+ * Every dropdown list. A confidential document category is left out unless the person may see confidential
+ * documents (`canConfidential`: View Confidential Doc's view), so nothing tells the others that it exists (SB3).
+ */
+async function getAllLookups({ canConfidential = false } = {}) {
+  const bundle = await lookupsRepo.fetchAllLookups();
+  bundle.documentCategories = (bundle.documentCategories || [])
+    .filter((c) => canConfidential || !Number(c.confidential))
+    .map((c) => ({ id: c.id, code: c.code, name: c.name, confidential: !!Number(c.confidential) }));
+  return bundle;
 }
 
 async function getDenominations(religionIdRaw) {

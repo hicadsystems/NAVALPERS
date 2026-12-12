@@ -12,7 +12,8 @@
  *   });
  *
  *   actor     who did it: { userId, username, ip, userAgent } (req.actor, set by requireAuth)
- *   action    INSERT | UPDATE | DELETE | SIGN IN | SIGN OUT | LOCK | UNLOCK
+ *   action    INSERT | UPDATE | DELETE | SIGN IN | SIGN OUT | LOCK | UNLOCK | DOWNLOAD (a confidential document
+ *             opened or downloaded, SB3)
  *   table     the table changed (null for session events)
  *   recordId  the record's key: a service number, a row id, a username
  *   before    the row before the change (UPDATE, DELETE)
@@ -24,7 +25,7 @@
  * tokens) and bookkeeping columns are never kept. An UPDATE that changed nothing is not recorded.
  */
 
-const ACTIONS = Object.freeze(['INSERT', 'UPDATE', 'DELETE', 'SIGN IN', 'SIGN OUT', 'LOCK', 'UNLOCK']);
+const ACTIONS = Object.freeze(['INSERT', 'UPDATE', 'DELETE', 'SIGN IN', 'SIGN OUT', 'LOCK', 'UNLOCK', 'DOWNLOAD']);
 
 // never written to the trail
 const SECRET = /(password|passwd|secret|token|hash)/i;
