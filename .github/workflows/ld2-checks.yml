@@ -1,0 +1,40 @@
+name: LD2 checks
+on:
+  push:
+    branches: [design-promotion-career]
+permissions:
+  contents: write
+concurrency:
+  group: ld2-checks
+  cancel-in-progress: false
+jobs:
+  checks:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - run: npm i --no-save playwright@1.63.0
+      - run: npx playwright install --with-deps chromium
+      - run: npm run demo:build
+      - name: The committed demo.html matches demo-src.html
+        run: git diff --stat --exit-code docs/design/demo.html | tee .github/ld2/build-diff.txt
+      - run: set -o pipefail; npm run guide:check 2>&1 | tee .github/ld2/guide-check.txt
+      - id: smoke
+        run: set -o pipefail; node .github/ld2/smoke.js docs/design/demo.html docs/reports/LD2-shots 2>&1 | tee .github/ld2/smoke.txt
+        if: always()
+      - run: set -o pipefail; npm run printouts:render 2>&1 | tee .github/ld2/render.txt
+        if: always()
+      - name: Save the results on this branch
+        if: always()
+        run: |
+          git config user.name swizfcodes
+          git config user.email 191121624+swizfcodes@users.noreply.github.com
+          git add -A docs/reports/LD2-shots docs/design/printouts/pdf .github/ld2
+          git commit -m "LD2 checks: results of the run" || true
+          git pull --rebase origin design-promotion-career || true
+          git push
