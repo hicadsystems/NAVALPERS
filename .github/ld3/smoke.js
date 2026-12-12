@@ -180,6 +180,7 @@ const LD3_ROUTES = ['retirement/due', 'retirement/process', 'retirement/list', '
         await setText('#dialog [name="age4"]', '52'); await submit(); await check('dialog settings-confirm', true, true); await shot('dlg-settings-confirm'); await submit();
         await closeDialog();
       }
+      await page.evaluate(() => { const h = [...document.querySelectorAll('#view section')].find((e) => /Age or years of service at which/.test(e.textContent)); if (h) h.scrollIntoView(); });
       await view('settings-changed'); await has('settings changed', 'age: 50 to 52');
       if (await dialog('settings-bands', () => click('[data-ld3="set-bands"]'))) {
         await setText('#dialog [name="ar"]', '54'); await submit(); await check('dialog settings-bands-error', true, true); await shot('dlg-settings-bands-error');

@@ -55,18 +55,18 @@
         "label": "Service",
         "key": "svc",
         "kind": "num",
-        "w": "7%"
+        "w": "6%"
       },
       {
         "label": "Type",
         "key": "type",
-        "w": "10%"
+        "w": "12%"
       },
       {
         "label": "Exit Date",
         "key": "exit",
         "kind": "date",
-        "w": "9%"
+        "w": "13%"
       },
       {
         "label": "Reason",
@@ -75,8 +75,7 @@
       },
       {
         "label": "Approved By",
-        "key": "by",
-        "w": "10%"
+        "key": "by"
       }
     ],
     "rows": [
