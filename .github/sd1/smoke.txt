@@ -1,1 +1,0 @@
-visits 312, dialogs 144, problems 0, 103.7 s
