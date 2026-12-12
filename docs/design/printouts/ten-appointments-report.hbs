@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+{{> head orientation="landscape"}}
+<style>
+  .branch { margin: 4mm 0 1mm; padding: 1.2mm 2mm; background: #e6f0f6; color: var(--navy); font-weight: 700; font-size: 8.5pt; border-bottom: 0.5pt solid var(--navy); break-after: avoid; }
+  .officer { padding: 2mm 1mm 2.4mm; border-bottom: 0.5pt solid var(--border); break-inside: avoid; page-break-inside: avoid; }
+  .officer .who { display: flex; flex-wrap: wrap; column-gap: 4mm; font-size: 8.5pt; }
+  .officer .who b { color: var(--ink); }
+  .officer .who b.sn { font-family: var(--font-mono); }
+  .officer .who span { color: var(--muted); }
+  .officer ol { columns: 2; column-gap: 10mm; margin: 1.4mm 0 0; padding: 0; list-style: none; font-size: 8pt; }
+  .officer li { display: flex; gap: 1.5mm; break-inside: avoid; padding: 0.3mm 0; }
+  .officer li .n { width: 5mm; flex: none; text-align: right; color: var(--muted); font-family: var(--font-mono); }
+</style>
+</head>
+<body>
+{{> header}}
+{{> facts items=facts cols=4}}
+{{#each groups}}
+<div class="branch">{{upper branch}} ({{len officers}} {{#if (eq (len officers) 1)}}officer{{else}}officers{{/if}})</div>
+{{#each officers}}
+<div class="officer">
+  <div class="who"><b class="sn">{{sn}}</b><b>{{rank}}</b><b>{{name}}</b><span>{{command}}</span><span>{{ship}}</span><span>Seniority {{date seniority}}</span>{{#if commissioned}}<span>Commissioned {{date commissioned}}</span>{{/if}}<span>{{years}} yrs</span><span>{{state}}, {{lga}}</span><span>{{phone}}</span></div>
+  <ol>{{#each appointments}}<li><span class="n">{{add @index 1}}.</span><span>{{#if as}}{{as}}, {{/if}}{{ship}}, from {{date from}}</span></li>{{/each}}</ol>
+</div>
+{{/each}}
+{{/each}}
+{{#if signatures}}{{> signatures items=signatures}}{{/if}}
+</body>
+</html>

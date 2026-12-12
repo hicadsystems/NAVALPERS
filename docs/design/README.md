@@ -586,6 +586,158 @@ notice says the values are placeholders until Hicad gives the rules (decisions 2
 - Privileges: Settings = System Administration; Close Batch = its own; Set Appointed As = edit of Provisional Appointment.
 - The app's own templates (`src/templates/printouts`) still hold `appointment-form`, `provisional-appointment-form` and `provisional-appointment-letter`, used by `appointment.documents.js` and `provisional-appointment.documents.js`: LB1 replaces them with `appointment-movement-list` and `appointment-letter` from here.
 
+## Reports, the dashboard, System Administration and Disciplinary Action for officers (package SD2)
+
+Reports, the dashboard, the Audit Trail and Disciplinary Action after wave 2s's decisions 1 to 8
+(`docs/waves/wave-2s-reports-admin.md`), built into the same demo: new code between `==== SD2 BEGIN` and `==== SD2 END`
+markers (after SD1's block, before the session lock, as one `SD2` object), the existing screens changed line by line. Area
+Offices are **stand-in rows** until Hicad sends the live ones (H3). Demo officers **NN/1550 to NN/1565** (two in each branch
+that has officers) carry appointment histories of 2 to 14 entries with Appointed As; eight of them have ten or more, and the
+oldest entries of some have no Appointed As, as imported entries will. NN/1552 has a pending case and NN/1557 a concluded one,
+each with What Happened or a Decision in three paragraphs.
+
+**Behaviour of the demo.** As before, nothing saves and a reload brings the data back. Each report's filters apply as they
+change; **Print PDF** opens the PDF preview with every filter in its heading; **Export Excel** shows the export toast.
+
+### Reports (decisions 1 to 4)
+
+The Report tabs read **All Personnel, Disposition Report, Ten Appointments Report, Ship History**. Nominal Roll, Manning State
+and Retirement Forecast are in the app (added by the owner after the demo) and stay; SB4 puts them after Ship History.
+
+| Page | What it shows |
+|---|---|
+| **Ten Appointments Report** (new) | Filters **Branch, Command, Rank** (each "All" by default); current officers only. Figures: Current Officers, Branches, Ten or More on File. The list: **Service No, Rank, Name, Branch, Ship/Establishment, Latest Appointment** (with "N on file" under it), in the Branch table's order, then rank (senior first), then seniority date, then service number. A row opens the officer's details (Service Number, Rank, Initials, Name, Command, Branch, Ship/Establishment, Telephone, Date of Birth, Specialisation, Seniority Date, Commission Date, Years in Service, State, LGA) and the **latest ten** appointments, newest first, numbered, each "Appointed As, Ship/Establishment, from dd/mm/yyyy" (Appointed As left out when blank), with Open Record. Fewer than ten shows what there is. **Print PDF** shows the printout's layout: grouped by branch, each officer one block (the facts on one line, the appointments numbered beneath in two columns) |
+| **All Personnel** | Filters **Status** (Current, RTD, All), **Exit Type** (only when the status is RTD), **Rank From** and **Rank To** (Lowest and Highest by default, by the Rank list's order), **Branch**, **Command**, **Course From** and **Course To** (Entry Mode, by its display order), **Staff Branch** (the latest appointment's), **State**, **Local Government** (the chosen State's rows; "Choose a State first" until then), **Sort By** (Service Number, Name, Rank (senior first), Seniority Date, Date of Birth, Branch, Command, Ship/Establishment, Course, State). A From after its To shows "Rank From comes after Rank To. Swap them." (or Course) and an empty list. Figures: Personnel, Current, RTD. Key columns **Service No, Name (rank under it), Branch (specialisation under it), Ship/Establishment, Status**; a row opens every detail. The PDF lists every filter |
+| **Disposition Report** | Filters **Command, Area Office, Specialisation**, and As At (today). With no Specialisation: the counts by Ship/Establishment and rank, as before. With a Specialisation: a switch **Counts by Ship / List Officers**; the list shows **Service No, Name, Rank, Specialisation, Ship/Establishment, Date Joined** (joined the ship), and a row opens the details. The PDF is the list of officers under the filters, with Command, Area Office, Specialisation, As At and the count in its heading |
+| **Ship History** | unchanged |
+
+### The dashboard (decision 5)
+
+- The first tile is **Officers** (all officers on file), with **current** and **RTD** links under the figure (was *Members*, with
+  *current* and *former*).
+- **Current Officers by Branch**: one tile per active branch, in the Branch table's order (ten, those with no officer show 0),
+  each with its count of current officers. A tile opens the **Current Officers List** filtered by that branch; *View All* opens it
+  unfiltered.
+- **Recently Commissioned** (was *Recently Enlisted*): the five latest Commission Dates, each with its date.
+- The **Current Officers List** gains a **Branch** filter (toolbar on the desk, the Filter sheet on the phone, counted in the
+  Filter button's badge, cleared by Clear Filters).
+
+**Words for SB4** (the dashboard and its demo data):
+
+| Was | Now |
+|---|---|
+| Members (tile) | Officers |
+| *n* former (under the tile) | *n* RTD |
+| Recently Enlisted | Recently Commissioned |
+| the enlistment date beside each name | the Commission Date |
+| Date Enlisted (Initiate Incident's officer facts) | Commission Date |
+| Entry Mode rows Regular Recruitment, Specialist Enlistment, Direct Intake, Sportsmen Enlistment (off) | Regular Course, Direct Short Service Course, Short Service Combatant Course, Sportsmen Short Service Course (off), stand-ins until Hicad sends the live rows (H3); All Personnel shows them as Course |
+
+### System Administration (decisions 6 and 7)
+
+- **Audit Trail** gains an **Officer** column (after Record) and an **Officer** filter (the officer search select). The Officer is
+  the service number of the officer whose record (or a part of it) the row changed; sign-ins, static tables and older rows show
+  **"-"**. In the demo, rows from 18/11/2026 carry it and older rows do not, as the column's start will look after block 54. The
+  phone card and the row's dialog show it too.
+- **Manage Users, Manage Roles, Manage Password** and LD1's **Settings** are unchanged (no Manage Priviledges page: the grid
+  covers it).
+
+**Navpers's role names and what each grants here** (from `docs/legacy/system-admin.md` section 0.3; SB5 seeds one demo role per
+in-scope row with these privileges):
+
+| Navpers role name | Guarded there | NAVALPERS privileges (screen: actions) |
+|---|---|---|
+| `UpdateDetails` | Update My Details | `officers.my-details`: view |
+| `NewOfficer` | New Officers | `officers.new`: add; `officers.list`: view |
+| `BatchCreation` | Batch Upload | `officers.upload`: view, add |
+| `FormerOfficerList` | RTD Officers | `officers.list`: view (the list covers both Current and RTD) |
+| `CorrentOfficerList` (sic) | Current Officers List | `officers.list`: view; `officers.edit`: view, add, edit, delete |
+| `ViewDocument` | View Document, the record's documents | `officers.documents`: view, add, delete |
+| `ViewConfidentialDocument` | View Confidential Doc, Upload Confidential Document | SD1's View Confidential Doc privilege: view, add, delete |
+| `Appointment` | the Appointment group | every `appointment.*` screen with all its actions (`manning`, `proposal`, `review`, `approval`, `close`, `wef`, `batches`, `history`, `report`, `provisional`, `provisional-report`, `upload`) |
+| `PromotionProcessing` | the Promotion group | every `promotion.*` screen with all its actions |
+| `CharacterAssessmentEfficiency` | Career & Advancement | `career.periods`, `career.grading`, `career.report`: all their actions |
+| `DisciplinaryActions` | Disciplinary Action | `disciplinary.initiate`, `.pending`, `.concluded`, `.report`: all their actions |
+| `Discharge` | Exit / Retirement | `retirement.process`, `.service`, `.forms`, `.report`: all their actions |
+| `Training` | Training (only Excel Upload was live) | none: Training is out of scope (PLAN 4b); no demo role |
+| `StaticTables` | Static Tables | every `tables.<slug>`: view, add, edit, delete |
+| `SystemAdministration` | the **Report** group (not System Administration) | every `reports.*` screen: view, `reports.ten-appointments` included |
+| (no check) | Dashboard | `dashboard.home`: view, for every role |
+
+System Administration itself (`admin.users`, `admin.roles`, `admin.password`, `admin.audit`, `admin.settings`) had no live role
+check in Navpers (its menu block was commented out); here it stays with the Administrator role only.
+
+### Disciplinary Action (decision 8)
+
+- **What Happened** (Initiate Incident, Correct) and **Decision** (Conclude, Correct) take up to **4,000 characters**; the hint
+  reads "Up to 4,000 characters. Line breaks are kept."
+- **Pending Cases** and **Concluded Cases** show the **first line** of What Happened (Concluded: the sanction and the first line of
+  the Decision) under the offence, cut at 96 characters with "..."; the phone cards the same.
+- A case's dialog and the PDF preview show the whole text, wrapping, with its paragraphs. Conclude's box shows the whole What
+  Happened, scrolling inside the box when long.
+- Initiate Incident's officer facts read **Commission Date** (was Date Enlisted).
+- The **Disciplinary Offence** and **Disciplinary Sanction** tables hold officers' stand-in rows (H3): Absence without leave, Conduct
+  unbecoming an officer, Drunkenness on duty, Negligent performance of duty, Disobedience of lawful orders, Loss of service property,
+  Hazarding a ship, Conduct to the prejudice of good order and naval discipline; Reprimand, Severe reprimand, Stoppage of leave, Fine,
+  Forfeiture of seniority, Dismissal from the service. The demo's cases are reworded to match (no extra duties, detention or
+  reduction in rank).
+- Rank and Ship/Establishment at the time stay as stored; nothing else changes.
+
+### Printouts
+
+- `ten-appointments-report.hbs` (new, landscape): the filters (Branch, Command, Rank, Officers); a band per branch with its count;
+  each officer a block that keeps together: Service Number, Rank, Name, Command, Ship/Establishment, Seniority, Commissioned, years in
+  service, State and LGA, and Telephone on one line, then the latest ten appointments numbered in two columns, newest first;
+  signatures. The sample is the demo's 47 current officers. Its
+  styles sit in the template's own `<style>` block.
+- `officers-report-all.sample.json`: the heading lists every filter (Status, Rank, Branch, Command, Course, Staff Branch, State,
+  Local Government, Sort By) under the Officers count; the columns are Service No, Rank, Surname, First Name, Branch, Specialisation,
+  Ship/Establishment, Command, Course, State, Date of Birth.
+- `disposition-report.sample.json`: the heading lists Command, Area Office, Specialisation, As At, Current Officers; the columns
+  read **Specialisation** (was Trade), **Ship/Establishment** (was Ship or Unit), Area Office, **Date Joined** (was WEF). The
+  printout keeps its ship groups.
+- The three disciplinary samples use the officers' offences and sanctions, officers' service numbers, and long text in several
+  paragraphs; a table column with `"pre": true` (What Happened, Decision) keeps its line breaks, and a fact's value always does.
+- `personnel-dossier.sample.json`: Entry Mode reads Regular Course.
+
+### Choices SD2 made where nothing was decided (the owner can change any)
+
+- **Area Offices** are one per command (Apapa, Calabar, Yenagoa, Ojo, Oghara Area Office), as stand-ins.
+- **Branch tiles show every active branch**, those with no current officer too (0, greyed), so the grid does not shift as officers
+  move.
+- **The Officers tile** counts every officer on file (current and RTD), as Members did; Current and RTD are the links under it.
+- **The Disposition PDF** is the list of officers under the filters (as Navpers printed it); the counts are on the screen only.
+- **Ten Appointments: "Latest Appointment"** in the list is the newest entry, in the same wording as the numbered list.
+- **The Entry Mode rows** are renamed to officers' courses, since All Personnel shows them as Course; the app's seed
+  (`src/db/seeds/009_retirement.sql`) still uses the old names, for SB4 to align.
+- **Old audit rows** show "-" for Officer rather than a guess from the Record column.
+- **Long text in lists** is cut at the first line break or 96 characters, whichever comes first.
+
+### Privileges the build maps
+
+**Ten Appointments Report**: `reports.ten-appointments`, *view*, under Reports in Manage Roles (granted with the other reports).
+The Audit Trail's Officer filter needs no new privilege (`admin.audit`: view).
+
+### Shared lines SD2 touched (all in `demo-src.html` unless named; nothing outside `docs/design/`)
+
+- `state` (`branch`, and `officer` in `audit`); `viewDashboard` (the Officers tile, the branch tiles, Recently Commissioned).
+- The Current Officers List: `filtered()`, the toolbar's Branch select, the Filter sheet and its badge, Clear Filters, the change
+  handler.
+- `TABLES`: the Entry Mode, Disciplinary Offence and Disciplinary Sanction rows (SD1's lines).
+- `REPORTS` (Disposition Report's tab label, the Ten Appointments Report tab), `viewReport` (the three bodies now in `SD2`),
+  `D2ACT['report-pdf']`.
+- The Audit Trail view (filter, column, card, dialog, search and reset).
+- D1's `d1Pdf` (a cell keeps its line breaks).
+- D2's Disciplinary Action: the seed cases, Initiate Incident's officer facts, `caseRows`, `caseCols`, `decidedCols`,
+  `decidedCard`, the pending card, `caseForm`, `concludeDialog`, `correctDialog`.
+- Printouts: `helpers.js` (`rowCells` adds the `pre` class), `printout.css` (`td.pre`, and line breaks kept in a fact's value).
+
+### Left for SB4 (ratings' words still in lines SD2 did not need)
+
+The officer card's *Enlisted*, the record's and the edit form's **Date Enlisted** (Official), New Officer's **Date Enlisted** and its
+**Entry Mode** list (Direct Entry, Recruit, Transfer), the demo document *Enlistment Form.pdf*, Exit / Retirement's **Date
+Employed** and *Recruitment board*, and D1's **Department** labels: they belong to SD1's, D2's and D1's screens.
+
 ## Printouts (package D4)
 
 Every printout is a Handlebars template in `docs/design/printouts/`, turned into a PDF by Chromium. `npm run printouts:render`
@@ -625,7 +777,7 @@ Data shape for the table-style printouts: `title`, `ref`, `subtitle`, `generated
 `facts: [{label, value, kind}]`, `table: { columns: [{label, key, kind, w}], rows, totals, dense, heading }`, `note`, `signatures: [{role, name}]`. A column `kind` is one of
 `text`, `code`, `name`, `num`, `date`, `ctr`, `yesno`, `flag`, `index`, `check`, `fill`. A row with `group` is a group heading; `struck: true` strikes the row.
 
-### The printouts (25 since LD1)
+### The printouts (26 since SD2)
 
 | Template (`docs/design/printouts/`) | Opens from | Page | Sections and fields | Wired by |
 |---|---|---|---|---|
@@ -650,8 +802,9 @@ Data shape for the table-style printouts: `title`, `ref`, `subtitle`, `generated
 | `retirement-routine.hbs` | Verification Forms | portrait | particulars, clearance table (section, tick, cleared by, date); three signatures. D2's content until the real form | WP5 |
 | `engagement-form.hbs` | Verification Forms | portrait | particulars, engagement history; three signatures. D2's content until the real form | WP5 |
 | `retirement-report.hbs` | Discharge Report, *Print PDF* | landscape | filters; service no ... approved by; signatures | WP5 |
-| `officers-report-all.hbs` | Reports, All Personnel, *Print PDF* | landscape | filters, count; service no ... date joined; signatures | WP9 |
-| `disposition-report.hbs` | Reports, Disposition, *Print PDF* | landscape | area office; ships as groups; service no ... WEF; signatures | WP9 |
+| `officers-report-all.hbs` | Reports, All Personnel, *Print PDF* | landscape | count, the nine filters; service no ... course, state, date of birth (SD2); signatures | WP9 |
+| `disposition-report.hbs` | Reports, Disposition Report, *Print PDF* | landscape | command, area office, specialisation, as at; ships as groups; service no ... specialisation, ship/establishment, area office, date joined (SD2); signatures | WP9 |
+| `ten-appointments-report.hbs` | Reports, Ten Appointments Report, *Print PDF* | landscape | branch, command, rank; a band per branch; each officer's facts on one line and the latest ten appointments numbered beneath (SD2); signatures | SB4 |
 | `appointment-letter.hbs` | Provisional Appointment, *Appointment Letter* | landscape | the provisional appointments on one Signal Code: service no ... appointed to, appointed as, deployment/vice, WEF; signatures (LD1, replaces the two provisional printouts) | WP11 |
 | `report-on-appraisal.hbs` | Appraisal Report, *Print PDF* | landscape | filters; grade counts for both grades; the list; signatures | WP12 |
 
