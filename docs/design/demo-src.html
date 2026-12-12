@@ -1846,7 +1846,7 @@
     let body;
     if (!list.length) body = `<div class="${CARD}">${emptyBox('calendar', 'No Batch Is Waiting for a WEF', 'A batch appears here once it is closed with its Signal Code on Movement Of Officers.', `<a href="#appointment/review" class="${btn.primary}">${ic('lock')}Movement Of Officers</a>`)}</div>`;
     else if (!b) body = `<div class="${CARD}">${emptyBox('list', 'Choose a Batch', 'Pick a closed batch to date its postings.')}</div>`;
-    else body = factStrip([['Batch', `<b>${esc(b.no)}</b>`], ['Signal Code', esc(b.signal)], ['Closed', `${fmt(b.closed)} by ${esc(b.closedBy)}`], ['Dated', `<b>${reportedN(b)}</b> of ${liveN(b)}`]])
+    else body = factStrip([['Batch', `<b>${esc(b.no)}</b>`], ['Dated', `<b>${reportedN(b)}</b> of ${liveN(b)}`], ['Signal Code', esc(b.signal)], ['Closed', `${fmt(b.closed)} by ${esc(b.closedBy)}`]], ['Batch', 'Authority'])
       + d1Table('wef', rows, {
         cols: [['Service No', (x) => x.sn], ['Name', (x) => nameB(x.r) + subl(esc(x.wef ? x.from : x.r.ship))], ['New Ship', (x) => (x.to ? `<b class="font-medium">${esc(x.to)}</b>` + subl(esc(ld1As(x) || '-')) : '-')], ['Status', (x) => wefStatus(x)]],
         title: (x) => fullName(x.r), all: (x) => [['Service No', x.sn], ['Name', esc(fullName(x.r))], ['Rank', esc(x.r.rank)], ['Current Ship', esc(x.wef ? x.from : x.r.ship)], ['New Ship', esc(x.to || '-')], ['Appointed As', esc(ld1As(x) || '-')], ['Signal Code', esc(wefBatch().signal)], ['WEF', x.wef ? fmt(x.wef) : '-'], ['Status', wefStatus(x)]],
@@ -2030,7 +2030,7 @@
     let body;
     if (!list.length) body = `<div class="${CARD}">${emptyBox('calendar', 'No Batch Is Waiting for Board Returns', 'A batch appears here once it is closed with its Signal Code on Update of List.', `<a href="#promotion/review" class="${btn.primary}">${ic('list')}Update of List</a>`)}</div>`;
     else if (!b) body = `<div class="${CARD}">${emptyBox('list', 'Choose a Batch', 'Pick a closed batch to enter the board dates.')}</div>`;
-    else body = factStrip([['Batch', `<b>${esc(b.no)}</b>`], ['Signal Code', esc(b.signal)], ['Closed', `${fmt(b.closed)} by ${esc(b.closedBy)}`], ['Dated', `<b>${reportedN(b)}</b> of ${liveN(b)}`]])
+    else body = factStrip([['Batch', `<b>${esc(b.no)}</b>`], ['Dated', `<b>${reportedN(b)}</b> of ${liveN(b)}`], ['Signal Code', esc(b.signal)], ['Closed', `${fmt(b.closed)} by ${esc(b.closedBy)}`]], ['Batch', 'Authority'])
       + d1Table('advBoard', rows, {
         cols: [['Service No', (x) => x.sn], ['Name', (x) => nameB(x.r) + subl(esc(short(x.from)))], ['New Rank', (x) => `<b class="font-medium">${esc(short(x.to))}</b>`], ['Board Approval', (x) => (x.date ? `${fmt(x.date)}` : `<span class="${pill.warning}">Pending</span>`)]],
         title: (x) => fullName(x.r), all: (x) => [['Service No', x.sn], ['Name', esc(fullName(x.r))], ['Department', esc(x.r.spec)], ['Age', years(x.r.dob)], ['LOS (yrs)', years(x.r.enlisted)], ['Current Rank', esc(x.from)], ['Months in Rank', x.date ? '-' : rankPill(rankMo(x.r), x.r)], ['New Rank', esc(x.to)], ['Board Approval Date', x.date ? `${fmt(x.date)} <span class="${pill.success}">Promoted</span>` : `<span class="${pill.warning}">Pending</span>`]],

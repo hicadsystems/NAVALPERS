@@ -1084,7 +1084,8 @@ and so are the printout previews (paper, in the printouts' own look) and the das
 - **Static Tables**: a row. **Manage Users**: a user. **Audit Trail**: a row (the changes table stays below).
 - **Appointment and Promotion**: Create Batch, a department's dialog (two panels: Department, and Ranks or New
   Ranks), Close Batch, and the batch's facts on Movement Of Officers, Update New Appointment, the batch report, Update
-  of List and Report For Board (two panels: Batch and Progress, as the app's `batchFacts`).
+  of List and Report For Board (two panels: Batch and Progress, or Batch and Authority once closed, as the app's
+  `batchFacts`).
 - **Provisional Appointment**: the appointment (two panels: Officer and Appointment) and the officer's facts on the
   form.
 - **Disciplinary Action**: a case (panels Case, Offence and, once concluded, Decision; then Corrections under a
