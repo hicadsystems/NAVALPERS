@@ -3,7 +3,7 @@ The API, with and without View Confidential Doc
   ok    the seed: NN/1601 has ordinary and confidential documents, and the Confidential category exists
   ok    the catalogue: View Confidential Doc has view, add and delete
   ok    the seed grants View Confidential Doc to the Administrator and the demo role only
-  FAIL  without: the list has only the three ordinary documents, and no word of a confidential one: 200 3
+  ok    without: the list has only the three ordinary documents, and no word of a confidential one
   ok    without: asking for the confidential ones gives none
   ok    without: an officer with only a confidential document has none (count 0)
   ok    without: opening a confidential file is the same plain not found as a file that does not exist
@@ -51,9 +51,9 @@ The screens at 1440 px, light
   ok    with-1440-light: the upload dialog has the notice and the Description
   ok    with-1440-light: the category is fixed to Confidential
   ok    with-1440-light: the upload dialog fits the screen
-  FAIL  with-1440-light: the upload shows in the list, with its Description and the new count
+  ok    with-1440-light: the upload shows in the list, with its Description and the new count
   ok    with-1440-light: the screen's upload is in the audit trail
-  FAIL  with-1440-light: deleted from its preview, the count goes back to 2
+  ok    with-1440-light: deleted from its preview, the count goes back to 2
   ok    with-1440-light: the screen's delete is in the audit trail
   ok    with-1440-light: View Document lists both kinds, with a Confidential chip of 2
   ok    with-1440-light: View Document does not scroll sideways
@@ -150,9 +150,9 @@ The screens at 390 px, dark
   ok    with-390-dark: the upload dialog has the notice and the Description
   ok    with-390-dark: the category is fixed to Confidential
   ok    with-390-dark: the upload dialog fits the screen
-  FAIL  with-390-dark: the upload shows in the list, with its Description and the new count
+  ok    with-390-dark: the upload shows in the list, with its Description and the new count
   ok    with-390-dark: the screen's upload is in the audit trail
-  FAIL  with-390-dark: deleted from its preview, the count goes back to 2
+  ok    with-390-dark: deleted from its preview, the count goes back to 2
   ok    with-390-dark: the screen's delete is in the audit trail
   ok    with-390-dark: View Document lists both kinds, with a Confidential chip of 2
   ok    with-390-dark: View Document does not scroll sideways
@@ -171,7 +171,7 @@ The screens at 390 px, dark
   ok    without-390-dark: the record's Documents tab lists no confidential document
   ok    without-390-dark: the record's Documents tab does not scroll sideways
   ok    without-390-dark: no browser errors
-  ok    the walk-through ran within five minutes (86 s)
+  ok    the walk-through ran within five minutes (39 s)
 
-159 passed, 5 failed
-RESULT officers-documents-walkthrough: FAILED (exit 1) in 87 s
+164 passed, 0 failed
+RESULT officers-documents-walkthrough: passed in 40 s

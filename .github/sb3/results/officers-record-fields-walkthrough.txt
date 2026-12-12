@@ -147,7 +147,7 @@ Layouts
   ok    390-dark: RTD Officers does not scroll sideways
   ok    390-dark: View Columns fits the screen
   ok    390-dark: no browser errors
-  ok    the walk-through ran within five minutes (45 s)
+  ok    the walk-through ran within five minutes (39 s)
 
 138 passed, 0 failed
-RESULT officers-record-fields-walkthrough: passed in 45 s
+RESULT officers-record-fields-walkthrough: passed in 39 s
