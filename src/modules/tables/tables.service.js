@@ -52,7 +52,7 @@ async function getMeta(slug) {
     const table = c.type === 'ref' ? c.ref : c.type === 'multi' ? c.junction.ref : null;
     if (table) options[c.key] = (await repo.refOptions(table)).map((r) => ({ id: r.id, name: r.name, active: !!r.is_active }));
   }
-  return { slug: cfg.slug, title: cfg.title, item: cfg.item, columns, options };
+  return { slug: cfg.slug, title: cfg.title, item: cfg.item, details: cfg.details === true, columns, options };
 }
 
 async function list(slug, query = {}) {
@@ -117,6 +117,7 @@ async function validate(cfg, body, existingId, conn) {
       let v = String(raw).trim().replace(/\s+/g, ' ');
       if (c.upper) v = v.toUpperCase();
       if (c.max && v.length > c.max) fields[c.key] = `${c.label} can be at most ${c.max} characters.`;
+      else if (c.pattern && !new RegExp(c.pattern[0]).test(v)) fields[c.key] = c.pattern[1];
       else values[c.key] = v;
     } else if (c.type === 'select') {
       const v = String(raw).trim();

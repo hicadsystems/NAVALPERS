@@ -14,11 +14,13 @@
  * Tables role) and to find a row that records use; it removes them again when it ends.
  * Exits non-zero when a check fails. Browser errors fail the run.
  *
- * For every one of the 16 tables, as the Administrator, at 1440 and 390 px in light and dark:
+ * For every one of the 22 tables, as the Administrator, at 1440 and 390 px in light and dark:
  * list, search, add, edit, make inactive, delete a row in use (refused, with where it is used)
- * and delete an unused one, all through the dialogs. Then the privileges (an officer, a viewer, the
- * Static Tables role, a role with one table's grants), the audit trail, Ctrl K, and the officer
- * forms still offering their dropdowns, including a record that holds an inactive value.
+ * and delete an unused one, all through the dialogs; each dialog marks its optional fields
+ * "(Optional)". Then Country's View Details, the Training and Local Government rules, the
+ * privileges (an officer, a viewer, the Static Tables role, a role with one table's grants), the
+ * audit trail, Ctrl K, the Print List of every table, and the officer forms still offering their
+ * dropdowns, including a record that holds an inactive value.
  */
 const fs = require('fs');
 const path = require('path');
@@ -37,9 +39,15 @@ const PARTIAL = { username: 'WTPART', password: 'Partial@123' };
 const DESKTOP = { width: 1440, height: 900 };
 const PHONE = { width: 390, height: 844 };
 
-// the 16 tables: slug, the Add button's item, the table, the /api/lookups key (when the officers forms use it)
+// the 22 tables: slug, the Add button's item, the table, the /api/lookups key (when the officers forms use it)
 // and a row an officer holds (column on `holder`), to try the in-use refusal
 const TABLES = [
+  { slug: 'appointment', item: 'Appointment', table: 'ref_appointment', lookup: 'appointments' },
+  { slug: 'commands', item: 'Command', table: 'ref_command', lookup: 'commands', holder: ['officers', 'command_id'] },
+  { slug: 'blood-group', item: 'Blood Group', table: 'ref_blood_group', lookup: 'bloodGroups', holder: ['officers', 'blood_group_id'] },
+  { slug: 'genotype', item: 'Genotype', table: 'ref_blood_genotype', lookup: 'bloodGenotypes', holder: ['officers', 'blood_genotype_id'] },
+  { slug: 'country', item: 'Country', table: 'ref_country', lookup: 'countries', holder: ['ref_state', 'country_id'] },
+  { slug: 'qualification', item: 'Qualification', table: 'ref_qualification', lookup: 'qualifications' },
   { slug: 'appraisal-ratings', item: 'Grade', table: 'ref_appraisal_rating', holder: ['appraisals', 'character_grade_id'] },
   { slug: 'branch', item: 'Branch', table: 'ref_branch', lookup: 'branches', holder: ['officers', 'branch_id'] },
   { slug: 'exit-type', item: 'Exit Type', table: 'ref_exit_type', lookup: 'exitTypes', holder: ['officers', 'exit_type_id'] },
@@ -141,7 +149,7 @@ async function rowNames(page, phone) {
   return names;
 }
 
-async function openRowByName(page, phone, name) {
+async function openRowByName(page, phone, name, opts = {}) {
   const rows = listRows(page, phone);
   const n = await rows.count();
   for (let i = 0; i < n; i += 1) {
@@ -150,10 +158,22 @@ async function openRowByName(page, phone, name) {
     if (text.trim() === name) {
       await rows.nth(i).click();
       await dialogOf(page).waitFor();
+      // Country opens View Details first: its Edit opens the dialog
+      if (opts.details) await editFromDetails(page);
       return true;
     }
   }
   return false;
+}
+
+/** In View Details: Edit closes it and opens the dialog with the fields. */
+async function editFromDetails(page) {
+  const details = dialogOf(page);
+  await details.getByRole('button', { name: 'Edit' }).click();
+  await page.waitForFunction(() => {
+    const d = Array.from(document.querySelectorAll('#overlay-root [role="dialog"]')).pop();
+    return d && d.querySelector('input[name="name"]');
+  }, null, { timeout: 10000 });
 }
 
 async function search(page, text) {
@@ -198,6 +218,23 @@ async function noSideScroll(page) {
 // for every other field, as a person would.
 // ---------------------------------------------------------------------------
 const SCORES = { score_low: '41', score_high: '44' };
+// a code typed in lower case (kept upper case); a country's is three letters
+const codeFor = (slug, tag, max) => (slug === 'country' ? `zz${'abcdefghij'[Number(tag) || 0]}` : `z${tag}`.slice(0, max || 5));
+
+/** The dialog's labels: a required field has none, every other field (Yes/No aside) says "(Optional)"; no stars. */
+async function checkLabels(page, meta, label) {
+  const dlg = dialogOf(page);
+  const texts = await dlg.locator('[data-field] > label').allInnerTexts();
+  const bad = [];
+  for (const c of meta.columns.filter((x) => x.type !== 'virtual')) {
+    const text = texts.find((t) => t.replace(/ \(Optional\)$/, '').trim() === c.label);
+    if (text === undefined) { bad.push(`${c.label}: no label`); continue; }
+    const optional = / \(Optional\)$/.test(text);
+    if (optional !== (!c.required && c.type !== 'bool')) bad.push(`${c.label}: ${optional ? 'optional' : 'not optional'}`);
+  }
+  if (texts.some((t) => t.includes('*'))) bad.push('a star');
+  check(bad.length === 0, `${label}: the dialog marks its optional fields "(Optional)" and nothing else`, bad.join(', '));
+}
 async function fillDialog(page, meta, tag, { onlyName = false } = {}) {
   const dlg = dialogOf(page);
   const name = `WT ${meta.item} ${tag}`;
@@ -205,7 +242,7 @@ async function fillDialog(page, meta, tag, { onlyName = false } = {}) {
     if (c.key === 'name') { await dlg.locator('input[name="name"]').fill(name); continue; }
     if (onlyName) continue;
     // codes are typed in lower case: they are kept upper case
-    if (c.type === 'text') await dlg.locator(`input[name="${c.key}"]`).fill(c.key === 'code' ? `z${tag}`.slice(0, c.max || 5) : 'Test');
+    if (c.type === 'text') await dlg.locator(`input[name="${c.key}"]`).fill(c.key === 'code' || c.key === 'unit_code' ? codeFor(meta.slug, tag, c.max) : 'Test');
     else if (c.type === 'number') await dlg.locator(`input[name="${c.key}"]`).fill(SCORES[c.key] || '12');
     else if (c.type === 'select' || (c.type === 'ref' && c.required)) await choose(page, c.key);
     else if (c.type === 'multi') {
@@ -255,6 +292,7 @@ async function tableCycle(ctx, t, tag, inUse, label) {
     check(box.x > 100 && box.y > 20 && box.x + box.width < DESKTOP.width - 100, `${label}: the dialog is centred`, JSON.stringify(box));
   }
   if (t.slug === 'training' && tag === '0') await shot(page, `${label.replace(/[ ,]+/g, '-')}-training-add`);
+  await checkLabels(page, meta, label);
   // a missing required field shows an error under it
   await dlg.getByRole('button', { name: 'Save' }).click();
   await dlg.locator('[data-field-error]:not(.hidden)').first().waitFor({ timeout: 5000 });
@@ -273,7 +311,7 @@ async function tableCycle(ctx, t, tag, inUse, label) {
   check(dup.status === 422 && dup.body.error.fields && dup.body.error.fields.name, `${label}: a duplicate name is refused (422)`, JSON.stringify(dup.body));
 
   // edit through the dialog
-  check(await openRowByName(page, phone, name), `${label}: the row opens its dialog`);
+  check(await openRowByName(page, phone, name, meta), `${label}: the row opens its dialog`);
   dlg = dialogOf(page);
   check((await dlg.locator('input[name="name"]').inputValue()) === name, `${label}: the dialog holds the row`);
   const renamed = `${name} B`;
@@ -285,7 +323,7 @@ async function tableCycle(ctx, t, tag, inUse, label) {
   check((await rowNames(page, phone)).includes(renamed), `${label}: the edited name shows`);
 
   // make it inactive: the pill says so, and the dropdown lists leave it out
-  await openRowByName(page, phone, renamed);
+  await openRowByName(page, phone, renamed, meta);
   dlg = dialogOf(page);
   await choose(page, 'is_active', 'Inactive');
   await dlg.getByRole('button', { name: 'Save' }).click();
@@ -299,7 +337,7 @@ async function tableCycle(ctx, t, tag, inUse, label) {
   }
 
   // delete the unused row: confirmation, then gone
-  await openRowByName(page, phone, renamed);
+  await openRowByName(page, phone, renamed, meta);
   dlg = dialogOf(page);
   await dlg.getByRole('button', { name: 'Delete' }).click();
   const confirm = page.locator('#overlay-root [role="dialog"]').last();
@@ -314,7 +352,7 @@ async function tableCycle(ctx, t, tag, inUse, label) {
   if (inUse) {
     await goTable(page, t.slug);
     await search(page, inUse.name);
-    check(await openRowByName(page, phone, inUse.name), `${label}: the row "${inUse.name}" (in use) opens`);
+    check(await openRowByName(page, phone, inUse.name, meta), `${label}: the row "${inUse.name}" (in use) opens`);
     dlg = dialogOf(page);
     check(await dlg.getByText(/In use:/).isVisible(), `${label}: its dialog says where it is used`);
     await dlg.getByRole('button', { name: 'Delete' }).click();
@@ -420,7 +458,7 @@ async function apiRules(page, db) {
     const body = { name: `WT API ${t.item}` };
     for (const c of real) {
       if (c.key === 'name') continue;
-      if (c.type === 'text') body[c.key] = c.key === 'code' ? 'wy' : 'Test';
+      if (c.type === 'text') body[c.key] = c.key === 'code' || c.key === 'unit_code' ? (t.slug === 'country' ? 'wyy' : 'wy') : 'Test';
       else if (c.type === 'number') body[c.key] = 12;
       else if (c.type === 'select') body[c.key] = c.options[0];
       else if (c.type === 'ref' && c.required) body[c.key] = meta.options[c.key].find((o) => o.active).id;
@@ -432,7 +470,7 @@ async function apiRules(page, db) {
     const dup = await api(page, 'POST', `/api/tables/${t.slug}`, body);
     check(dup.status === 422 && dup.body.error.fields.name, `${label}: the same name is refused`);
     if (real.some((c) => c.key === 'code')) {
-      check(made.body.data.code === 'WY', `${label}: the code "wy" is kept as WY`);
+      check(made.body.data.code === body.code.toUpperCase(), `${label}: the code "${body.code}" is kept as ${body.code.toUpperCase()}`);
       const dupCode = await api(page, 'POST', `/api/tables/${t.slug}`, { ...body, name: `${body.name} 2` });
       check(dupCode.status === 422 && dupCode.body.error.fields.code, `${label}: the same code is refused`);
     }
@@ -466,7 +504,7 @@ async function cycleLane(browser, db, tables, tag) {
   const ctx = await open(browser, { viewport: DESKTOP, theme: 'light' });
   await signIn(ctx.page, ADMIN);
   await goTable(ctx.page, 'branch');
-  check(await ctx.page.locator('#module-tabs a').count() >= 16, `${label0}: the Static Tables module shows its 16 tabs`);
+  check(await ctx.page.locator('#module-tabs a').count() >= 22, `${label0}: the Static Tables module shows its 22 tabs`);
   for (const t of tables) await tableCycle(ctx, t, tag, await inUseRow(db, t), `${t.slug} (desktop, light)`);
   check(ctx.errors.length === 0, `${label0}: no browser errors`, ctx.errors.join(' | '));
   await ctx.context.close();
@@ -485,11 +523,21 @@ async function glance(ctx, t, label) {
   check(await noSideScroll(page), `${label}: the page does not scroll sideways`);
   if (!phone) check(await page.locator('#app-main .overflow-x-auto').first().evaluate((e) => e.scrollWidth <= e.clientWidth + 1), `${label}: the table does not scroll sideways`);
   check(await page.getByRole('button', { name: `Add ${t.item}` }).first().isVisible(), `${label}: Add ${t.item} shows`);
-  // the first row opens its dialog with every field of the table
+  // the first row opens its dialog with every field of the table (Country: View Details, then Edit)
   await listRows(page, phone).first().click();
   const dlg = dialogOf(page);
   await dlg.waitFor();
   await settle(dlg);
+  if (meta.details) {
+    const rows = await dlg.locator('dl > div').count();
+    const want = meta.columns.length + 1;
+    check(rows === want && /^Country: /.test(await dlg.locator('h2').first().innerText()), `${label}: a row opens View Details with its ${want} rows`, `${rows}`);
+    check(await dlg.evaluate((e) => e.scrollWidth <= e.clientWidth + 1), `${label}: View Details does not scroll sideways`);
+    if (SHOTS) await shot(page, `${label.replace(/[ ,()]+/g, '-')}-${t.slug}-details`);
+    await editFromDetails(page);
+    await settle(dialogOf(page));
+  }
+  await checkLabels(page, meta, label);
   const want = meta.columns.filter((c) => c.type !== 'virtual').length + 1; // and the Status
   const fields = await dlg.locator('[data-field]').count();
   check(fields >= want, `${label}: the dialog shows its ${want} fields`, `${fields}`);
@@ -516,58 +564,136 @@ async function glanceLane(browser, db, viewport, theme, tag) {
 }
 
 // ---------------------------------------------------------------------------
-// Training: Ranks as a multi-pick, Any branch and Any specialisation
+// Training: a course, its code, institution and qualification (SB1 cut weeks, branch,
+// specialisation and ranks)
 // ---------------------------------------------------------------------------
 async function trainingRules(browser) {
-  console.log('\nTraining: who may attend');
+  console.log('\nTraining: the course and what it awards');
   const ctx = await open(browser, { viewport: DESKTOP, theme: 'light' });
   const { page } = ctx;
   await signIn(page, ADMIN);
   await goTable(page, 'training');
-  // the list shows Course, Institution and Weeks; the rest is in the dialog
+  // the list shows Course, Code, Institution and Qualification
   const heads = (await page.locator('#app-main table thead th').allInnerTexts()).map((s) => s.trim().toLowerCase());
-  check(['#', 'course', 'institution', 'weeks', 'status'].every((h) => heads.includes(h)) && !heads.includes('branch') && !heads.includes('ranks') && !heads.includes('qualification awarded'), 'the list shows Course, Institution and Weeks (and the code); the rest is in the dialog', heads.join(','));
+  check(['#', 'course', 'code', 'institution', 'qualification', 'status'].every((h) => heads.includes(h)) && !heads.includes('weeks') && !heads.includes('branch') && !heads.includes('ranks'), 'the list shows Course, Code, Institution and Qualification; no Weeks', heads.join(','));
   await page.getByRole('button', { name: 'Add Course' }).first().click();
   const dlg = dialogOf(page);
   await dlg.waitFor();
-  check(await dlg.getByText('All Ranks').isVisible(), 'no rank picked reads "All Ranks" (every rank)');
+  const names = await dlg.locator('[name]').evaluateAll((els) => els.map((e) => e.getAttribute('name')));
+  check(!names.some((n) => /weeks|branch_id|specialisation_id|rank_ids/.test(n)), 'the dialog has no Weeks, Branch, Specialisation or Ranks', names.join(','));
+  // only the name is required: a course with only its name is added
   const name = 'WT Course Rules';
   await dlg.locator('input[name="name"]').fill(name);
-  await choose(page, 'institution_id');
-  await dlg.locator('input[name="weeks"]').fill('9');
-  await dlg.locator('input[name="code"]').fill('wtr');
-  await dlg.locator('input[name="qualification"]').fill('Test Award');
-  await choose(page, 'branch_id', 'Seaman');
-  await choose(page, 'rank_ids__pick', 'Sub-Lieutenant');
-  await choose(page, 'rank_ids__pick', 'Lieutenant');
-  check(await dlg.locator('[data-chips="rank_ids"] button').count() === 2, 'two ranks picked show as two chips');
-  check(!(await dlg.getByText('All Ranks').count()), 'once ranks are picked "All Ranks" goes');
-  await dlg.locator('[data-chips="rank_ids"] button').first().click();
-  check(await dlg.locator('[data-chips="rank_ids"] button').count() === 1, 'a chip removes its rank');
   await dlg.getByRole('button', { name: 'Save' }).click();
   await dlg.waitFor({ state: 'detached' });
   const row = (await api(page, 'GET', `/api/tables/training?q=${encodeURIComponent(name)}`)).body.data[0];
   const full = (await api(page, 'GET', `/api/tables/training/${row.id}`)).body.data;
-  check(full.code === 'WTR' && full.qualification === 'Test Award' && full.weeks === 9 && full.branch_name === 'Seaman' && full.specialisation_id === null && full.rank_ids.length === 1 && full.rank_names[0].includes('Lieutenant'), 'the course holds weeks, branch, any specialisation and one rank', JSON.stringify(full));
-  // edit: back to every rank and any branch
+  check(full.code === null && full.institution_id === null && full.qualification === null && !('weeks' in full) && !('rank_ids' in full), 'a course needs only its name', JSON.stringify(full));
+  // edit: the institution, code and qualification
   await openRowByName(page, false, name);
-  await dlg.locator('[data-chips="rank_ids"] button').first().click();
-  await choose(page, 'branch_id', 'Any Branch');
+  await choose(page, 'institution_id', 'NNS Quorra');
+  await dlg.locator('input[name="code"]').fill('wtr');
+  await dlg.locator('input[name="qualification"]').fill('Test Award');
   await dlg.getByRole('button', { name: 'Save' }).click();
   await dlg.waitFor({ state: 'detached' });
   const again = (await api(page, 'GET', `/api/tables/training/${row.id}`)).body.data;
-  check(again.rank_ids.length === 0 && again.branch_id === null, 'cleared ranks mean every rank, and Any Branch stores none', JSON.stringify(again));
+  check(again.code === 'WTR' && again.qualification === 'Test Award' && again.institution_name === 'NNS Quorra', 'the course keeps its code, qualification and institution', JSON.stringify(again));
+  await search(page, name);
+  const cells = await page.locator('#app-main table tbody tr').first().innerText();
+  check(/NNS Quorra/.test(cells) && /Test Award/.test(cells) && /WTR/.test(cells), 'the list row shows them', cells);
   check((await api(page, 'DELETE', `/api/tables/training/${row.id}`)).status === 200, 'the course is deleted');
   // an Institution with a course cannot be deleted; its dialog and the API say where
   const inst = (await api(page, 'GET', '/api/tables/institution?q=NNS Quorra')).body.data[0];
   const refused = await api(page, 'DELETE', `/api/tables/institution/${inst.id}`);
   check(refused.status === 409 && refused.body.error.code === 'IN_USE' && /training course/.test(refused.body.error.message), 'an Institution with courses is refused: "in use ... training courses"', JSON.stringify(refused.body));
-  // a course needs its institution and weeks
-  const bad = await api(page, 'POST', '/api/tables/training', { name: 'WT Bad' });
-  check(bad.status === 422 && bad.body.error.fields.institution_id && bad.body.error.fields.weeks, 'a course without institution or weeks is refused (422)');
-  const badRank = await api(page, 'POST', '/api/tables/training', { name: 'WT Bad2', institution_id: inst.id, weeks: 3, rank_ids: [99999] });
-  check(badRank.status === 422 && badRank.body.error.fields.rank_ids, 'a rank that does not exist is refused (422)');
+  // a course needs its name; the old fields are ignored
+  const bad = await api(page, 'POST', '/api/tables/training', { qualification: 'x' });
+  check(bad.status === 422 && bad.body.error.fields.name && Object.keys(bad.body.error.fields).length === 1, 'a course without its name is refused (422), and only the name is asked for', JSON.stringify(bad.body.error));
+  const old = await api(page, 'POST', '/api/tables/training', { name: 'WT Old Fields', weeks: 3, rank_ids: [1] });
+  check(old.status === 201 && !('weeks' in old.body.data), 'the old fields (weeks, ranks) are no longer stored', JSON.stringify(old.body));
+  if (old.status === 201) await api(page, 'DELETE', `/api/tables/training/${old.body.data.id}`);
   check(ctx.errors.length === 0, 'Training: no browser errors', ctx.errors.join(' | '));
+  await ctx.context.close();
+}
+
+// ---------------------------------------------------------------------------
+// Country: the list shows Name, Code and Continent; a row opens View Details (every field, N/A when
+// empty) with Edit; the code is three letters; a country with states is in use
+// ---------------------------------------------------------------------------
+async function countryRules(browser, viewport, theme) {
+  const phone = viewport.width < 700;
+  const where = `${phone ? 'phone' : 'desktop'}, ${theme}`;
+  console.log(`\nCountry: View Details, ${where}`);
+  const ctx = await open(browser, { viewport, theme });
+  const { page } = ctx;
+  await signIn(page, ADMIN);
+  await goTable(page, 'country');
+  if (!phone) {
+    const heads = (await page.locator('#app-main table thead th').allInnerTexts()).map((x) => x.trim()).filter(Boolean);
+    check(heads.join('|') === '#|Name|Code|Continent|Status', 'Country: the list shows Name, Code and Continent', heads.join('|'));
+  }
+  check((await rowNames(page, phone))[0] === 'Nigeria', `Country (${where}): Nigeria comes first`);
+  // a country with only its name and code: View Details shows N/A for the rest
+  const tag = phone ? 'P' : 'D';
+  const made = await api(page, 'POST', '/api/tables/country', { name: `WT Country ${tag}`, code: `wq${tag.toLowerCase()}` });
+  check(made.status === 201 && made.body.data.code === `WQ${tag}`, `Country (${where}): a country needs only its name and code`, JSON.stringify(made.body));
+  await search(page, `WT Country ${tag}`);
+  await listRows(page, phone).first().click();
+  let dlg = dialogOf(page);
+  await dlg.waitFor();
+  await settle(dlg);
+  check((await dlg.locator('h2').first().innerText()) === `Country: WT Country ${tag}`, `Country (${where}): the row opens View Details titled with its name`);
+  const facts = await dlg.locator('dl > div').allInnerTexts();
+  const labels = facts.map((f) => f.split('\n')[0].trim());
+  check(['Name', 'Code', 'Capital', 'Continent', 'Telephone Code', 'Internet Code', 'Currency Name', 'Currency Code', 'Status'].every((l) => labels.includes(l)), `Country (${where}): View Details shows every field and the Status`, labels.join('|'));
+  check(facts.filter((f) => /N\/A/.test(f)).length === 6, `Country (${where}): the empty fields read N/A`, facts.join(' / '));
+  check(await dlg.getByRole('button', { name: 'Close' }).isVisible() && await dlg.getByRole('button', { name: 'Edit' }).isVisible(), `Country (${where}): View Details has Close and Edit`);
+  if (phone) {
+    const box = await dlg.boundingBox();
+    check(Math.abs(box.y + box.height - PHONE.height) < 3, `Country (${where}): View Details is a bottom sheet`, JSON.stringify(box));
+  }
+  await shot(page, `country-details-${phone ? 'phone' : 'desktop'}-${theme}`);
+  // Edit: fill the rest, Save, View Details shows it
+  await editFromDetails(page);
+  dlg = dialogOf(page);
+  await dlg.locator('input[name="capital"]').fill('Test City');
+  await choose(page, 'continent', 'Africa');
+  await dlg.locator('input[name="telephone_code"]').fill('+999');
+  await dlg.locator('input[name="internet_code"]').fill('.wq');
+  await dlg.locator('input[name="currency_name"]').fill('Test Pound');
+  await dlg.locator('input[name="currency_code"]').fill('wqp');
+  await dlg.getByRole('button', { name: 'Save' }).click();
+  check(/updated/.test(await toastText(page, /updated/)), `Country (${where}): edited from View Details`);
+  await dlg.waitFor({ state: 'detached' });
+  const stored = (await api(page, 'GET', `/api/tables/country/${made.body.data.id}`)).body.data;
+  check(stored.capital === 'Test City' && stored.continent === 'Africa' && stored.telephone_code === '+999' && stored.internet_code === '.wq' && stored.currency_code === 'WQP', `Country (${where}): every field is stored (the currency code upper case)`, JSON.stringify(stored));
+  const rowText = await listRows(page, phone).first().innerText();
+  check(/Africa/.test(rowText) && !/Test City/.test(rowText), `Country (${where}): the list shows the continent, not the capital`, rowText);
+  if (!phone) {
+    // the code: three letters
+    for (const bad of ['NG', 'N1G', 'NGAA']) {
+      const r = await api(page, 'POST', '/api/tables/country', { name: 'WT Bad Code', code: bad });
+      check(r.status === 422 && r.body.error.fields.code, `Country: the code "${bad}" is refused`, JSON.stringify(r.body.error));
+    }
+    const dupCode = await api(page, 'POST', '/api/tables/country', { name: 'WT Dup Code', code: 'nga' });
+    check(dupCode.status === 422 && dupCode.body.error.fields.code, 'Country: a code already used (NGA) is refused');
+    const noCode = await api(page, 'POST', '/api/tables/country', { name: 'WT No Code' });
+    check(noCode.status === 422 && noCode.body.error.fields.code, 'Country: the code is required');
+    const badContinent = await api(page, 'POST', '/api/tables/country', { name: 'WT Bad Continent', code: 'wqz', continent: 'Atlantis' });
+    check(badContinent.status === 422 && badContinent.body.error.fields.continent, 'Country: the continent is one of the six');
+    // Nigeria holds the states: refused, and its View Details says so
+    const nigeria = (await api(page, 'GET', '/api/tables/country?q=Nigeria')).body.data[0];
+    const del = await api(page, 'DELETE', `/api/tables/country/${nigeria.id}`);
+    check(del.status === 409 && /\d+ states/.test(del.body.error.message), 'Country: Nigeria holds the states, so it cannot be deleted', del.body && del.body.error.message);
+    await search(page, 'Nigeria');
+    await listRows(page, phone).first().click();
+    await dialogOf(page).waitFor();
+    check(await dialogOf(page).getByText(/In use: \d+ states/).isVisible(), 'Country: View Details says where Nigeria is used');
+    await page.keyboard.press('Escape');
+  }
+  await api(page, 'DELETE', `/api/tables/country/${made.body.data.id}`);
+  check(await noSideScroll(page), `Country (${where}): no sideways scroll`);
+  check(ctx.errors.length === 0, `Country ${where}: no browser errors`, ctx.errors.join(' | '));
   await ctx.context.close();
 }
 
@@ -676,6 +802,20 @@ async function viewerRun(browser, theme, viewport) {
   await page.keyboard.type('specialisation');
   check((await page.locator('#palette-results').innerText()).includes('Specialisation'), 'Ctrl K finds a table by name');
   await page.keyboard.press('Escape');
+  for (const [word, title] of [['country', 'Countries'], ['qualification', 'Qualifications'], ['appointment', 'Appointments'], ['genotype', 'Genotypes']]) {
+    await page.keyboard.press('Control+k');
+    await page.waitForSelector('[role="dialog"][aria-label="Search"]');
+    await page.keyboard.type(word);
+    check((await page.locator('#palette-results').innerText()).includes(title), `Ctrl K finds ${title}`);
+    await page.keyboard.press('Escape');
+  }
+  // a viewer's Country row opens View Details with Close only
+  await goTable(page, 'country');
+  await listRows(page, phone).first().click();
+  const view = dialogOf(page);
+  await view.waitFor();
+  check(await view.locator('dl > div').count() === 9 && await view.getByRole('button', { name: 'Close' }).isVisible() && (await view.getByRole('button', { name: 'Edit' }).count()) === 0, 'a viewer\'s Country row opens View Details: Close, no Edit');
+  await page.keyboard.press('Escape');
   check(ctx.errors.length === 0, 'viewer: no browser errors', ctx.errors.join(' | '));
   await ctx.context.close();
 }
@@ -686,7 +826,7 @@ async function keeperRun(browser) {
   const { page } = ctx;
   await signIn(page, KEEPER);
   await goTable(page, 'branch');
-  check(await page.locator('#module-tabs a').locator('visible=true').count() === 16, 'all 16 tabs show');
+  check(await page.locator('#module-tabs a').locator('visible=true').count() === 22, 'all 22 tabs show');
   check(await page.getByRole('button', { name: 'Add Branch' }).first().isVisible(), 'Add shows');
   check(await page.getByRole('button', { name: /^Edit / }).count() > 0, 'Edit shows');
   const rail = await page.locator('#rail nav a').allInnerTexts();
@@ -734,8 +874,12 @@ async function auditAndOfficers(browser, db) {
     check(rows.every((r) => r.username && r.ip), `${t.table}: the rows name who and where from`);
   }
   const trainingRows = (await api(page, 'GET', '/api/audit?pageSize=100&table=ref_training&action=INSERT')).body.data;
-  const detail = (await api(page, 'GET', `/api/audit/${trainingRows[0].id}`)).body.data;
-  check(detail.changes.some((c) => c.field === 'name') && detail.changes.some((c) => c.field === 'weeks'), 'an INSERT lists the fields filled');
+  let filled = false;
+  for (const r of trainingRows.slice(0, 12)) {
+    const detail = (await api(page, 'GET', `/api/audit/${r.id}`)).body.data;
+    if (detail.changes.some((c) => c.field === 'name') && detail.changes.some((c) => c.field === 'qualification')) { filled = true; break; }
+  }
+  check(filled, 'an INSERT lists the fields filled (a course: its name and qualification)');
   const refused = (await api(page, 'GET', '/api/audit?pageSize=100&table=ref_branch&action=DELETE')).body.data.length;
   const [branch] = (await db.query("SELECT id FROM ref_branch WHERE id IN (SELECT branch_id FROM officers) LIMIT 1"))[0];
   await api(page, 'DELETE', `/api/tables/branch/${branch.id}`);
@@ -784,28 +928,35 @@ async function auditAndOfficers(browser, db) {
 // The specification (PLAN 9c): each table's fields, lengths and rules, field by field
 // ---------------------------------------------------------------------------
 const SPEC = {
+  appointment: { fields: { name: [50, true], code: [5, true], commander: [20, false], deputy: [20, false] } },
+  commands: { fields: { name: [150, true], unit_code: [5, false], description: [50, false] } },
+  'blood-group': { fields: { name: [150, true], description: [30, false] } },
+  genotype: { fields: { name: [150, true], description: [30, false] } },
+  country: { fields: { name: [50, true], code: [3, true], capital: [50, false], continent: [null, false], telephone_code: [15, false], internet_code: [15, false], currency_name: [50, false], currency_code: [15, false] } },
+  qualification: { fields: { name: [50, true], code: [10, true], type_code: [5, false], type: [50, false] } },
   'appraisal-ratings': { fields: { code: [5, true], name: [50, true], score_low: [0, true], score_high: [100, true] } },
   branch: { fields: { name: [150, true], code: [2, true] } },
   'exit-type': { fields: { name: [150, true], code: [2, true], keeps_current: [null, false], is_death: [null, false] } },
-  'entry-mode': { fields: { name: [150, true], code: [5, true] } },
-  offences: { fields: { name: [100, true], code: [10, true], category: [null, false] } },
+  'entry-mode': { fields: { name: [150, true], code: [5, true], sort_order: [1, true] } },
+  offences: { fields: { name: [100, true], code: [10, false], category: [null, false] } },
   sanctions: { fields: { name: [100, true], severity: [null, false] } },
   institution: { fields: { code: [30, false], name: [100, true], location: [100, false], type: [null, false] } },
   'local-government': { fields: { name: [150, true], state_id: [null, true], code: [10, false] } },
   languages: { fields: { name: [150, true] } },
   relationship: { fields: { name: [150, true], code: [5, false] } },
   'staff-branch': { fields: { name: [150, true], code: [20, false], command_id: [null, false], department: [20, false], cdr: [20, false] } },
-  specialisation: { fields: { name: [150, true], code: [15, true], second_description: [20, false] } },
+  specialisation: { fields: { name: [150, true], code: [15, true], second_description: [20, false], branch_id: [null, false] } },
   ships: { fields: { name: [150, true], type: [null, true], command_id: [null, false], description: [150, false] } },
-  states: { fields: { name: [150, true], code: [5, true], geo_political_zone_id: [null, false] } },
+  states: { fields: { name: [150, true], code: [5, true], geo_political_zone_id: [null, false], country_id: [null, false] } },
   rank: { fields: { name: [150, true], code: [5, true], sort_order: [1, true] } },
-  training: { fields: { code: [10, false], name: [60, true], qualification: [50, false], institution_id: [null, true], weeks: [1, true], branch_id: [null, false], specialisation_id: [null, false], rank_ids: [null, false] } },
+  training: { fields: { code: [10, false], name: [60, true], qualification: [50, false], institution_id: [null, false] } },
 };
 const OPTIONS = {
   'offences.category': ['Conduct', 'Discipline', 'Duty', 'Property'],
   'sanctions.severity': ['Minor', 'Major'],
   'institution.type': ['University', 'Polytechnic', 'College', 'Secondary School', 'Training Centre', 'Training Base', 'Other'],
   'ships.type': ['Sea', 'Land', 'Training'],
+  'country.continent': ['Africa', 'Asia', 'Europe', 'North America', 'South America', 'Oceania'],
 };
 
 async function specification(browser) {
@@ -826,7 +977,7 @@ async function specification(browser) {
       check(okRequired && okLimit, `${t.slug}.${key}: ${required ? 'required' : 'optional'}${limit === null ? '' : `, ${limit}`}`, JSON.stringify({ required: c.required, max: c.max, min: c.min }));
       const opts = OPTIONS[`${t.slug}.${key}`];
       if (opts) check(JSON.stringify(c.options) === JSON.stringify(opts), `${t.slug}.${key}: ${opts.join(', ')}`);
-      if (key === 'code') check(c.upper === true, `${t.slug}.code: kept upper case`);
+      if (key === 'code' || key === 'unit_code') check(c.upper === true, `${t.slug}.${key}: kept upper case`);
     }
   }
   // lists: the demo's columns and the code, four at most
@@ -885,7 +1036,28 @@ async function specification(browser) {
   check(lookups.ranks.map((r) => r.code).join(',') === 'MID,SLT,LT,LCDR,CDR,CAPT,CDRE,RADM,VADM,ADM', 'ranks have codes, in rank order, lowest first', lookups.ranks.map((r) => r.code).join(','));
   check(lookups.institutions.length >= 6 && lookups.trainingCourses.length >= 8 && lookups.appraisalRatings.length === 5 && lookups.offences.length >= 8 && lookups.sanctions.length >= 8, 'lookups: the new tables are served too (institutions, courses, grades, offences, sanctions)');
   const gun = lookups.trainingCourses.find((c) => c.name === 'Gunnery Course');
-  check(gun.rankIds.length === 3 && gun.specialisationId && gun.branchId === null, 'lookups: a course carries its ranks, specialisation and "any" branch');
+  check(gun.code === 'GUN' && gun.institutionId && 'qualification' in gun && !('rankIds' in gun) && !('weeks' in gun) && !('branchId' in gun) && !('specialisationId' in gun), 'lookups: a course carries its code, institution and qualification; no ranks, weeks, branch or specialisation', JSON.stringify(gun));
+
+  // SB1: the seeded rows of the new tables and the new columns, as SD1's demo has them
+  const names = (list) => list.map((x) => x.name);
+  check(lookups.appointments.length === 8 && lookups.appointments[0].name === 'Commanding Officer' && lookups.appointments[0].code === 'CO', 'seed: 8 appointments, Commanding Officer (CO) first', names(lookups.appointments).join('|'));
+  check(lookups.countries.length === 21 && lookups.countries[0].name === 'Nigeria' && lookups.countries[0].code === 'NGA', 'seed: 21 countries, Nigeria (NGA) first', names(lookups.countries).join('|'));
+  check(lookups.qualifications.length === 13 && lookups.qualifications.every((q) => q.code), 'seed: 13 qualifications, each with its code', names(lookups.qualifications).join('|'));
+  const nhq = lookups.commands.find((c) => c.name === 'Naval Headquarters');
+  check(nhq && nhq.unitCode === 'NHQ' && lookups.commands.every((c) => c.unitCode), 'seed: every command has its unit code (Naval Headquarters, NHQ)', JSON.stringify(lookups.commands.map((c) => c.unitCode)));
+  const nigeria = lookups.countries[0];
+  check(lookups.states.every((x) => x.countryId === nigeria.id), 'seed: every state is in Nigeria');
+  const seaman = lookups.branches.find((b) => b.code === 'SM');
+  check(lookups.specialisations.some((x) => x.branchId === seaman.id) && lookups.specialisations.every((x) => 'branchId' in x), 'seed: a specialisation carries its branch (Seaman)');
+  const desc = (await api(page, 'GET', '/api/tables/genotype?q=AS')).body.data.find((x) => x.name === 'AS');
+  check(desc && desc.description === 'Sickle cell trait', 'seed: a genotype carries its description (AS, Sickle cell trait)', JSON.stringify(desc));
+  const modes = (await api(page, 'GET', '/api/tables/entry-mode')).body.data;
+  check(modes.every((m) => Number(m.sort_order) >= 1), 'Entry Mode: every row has its Display Order', modes.map((m) => m.sort_order).join(','));
+  const NEW = ['appointment', 'commands', 'blood-group', 'genotype', 'country', 'qualification'];
+  const catalogue = JSON.stringify((await api(page, 'GET', '/api/access/privileges')).body || {});
+  check(NEW.every((x) => catalogue.includes(`"tables.${x}"`)), 'privileges: the six new pages are in Manage Roles');
+  const keeperRole = ((await api(page, 'GET', '/api/access/roles?q=Static%20Tables')).body.data || []).find((r) => r.name === 'Static Tables');
+  check(keeperRole && NEW.every((x) => (keeperRole.privileges[`tables.${x}`] || []).length === 4) && /all 22/.test(keeperRole.description), 'privileges: the Static Tables role holds every action on the six new pages ("all 22")', JSON.stringify(keeperRole && keeperRole.description));
 
   // an officer's training entry links an institution and a course; the record shows the names
   const inst = lookups.institutions.find((x) => x.name === 'NNS Quorra');
@@ -960,6 +1132,16 @@ async function printListPreview(browser, viewport, theme) {
     return { status: r.status, type: r.headers.get('content-type'), head: String.fromCharCode(...b.slice(0, 4)), size: b.length };
   });
   check(pdf.status === 200 && pdf.head === '%PDF' && /pdf/.test(pdf.type) && pdf.size > 1500, 'Print List: the API sends a PDF following the search', JSON.stringify(pdf));
+  if (!phone) {
+    for (const slug of ['appointment', 'commands', 'blood-group', 'genotype', 'country', 'qualification']) {
+      const one = await page.evaluate(async (s) => {
+        const r = await fetch(`/api/tables/${s}/print`, { credentials: 'include' });
+        const b = new Uint8Array(await r.arrayBuffer());
+        return { status: r.status, head: String.fromCharCode(...b.slice(0, 4)), size: b.length };
+      }, slug);
+      check(one.status === 200 && one.head === '%PDF' && one.size > 1500, `Print List: ${slug} prints its Static Table List`, JSON.stringify(one));
+    }
+  }
   await page.goto(`${BASE}/app.html#tables/states`);
   await page.getByRole('button', { name: 'Print List' }).click();
   const stage = dialogOf(page).locator('[data-pdf-stage][data-ready="1"]');
@@ -1006,16 +1188,18 @@ async function main() {
 
     // then the screens, lanes side by side (their data cannot collide: own tags, own contexts)
     await db.query("UPDATE ref_appraisal_rating SET score_high = 40 WHERE code = 'E'"); // room for the cycle's grade (41 to 44)
-    const lanes = [0, 1, 2].map((n) => TABLES.filter((_, i) => i % 3 === n));
+    const lanes = [0, 1, 2, 3].map((n) => TABLES.filter((_, i) => i % 4 === n));
     await Promise.all([
       cycleLane(browser, db, lanes[0], '0'),
       cycleLane(browser, db, lanes[1], '4'),
       cycleLane(browser, db, lanes[2], '5'),
+      cycleLane(browser, db, lanes[3], '6'),
       (async () => { await glanceLane(browser, db, DESKTOP, 'dark', '1'); })(),
       (async () => { await glanceLane(browser, db, PHONE, 'light', '2'); })(),
       (async () => { await glanceLane(browser, db, PHONE, 'dark', '3'); })(),
       (async () => { await printListPreview(browser, DESKTOP, 'light'); await printListPreview(browser, PHONE, 'dark'); })(),
       (async () => { await trainingRules(browser); await lgaRules(browser); await officerFormLinks(browser); })(),
+      (async () => { await countryRules(browser, DESKTOP, 'light'); await countryRules(browser, PHONE, 'dark'); })(),
       (async () => {
         await withoutGrants(browser, 'light', DESKTOP);
         await withoutGrants(browser, 'dark', PHONE);

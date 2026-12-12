@@ -18,16 +18,21 @@
  */
 
 /*
- * The 16 Static Tables, in the live Navpers menu's order: the route tables/<slug>, the tab's label, the page
+ * The 22 Static Tables, in the live Navpers menu's order: the route tables/<slug>, the tab's label, the page
  * title and the privilege screen tables.<slug>. The same slugs and labels are in
  * src/modules/tables/tables.config.js (the columns and rules live there).
  */
 export const TABLES = [
+  { slug: 'appointment', tab: 'Appointment', title: 'Appointments' },
   { slug: 'rank', tab: 'Rank', title: 'Ranks' },
   { slug: 'ships', tab: 'Ships/Establishments', title: 'Ships/Establishments' },
   { slug: 'branch', tab: 'Branch', title: 'Branches' },
+  { slug: 'commands', tab: 'Commands', title: 'Commands' },
   { slug: 'staff-branch', tab: 'Staff Branch', title: 'Staff Branches' },
   { slug: 'specialisation', tab: 'Specialisation', title: 'Specialisations' },
+  { slug: 'blood-group', tab: 'Blood Group', title: 'Blood Groups' },
+  { slug: 'genotype', tab: 'Genotype', title: 'Genotypes' },
+  { slug: 'country', tab: 'Country', title: 'Countries' },
   { slug: 'states', tab: 'States', title: 'States' },
   { slug: 'local-government', tab: 'Local Government', title: 'Local Governments' },
   { slug: 'institution', tab: 'Institution', title: 'Institutions' },
@@ -39,6 +44,7 @@ export const TABLES = [
   { slug: 'languages', tab: 'Languages', title: 'Languages' },
   { slug: 'relationship', tab: 'Relationship', title: 'Relationships' },
   { slug: 'appraisal-ratings', tab: 'Appraisal Ratings', title: 'Appraisal Ratings' },
+  { slug: 'qualification', tab: 'Qualification', title: 'Qualifications' },
 ];
 
 export const AREAS = [

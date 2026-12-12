@@ -131,7 +131,7 @@ what the code said before it was renamed; it is listed only so an old name can b
 | Was | Now (code) | On screen |
 |---|---|---|
 | `ratings`, `rating_*` tables (`rating_drafting`, `rating_advancement`, ...) | `officers`, `officer_*` (`officer_appointment`, `officer_promotion`, `officer_next_of_kin`, `officer_spouse`, `officer_children`, `officer_training`, `officer_education`, `officer_language`, `officer_documents`) | Officer, Officers |
-| `ref_rate` and `ref_title` (two lists) | `ref_rank` (one list: `name`, `code`, `sort_order`); `rank_id`, `new_rank_id`, `old_rank_id`; `ref_training_rank` | Rank (Static Tables, `tables.rank`) |
+| `ref_rate` and `ref_title` (two lists) | `ref_rank` (one list: `name`, `code`, `sort_order`); `rank_id`, `new_rank_id`, `old_rank_id` (`ref_training_rank` was dropped in SB1) | Rank (Static Tables, `tables.rank`) |
 | official number | `service_number` (unchanged) | Service Number, Service No (`NN/` and four digits for a new officer, see *Service Numbers*; the column and lookups take 2 to 10 characters) |
 | module `ratings`, `/api/ratings`, `#ratings/...`, screens `ratings.*` | `officers`, `/api/officers`, `#officers/...`, `officers.*` | Personal Records |
 | module `drafting`, `draft_rows`, screens `drafting.*`, settings `drafting.*` | `appointment`, `appointment_rows`, `appointment.*` | Appointment |
@@ -226,7 +226,7 @@ administrator, keeps its number.
   `religion_id` on `ref_religion_denomination`, and `state_id` on `ref_local_government`). Dropdown queries filter
   `is_active = 1` and sort by `sort_order, name`; a record that holds a value since made inactive still shows it,
   and its edit form still offers it (`/api/lookups` keeps the inactive rows apart, `optionsWithHeld` in
-  `js/core/lookups.js`). The 16 Static Tables are maintained through one engine (see *Access, audit and modules*).
+  `js/core/lookups.js`). The 22 Static Tables are maintained through one engine (see *Access, audit and modules*).
 - **`officers.status`** is `ENUM('current','former')` paired with optional `exit_type_id`, `exit_date`, `exit_reason`.
 - Real `DATE` / `DATETIME` columns. Missing date = `NULL` — never `0001-01-01`.
 - Derived values (**current ship** from the open `officer_appointment` row where `end_date IS NULL`,
@@ -497,7 +497,7 @@ module.exports = {
   (`{ file, mount, props }`: the section file and the function that draws it, loaded when the page opens).
   A page opened without the grant shows the not-allowed state; `#dashboard` without the grant goes to the
   person's first page.
-- **Static Tables** (`src/modules/tables/`): one engine for the 16 tables, driven by `tables.config.js`.
+- **Static Tables** (`src/modules/tables/`): one engine for the 22 tables, driven by `tables.config.js`.
   The privilege of each is its own screen, `tables.<slug>` (view, add, edit, delete); the routes are
   `/api/tables/<slug>` (list, `meta`, one row, add, edit, delete), each guarded by that screen. The screen
   is `js/sections/static-table.js`, which draws every table from its `meta` (a list of 25 a page from the
@@ -508,7 +508,9 @@ module.exports = {
   Sanctions, an officer's Training entries at Training). To add a table: its `ref_` migration, an entry in `TABLES`
   in `tables.config.js` and in `js/core/nav.js`, and its seed. To add a column: the migration and an entry in
   its `columns` (`text`, `select`, `number`, `bool`, `ref`, `multi`, with `required`, `max`, `upper`,
-  `unique`, `list`). Every table carries the codes, flags and links the other modules need and every old
+  `unique`, `list`, `pattern`). A field that is not required says "(Optional)" in Add and Edit (SB1); a table whose
+  list shows only some of its columns sets `details` and a row opens View Details (Country). A table whose order is
+  set by hand shows `sort_order` as a column (Rank's Order, Entry Mode's Display Order). Every table carries the codes, flags and links the other modules need and every old
   column that held real data (PLAN 9c); codes are trimmed, upper case and unique. `/api/lookups` carries
   them (codes, flags, links) for the forms and later modules.
 - **System Administration** (WP3). Screens `admin.users` (view, add, edit), `admin.roles` (view, add, edit,
@@ -676,7 +678,7 @@ module.exports = {
 
 Every screen has both layouts (desktop 761 px and up, phone 760 px and below) and is found by Ctrl K (`tests/e2e/demo-walkthrough.js` opens every page of every module and checks that Ctrl K finds each).
 
-Static Tables is built (16 tabs, `tables.<slug>`), and so is System Administration (4 tabs: `admin/users`, `admin/roles`, `admin/password`, `admin/audit`).
+Static Tables is built (22 tabs, `tables.<slug>`), and so is System Administration (4 tabs: `admin/users`, `admin/roles`, `admin/password`, `admin/audit`).
 Exit / Retirement is built (WP5: 5 tabs, `retirement/process`, `service`, `forms`, `report`, `upload`).
 Appointment is built (WP7a: 6 tabs, `appointment/manning`, `proposal`, `review`, `approval`, `close`, `wef`; WP7b: 3 report tabs, `appointment/batches` (and `appointment/batches/:id`), `history`, `report`).
 Promotion is built (WP8: 7 tabs, `promotion/due`, `review`, `approval`, `close`, `board`, `promoted`, `upload`).

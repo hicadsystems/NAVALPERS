@@ -6,6 +6,10 @@
  *
  *   mountStaticTable(outlet, { slug, info })      (the page's `view` in core/nav.js)
  *
+ * A table whose list shows only some of its columns (`details` in its meta: Country) opens a row in View Details
+ * (every field as label and value rows, with Edit) instead of the edit dialog. A field that may stay empty says
+ * "(Optional)" in Add and Edit.
+ *
  * Print List (the list as a PDF in the app's own preview, following the search) shows for anyone who may view
  * the table. Add, Edit and Delete show only with the table's own grant (`tables.<slug>` add, edit, delete);
  * without Edit a row opens read-only. A row in use is refused on Delete with where it is used;
@@ -23,6 +27,7 @@ import { listView } from '../ui/list-view.js';
 import { button } from '../ui/button.js';
 import { pill, pillClass } from '../ui/pill.js';
 import { field, textInput, selectInput, setFieldErrors, clearFieldErrors } from '../ui/field.js';
+import { facts } from '../ui/facts.js';
 import { openDialog } from '../ui/dialog.js';
 import { confirmDialog } from '../ui/confirm.js';
 import { toast } from '../ui/toast.js';
@@ -121,14 +126,16 @@ export async function mountStaticTable(outlet, { slug, info } = {}) {
       label: '',
       headClassName: 'w-24',
       className: 'text-right',
-      render: (row) => button({ label: allow.edit ? 'Edit' : 'View', icon: allow.edit ? 'pencil' : 'eye', variant: 'ghost', ariaLabel: `${allow.edit ? 'Edit' : 'View'} ${row.name}`, onClick: () => openForm(row) }),
+      render: (row) => button({ label: allow.edit ? 'Edit' : 'View', icon: allow.edit ? 'pencil' : 'eye', variant: 'ghost', ariaLabel: `${allow.edit ? 'Edit' : 'View'} ${row.name}`, onClick: () => (allow.edit || !meta.details ? openForm(row) : openDetails(row)) }),
     },
   ];
+  // a row opens View Details (a table whose list shows only some columns) or its dialog
+  const openRow = (row) => (meta.details ? openDetails(row) : openForm(row));
 
   const lv = listView({
     columns,
     load: ({ page }) => api.get(`${base}?q=${encodeURIComponent(tb.values().q || '')}&page=${page}`),
-    onPick: (row) => openForm(row),
+    onPick: (row) => openRow(row),
     card: {
       title: (row) => row.name,
       subtitle: (row) => listed.slice(1).map((c) => cellOf(c, row)).filter((v) => v !== null && v !== undefined && v !== '').join(' · '),
@@ -139,6 +146,32 @@ export async function mountStaticTable(outlet, { slug, info } = {}) {
   });
 
   outlet.replaceChildren(header, tb.el, lv.el);
+
+  // ---- View Details: every field as label and value rows, the Status, and Edit
+  async function openDetails(row) {
+    let full;
+    try {
+      full = (await api.get(`${base}/${row.id}`)).data;
+    } catch (err) {
+      toast(err.message || 'Could not open it.', 'error');
+      return;
+    }
+    const value = (c) => {
+      if (c.type === 'ref') return full[c.name];
+      if (c.type === 'bool') return full[c.key] ? 'Yes' : 'No';
+      return full[c.key];
+    };
+    const rows = meta.columns.filter((c) => c.type !== 'multi').map((c) => [c.label, value(c)]);
+    rows.push(['Status', pill(full.is_active ? 'Active' : 'Inactive', full.is_active ? 'success' : 'neutral')]);
+    const note = full.in_use
+      ? h('p', { className: 'rounded-ctl bg-info-soft px-3 py-2 text-sm text-info', role: 'note' }, `In use: ${full.usage.map((u) => u.text).join(', ')}.`)
+      : null;
+    const dlg = openDialog({ title: `${meta.item}: ${full.name}`, size: 'md', body: h('div', { className: 'space-y-4' }, [facts(rows), note]) });
+    dlg.setFooter([
+      button({ label: 'Close', variant: 'outline', onClick: () => dlg.close() }),
+      allow.edit ? button({ label: 'Edit', icon: 'pencil', variant: 'primary', onClick: () => { dlg.close(); openForm(row); } }) : null,
+    ]);
+  }
 
   // ---- the dialog: add (row null) or edit / view
   async function openForm(row) {
@@ -173,7 +206,7 @@ export async function mountStaticTable(outlet, { slug, info } = {}) {
       } else {
         control = textInput({ name: c.key, value: raw ?? '', maxlength: c.max, disabled: readOnly, autocomplete: 'off', className: c.upper ? 'uppercase placeholder:normal-case' : '' });
       }
-      return field({ label: c.required ? `${c.label} *` : c.label, control, hint: c.hint, className: c.type === 'multi' || c.hint ? 'col-span-2 phone:col-span-1' : '' });
+      return field({ label: c.label, optional: !c.required && c.type !== 'bool', control, hint: c.hint, className: c.type === 'multi' || c.hint ? 'col-span-2 phone:col-span-1' : '' });
     });
     const status = field({ label: 'Status', control: selectInput({ name: 'is_active', options: STATUS, value: full ? String(full.is_active ? 1 : 0) : '1', placeholder: null, disabled: readOnly }) });
 

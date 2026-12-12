@@ -16,6 +16,7 @@
  *       required  the dialog and the API insist on a value
  *       max       text length (the column's length)         min, max   a number's range
  *       upper     text kept trimmed and in upper case (every code)
+ *       pattern   [regex, message] the text must match (a country's three-letter code)
  *       unique    no two rows share the value (a name is always unique)
  *       scope     [keys] a unique value only has to be unique among rows with the same scope values
  *                 (a local government's name within its state)
@@ -26,6 +27,8 @@
  *       list      true shows the column in the list (the list shows the demo's columns and the code,
  *                 four at most); everything else is in the row's dialog
  *       hint      a line under the field
+ *   details    true: a row opens View Details (every field, with Edit) instead of the edit dialog; for
+ *              a table whose list shows only some of its columns (Country)
  *   rule       'score-range': the table's own check (see tables.service.js)
  *   order      ORDER BY (default: sort_order, name)
  *
@@ -43,6 +46,19 @@ const ref = (key, label, table, extra = {}) => ({ key, label, type: 'ref', ref: 
 const nameColumn = (label, max = 150, extra = {}) => text('name', label, { required: true, max, list: true, ...extra });
 
 const TABLES = [
+  {
+    slug: 'appointment',
+    tab: 'Appointment',
+    title: 'Appointments',
+    item: 'Appointment',
+    table: 'ref_appointment',
+    columns: [
+      nameColumn('Name', 50),
+      code(5, { required: true, list: true }),
+      text('commander', 'Commander', { max: 20, list: true }),
+      text('deputy', 'Deputy', { max: 20, list: true }),
+    ],
+  },
   {
     slug: 'rank',
     tab: 'Rank',
@@ -78,6 +94,18 @@ const TABLES = [
     columns: [nameColumn('Branch'), code(2, { required: true, list: true, hint: 'In the appointment and promotion batch numbers, for example SM' })],
   },
   {
+    slug: 'commands',
+    tab: 'Commands',
+    title: 'Commands',
+    item: 'Command',
+    table: 'ref_command',
+    columns: [
+      nameColumn('Command'),
+      text('unit_code', 'Unit Code', { max: 5, upper: true, unique: true, list: true }),
+      text('description', 'Description', { max: 50, list: true }),
+    ],
+  },
+  {
     slug: 'staff-branch',
     tab: 'Staff Branch',
     title: 'Staff Branches',
@@ -101,6 +129,41 @@ const TABLES = [
       nameColumn('Specialisation'),
       code(15, { required: true, list: true, hint: 'In the batch numbers' }),
       text('second_description', 'Second Description', { max: 20 }),
+      ref('branch_id', 'Branch', 'ref_branch', { blank: 'No Branch', list: true }),
+    ],
+  },
+  {
+    slug: 'blood-group',
+    tab: 'Blood Group',
+    title: 'Blood Groups',
+    item: 'Blood Group',
+    table: 'ref_blood_group',
+    columns: [nameColumn('Blood Group'), text('description', 'Description', { max: 30, list: true })],
+  },
+  {
+    slug: 'genotype',
+    tab: 'Genotype',
+    title: 'Genotypes',
+    item: 'Genotype',
+    table: 'ref_blood_genotype',
+    columns: [nameColumn('Genotype'), text('description', 'Description', { max: 30, list: true })],
+  },
+  {
+    slug: 'country',
+    tab: 'Country',
+    title: 'Countries',
+    item: 'Country',
+    table: 'ref_country',
+    details: true,
+    columns: [
+      nameColumn('Name', 50),
+      code(3, { required: true, list: true, pattern: ['^[A-Z]{3}$', 'Code must be three letters, for example NGA.'], hint: 'Three letters, for example NGA' }),
+      text('capital', 'Capital', { max: 50 }),
+      select('continent', 'Continent', ['Africa', 'Asia', 'Europe', 'North America', 'South America', 'Oceania'], { list: true }),
+      text('telephone_code', 'Telephone Code', { max: 15 }),
+      text('internet_code', 'Internet Code', { max: 15 }),
+      text('currency_name', 'Currency Name', { max: 50 }),
+      text('currency_code', 'Currency Code', { max: 15, upper: true }),
     ],
   },
   {
@@ -113,6 +176,7 @@ const TABLES = [
       nameColumn('State'),
       code(5, { required: true, list: true }),
       ref('geo_political_zone_id', 'Geo-Political Zone', 'ref_geo_political_zone', { blank: 'No Zone', hint: 'The officer form fills the zone from the chosen state.' }),
+      ref('country_id', 'Country', 'ref_country', { blank: 'No Country', list: true }),
     ],
   },
   {
@@ -150,18 +214,8 @@ const TABLES = [
     columns: [
       code(10, { list: true }),
       nameColumn('Course', 60),
-      text('qualification', 'Qualification Awarded', { max: 50 }),
-      ref('institution_id', 'Institution', 'ref_institution', { required: true, list: true }),
-      { key: 'weeks', label: 'Weeks', type: 'number', required: true, min: 1, max: 104, list: true },
-      ref('branch_id', 'Branch', 'ref_branch', { blank: 'Any Branch' }),
-      ref('specialisation_id', 'Specialisation', 'ref_specialisation', { blank: 'Any Specialisation' }),
-      {
-        key: 'rank_ids',
-        label: 'Ranks',
-        type: 'multi',
-        junction: { table: 'ref_training_rank', owner: 'training_id', value: 'rank_id', ref: 'ref_rank' },
-        hint: 'Who may attend. None picked means every rank.',
-      },
+      ref('institution_id', 'Institution', 'ref_institution', { blank: 'No Institution', list: true }),
+      text('qualification', 'Qualification', { max: 50, list: true }),
     ],
   },
   {
@@ -183,7 +237,11 @@ const TABLES = [
     title: 'Entry Modes',
     item: 'Entry Mode',
     table: 'ref_entry_mode',
-    columns: [nameColumn('Entry Mode'), code(5, { required: true, list: true })],
+    columns: [
+      nameColumn('Entry Mode'),
+      code(5, { required: true, list: true }),
+      { key: 'sort_order', label: 'Display Order', type: 'number', required: true, min: 1, max: 999, list: true, hint: 'The order of the entry modes in the lists, lowest first' },
+    ],
   },
   {
     slug: 'offences',
@@ -193,7 +251,7 @@ const TABLES = [
     table: 'ref_disciplinary_offence',
     columns: [
       nameColumn('Offence', 100),
-      code(10, { required: true, list: true }),
+      code(10, { list: true }),
       select('category', 'Category', ['Conduct', 'Discipline', 'Duty', 'Property'], { list: true }),
     ],
   },
@@ -241,6 +299,19 @@ const TABLES = [
     ],
     order: 't.score_high DESC, t.score_low DESC, t.name ASC',
   },
+  {
+    slug: 'qualification',
+    tab: 'Qualification',
+    title: 'Qualifications',
+    item: 'Qualification',
+    table: 'ref_qualification',
+    columns: [
+      nameColumn('Name', 50),
+      code(10, { required: true, list: true }),
+      text('type_code', 'Type Code', { max: 5, upper: true, list: true }),
+      text('type', 'Type', { max: 50, list: true }),
+    ],
+  },
 ];
 
 // what a table that refers to a static table holds, for "in use (5 officers)"; any other table is
@@ -260,6 +331,7 @@ const NOUNS = {
   ref_staff_branch: ['staff branch', 'staff branches'],
   ref_ship: ['ship or base', 'ships and bases'],
   ref_state: ['state', 'states'],
+  ref_specialisation: ['specialisation', 'specialisations'],
 };
 const nounFor = (table) => NOUNS[table] || [`${table.replace(/_/g, ' ')} record`, `${table.replace(/_/g, ' ')} records`];
 
