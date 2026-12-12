@@ -686,8 +686,9 @@ check in Navpers (its menu block was commented out); here it stays with the Admi
 ### Printouts
 
 - `ten-appointments-report.hbs` (new, landscape): the filters (Branch, Command, Rank, Officers); a band per branch with its count;
-  each officer a block that keeps together: Service Number, Rank, Name, Command, Ship/Establishment, Seniority and the number of
-  appointments on file on one line, then the latest ten appointments numbered in two columns, newest first; signatures. Its
+  each officer a block that keeps together: Service Number, Rank, Name, Command, Ship/Establishment, Seniority, Commissioned, years in
+  service, State and LGA, and Telephone on one line, then the latest ten appointments numbered in two columns, newest first;
+  signatures. The sample is the demo's 47 current officers. Its
   styles sit in the template's own `<style>` block.
 - `officers-report-all.sample.json`: the heading lists all ten filters (Status, Rank, Branch, Command, Course, Staff Branch, State,
   Local Government, Sort By, Officers); the columns are Service No, Rank, Surname, First Name, Branch, Specialisation,

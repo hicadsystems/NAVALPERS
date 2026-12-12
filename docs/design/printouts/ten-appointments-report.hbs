@@ -21,7 +21,7 @@
 <div class="branch">{{upper branch}} ({{len officers}} {{#if (eq (len officers) 1)}}officer{{else}}officers{{/if}})</div>
 {{#each officers}}
 <div class="officer">
-  <div class="who"><b class="sn">{{sn}}</b><b>{{rank}}</b><b>{{name}}</b><span>{{command}}</span><span>{{ship}}</span><span>Seniority {{date seniority}}</span><span>{{onFile}} appointments on file</span></div>
+  <div class="who"><b class="sn">{{sn}}</b><b>{{rank}}</b><b>{{name}}</b><span>{{command}}</span><span>{{ship}}</span><span>Seniority {{date seniority}}</span>{{#if commissioned}}<span>Commissioned {{date commissioned}}</span>{{/if}}<span>{{years}} yrs</span><span>{{state}}, {{lga}}</span><span>{{phone}}</span></div>
   <ol>{{#each appointments}}<li><span class="n">{{add @index 1}}.</span><span>{{#if as}}{{as}}, {{/if}}{{ship}}, from {{date from}}</span></li>{{/each}}</ol>
 </div>
 {{/each}}

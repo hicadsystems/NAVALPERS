@@ -4022,7 +4022,7 @@
     return reportShell(rep, filters, (bad ? `<div class="mb-4">${notice('error', 'circle-alert', esc(bad))}</div>` : '')
       + stat3([['Personnel', rows.length], ['Current', rows.filter((x) => x.status === 'current').length, 'text-primary-hover'], ['RTD', rows.filter((x) => x.status !== 'current').length, 'text-muted-foreground']])
       + d1Table('repAll', rows, {
-        cols: [['Service No', (x) => x.sn], ['Name', (x) => nameB(x) + subl(esc(short(x.rank)))], ['Branch', (x) => esc(x.branch) + subl(esc(x.spec || ''))], ['Ship/Establishment', (x) => (x.status === 'current' ? esc(x.ship) : '-')], ['Status', (x) => statusPill(x)]],
+        cols: [['Service No', (x) => x.sn], ['Name', (x) => nameB(x)], ['Branch', (x) => esc(x.branch) + subl(esc(x.spec || ''))], ['Ship/Establishment', (x) => (x.status === 'current' ? esc(x.ship) : '-')], ['Status', (x) => statusPill(x)]],
         title: fullName, all: apFacts, acts: (x) => lbtn(`officers/edit/${encodeURIComponent(x.sn)}`, 'Open Record', 'id-card'),
         card: (x) => ({ t: esc(fullName(x)), s: `${x.sn} · ${esc(x.branch)}`, r: statusPill(x), body: esc(x.status === 'current' ? x.ship : `Left ${fmt(x.exitDate)}`) }),
         empty: ['users', bad ? 'Check the Ranges' : 'No Officers Match', bad ? 'Fix the From and To above to see the officers.' : 'Change the filters and run the report again.'] }));

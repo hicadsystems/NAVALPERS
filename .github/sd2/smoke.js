@@ -89,13 +89,14 @@ const SD2_ROUTES = ['dashboard', 'reports/all-personnel', 'reports/disposition',
       await go('dashboard'); await has('dashboard', 'Current Officers by Branch'); await has('dashboard', 'Recently Commissioned');
       await click('[data-sd2="branch"][data-branch="Marine Engineering"]'); await wait(200);
       await check('list by branch', true, false); await shot('officers-current-branch');
-      await has('list by branch', 'Marine Engineering');
+      const bf = await page.evaluate(() => (document.querySelector('select[name="branch-filter"]') || {}).value);
+      if (bf !== 'Marine Engineering') problems.push(`${tag} list by branch: branch filter is ${bf}`);
       if (width < 500) { if (await dialog('list-filters', () => click('[data-act="filters"]'))) await closeDialog(); }
 
       // 3. Ten Appointments Report
       await go('reports/ten-appointments'); await view('ten-all');
-      if (await dialog('ten-officer', () => click('#view [data-rk]', 'NN/1561'))) await closeDialog();
-      if (await dialog('ten-officer-few', () => click('#view [data-rk]'))) await closeDialog();
+      if (await dialog('ten-officer', () => click('#view [data-rk]', 'NN/1550'))) await closeDialog();
+      if (await dialog('ten-officer-few', () => click('#view [data-rk]', 'NN/1500'))) await closeDialog();
       if (await dialog('ten-pdf', () => click('[data-d2="report-pdf"]'))) await closeDialog();
       await setOpt('select[name="sd2ten-branch"]', '^Logistics$'); await click('[data-act="run-report"]'); await view('ten-logistics');
 
@@ -123,7 +124,8 @@ const SD2_ROUTES = ['dashboard', 'reports/all-personnel', 'reports/disposition',
 
       // 6. Audit Trail: the Officer column and filter
       await go('admin/audit'); await has('audit', 'Officer');
-      await setOpt('select[name="audit-officer"]', '^NN/1557$'); await click('[data-act="audit-search"]'); await view('audit-officer');
+      const sn = await page.evaluate(() => { const c = [...document.querySelectorAll('#view td')].map((t) => t.textContent.trim()).find((t) => /^NN\/\d{4}$/.test(t)); return c || ''; });
+      await setOpt('select[name="audit-officer"]', `^${sn}$`); await click('[data-act="audit-search"]'); await view('audit-officer');
       if (await dialog('audit-row', () => click('[data-act="audit-view"]'))) await closeDialog();
       await click('[data-act="audit-reset"]'); await wait(100);
 
