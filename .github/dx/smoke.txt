@@ -1,25 +1,17 @@
-visits 276, dialogs 156, problems 16, 305.2 s
- * light 1440 sidebar #000000: menu text #faf9f0 19.87:1, group label "Overview" #e1f1e8 17.95:1, current pill #02a9f4 with #faf9f0 2.49:1 (pill against the sidebar 7.98:1)
+visits 276, dialogs 156, problems 8, 260.0 s
+ * light 1440 sidebar #00a89e: menu text #faf9f0 2.80:1, group label "Overview" #e1f1e8 2.53:1, current pill #02a9f4 with #faf9f0 2.49:1 (pill against the sidebar 1.13:1)
  * light 1440 panels seen: Appointment, Appraisal, Batch, Case, Decision, Department, New Ranks, Offence, Officer, Progress, Proposal, Ranks, Service
- * light 390 sidebar #000000: menu text #faf9f0 19.87:1, group label "Overview" #e1f1e8 17.95:1, current pill #02a9f4 with #faf9f0 2.49:1 (pill against the sidebar 7.98:1)
+ * light 390 sidebar #00a89e: menu text #faf9f0 2.80:1, group label "Overview" #e1f1e8 2.53:1, current pill #02a9f4 with #faf9f0 2.49:1 (pill against the sidebar 1.13:1)
  * light 390 panels seen: Appointment, Appraisal, Batch, Case, Decision, Department, New Ranks, Offence, Officer, Progress, Proposal, Ranks, Service
- * dark 1440 sidebar #000000: menu text #e6f2f0 18.32:1, group label "Overview" #8fcfc9 11.94:1, current pill #02a9f4 with #04201d 6.49:1 (pill against the sidebar 7.98:1)
+ * dark 1440 sidebar #0b3d3a: menu text #e6f2f0 10.51:1, group label "Overview" #8fcfc9 6.85:1, current pill #02a9f4 with #04201d 6.49:1 (pill against the sidebar 4.58:1)
  * dark 1440 panels seen: Appointment, Appraisal, Batch, Case, Decision, Department, New Ranks, Offence, Officer, Progress, Proposal, Ranks, Service
- * dark 390 sidebar #000000: menu text #e6f2f0 18.32:1, group label "Overview" #8fcfc9 11.94:1, current pill #02a9f4 with #04201d 6.49:1 (pill against the sidebar 7.98:1)
+ * dark 390 sidebar #0b3d3a: menu text #e6f2f0 10.51:1, group label "Overview" #8fcfc9 6.85:1, current pill #02a9f4 with #04201d 6.49:1 (pill against the sidebar 4.58:1)
  * dark 390 panels seen: Appointment, Appraisal, Batch, Case, Decision, Department, New Ranks, Offence, Officer, Progress, Proposal, Ranks, Service
  - light 1440 admin/users: box scrolls sideways DIV.overflow-x-auto (777 > 771)
  - light 1440 admin/users user card: box scrolls sideways DIV.overflow-x-auto (777 > 771)
- - light 1440: no dept-open dialog found
  - light 390 officers/my-details tab children: box scrolls sideways DIV.overflow-x-auto (386 > 360)
- - light 390 officers/my-details tab documents: box scrolls sideways DIV.mb-3.flex.gap-2.overflow-x-auto (824 > 362)
- - light 390 officers/documents: box scrolls sideways DIV.mb-3.flex.gap-2.overflow-x-auto (824 > 362)
  - light 390 admin/roles: box scrolls sideways DIV.rounded-card.border.border-border/60.bg-card/75 (807 > 360)
- - light 390: no dept-open dialog found
  - dark 1440 admin/users: box scrolls sideways DIV.overflow-x-auto (777 > 771)
  - dark 1440 admin/users user card: box scrolls sideways DIV.overflow-x-auto (777 > 771)
- - dark 1440: no dept-open dialog found
  - dark 390 officers/my-details tab children: box scrolls sideways DIV.overflow-x-auto (386 > 360)
- - dark 390 officers/my-details tab documents: box scrolls sideways DIV.mb-3.flex.gap-2.overflow-x-auto (824 > 362)
- - dark 390 officers/documents: box scrolls sideways DIV.mb-3.flex.gap-2.overflow-x-auto (824 > 362)
  - dark 390 admin/roles: box scrolls sideways DIV.rounded-card.border.border-border/60.bg-card/75 (807 > 360)
- - dark 390: no dept-open dialog found
