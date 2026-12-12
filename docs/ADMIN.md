@@ -143,6 +143,8 @@ accounts cannot message each other, so the two coordinate through the repository
 - **The owner, 12/12/2026:** to spare this account's usage, the second administrator also runs **R1b and every design
   package** (SD1, LD1, SD2, LD2, LD3), the lead's included; the lead checks R1a, then runs the builds of its modules
   (LB1 to LB3) and the finish.
+- **The owner, 12/12/2026, later:** the second administrator also runs **LB1 to LB3**, the builds of the lead's
+  modules. The lead keeps the plan and the finish (F1 to F3), and answers questions on its decisions (section 9a).
 - **Design packages run one at a time across both accounts** (all edit `docs/design/demo-src.html`): SD1, then LD1,
   SD2, LD2 and LD3 as their dependencies allow (`docs/PLAN.md` section 6). Never two design branches open at once.
 - Migration blocks: the second's `50` to `59`, the lead's `60` to `69` (after the second's, whose tables they use).

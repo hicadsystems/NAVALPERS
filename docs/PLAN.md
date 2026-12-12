@@ -207,6 +207,8 @@ After R1b, every change and addition in WP0's lists (`docs/legacy/differences.md
 the demo**, then built. The modules are split between the two administrators (`docs/ADMIN.md` section 6).
 
 **The lead's modules** (Appointment, Promotion, Career & Advancement, Exit / Retirement; decisions in section 9a).
+**Their design and build packages are run by the second administrator** (owner, 12/12/2026); the lead keeps the
+finish.
 Design in `docs/waves/wave-2-lead-design.md`, build in `docs/waves/wave-3-lead-build.md`. Migration blocks `60` to
 `69` (they run after the second administrator's `50` to `59`, whose tables they use), seed files `060` to `069`,
 service numbers `NN/1000` to `NN/1499`:
@@ -291,28 +293,36 @@ The administrator checks the branch (`docs/ADMIN.md` section 4) before telling t
 
 ## 8. Status
 
-| Pkg            | Status                                                                    | Branch         | Last report |
-| -------------- | ------------------------------------------------------------------------- | -------------- | ----------- |
-| Import         | Merged: `main` is CIRERMS master at 19a4f9d, one commit                   | `main`         | 02/12/2026  |
-| `project-plan` | Merged 02/12, 03/12 and 12/12/2026 | `project-plan` | 12/12/2026  |
-| R1a            | Merged 12/12/2026 (Opus 5.5 · high; about $30 at API prices). Checked by the lead 12/12/2026: author and messages clean, no `choices.js` change, merges cleanly with `main`; every walkthrough passed on a fresh database (14, each under 2 minutes; `installable` once flaky, then passed twice); 50 pages at 1440 and 390 px in both themes, no browser errors, no sideways scrolling; only the guide page keeps ratings words (R1b's) | `officers-rename` | 12/12/2026: 17ff76c |
-| R1c            | Ready for the owner to merge (Sonnet 5.5 · medium). Checked by the lead 12/12/2026: author and messages clean, only the seeds, tests, numbers' checks and file names changed (a migration's comment only), merges cleanly; the session's 15 walkthroughs (a new one for the numbers included) passed on fresh databases | `officer-numbers` | 12/12/2026: 33f0d1f; 124 officers NN/0001 to NN/0124, HICO001 kept |
-| R1b            | Planned (second administrator, owner 12/12/2026); after R1a and R1c: the demo and the guide's text in officers' words | `officers-docs` |             |
-| WP0            | Merged 12/12/2026 (Sonnet 5.5 · high). Checked by the administrator 03/12/2026: author and messages clean, only `docs/legacy/` and `docs/reports/WP0.md`, every live menu label mapped, evidence lines spot-checked against Navpers, no password value in any file | `legacy-map`   | 03/12/2026: 4c30cc1; 211 items (keep 59, rename 33, change 79, add 40); the backup is the same 2017 file as CIRERMS's, restored for definitions only and deleted |
-| SD1            | Planned (second administrator); starts when R1b is merged | `design-records` |             |
-| SB1            | Planned (second administrator); after R1a and SD1 | `officers-static-tables` |             |
-| SB2            | Planned (second administrator); after SB1 | `officers-record-fields` |             |
-| SB3            | Planned (second administrator); after SB2 | `officers-documents` |             |
-| SD2            | Planned (second administrator); after R1b and SD1 | `design-reports-admin` |             |
-| SB4            | Planned (second administrator); after SB2 and SD2 | `officers-reports` |             |
-| SB5            | Planned (second administrator); after R1a and SD2 | `officers-admin-disciplinary` |             |
-| LD1            | Planned (lead's module, run by the second administrator, owner 12/12/2026); after R1b and SD1 | `design-appointment` |             |
-| LD2            | Planned (lead's module, run by the second administrator, owner 12/12/2026); after LD1 | `design-promotion-career` |             |
-| LD3            | Planned (lead's module, run by the second administrator, owner 12/12/2026); after LD2 | `design-retirement` |             |
-| LB1            | Planned (lead); after SB2 and LD1 | `appointment` |             |
-| LB2            | Planned (lead); after LB1 and LD2 | `promotion-career` |             |
-| LB3            | Planned (lead); after SB2 and LD3 | `retirement` |             |
-| F1 to F3       | Planned (lead); after every build package | `demo-finish`, `guide-update`, `handbook` |             |
+Brought up to date 12/12/2026, 23:00, from `main`. "Lead" is `session_01G8Rfvj5XUdF2PXhW4DjDNW`, "second" the second
+administrator on the other account (`docs/ADMIN.md` section 6).
+
+| Pkg            | Status                                                                                                                                  | Branch                        | On `main`        |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- | ---------------- |
+| Import         | Merged: `main` started as CIRERMS master at 19a4f9d, one commit                                                                          | `main`                        | 02/12/2026       |
+| `project-plan` | Merged after each change; this table 12/12/2026                                                                                          | `project-plan`                | 12/12/2026       |
+| WP0            | Merged (lead; Sonnet 5.5 · high; about $44 at API prices): the map of Navpers, 211 items                                                 | `legacy-map`                  | 12/12/2026       |
+| R1a            | Merged (lead; Opus 5.5 · high; about $30): the app in officers' words, Training removed, one Rank list, Provisional Appointment under Appointment | `officers-rename`        | 12/12/2026       |
+| R1c            | Merged (lead; Sonnet 5.5 · medium): officers renumbered `NN/0001` to `NN/0124`, `HICO001` kept, new officers `NN/` and four digits      | `officer-numbers`             | 12/12/2026       |
+| R1b            | Merged (second): the demo, the guide's text and the printout samples in officers' words                                                 | `officers-docs`               | 12/12/2026 (#12) |
+| SD1            | Merged (second): the officer's record and the static tables in the demo                                                                  | `design-records`              | 12/12/2026       |
+| LD1            | Merged (second, for the lead): Appointment in the demo                                                                                   | `design-appointment`          | 12/12/2026       |
+| SD2            | Merged (second): Reports, the dashboard, System Administration and Disciplinary Action in the demo                                       | `design-reports-admin`        | 12/12/2026       |
+| LD2            | Merged (second, for the lead): Promotion and Career & Advancement in the demo                                                            | `design-promotion-career`     | 12/12/2026       |
+| LD3            | Merged (second, for the lead): Exit / Retirement in the demo                                                                             | `design-retirement`           | 12/12/2026       |
+| DX             | Merged (second): the NAVPERS look in the demo (teal theme, the name NAVPERS, the details dialogs)                                        | `design-navpers-look`         | 12/12/2026       |
+| T1             | Merged (second): the NAVPERS look in the app                                                                                             | `navpers-look`                | 12/12/2026       |
+| SB1            | Merged (second): Appointment, Country and Qualification tables; Commands, Blood Group and Genotype pages; tabs in live order             | `officers-static-tables`      | 12/12/2026       |
+| SB2            | Merged (second): the record's new fields, import-only columns, lists, Batch Upload, Officers Profile and Dossier                         | `officers-record-fields`      | 12/12/2026       |
+| SB3            | Merged (second): confidential documents, Description, View Confidential Doc, audit trail                                                 | `officers-documents`          | 12/12/2026       |
+| SB4            | Merged (second): Ten Appointments Report, All Personnel and Disposition filters and list, Report tabs in live order, branch tiles        | `officers-reports`            | 12/12/2026       |
+| TX             | Merged (second, an owner's follow-up): a darker main section in dark mode; the sign-in page in the app's teal                           | `theme-dark-signin`           | 12/12/2026       |
+| SB5            | Pushed 12/12/2026 22:53, waiting for the second administrator's check and the owner's merge: Audit Trail's officer column, 4,000-character case texts, demo roles | `officers-admin-disciplinary` |                  |
+| LB1            | Next (second, for the lead, owner 12/12/2026): Appointment; can start once SB5 is merged                                                 | `appointment`                 |                  |
+| LB2            | After LB1 (second, for the lead): Promotion and Career & Advancement                                                                    | `promotion-career`            |                  |
+| LB3            | After SB5 (second, for the lead): Exit / Retirement; may run after LB1 or LB2, one at a time                                             | `retirement`                  |                  |
+| F1 to F3       | Lead, after every build package: demo data across every module, the user guide's pictures, the handbook                                 | `demo-finish`, `guide-update`, `handbook` |      |
+
+Old branch to delete: `officers-docs-checks` (R1b's checks, superseded by R1b on `main`).
 
 ## 9. Decisions
 

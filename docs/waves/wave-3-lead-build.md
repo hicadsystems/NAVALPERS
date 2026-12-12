@@ -2,7 +2,7 @@
 
 | Package | Branch | Needs merged first | Model · effort (AI session) | Size | Migration block | Seed file | Service numbers |
 |---|---|---|---|---|---|---|---|
-| LB1 Appointment | `appointment` | SB2, LD1 | Opus 5.5 · high | L | `60` (`20261202_60####_`) | `060_appointment.sql` | `NN/1000` to `NN/1099` |
+| LB1 Appointment (run by the second administrator) | `appointment` | SB2, LD1 | Opus 5.5 · high | L | `60` (`20261202_60####_`) | `060_appointment.sql` | `NN/1000` to `NN/1099` |
 | LB2 Promotion and Career & Advancement | `promotion-career` | LB1, LD2 | Sonnet 5.5 · high | M | `61` | `061_promotion_career.sql` | `NN/1100` to `NN/1199` |
 | LB3 Exit / Retirement | `retirement` | SB2, LD3 | Sonnet 5.5 · high | M | `62` | `062_retirement.sql` | `NN/1200` to `NN/1299` |
 
@@ -86,5 +86,5 @@ while you worked, merge `origin/main` before your last push, keeping both sides.
 
 Commit, push, write `docs/reports/<package>.md` (outline in `docs/reports/README.md`) and push it; README and
 CONVENTIONS describe what you built. Then send ONE report with `send_message` to your administrator's session (the
-lead, `session_01G8Rfvj5XUdF2PXhW4DjDNW`): branch and last commit, what was built page by page, each walkthrough's result and time, the screens you
+second administrator, who runs these packages for the lead (owner, 12/12/2026), and whose id is in your prompt): branch and last commit, what was built page by page, each walkthrough's result and time, the screens you
 looked at, what you could not verify, what the next package should know. Then stop.
