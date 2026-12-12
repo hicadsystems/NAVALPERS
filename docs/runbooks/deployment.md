@@ -2,7 +2,7 @@
 
 ## Read this first: what the seeds do
 
-`npm run seed` (and therefore the standard Compose start command) loads **demo data**: demo ratings and demo user accounts with documented passwords, including an Administrator account (`HICO001`). The repository has no separate set of production-only seeds.
+`npm run seed` (and therefore the standard Compose start command) loads **demo data**: demo officers and demo user accounts with documented passwords, including an Administrator account (`HICO001`). The repository has no separate set of production-only seeds.
 
 Before the first deployment to any real environment, decide with the project owner exactly which seeds may run there, and what happens to the demo accounts. Do not leave accounts with documented passwords on a live system.
 
@@ -18,7 +18,7 @@ Seeds are safe to repeat (they do not duplicate rows), but the Compose command r
 6. Confirm environment variables and secrets, in particular `JWT_SECRET` (required in production; changing it signs everyone out).
 7. Confirm Chromium (PDF printouts) and upload storage are available.
 
-Installing CIRERMS as an app (Chrome, Edge, Android, iPhone and iPad) needs HTTPS on the public address; browsers allow it on `localhost` only. Serve CIRERMS over HTTPS and do not cache `/sw.js` in the reverse proxy.
+Installing NAVALPERS as an app (Chrome, Edge, Android, iPhone and iPad) needs HTTPS on the public address; browsers allow it on `localhost` only. Serve NAVALPERS over HTTPS and do not cache `/sw.js` in the reverse proxy.
 
 ## Docker Compose deployment
 

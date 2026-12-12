@@ -7,7 +7,7 @@ module: tables
 
 Static Tables are the lists the other screens choose from: the ships, the branches, the offences, and so on. A table has its own tab under **Static Tables**. Every tab works the same way. You may open only the tabs your role allows, and use only the buttons it allows.
 
-The sixteen tabs are: **Appraisal Ratings**, **Branch**, **Exit Type**, **Entry Mode**, **Offences**, **Sanctions**, **Institution**, **Local Government**, **Languages**, **Relationship**, **Staff Branch**, **Specialisation Area**, **Ships**, **States**, **Title** and **Training**.
+The sixteen tabs are, in order: **Rank**, **Ships/Establishments**, **Branch**, **Staff Branch**, **Specialisation**, **States**, **Local Government**, **Institution**, **Training**, **Exit Type**, **Entry Mode**, **Disciplinary Offence**, **Disciplinary Sanction**, **Languages**, **Relationship** and **Appraisal Ratings**.
 
 ## How Every Table Works {#tables-engine needs="tables.ships view"}
 
@@ -45,7 +45,7 @@ A new value goes to the end of its dropdown lists. Every name is unique. A name 
 2. Press **Delete**.
 3. Confirm.
 
-If the page says **This ... is in use** and names where, for example **(5 ratings)**, the value cannot be deleted because records hold it. Make it **Inactive** instead. An inactive value leaves the dropdown lists, and the records that hold it still show it.
+If the page says **This ... is in use** and names where, for example **(5 officers)**, the value cannot be deleted because records hold it. Make it **Inactive** instead. An inactive value leaves the dropdown lists, and the records that hold it still show it.
 
 > **Important:** Never delete a value to hide it. Make it **Inactive**. Deleting is for a value added by mistake that nothing uses.
 
@@ -53,22 +53,22 @@ If the page says **This ... is in use** and names where, for example **(5 rating
 
 | Tab | What is special |
 |---|---|
-| **Appraisal Ratings** | Each grade has a **Code**, a name, a **Lowest Score** and a **Highest Score** from 0 to 100. The score ranges must not overlap. The grades feed [Recommendation and Grading](#career/grading) |
-| **Branch** | A two letter **Code**, such as `SM`. It appears in the drafting and advancement batch numbers |
-| **Exit Type** | A two letter **Code**. **Rating Stays Current** says whether the rating stays on the Current list. **Death** marks the exit type that asks for the death documents in [Process Discharge](#retirement/process) |
-| **Entry Mode** | A **Code** of up to five letters |
-| **Offences** | A **Code** and a **Category**: **Conduct**, **Discipline**, **Duty** or **Property**. A case in [Disciplinary Action](#disciplinary/initiate) picks one |
-| **Sanctions** | A **Severity**: **Minor** or **Major**. A concluded case picks one |
-| **Institution** | A **Code**, **Location** and **Type**, such as University or Training Base. A course picks one |
+| **Rank** | A **Code** of up to five letters, the short form written before a name, such as `LCDR`, and an **Order**, lowest rank first. The order decides the next rank in Promotion and the order of the rank groups |
+| **Ships/Establishments** | A **Type**: **Sea**, **Land** or **Training**, and an optional **Command**. The list shows the name, type, command and status. The description is in the dialog. Appointment uses the active ships, and a posting takes its command from its ship |
+| **Branch** | A two letter **Code**, such as `SM`. It appears in the appointment and promotion batch numbers |
+| **Staff Branch** | May belong to a **Command**. The officer form's Staff Branch list follows the chosen command |
+| **Specialisation** | A **Code** of up to 15 characters. It appears in the batch numbers |
+| **States** | A **Code** and a **Geo-Political Zone**. The officer form fills the zone from the state |
 | **Local Government** | Belongs to a **State**. A name is unique within its state |
+| **Institution** | A **Code**, **Location** and **Type**, such as University or Training Base. A course picks one |
+| **Training** | A course. It needs an **Institution** and the **Weeks**, 1 to 104. **Branch** and **Specialisation** empty mean any. **Ranks** are picked from a list that adds a chip. None picked means every rank. |
+| **Exit Type** | A two letter **Code**. **Officer Stays Current** says whether the officer stays on the Current list. **Death** marks the exit type that asks for the death documents in [List Of Officers Due](#retirement/process) |
+| **Entry Mode** | A **Code** of up to five letters |
+| **Disciplinary Offence** | A **Code** and a **Category**: **Conduct**, **Discipline**, **Duty** or **Property**. A case in [Disciplinary Action](#disciplinary/initiate) picks one |
+| **Disciplinary Sanction** | A **Severity**: **Minor** or **Major**. A concluded case picks one |
 | **Languages** | A name only |
 | **Relationship** | A name only. Next of kin entries pick one as their **Relationship** |
-| **Staff Branch** | May belong to a **Command**. The rating form's Staff Branch list follows the chosen command |
-| **Specialisation Area** | A **Code** of up to 15 characters. It appears in the batch numbers |
-| **Ships** | A **Type**: **Sea**, **Land** or **Training**, and an optional **Command**. The list shows the name, type, command and status. The description is in the dialog. Drafting uses the active ships, and a posting takes its command from its ship |
-| **States** | A **Code** and a **Geo-Political Zone**. The rating form fills the zone from the state |
-| **Title** | A name and a description |
-| **Training** | A course. It needs an **Institution** and the **Weeks**, 1 to 104. **Branch** and **Specialisation** empty mean any. **Rates** are picked from a list that adds a chip. None picked means every rate. |
+| **Appraisal Ratings** | Each grade has a **Code**, a name, a **Lowest Score** and a **Highest Score** from 0 to 100. The score ranges must not overlap. The grades feed [Appraisal Input](#career/grading) |
 
 > **Tip:** The optional codes (Institution, Local Government, Relationship, Staff Branch and Training) may be left empty, but two rows never share a code.
 

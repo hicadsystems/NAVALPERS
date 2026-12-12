@@ -5,9 +5,9 @@ order: 120
 module: admin
 ---
 
-System Administration is for the people who look after who may use CIRERMS and what they may do. It has five pages: **Manage Users**, **Manage Roles**, **Manage Password**, **Audit Trail** and **Settings**.
+System Administration is for the people who look after who may use NAVALPERS and what they may do. It has five pages: **Manage Users**, **Manage Roles**, **Manage Password**, **Audit Trail** and **Settings**.
 
-Every person has one **account**. The account belongs to a rating, and its user name is the rating's Official Number. Every account has one **role**. A role is a set of **privileges**. A privilege is one action (**View**, **Add**, **Edit**, **Delete** or **Approve**) on one screen. The server checks the privileges on every request, and the screens hide what a person may not use.
+Every person has one **account**. The account belongs to an officer, and its user name is the officer's Service Number. Every account has one **role**. A role is a set of **privileges**. A privilege is one action (**View**, **Add**, **Edit**, **Delete** or **Approve**) on one screen. The server checks the privileges on every request, and the screens hide what a person may not use.
 
 ## Manage Users {#admin-users screen=admin.users}
 
@@ -19,7 +19,7 @@ The page lists the accounts with the user name, the name, the role and the statu
 
 1. Open [Manage Users](#admin/users).
 2. Press **Add Account**.
-3. Find the **Rating**. Type the Official Number or name. Ratings that already have an account are not listed. The Official Number becomes the user name.
+3. Find the **Officer**. Type the Service Number or name. Officers that already have an account are not listed. The Service Number becomes the user name.
 4. Choose the **Role**.
 5. Choose the **Specialisation** if the person should see only one department's batches and approvals. It is optional.
 6. Type the **Phone** and **E-mail** if you have them. They are optional.
@@ -46,7 +46,7 @@ The person chooses their own password at the first sign-in.
 3. Press **Deactivate** again to confirm.
 4. To bring the account back, press the account and press **Reactivate**, then confirm.
 
-Nothing is deleted. A rating who is discharged has the account turned off by the system.
+Nothing is deleted. An officer who is retired has the account turned off by the system.
 
 ### Reset a password from the account {#admin-reset-from-account needs="admin.users edit"}
 
@@ -91,7 +91,7 @@ Use this page when someone cannot sign in because they forgot their password. It
 ### Reset a password {#admin-reset-password needs="admin.password edit"}
 
 1. Open [Manage Password](#admin/password).
-2. Find the **Rating**. Only ratings that have an account are listed.
+2. Find the **Officer**. Only officers that have an account are listed.
 3. Press the **Reset Password** button and confirm.
 4. Read the one-time password. It is shown once.
 5. Give it to the person.
@@ -108,14 +108,14 @@ The Audit Trail records every action and every saved change: who, when, what, wh
 
 1. Open [Audit Trail](#admin/audit).
 2. Choose an **Action** or a **Table**.
-3. Type a user name in **Performed By**, or find an **Official No**.
+3. Type a user name in **Performed By**, or find a **Service No**.
 4. Type dates in **From** and **To**, as dd/mm/yyyy.
 5. Press **Search**. Press **Reset** to clear the filters.
 6. Press a row to see the entry: who, the time, the table and record, the address, and **What Changed** with the **Before** and **After** of each field.
 
 ## Settings {#admin-settings screen=admin.settings}
 
-Settings holds the numbers behind the due rules. There is one card for **Drafting**, **Advancement** and **Discharge**. They are stand-in rules until the real ones are confirmed. A change applies at once, everywhere the rule is used, and the Audit Trail keeps it.
+Settings holds the numbers behind the due rules. There is one card for **Appointment**, **Promotion** and **Retirement**. They are stand-in rules until the real ones are confirmed. A change applies at once, everywhere the rule is used, and the Audit Trail keeps it.
 
 ![Settings](shot:admin-settings-page)
 
@@ -129,9 +129,9 @@ Settings holds the numbers behind the due rules. There is one card for **Draftin
 
 | Card | The numbers |
 |---|---|
-| **Drafting** | Due after (months on a ship), shown green up to, shown amber up to. Above the amber limit the pill is red |
-| **Advancement** | Due after (months in the current rate), shown green up to, shown amber up to |
-| **Discharge** | Due at age, due after (years of service), and three thresholds each for the age pill and the service pill |
+| **Appointment** | Due after (months on a ship), shown green up to, shown amber up to. Above the amber limit the pill is red |
+| **Promotion** | Due after (months in the current rank), shown green up to, shown amber up to |
+| **Retirement** | Due at age, due after (years of service), and three thresholds each for the age pill and the service pill |
 
 If the dialog refuses a number, read the line under the field. For example, the amber limit must be higher than the green limit.
 

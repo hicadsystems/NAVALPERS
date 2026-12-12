@@ -1,13 +1,13 @@
 {
   "title": "RETIREMENT ROUTINE",
-  "generatedBy": "PO OKONKWO Chukwuemeka",
+  "generatedBy": "LCDR OKONKWO Chukwuemeka",
   "generatedAt": "2026-11-19T10:42:00",
-  "ref": "B0539",
+  "ref": "NN/0005",
   "subtitle": "Layout indicative: the owner supplies the real form",
   "facts": [
     {
-      "label": "Official No",
-      "value": "B0539",
+      "label": "Service No",
+      "value": "NN/0005",
       "kind": "code"
     },
     {
@@ -15,8 +15,8 @@
       "value": "OKONKWO Chukwuemeka Ifeanyi"
     },
     {
-      "label": "Rate",
-      "value": "Petty Officer"
+      "label": "Rank",
+      "value": "Lieutenant Commander"
     },
     {
       "label": "Date Employed",
@@ -86,10 +86,10 @@
       }
     ]
   },
-  "note": "Reason: reached the age limit for the rate.",
+  "note": "Reason: reached the age limit for the rank.",
   "signatures": [
     {
-      "role": "Rating"
+      "role": "Officer"
     },
     {
       "role": "Commanding Officer"

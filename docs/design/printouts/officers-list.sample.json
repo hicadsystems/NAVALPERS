@@ -1,0 +1,671 @@
+{
+  "title": "CURRENT OFFICERS NOMINAL ROLL",
+  "generatedBy": "LCDR OKONKWO Chukwuemeka",
+  "generatedAt": "2026-11-19T10:42:00",
+  "subtitle": "Total matching records: 74 | Filter: \"Western\"",
+  "summary": [
+    {
+      "label": "Officers",
+      "value": 74
+    },
+    {
+      "label": "Ships",
+      "value": 12
+    },
+    {
+      "label": "Commands",
+      "value": 5
+    }
+  ],
+  "facts": [
+    {
+      "label": "Status",
+      "value": "Current"
+    },
+    {
+      "label": "Filter",
+      "value": "Western"
+    },
+    {
+      "label": "Printed",
+      "value": "2026-11-19",
+      "kind": "date"
+    }
+  ],
+  "table": {
+    "dense": false,
+    "columns": [
+      {
+        "label": "S/N",
+        "kind": "index",
+        "w": "6%"
+      },
+      {
+        "label": "Service No.",
+        "key": "sn",
+        "kind": "code",
+        "w": "10%"
+      },
+      {
+        "label": "Full Name",
+        "key": "name",
+        "kind": "name",
+        "w": "25%"
+      },
+      {
+        "label": "Rank",
+        "key": "rank",
+        "w": "16%"
+      },
+      {
+        "label": "Current Ship",
+        "key": "ship",
+        "w": "15%"
+      },
+      {
+        "label": "Branch",
+        "key": "branch",
+        "w": "14%"
+      },
+      {
+        "label": "Command",
+        "key": "cmd",
+        "w": "14%"
+      }
+    ],
+    "rows": [
+      {
+        "sn": "C0311",
+        "name": "OKONKWO Danladi Ifeanyi",
+        "rank": "Sub-Lieutenant",
+        "ship": "NNS UNITY",
+        "branch": "Marine Engineering",
+        "cmd": "Western Naval Command"
+      },
+      {
+        "sn": "NN/0319",
+        "name": "ADEYEMI Kehinde Samson",
+        "rank": "Commodore",
+        "ship": "NNS DELTA",
+        "branch": "Writer",
+        "cmd": "Central Naval Command"
+      },
+      {
+        "sn": "NN/0321",
+        "name": "BELLO Chidi Sunday",
+        "rank": "Lieutenant",
+        "ship": "NNS BEECROFT",
+        "branch": "Communications",
+        "cmd": "Western Naval Command"
+      },
+      {
+        "sn": "A0323",
+        "name": "EZE Ime Friday",
+        "rank": "Lieutenant Commander",
+        "ship": "NNS OKPABANA",
+        "branch": "Supply",
+        "cmd": "Eastern Naval Command"
+      },
+      {
+        "sn": "NN/0332",
+        "name": "IBRAHIM Umar Peter",
+        "rank": "Lieutenant",
+        "ship": "NNS OKPABANA",
+        "branch": "Writer",
+        "cmd": "Eastern Naval Command"
+      },
+      {
+        "sn": "A0337",
+        "name": "OBI Danladi Ade",
+        "rank": "Lieutenant Commander",
+        "ship": "NNS LANA",
+        "branch": "Communications",
+        "cmd": "Western Naval Command"
+      },
+      {
+        "sn": "C0340",
+        "name": "NWACHUKWU Kehinde Friday",
+        "rank": "Commander",
+        "ship": "NNS UNITY",
+        "branch": "Marine Engineering",
+        "cmd": "Naval Training Command"
+      },
+      {
+        "sn": "NN/0354",
+        "name": "ABUBAKAR Danladi Peter",
+        "rank": "Lieutenant Commander",
+        "ship": "NNS UNITY",
+        "branch": "Communications",
+        "cmd": "Naval Headquarters"
+      },
+      {
+        "sn": "A0359",
+        "name": "OLADIPO Blessing Friday",
+        "rank": "Sub-Lieutenant",
+        "ship": "NNS KADA",
+        "branch": "Supply",
+        "cmd": "Central Naval Command"
+      },
+      {
+        "sn": "A0374",
+        "name": "UDOH Tunde Ugochukwu",
+        "rank": "Lieutenant",
+        "ship": "NNS PATHFINDER",
+        "branch": "Electrical Engineering",
+        "cmd": "Central Naval Command"
+      },
+      {
+        "sn": "NN/0382",
+        "name": "AKPAN Chidi Sunday",
+        "rank": "Midshipman",
+        "ship": "NNS DELTA",
+        "branch": "Communications",
+        "cmd": "Central Naval Command"
+      },
+      {
+        "sn": "C0392",
+        "name": "MOHAMMED Grace Ifeanyi",
+        "rank": "Captain",
+        "ship": "NNS PATHFINDER",
+        "branch": "Electrical Engineering",
+        "cmd": "Naval Headquarters"
+      },
+      {
+        "sn": "C0406",
+        "name": "CHUKWU Victor Dauda",
+        "rank": "Sub-Lieutenant",
+        "ship": "NNS THUNDER",
+        "branch": "Hydrography",
+        "cmd": "Naval Headquarters"
+      },
+      {
+        "sn": "C0418",
+        "name": "AFOLABI Peter Michael",
+        "rank": "Commodore",
+        "ship": "NNS KADA",
+        "branch": "Seaman",
+        "cmd": "Western Naval Command"
+      },
+      {
+        "sn": "NN/0427",
+        "name": "DANJUMA Victor Abdul",
+        "rank": "Midshipman",
+        "ship": "NNS QUORRA",
+        "branch": "Supply",
+        "cmd": "Central Naval Command"
+      },
+      {
+        "sn": "A0435",
+        "name": "ETIM Aminu Friday",
+        "rank": "Commander",
+        "ship": "NNS PATHFINDER",
+        "branch": "Electrical Engineering",
+        "cmd": "Naval Headquarters"
+      },
+      {
+        "sn": "A0450",
+        "name": "OGUNLEYE Effiong Samson",
+        "rank": "Commander",
+        "ship": "NNS LANA",
+        "branch": "Marine Engineering",
+        "cmd": "Naval Training Command"
+      },
+      {
+        "sn": "C0460",
+        "name": "SANI Ime Friday",
+        "rank": "Midshipman",
+        "ship": "NNS QUORRA",
+        "branch": "Marine Engineering",
+        "cmd": "Naval Headquarters"
+      },
+      {
+        "sn": "NN/0469",
+        "name": "NNAMDI Samuel Obinna",
+        "rank": "Midshipman",
+        "ship": "NNS UNITY",
+        "branch": "Electrical Engineering",
+        "cmd": "Western Naval Command"
+      },
+      {
+        "sn": "NN/0485",
+        "name": "OKAFOR Ifeanyi Abdul",
+        "rank": "Sub-Lieutenant",
+        "ship": "NNS NGURU",
+        "branch": "Communications",
+        "cmd": "Western Naval Command"
+      },
+      {
+        "sn": "NN/0501",
+        "name": "BASSEY Bright Ifeanyi",
+        "rank": "Sub-Lieutenant",
+        "ship": "NNS UNITY",
+        "branch": "Electrical Engineering",
+        "cmd": "Central Naval Command"
+      },
+      {
+        "sn": "NN/0511",
+        "name": "LAWAL Grace Dauda",
+        "rank": "Lieutenant",
+        "ship": "NNS SAPELE",
+        "branch": "Seaman",
+        "cmd": "Western Naval Command"
+      },
+      {
+        "sn": "C0523",
+        "name": "AMADI Chidi Abdul",
+        "rank": "Commander",
+        "ship": "NNS SAPELE",
+        "branch": "Communications",
+        "cmd": "Naval Headquarters"
+      },
+      {
+        "sn": "C0538",
+        "name": "YAKUBU Peter Ifeanyi",
+        "rank": "Lieutenant",
+        "ship": "NNS BEECROFT",
+        "branch": "Writer",
+        "cmd": "Naval Training Command"
+      },
+      {
+        "sn": "A0555",
+        "name": "ONYEKACHI Tunde Obinna",
+        "rank": "Commodore",
+        "ship": "NNS UNITY",
+        "branch": "Electrical Engineering",
+        "cmd": "Naval Training Command"
+      },
+      {
+        "sn": "NN/0560",
+        "name": "EDET Effiong Michael",
+        "rank": "Lieutenant Commander",
+        "ship": "NNS PATHFINDER",
+        "branch": "Writer",
+        "cmd": "Western Naval Command"
+      },
+      {
+        "sn": "NN/0574",
+        "name": "FASHOLA Aminu Okon",
+        "rank": "Lieutenant",
+        "ship": "NNS DELTA",
+        "branch": "Electrical Engineering",
+        "cmd": "Eastern Naval Command"
+      },
+      {
+        "sn": "NN/0578",
+        "name": "GARBA Umar Olusegun",
+        "rank": "Lieutenant",
+        "ship": "NNS UNITY",
+        "branch": "Hydrography",
+        "cmd": "Western Naval Command"
+      },
+      {
+        "sn": "A0592",
+        "name": "IGWE Segun Michael",
+        "rank": "Commodore",
+        "ship": "NNS OKPABANA",
+        "branch": "Writer",
+        "cmd": "Western Naval Command"
+      },
+      {
+        "sn": "NN/0607",
+        "name": "JOSEPH Joseph Ugochukwu",
+        "rank": "Lieutenant",
+        "ship": "NNS THUNDER",
+        "branch": "Supply",
+        "cmd": "Central Naval Command"
+      },
+      {
+        "sn": "NN/0623",
+        "name": "OKONKWO Grace Peter",
+        "rank": "Sub-Lieutenant",
+        "ship": "NNS LANA",
+        "branch": "Communications",
+        "cmd": "Naval Training Command"
+      },
+      {
+        "sn": "C0640",
+        "name": "ADEYEMI Emeka Ugochukwu",
+        "rank": "Captain",
+        "ship": "NNS PATHFINDER",
+        "branch": "Marine Engineering",
+        "cmd": "Naval Training Command"
+      },
+      {
+        "sn": "NN/0645",
+        "name": "BELLO Bright Ifeanyi",
+        "rank": "Sub-Lieutenant",
+        "ship": "NNS ARADU",
+        "branch": "Marine Engineering",
+        "cmd": "Western Naval Command"
+      },
+      {
+        "sn": "NN/0652",
+        "name": "EZE Peter Friday",
+        "rank": "Captain",
+        "ship": "NNS KADA",
+        "branch": "Medical",
+        "cmd": "Central Naval Command"
+      },
+      {
+        "sn": "C0665",
+        "name": "IBRAHIM Emeka Ekong",
+        "rank": "Midshipman",
+        "ship": "NNS ARADU",
+        "branch": "Writer",
+        "cmd": "Western Naval Command"
+      },
+      {
+        "sn": "C0670",
+        "name": "OBI Joseph Michael",
+        "rank": "Lieutenant",
+        "ship": "NNS THUNDER",
+        "branch": "Supply",
+        "cmd": "Central Naval Command"
+      },
+      {
+        "sn": "A0678",
+        "name": "NWACHUKWU Chukwuemeka Sunday",
+        "rank": "Lieutenant",
+        "ship": "NNS UNITY",
+        "branch": "Electrical Engineering",
+        "cmd": "Western Naval Command"
+      },
+      {
+        "sn": "NN/0687",
+        "name": "ABUBAKAR Umar Michael",
+        "rank": "Commodore",
+        "ship": "NNS LANA",
+        "branch": "Supply",
+        "cmd": "Naval Headquarters"
+      },
+      {
+        "sn": "NN/0017",
+        "name": "OLADIPO Aminu Ugochukwu",
+        "rank": "Sub-Lieutenant",
+        "ship": "NNS LANA",
+        "branch": "Seaman",
+        "cmd": "Naval Headquarters"
+      },
+      {
+        "sn": "A0716",
+        "name": "UDOH Peter Olusegun",
+        "rank": "Sub-Lieutenant",
+        "ship": "NNS SAPELE",
+        "branch": "Hydrography",
+        "cmd": "Naval Headquarters"
+      },
+      {
+        "sn": "NN/0037",
+        "name": "AKPAN Kehinde Samson",
+        "rank": "Sub-Lieutenant",
+        "ship": "NNS OKPABANA",
+        "branch": "Communications",
+        "cmd": "Naval Training Command"
+      },
+      {
+        "sn": "NN/0039",
+        "name": "MOHAMMED Chinedu Ekong",
+        "rank": "Commodore",
+        "ship": "NNS PATHFINDER",
+        "branch": "Marine Engineering",
+        "cmd": "Eastern Naval Command"
+      },
+      {
+        "sn": "NN/0041",
+        "name": "CHUKWU Blessing Olusegun",
+        "rank": "Commander",
+        "ship": "NNS OKPABANA",
+        "branch": "Electrical Engineering",
+        "cmd": "Western Naval Command"
+      },
+      {
+        "sn": "C0743",
+        "name": "AFOLABI Ifeanyi Ade",
+        "rank": "Midshipman",
+        "ship": "NNS NGURU",
+        "branch": "Communications",
+        "cmd": "Naval Training Command"
+      },
+      {
+        "sn": "C0754",
+        "name": "DANJUMA Chukwuemeka Dauda",
+        "rank": "Midshipman",
+        "ship": "NNS BEECROFT",
+        "branch": "Hydrography",
+        "cmd": "Eastern Naval Command"
+      },
+      {
+        "sn": "NN/0769",
+        "name": "ETIM Victor Ugochukwu",
+        "rank": "Commander",
+        "ship": "NNS PATHFINDER",
+        "branch": "Electrical Engineering",
+        "cmd": "Western Naval Command"
+      },
+      {
+        "sn": "C0782",
+        "name": "OGUNLEYE Chinedu Okon",
+        "rank": "Commodore",
+        "ship": "NNS QUORRA",
+        "branch": "Electrical Engineering",
+        "cmd": "Central Naval Command"
+      },
+      {
+        "sn": "C0799",
+        "name": "SANI Danladi Dauda",
+        "rank": "Captain",
+        "ship": "NNS QUORRA",
+        "branch": "Electrical Engineering",
+        "cmd": "Naval Training Command"
+      },
+      {
+        "sn": "NN/0048",
+        "name": "NNAMDI Aminu Ugochukwu",
+        "rank": "Commander",
+        "ship": "NNS DELTA",
+        "branch": "Marine Engineering",
+        "cmd": "Naval Training Command"
+      },
+      {
+        "sn": "NN/0055",
+        "name": "OKAFOR Effiong Samson",
+        "rank": "Commander",
+        "ship": "NNS OKPABANA",
+        "branch": "Electrical Engineering",
+        "cmd": "Western Naval Command"
+      },
+      {
+        "sn": "A0834",
+        "name": "BASSEY Tunde Michael",
+        "rank": "Lieutenant",
+        "ship": "NNS SAPELE",
+        "branch": "Seaman",
+        "cmd": "Western Naval Command"
+      },
+      {
+        "sn": "NN/0840",
+        "name": "LAWAL Kehinde Sunday",
+        "rank": "Captain",
+        "ship": "NNS NGURU",
+        "branch": "Marine Engineering",
+        "cmd": "Western Naval Command"
+      },
+      {
+        "sn": "NN/0845",
+        "name": "AMADI Chinedu Ade",
+        "rank": "Commander",
+        "ship": "NNS THUNDER",
+        "branch": "Hydrography",
+        "cmd": "Naval Training Command"
+      },
+      {
+        "sn": "C0855",
+        "name": "YAKUBU Chukwuemeka Chibuike",
+        "rank": "Lieutenant Commander",
+        "ship": "NNS THUNDER",
+        "branch": "Supply",
+        "cmd": "Naval Headquarters"
+      },
+      {
+        "sn": "A0857",
+        "name": "ONYEKACHI Grace Abdul",
+        "rank": "Commodore",
+        "ship": "NNS LANA",
+        "branch": "Medical",
+        "cmd": "Naval Training Command"
+      },
+      {
+        "sn": "NN/0864",
+        "name": "EDET Ayodele Ugochukwu",
+        "rank": "Midshipman",
+        "ship": "NNS QUORRA",
+        "branch": "Medical",
+        "cmd": "Western Naval Command"
+      },
+      {
+        "sn": "A0874",
+        "name": "FASHOLA Tunde Ade",
+        "rank": "Commodore",
+        "ship": "NNS THUNDER",
+        "branch": "Hydrography",
+        "cmd": "Central Naval Command"
+      },
+      {
+        "sn": "NN/0877",
+        "name": "GARBA Effiong Ifeanyi",
+        "rank": "Commodore",
+        "ship": "NNS DELTA",
+        "branch": "Communications",
+        "cmd": "Western Naval Command"
+      },
+      {
+        "sn": "NN/0893",
+        "name": "IGWE Taiwo Ekong",
+        "rank": "Commodore",
+        "ship": "NNS LANA",
+        "branch": "Hydrography",
+        "cmd": "Eastern Naval Command"
+      },
+      {
+        "sn": "A0905",
+        "name": "JOSEPH Grace Michael",
+        "rank": "Midshipman",
+        "ship": "NNS THUNDER",
+        "branch": "Electrical Engineering",
+        "cmd": "Eastern Naval Command"
+      },
+      {
+        "sn": "C0909",
+        "name": "OKONKWO Ime Dauda",
+        "rank": "Lieutenant",
+        "ship": "NNS LANA",
+        "branch": "Electrical Engineering",
+        "cmd": "Western Naval Command"
+      },
+      {
+        "sn": "NN/0921",
+        "name": "ADEYEMI Segun Ekong",
+        "rank": "Commander",
+        "ship": "NNS KADA",
+        "branch": "Medical",
+        "cmd": "Naval Headquarters"
+      },
+      {
+        "sn": "C0938",
+        "name": "BELLO Samuel Chibuike",
+        "rank": "Sub-Lieutenant",
+        "ship": "NNS QUORRA",
+        "branch": "Communications",
+        "cmd": "Naval Headquarters"
+      },
+      {
+        "sn": "NN/0953",
+        "name": "EZE Musa Chibuike",
+        "rank": "Commander",
+        "ship": "NNS DELTA",
+        "branch": "Seaman",
+        "cmd": "Eastern Naval Command"
+      },
+      {
+        "sn": "NN/0956",
+        "name": "IBRAHIM Musa Obinna",
+        "rank": "Commander",
+        "ship": "NNS ARADU",
+        "branch": "Seaman",
+        "cmd": "Naval Headquarters"
+      },
+      {
+        "sn": "A0957",
+        "name": "OBI Tunde Chibuike",
+        "rank": "Midshipman",
+        "ship": "NNS DELTA",
+        "branch": "Medical",
+        "cmd": "Western Naval Command"
+      },
+      {
+        "sn": "A0959",
+        "name": "NWACHUKWU Emeka Ifeanyi",
+        "rank": "Commander",
+        "ship": "NNS BEECROFT",
+        "branch": "Marine Engineering",
+        "cmd": "Western Naval Command"
+      },
+      {
+        "sn": "NN/0969",
+        "name": "ABUBAKAR Joseph Abdul",
+        "rank": "Commodore",
+        "ship": "NNS SAPELE",
+        "branch": "Communications",
+        "cmd": "Naval Headquarters"
+      },
+      {
+        "sn": "NN/0978",
+        "name": "OLADIPO Umar Ifeanyi",
+        "rank": "Lieutenant Commander",
+        "ship": "NNS DELTA",
+        "branch": "Writer",
+        "cmd": "Eastern Naval Command"
+      },
+      {
+        "sn": "NN/0990",
+        "name": "UDOH Musa Ugochukwu",
+        "rank": "Lieutenant Commander",
+        "ship": "NNS DELTA",
+        "branch": "Writer",
+        "cmd": "Western Naval Command"
+      },
+      {
+        "sn": "A0997",
+        "name": "AKPAN Chidi Ugochukwu",
+        "rank": "Commodore",
+        "ship": "NNS OKPABANA",
+        "branch": "Medical",
+        "cmd": "Naval Headquarters"
+      },
+      {
+        "sn": "NN/0063",
+        "name": "MOHAMMED Ayodele Ekong",
+        "rank": "Lieutenant Commander",
+        "ship": "NNS UNITY",
+        "branch": "Supply",
+        "cmd": "Naval Training Command"
+      },
+      {
+        "sn": "A1016",
+        "name": "CHUKWU Emeka Ifeanyi",
+        "rank": "Lieutenant",
+        "ship": "NNS SAPELE",
+        "branch": "Communications",
+        "cmd": "Western Naval Command"
+      },
+      {
+        "sn": "C1032",
+        "name": "AFOLABI Emeka Ekong",
+        "rank": "Sub-Lieutenant",
+        "ship": "NNS ARADU",
+        "branch": "Marine Engineering",
+        "cmd": "Naval Training Command"
+      }
+    ]
+  }
+}

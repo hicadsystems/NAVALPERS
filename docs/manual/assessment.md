@@ -1,29 +1,29 @@
 ---
-title: Naval Character Assessment
-summary: Record each rating's character and efficiency grades for a period, read the report and manage the periods.
+title: Career & Advancement
+summary: Record each officer's character and efficiency grades for a period, read the report and manage the periods.
 order: 70
 module: assessment
 ---
 
-Naval Character Assessment records an appraisal of each rating for an appraisal period. Each appraisal has a **Character Grade** and an **Efficiency Grade**, from **A · Outstanding** to **E · Poor**. A rating has one appraisal in each period.
+Career & Advancement records an appraisal of each officer for an appraisal period. Each appraisal has a **Character Grade** and an **Efficiency Grade**, from **A · Outstanding** to **E · Poor**. An officer has one appraisal in each period.
 
-## Recommendation and Grading {#assessment-grading screen=career.grading}
+## Appraisal Input {#assessment-grading screen=career.grading}
 
-This page lists the appraisals. Each row shows the rating, the period and the two grades.
+This page lists the appraisals. Each row shows the officer, the period and the two grades.
 
 ![The appraisals](shot:assessment-grading-list)
 
 ### Find an appraisal {#assessment-find needs="career.grading view"}
 
-1. Open [Recommendation and Grading](#career/grading).
-2. Find a rating in **Rating**, or choose a **Period**, **Ship**, **Rate** or **Grade**. A grade filter matches either grade.
+1. Open [Appraisal Input](#career/grading).
+2. Find an officer in **Officer**, or choose a **Period**, **Ship**, **Rank** or **Grade**. A grade filter matches either grade.
 3. Press a row to read the appraisal: the appraisal number, the grades, the CO's name, the director's name and date, and the remark.
 
 ### Initiate an appraisal {#assessment-initiate needs="career.grading add"}
 
-1. Open [Recommendation and Grading](#career/grading).
+1. Open [Appraisal Input](#career/grading).
 2. Press **Initiate Appraisal**.
-3. Find the **Rating**. Any current rating can be appraised.
+3. Find the **Officer**. Any current officer can be appraised.
 4. Choose the **Period**. Only open periods are listed.
 5. Choose the **Character Grade** and the **Efficiency Grade**. The grades come from [Appraisal Ratings](#tables/appraisal-ratings) in Static Tables.
 6. Type a **Remark** if you need one.
@@ -31,7 +31,7 @@ This page lists the appraisals. Each row shows the rating, the period and the tw
 8. Type the **Director's Name** and **Director's Date**. Give both or neither.
 9. Press **Record Appraisal**.
 
-If the page says the rating already has an appraisal in that period, it names the first one. Open that appraisal instead.
+If the page says the officer already has an appraisal in that period, it names the first one. Open that appraisal instead.
 
 ![The Initiate Appraisal dialog](shot:assessment-initiate-dialog)
 
@@ -52,18 +52,18 @@ If the page says **Nothing was changed**, you saved without a change. Edit a fie
 3. Type the **Reason**. It is required.
 4. Press **Cancel Appraisal** again. Press **Keep Appraisal** to stop.
 
-The appraisal leaves the lists and the rating may be appraised again for that period.
+The appraisal leaves the lists and the officer may be appraised again for that period.
 
-## Report on Appraisal {#assessment-report screen=career.report}
+## Appraisal Report {#assessment-report screen=career.report}
 
 The report shows the appraisals of a period with three figures and the **Grade Counts** for both grades.
 
-![The Report on Appraisal](shot:assessment-report-page)
+![The Appraisal Report](shot:assessment-report-page)
 
 ### Read and print the report {#assessment-read-report needs="career.report view"}
 
-1. Open [Report on Appraisal](#career/report).
-2. Choose a **Period**, **Ship**, **Rate**, **Branch** or **Grade**.
+1. Open [Appraisal Report](#career/report).
+2. Choose a **Period**, **Ship**, **Rank**, **Branch** or **Grade**.
 3. Read **Appraisals**, **Character A or B** and **Efficiency A or B**.
 4. Read **Grade Counts**. Each grade has its score range.
 5. Press **Print PDF** or **Export Excel**. Both use the filters you set.
@@ -88,7 +88,7 @@ A new period is open at once.
 
 1. Press the period.
 2. Press **Edit** to change its name or dates, then press **Save Period**.
-3. Press **Close Period** to end it. The dialog warns how many current ratings have no appraisal.
+3. Press **Close Period** to end it. The dialog warns how many current officers have no appraisal.
 4. Press **Close Period** again to confirm.
 
 > **Important:** Closing a period is final. A closed period is read-only everywhere.

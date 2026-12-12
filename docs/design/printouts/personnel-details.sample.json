@@ -1,12 +1,12 @@
 {
   "title": "PERSONNEL DETAILS",
-  "generatedBy": "PO OKONKWO Chukwuemeka",
+  "generatedBy": "LCDR OKONKWO Chukwuemeka",
   "generatedAt": "2026-11-19T10:42:00",
-  "ref": "B0539",
+  "ref": "NN/0005",
   "facts": [
     {
-      "label": "Official No",
-      "value": "B0539",
+      "label": "Service No",
+      "value": "NN/0005",
       "kind": "code"
     },
     {
@@ -32,11 +32,11 @@
     }
   ],
   "table": {
-    "heading": "Rate history",
+    "heading": "Rank history",
     "columns": [
       {
-        "label": "Rate",
-        "key": "rate",
+        "label": "Rank",
+        "key": "rank",
         "w": "40%"
       },
       {
@@ -53,28 +53,28 @@
     ],
     "rows": [
       {
-        "rate": "OS",
+        "rank": "MID",
         "from": "2008-03-12",
         "to": "2010-03-11"
       },
       {
-        "rate": "AB",
+        "rank": "SLT",
         "from": "2010-03-12",
         "to": "2013-05-31"
       },
       {
-        "rate": "LS",
+        "rank": "LT",
         "from": "2013-06-01",
         "to": "2017-07-14"
       },
       {
-        "rate": "PO",
+        "rank": "LCDR",
         "from": "2017-07-15",
         "to": "Present"
       }
     ]
   },
-  "note": "Rate history of PO OKONKWO Chukwuemeka, from the record's Advancement tab.",
+  "note": "Rank history of LCDR OKONKWO Chukwuemeka, from the record's Promotion tab.",
   "signatures": [
     {
       "role": "Records Officer"

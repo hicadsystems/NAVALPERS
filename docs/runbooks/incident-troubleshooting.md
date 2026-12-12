@@ -70,7 +70,7 @@ Read the first lines of the output (`docker compose logs --tail=100 app`, or the
 
 | Message | Cause | Fix |
 |---|---|---|
-| `[CIRERMS] Database connection failed (127.0.0.1:3306/cirerms): connect ECONNREFUSED ...` | The database is not running, or the host, port or name is wrong | Start the database. Check `DB_HOST`, `DB_PORT`, `DB_NAME` against where the database really is. With Docker use `DB_HOST=db` inside the compose network |
+| `[NAVALPERS] Database connection failed (127.0.0.1:3306/navpers): connect ECONNREFUSED ...` | The database is not running, or the host, port or name is wrong | Start the database. Check `DB_HOST`, `DB_PORT`, `DB_NAME` against where the database really is. With Docker use `DB_HOST=db` inside the compose network |
 | the same, with `ER_ACCESS_DENIED_ERROR` | Wrong `DB_USER` or `DB_PASSWORD` | Correct `.env` or the compose environment. Test with `mysql -h127.0.0.1 -u<user> -p` |
 | the same, with `ER_BAD_DB_ERROR` | The database does not exist | Create it (see [Local setup](../development/setup.md)) |
 | `FATAL: Set a strong JWT_SECRET in .env before running in production.` | `NODE_ENV=production` with no `JWT_SECRET` | Set a long random `JWT_SECRET` |
@@ -92,14 +92,14 @@ curl -i http://localhost:3000/api/health
 ```
 
 - `503 {"error":{"code":"DB_UNAVAILABLE","message":"Database connection is unavailable."}}` means the server cannot reach the database.
-- While the database is down, other API calls answer `500 INTERNAL_ERROR` ("An unexpected server error occurred."). The server log shows `[CIRERMS Unhandled Error] Error: connect ECONNREFUSED ...`.
+- While the database is down, other API calls answer `500 INTERNAL_ERROR` ("An unexpected server error occurred."). The server log shows `[NAVALPERS Unhandled Error] Error: connect ECONNREFUSED ...`.
 
 Check the database itself:
 
 ```bash
 docker compose ps
 docker compose logs --tail=200 db
-docker compose exec db mysqladmin ping -h 127.0.0.1 -ucirerms -pcirerms_password
+docker compose exec db mysqladmin ping -h 127.0.0.1 -unavpers -pnavpers_password
 ```
 
 (Use your own credentials outside the default compose setup.) Typical causes are a stopped container, a full disk, a changed password, or a network or firewall change.
@@ -119,7 +119,7 @@ docker compose exec db mysqladmin ping -h 127.0.0.1 -ucirerms -pcirerms_password
 | `429 TOO_MANY_ATTEMPTS` "Too many failed password attempts. Please wait 15 minutes and try again." | 25 failed attempts from one address within 15 minutes | Wait 15 minutes. The counter is held in memory, so **restarting the application clears it**. Find out why so many attempts failed |
 | `423 SESSION_LOCKED` with `"fields":{"reason":"idle"}` | The session was idle longer than `SESSION_IDLE_MINUTES` (default 15) and is locked. **This is intentional** | The person unlocks it with their password, or signs out. Do not restart the server |
 | Everyone was signed out at once | `JWT_SECRET` changed, or the application was redeployed with a different secret | Keep the secret stable between deployments. People sign in again |
-| Signed in but the person's rating is missing | Sign-in needs the account's rating record | Check the user's service number exists in `ratings` |
+| Signed in but the person's officer is missing | Sign-in needs the account's officer record | Check the user's service number exists in `officers` |
 
 Lock behaviour is controlled by `SESSION_IDLE_MINUTES` (default 15) and `SESSION_SERVER_GRACE_SECONDS` (default 120). While a session is locked, `GET /api/auth/me` still works but data calls answer 423.
 
@@ -176,7 +176,7 @@ If the 404 is a *screen* (the address changes to the dashboard instead), it is a
 
 ### 500 Internal error
 
-The response is deliberately vague. The cause is in the server log, with the stack, prefixed `[CIRERMS Unhandled Error]`. Read it. Common causes are a SQL error from a column that does not exist (a migration was not applied; run `npm run migrate:status`), or a `null` where the code expects a value.
+The response is deliberately vague. The cause is in the server log, with the stack, prefixed `[NAVALPERS Unhandled Error]`. Read it. Common causes are a SQL error from a column that does not exist (a migration was not applied; run `npm run migrate:status`), or a `null` where the code expects a value.
 
 ### The page calls the API, but the data is wrong
 
@@ -326,7 +326,7 @@ Review, in order:
 2. **Type.** Extension **and** content signature are checked, not the filename alone. A renamed file fails.
 3. **Reached the route?** Look for the request in the Network tab and its status.
 4. **Storage.** `UPLOAD_DIR` exists and the application user can write to it. With Docker the volume is mounted at `/app/storage/uploads`.
-5. **Does the feature import on upload?** The Ratings batch upload (`POST /api/ratings/batch-upload`) validates and commits accepted rows in one request. It is not a preview.
+5. **Does the feature import on upload?** The Officers batch upload (`POST /api/officers/batch-upload`) validates and commits accepted rows in one request. It is not a preview.
 6. **Rejected rows.** The response lists `inserted`, `skippedDuplicates` and `errors`, each row with its reason.
 
 More in [Uploads and storage](storage-and-uploads.md).
@@ -350,7 +350,7 @@ Printouts are rendered by a headless Chromium. Look for `[printouts]` lines in t
 While signed in, paste into the console. Replace the path. This uses your real session, so it shows exactly what the screen gets:
 
 ```js
-fetch('/api/ratings?status=current&page=1&pageSize=25', { credentials: 'include' })
+fetch('/api/officers?status=current&page=1&pageSize=25', { credentials: 'include' })
   .then(async (r) => console.log(r.status, await r.json()));
 ```
 
@@ -360,15 +360,15 @@ Works on Windows, macOS and Linux with Node 20 or later. Save as `api-check.js` 
 
 ```js
 // node api-check.js /api/notices          (reads: GET)
-// Environment: CIRERMS_BASE_URL (default http://localhost:3000), CIRERMS_TEST_USERNAME, CIRERMS_TEST_PASSWORD
-const base = (process.env.CIRERMS_BASE_URL || 'http://localhost:3000').replace(/\/+$/, '');
+// Environment: NAVALPERS_BASE_URL (default http://localhost:3000), NAVALPERS_TEST_USERNAME, NAVALPERS_TEST_PASSWORD
+const base = (process.env.NAVALPERS_BASE_URL || 'http://localhost:3000').replace(/\/+$/, '');
 const path = process.argv[2];
 if (!path) { console.error('Usage: node api-check.js /api/...'); process.exit(1); }
 (async () => {
   const login = await fetch(base + '/api/auth/login', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ username: process.env.CIRERMS_TEST_USERNAME, password: process.env.CIRERMS_TEST_PASSWORD }),
+    body: JSON.stringify({ username: process.env.NAVALPERS_TEST_USERNAME, password: process.env.NAVALPERS_TEST_PASSWORD }),
   });
   const session = await login.json();
   if (!login.ok) { console.error('Sign-in failed:', login.status, JSON.stringify(session)); process.exit(1); }
@@ -381,12 +381,12 @@ Set the credentials, then run it:
 
 ```bash
 # macOS / Linux / Git Bash
-CIRERMS_TEST_USERNAME=HICO001 CIRERMS_TEST_PASSWORD='Admin@123' node api-check.js /api/health
+NAVALPERS_TEST_USERNAME=HICO001 NAVALPERS_TEST_PASSWORD='Admin@123' node api-check.js /api/health
 ```
 
 ```powershell
 # PowerShell
-$env:CIRERMS_TEST_USERNAME = "HICO001"; $env:CIRERMS_TEST_PASSWORD = "Admin@123"; node api-check.js /api/auth/me
+$env:NAVALPERS_TEST_USERNAME = "HICO001"; $env:NAVALPERS_TEST_PASSWORD = "Admin@123"; node api-check.js /api/auth/me
 ```
 
 The demo accounts exist only in development. Use a real account for a real environment, and never put a real password in a script you keep.
@@ -396,7 +396,7 @@ The demo accounts exist only in development. Use a real account for a real envir
 Every create, change and delete is recorded. To see the latest rows for a table:
 
 ```bash
-docker compose exec db mysql -ucirerms -pcirerms_password cirerms -e "SELECT id, username, action, table_name, record_id, created_at FROM audit_trail ORDER BY id DESC LIMIT 10"
+docker compose exec db mysql -unavpers -pnavpers_password navpers -e "SELECT id, username, action, table_name, record_id, created_at FROM audit_trail ORDER BY id DESC LIMIT 10"
 ```
 
 The same data is on the **Audit Trail** screen.
@@ -404,7 +404,7 @@ The same data is on the **Audit Trail** screen.
 ### Check the privilege catalogue
 
 ```bash
-docker compose exec db mysql -ucirerms -pcirerms_password cirerms -e "SELECT module_label, screen, action FROM privileges ORDER BY screen, action"
+docker compose exec db mysql -unavpers -pnavpers_password navpers -e "SELECT module_label, screen, action FROM privileges ORDER BY screen, action"
 ```
 
 A privilege you expect that is missing here was never synced: check the manifest and restart the server.

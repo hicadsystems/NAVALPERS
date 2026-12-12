@@ -1,6 +1,6 @@
 'use strict';
 /* Renders every printout template here to pdf/<name>.pdf with Chromium.
-   Run:  npm run printouts:render   (one name renders one:  npm run printouts:render -- draft-form)
+   Run:  npm run printouts:render   (one name renders one:  npm run printouts:render -- appointment-form)
    Each <name>.hbs is filled with <name>.sample.json, written next to this script, and loaded from disk,
    so the stylesheet, the crest and the fonts all come from this folder: nothing is fetched from the internet.
    Needs Handlebars (npm i --no-save handlebars; the app's renderer adds it as a dependency) and Playwright's Chromium. */

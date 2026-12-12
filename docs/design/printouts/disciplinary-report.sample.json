@@ -1,6 +1,6 @@
 {
   "title": "DISCIPLINARY REPORT",
-  "generatedBy": "PO OKONKWO Chukwuemeka",
+  "generatedBy": "LCDR OKONKWO Chukwuemeka",
   "generatedAt": "2026-11-19T10:42:00",
   "subtitle": "Period 01/01/2026 to 19/11/2026",
   "facts": [
@@ -21,7 +21,7 @@
       "value": "All"
     },
     {
-      "label": "Rate",
+      "label": "Rank",
       "value": "All"
     },
     {
@@ -39,7 +39,7 @@
         "w": "8%"
       },
       {
-        "label": "Official No",
+        "label": "Service No",
         "key": "sn",
         "kind": "code",
         "w": "7%"
@@ -92,7 +92,7 @@
       {
         "no": "DC/2026/0021",
         "sn": "C0311",
-        "name": "AB OKONKWO Danladi Ifeanyi",
+        "name": "SLT OKONKWO Danladi Ifeanyi",
         "ship": "NNS UNITY",
         "offence": "Absence without leave",
         "inc": "2026-07-03",
@@ -105,8 +105,8 @@
       },
       {
         "no": "DC/2026/0022",
-        "sn": "B0319",
-        "name": "MCPO ADEYEMI Kehinde Samson",
+        "sn": "NN/0319",
+        "name": "CDRE ADEYEMI Kehinde Samson",
         "ship": "NNS DELTA",
         "offence": "Misuse of government property",
         "inc": "2026-05-14",
@@ -119,8 +119,8 @@
       },
       {
         "no": "DC/2026/0023",
-        "sn": "B0321",
-        "name": "LS BELLO Chidi Sunday",
+        "sn": "NN/0321",
+        "name": "LT BELLO Chidi Sunday",
         "ship": "NNS BEECROFT",
         "offence": "Disobedience of lawful order",
         "inc": "2026-06-09",
@@ -134,7 +134,7 @@
       {
         "no": "DC/2026/0024",
         "sn": "A0323",
-        "name": "PO EZE Ime Friday",
+        "name": "LCDR EZE Ime Friday",
         "ship": "NNS OKPABANA",
         "offence": "Drunkenness on duty",
         "inc": "2026-07-25",
@@ -147,8 +147,8 @@
       },
       {
         "no": "DC/2026/0025",
-        "sn": "B0332",
-        "name": "LS IBRAHIM Umar Peter",
+        "sn": "NN/0332",
+        "name": "LT IBRAHIM Umar Peter",
         "ship": "NNS OKPABANA",
         "offence": "Late return from leave",
         "inc": "2026-01-25",
@@ -162,7 +162,7 @@
       {
         "no": "DC/2026/0026",
         "sn": "A0337",
-        "name": "PO OBI Danladi Ade",
+        "name": "LCDR OBI Danladi Ade",
         "ship": "NNS LANA",
         "offence": "Late return from leave",
         "inc": "2026-04-10",
@@ -176,7 +176,7 @@
       {
         "no": "DC/2026/0027",
         "sn": "C0340",
-        "name": "MPO NWACHUKWU Kehinde Friday",
+        "name": "CDR NWACHUKWU Kehinde Friday",
         "ship": "NNS UNITY",
         "offence": "Negligence of duty",
         "inc": "2026-09-03",
@@ -189,8 +189,8 @@
       },
       {
         "no": "DC/2026/0028",
-        "sn": "B0354",
-        "name": "PO ABUBAKAR Danladi Peter",
+        "sn": "NN/0354",
+        "name": "LCDR ABUBAKAR Danladi Peter",
         "ship": "NNS UNITY",
         "offence": "Late return from leave",
         "inc": "2026-10-24",
@@ -204,7 +204,7 @@
       {
         "no": "DC/2026/0029",
         "sn": "A0359",
-        "name": "AB OLADIPO Blessing Friday",
+        "name": "SLT OLADIPO Blessing Friday",
         "ship": "NNS KADA",
         "offence": "Drunkenness on duty",
         "inc": "2026-06-16",
@@ -218,7 +218,7 @@
       {
         "no": "DC/2026/0030",
         "sn": "A0374",
-        "name": "LS UDOH Tunde Ugochukwu",
+        "name": "LT UDOH Tunde Ugochukwu",
         "ship": "NNS PATHFINDER",
         "offence": "Late return from leave",
         "inc": "2026-03-24",
@@ -231,8 +231,8 @@
       },
       {
         "no": "DC/2026/0031",
-        "sn": "B0382",
-        "name": "OS AKPAN Chidi Sunday",
+        "sn": "NN/0382",
+        "name": "MID AKPAN Chidi Sunday",
         "ship": "NNS DELTA",
         "offence": "Negligence of duty",
         "inc": "2026-09-27",
@@ -246,7 +246,7 @@
       {
         "no": "DC/2026/0032",
         "sn": "C0392",
-        "name": "CPO MOHAMMED Grace Ifeanyi",
+        "name": "CAPT MOHAMMED Grace Ifeanyi",
         "ship": "NNS PATHFINDER",
         "offence": "Disobedience of lawful order",
         "inc": "2026-10-03",
@@ -260,7 +260,7 @@
       {
         "no": "DC/2026/0033",
         "sn": "C0406",
-        "name": "AB CHUKWU Victor Dauda",
+        "name": "SLT CHUKWU Victor Dauda",
         "ship": "NNS THUNDER",
         "offence": "Absence without leave",
         "inc": "2026-08-14",
@@ -274,7 +274,7 @@
       {
         "no": "DC/2026/0034",
         "sn": "C0418",
-        "name": "MCPO AFOLABI Peter Michael",
+        "name": "CDRE AFOLABI Peter Michael",
         "ship": "NNS KADA",
         "offence": "Drunkenness on duty",
         "inc": "2026-10-20",
@@ -287,8 +287,8 @@
       },
       {
         "no": "DC/2026/0035",
-        "sn": "B0427",
-        "name": "OS DANJUMA Victor Abdul",
+        "sn": "NN/0427",
+        "name": "MID DANJUMA Victor Abdul",
         "ship": "NNS QUORRA",
         "offence": "Disobedience of lawful order",
         "inc": "2026-02-11",
@@ -302,7 +302,7 @@
       {
         "no": "DC/2026/0036",
         "sn": "A0435",
-        "name": "MPO ETIM Aminu Friday",
+        "name": "CDR ETIM Aminu Friday",
         "ship": "NNS PATHFINDER",
         "offence": "Absence without leave",
         "inc": "2026-09-26",
@@ -316,7 +316,7 @@
       {
         "no": "DC/2026/0037",
         "sn": "A0450",
-        "name": "MPO OGUNLEYE Effiong Samson",
+        "name": "CDR OGUNLEYE Effiong Samson",
         "ship": "NNS LANA",
         "offence": "Absence without leave",
         "inc": "2026-04-23",
@@ -330,7 +330,7 @@
       {
         "no": "DC/2026/0038",
         "sn": "C0460",
-        "name": "OS SANI Ime Friday",
+        "name": "MID SANI Ime Friday",
         "ship": "NNS QUORRA",
         "offence": "Misuse of government property",
         "inc": "2026-08-19",
@@ -343,8 +343,8 @@
       },
       {
         "no": "DC/2026/0039",
-        "sn": "B0469",
-        "name": "OS NNAMDI Samuel Obinna",
+        "sn": "NN/0469",
+        "name": "MID NNAMDI Samuel Obinna",
         "ship": "NNS UNITY",
         "offence": "Disobedience of lawful order",
         "inc": "2026-06-28",
@@ -357,8 +357,8 @@
       },
       {
         "no": "DC/2026/0040",
-        "sn": "B0485",
-        "name": "AB OKAFOR Ifeanyi Abdul",
+        "sn": "NN/0485",
+        "name": "SLT OKAFOR Ifeanyi Abdul",
         "ship": "NNS NGURU",
         "offence": "Late return from leave",
         "inc": "2026-02-26",
@@ -371,8 +371,8 @@
       },
       {
         "no": "DC/2026/0041",
-        "sn": "B0501",
-        "name": "AB BASSEY Bright Ifeanyi",
+        "sn": "NN/0501",
+        "name": "SLT BASSEY Bright Ifeanyi",
         "ship": "NNS UNITY",
         "offence": "Insubordination",
         "inc": "2026-07-02",
@@ -385,8 +385,8 @@
       },
       {
         "no": "DC/2026/0042",
-        "sn": "B0511",
-        "name": "LS LAWAL Grace Dauda",
+        "sn": "NN/0511",
+        "name": "LT LAWAL Grace Dauda",
         "ship": "NNS SAPELE",
         "offence": "Absence without leave",
         "inc": "2026-10-25",
@@ -400,7 +400,7 @@
       {
         "no": "DC/2026/0043",
         "sn": "C0523",
-        "name": "MPO AMADI Chidi Abdul",
+        "name": "CDR AMADI Chidi Abdul",
         "ship": "NNS SAPELE",
         "offence": "Negligence of duty",
         "inc": "2026-03-15",
@@ -414,7 +414,7 @@
       {
         "no": "DC/2026/0044",
         "sn": "C0538",
-        "name": "LS YAKUBU Peter Ifeanyi",
+        "name": "LT YAKUBU Peter Ifeanyi",
         "ship": "NNS BEECROFT",
         "offence": "Absence without leave",
         "inc": "2026-05-09",
@@ -428,7 +428,7 @@
       {
         "no": "DC/2026/0045",
         "sn": "A0555",
-        "name": "MCPO ONYEKACHI Tunde Obinna",
+        "name": "CDRE ONYEKACHI Tunde Obinna",
         "ship": "NNS UNITY",
         "offence": "Late return from leave",
         "inc": "2026-03-08",
@@ -441,8 +441,8 @@
       },
       {
         "no": "DC/2026/0046",
-        "sn": "B0560",
-        "name": "PO EDET Effiong Michael",
+        "sn": "NN/0560",
+        "name": "LCDR EDET Effiong Michael",
         "ship": "NNS PATHFINDER",
         "offence": "Misuse of government property",
         "inc": "2026-06-26",
@@ -455,8 +455,8 @@
       },
       {
         "no": "DC/2026/0047",
-        "sn": "B0574",
-        "name": "LS FASHOLA Aminu Okon",
+        "sn": "NN/0574",
+        "name": "LT FASHOLA Aminu Okon",
         "ship": "NNS DELTA",
         "offence": "Misuse of government property",
         "inc": "2026-08-12",
@@ -469,8 +469,8 @@
       },
       {
         "no": "DC/2026/0048",
-        "sn": "B0578",
-        "name": "LS GARBA Umar Olusegun",
+        "sn": "NN/0578",
+        "name": "LT GARBA Umar Olusegun",
         "ship": "NNS UNITY",
         "offence": "Insubordination",
         "inc": "2026-03-12",
@@ -484,7 +484,7 @@
       {
         "no": "DC/2026/0049",
         "sn": "A0592",
-        "name": "MCPO IGWE Segun Michael",
+        "name": "CDRE IGWE Segun Michael",
         "ship": "NNS OKPABANA",
         "offence": "Insubordination",
         "inc": "2026-03-19",
@@ -497,8 +497,8 @@
       },
       {
         "no": "DC/2026/0050",
-        "sn": "B0607",
-        "name": "LS JOSEPH Joseph Ugochukwu",
+        "sn": "NN/0607",
+        "name": "LT JOSEPH Joseph Ugochukwu",
         "ship": "NNS THUNDER",
         "offence": "Disobedience of lawful order",
         "inc": "2026-06-06",
@@ -511,8 +511,8 @@
       },
       {
         "no": "DC/2026/0051",
-        "sn": "B0623",
-        "name": "AB OKONKWO Grace Peter",
+        "sn": "NN/0623",
+        "name": "SLT OKONKWO Grace Peter",
         "ship": "NNS LANA",
         "offence": "Insubordination",
         "inc": "2026-08-21",
@@ -526,7 +526,7 @@
       {
         "no": "DC/2026/0052",
         "sn": "C0640",
-        "name": "CPO ADEYEMI Emeka Ugochukwu",
+        "name": "CAPT ADEYEMI Emeka Ugochukwu",
         "ship": "NNS PATHFINDER",
         "offence": "Negligence of duty",
         "inc": "2026-10-27",
@@ -539,8 +539,8 @@
       },
       {
         "no": "DC/2026/0053",
-        "sn": "B0645",
-        "name": "AB BELLO Bright Ifeanyi",
+        "sn": "NN/0645",
+        "name": "SLT BELLO Bright Ifeanyi",
         "ship": "NNS ARADU",
         "offence": "Negligence of duty",
         "inc": "2026-04-01",
@@ -553,8 +553,8 @@
       },
       {
         "no": "DC/2026/0054",
-        "sn": "B0652",
-        "name": "CPO EZE Peter Friday",
+        "sn": "NN/0652",
+        "name": "CAPT EZE Peter Friday",
         "ship": "NNS KADA",
         "offence": "Misuse of government property",
         "inc": "2026-04-17",

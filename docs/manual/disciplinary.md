@@ -5,7 +5,7 @@ order: 80
 module: disciplinary
 ---
 
-Disciplinary Action keeps each case from the incident to the decision. A case is numbered `DC-YYYY-NNNN`. It keeps the rate and the ship the rating had at the time of the incident.
+Disciplinary Action keeps each case from the incident to the decision. A case is numbered `DC-YYYY-NNNN`. It keeps the rank and the ship the officer had at the time of the incident.
 
 A case moves through three states: **Pending** (waiting for a decision), **Concluded** (decided) or cancelled (opened by mistake, and removed from the lists).
 
@@ -21,26 +21,26 @@ A case moves through three states: **Pending** (waiting for a decision), **Concl
 
 ## Initiate Incident {#disciplinary-initiate screen=disciplinary.initiate}
 
-A case can be opened only for a current rating. A former rating is refused with a message.
+A case can be opened only for a current officer. A former officer is refused with a message.
 
 ![The Initiate Incident page](shot:disciplinary-initiate-page)
 
 ### Open a case {#disciplinary-open-case needs="disciplinary.initiate add"}
 
 1. Open [Initiate Incident](#disciplinary/initiate).
-2. Type two characters of the Official Number or name in **Official No or Name**.
-3. Press the rating in the list. A dialog shows the rating's rate, branch, ship and **Cases on File**. If the rating has a pending case, the dialog says so. A new incident then opens a separate case.
+2. Type two characters of the Service Number or name in **Service No or Name**.
+3. Press the officer in the list. A dialog shows the officer's rank, branch, ship and **Cases on File**. If the officer has a pending case, the dialog says so. A new incident then opens a separate case.
 4. Press **Open Case**. The form opens.
-5. Choose the **Incident Date**. It cannot be in the future or before the rating joined.
+5. Choose the **Incident Date**. It cannot be in the future or before the officer joined.
 6. Choose the **Offence** from the list.
 7. Type **What Happened**.
 8. Type **Reported By**.
 9. Press **Open Case** again.
 10. A message gives the case number.
 
-If the page says **Only a current rating can have a case opened. This rating has left the service.**, choose another rating.
+If the page says **Only a current officer can have a case opened. This officer has left the service.**, choose another officer.
 
-The same rating, offence and incident date cannot be opened twice. The page refuses the second one.
+The same officer, offence and incident date cannot be opened twice. The page refuses the second one.
 
 ![Opening a case](shot:disciplinary-open-case-dialog)
 
@@ -53,10 +53,10 @@ The page lists the cases that wait for a decision. Press **Print List** for them
 ### Find a pending case {#disciplinary-find-pending needs="disciplinary.pending view"}
 
 1. Open [Pending Cases](#disciplinary/pending).
-2. Type an Official Number or name in **Official No or Name**, or choose an **Offence**.
+2. Type a Service Number or name in **Service No or Name**, or choose an **Offence**.
 3. Press a case to read it.
 4. Press **Print Case** to print the Case Sheet.
-5. {needs="officers.edit view"} Press **Open Record** to see the rating's record.
+5. {needs="officers.edit view"} Press **Open Record** to see the officer's record.
 
 ### Conclude a case {#disciplinary-conclude needs="disciplinary.pending approve"}
 
@@ -95,7 +95,7 @@ The page lists decided cases. You can narrow it by name, offence, sanction and t
 1. Open [Concluded Cases](#disciplinary/concluded).
 2. Press the case. Read **Corrections**, if any, at the bottom.
 3. Press **Correct**.
-4. Change the fields that are wrong. Every field but the rating can change.
+4. Change the fields that are wrong. Every field but the officer can change.
 5. Type the **Reason for the Correction**. It is required.
 6. Press **Save Correction**.
 
@@ -108,11 +108,11 @@ The report counts concluded cases for a period.
 ### Read and print the report {#disciplinary-read-report needs="disciplinary.report view"}
 
 1. Open [Disciplinary Report](#disciplinary/report).
-2. Choose **Decided From** and **Decided To**, and filter by **Offence**, **Sanction**, **Ship** or **Rate**.
+2. Choose **Decided From** and **Decided To**, and filter by **Offence**, **Sanction**, **Ship** or **Rank**.
 3. Read **Cases**, **Most Common Offence** and **Most Common Sanction**.
 4. Press **Print PDF** or **Export Excel**.
 
-> **Tip:** A rating's record has a **Discipline** tab that shows its cases for reading.
+> **Tip:** An officer's record has a **Discipline** tab that shows its cases for reading.
 
 ```shot disciplinary-initiate-page
 open: #disciplinary/initiate
@@ -120,14 +120,14 @@ as: admin
 crop: #app-main
 height: 340
 marks:
-  1: role combobox "Official No or Name" | Find a current rating
+  1: role combobox "Service No or Name" | Find a current officer
 ```
 
 ```shot disciplinary-open-case-dialog
 open: #disciplinary/initiate
 as: admin
 do:
-  - fill: role combobox "Official No or Name" = NN/0005
+  - fill: role combobox "Service No or Name" = NN/0005
   - click: css [role=option]
   - click: button "Open Case"
   - wait: label "What Happened"

@@ -1,0 +1,131 @@
+{
+  "title": "APPOINTMENT RECORD",
+  "generatedBy": "LCDR OKONKWO Chukwuemeka",
+  "generatedAt": "2026-11-19T10:42:00",
+  "ref": "NN/0005",
+  "subtitle": "LCDR OKONKWO CHUKWUEMEKA IFEANYI (Lieutenant Commander)",
+  "facts": [
+    {
+      "label": "Service No",
+      "value": "NN/0005",
+      "kind": "code"
+    },
+    {
+      "label": "Name",
+      "value": "OKONKWO Chukwuemeka Ifeanyi"
+    },
+    {
+      "label": "Rank",
+      "value": "Lieutenant Commander"
+    },
+    {
+      "label": "Branch",
+      "value": "Seaman"
+    },
+    {
+      "label": "Date Employed",
+      "value": "2008-03-12",
+      "kind": "date"
+    },
+    {
+      "label": "Status",
+      "value": "Current"
+    }
+  ],
+  "table": {
+    "columns": [
+      {
+        "label": "Ship / Unit",
+        "key": "ship",
+        "kind": "name",
+        "w": "24%"
+      },
+      {
+        "label": "Rank",
+        "key": "rank",
+        "w": "10%"
+      },
+      {
+        "label": "Start Date",
+        "key": "from",
+        "kind": "date",
+        "w": "14%"
+      },
+      {
+        "label": "End Date",
+        "key": "to",
+        "kind": "date",
+        "w": "14%"
+      },
+      {
+        "label": "Remarks",
+        "key": "remarks"
+      }
+    ],
+    "rows": [
+      {
+        "ship": "NNS THUNDER",
+        "rank": "MID",
+        "from": "2008-03-12",
+        "to": "2009-11-28",
+        "remarks": "Specialist posting"
+      },
+      {
+        "ship": "NNS OKPABANA",
+        "rank": "SLT",
+        "from": "2009-03-12",
+        "to": "2010-11-28",
+        "remarks": "Specialist posting"
+      },
+      {
+        "ship": "NNS KADA",
+        "rank": "SLT",
+        "from": "2010-03-12",
+        "to": "2011-11-28",
+        "remarks": "Annual appointment"
+      },
+      {
+        "ship": "NNS ARADU",
+        "rank": "LT",
+        "from": "2011-03-12",
+        "to": "2012-11-28",
+        "remarks": "Specialist posting"
+      },
+      {
+        "ship": "NNS BEECROFT",
+        "rank": "LT",
+        "from": "2012-03-12",
+        "to": "2013-11-28",
+        "remarks": "Sea time requirement"
+      },
+      {
+        "ship": "NNS LANA",
+        "rank": "LCDR",
+        "from": "2013-03-12",
+        "to": "2014-11-28",
+        "remarks": "Specialist posting"
+      },
+      {
+        "ship": "NNS QUORRA",
+        "rank": "LCDR",
+        "from": "2014-03-12",
+        "to": "2015-11-28",
+        "remarks": "Joined on commissioning"
+      },
+      {
+        "ship": "NNS SAPELE",
+        "rank": "CDR",
+        "from": "2015-03-12",
+        "to": "2016-11-28",
+        "remarks": "Annual appointment"
+      },
+      {
+        "ship": "NNS PATHFINDER",
+        "rank": "CDR",
+        "from": "2016-03-12",
+        "to": "",
+        "remarks": "Normal rotation"
+      }
+    ]
+  }
+}

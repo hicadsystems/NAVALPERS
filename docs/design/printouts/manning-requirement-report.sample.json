@@ -1,6 +1,6 @@
 {
   "title": "MANNING REQUIREMENT REPORT",
-  "generatedBy": "PO OKONKWO Chukwuemeka",
+  "generatedBy": "LCDR OKONKWO Chukwuemeka",
   "generatedAt": "2026-11-19T10:42:00",
   "subtitle": "As at 19/11/2026",
   "facts": [
@@ -20,8 +20,8 @@
   "table": {
     "columns": [
       {
-        "label": "Rate",
-        "key": "rate",
+        "label": "Rank",
+        "key": "rank",
         "kind": "name",
         "w": "14%"
       },
@@ -53,28 +53,28 @@
         "group": "NNS THUNDER"
       },
       {
-        "rate": "AB",
+        "rank": "SLT",
         "spec": "Cook",
         "req": 8,
         "aboard": 9,
         "diff": "+1"
       },
       {
-        "rate": "OS",
+        "rank": "MID",
         "spec": "Signals",
         "req": 2,
         "aboard": 1,
         "diff": "-1"
       },
       {
-        "rate": "MPO",
+        "rank": "CDR",
         "spec": "Signals",
         "req": 7,
         "aboard": 8,
         "diff": "+1"
       },
       {
-        "rate": "MCPO",
+        "rank": "CDRE",
         "spec": "Electrician",
         "req": 1,
         "aboard": 1,
@@ -84,28 +84,28 @@
         "group": "NNS OKPABANA"
       },
       {
-        "rate": "MPO",
+        "rank": "CDR",
         "spec": "Propulsion",
         "req": 5,
         "aboard": 7,
         "diff": "+2"
       },
       {
-        "rate": "AB",
+        "rank": "SLT",
         "spec": "Propulsion",
         "req": 7,
         "aboard": 7,
         "diff": "0"
       },
       {
-        "rate": "AB",
+        "rank": "SLT",
         "spec": "Steward",
         "req": 2,
         "aboard": 4,
         "diff": "+2"
       },
       {
-        "rate": "LS",
+        "rank": "LT",
         "spec": "Propulsion",
         "req": 1,
         "aboard": 3,
@@ -115,28 +115,28 @@
         "group": "NNS KADA"
       },
       {
-        "rate": "LS",
+        "rank": "LT",
         "spec": "Survey",
         "req": 4,
         "aboard": 2,
         "diff": "-2"
       },
       {
-        "rate": "PO",
+        "rank": "LCDR",
         "spec": "Cook",
         "req": 4,
         "aboard": 5,
         "diff": "+1"
       },
       {
-        "rate": "MPO",
+        "rank": "CDR",
         "spec": "Gunnery",
         "req": 2,
         "aboard": 4,
         "diff": "+2"
       },
       {
-        "rate": "LS",
+        "rank": "LT",
         "spec": "Radar",
         "req": 4,
         "aboard": 6,
@@ -146,28 +146,28 @@
         "group": "NNS ARADU"
       },
       {
-        "rate": "AB",
+        "rank": "SLT",
         "spec": "Survey",
         "req": 1,
         "aboard": 1,
         "diff": "0"
       },
       {
-        "rate": "LS",
+        "rank": "LT",
         "spec": "Steward",
         "req": 2,
         "aboard": 0,
         "diff": "-2"
       },
       {
-        "rate": "MCPO",
+        "rank": "CDRE",
         "spec": "Gunnery",
         "req": 6,
         "aboard": 7,
         "diff": "+1"
       },
       {
-        "rate": "LS",
+        "rank": "LT",
         "spec": "Gunnery",
         "req": 5,
         "aboard": 7,
@@ -177,28 +177,28 @@
         "group": "NNS BEECROFT"
       },
       {
-        "rate": "OS",
+        "rank": "MID",
         "spec": "Radar",
         "req": 8,
         "aboard": 10,
         "diff": "+2"
       },
       {
-        "rate": "MPO",
+        "rank": "CDR",
         "spec": "Gunnery",
         "req": 1,
         "aboard": 1,
         "diff": "0"
       },
       {
-        "rate": "CPO",
+        "rank": "CAPT",
         "spec": "Signals",
         "req": 2,
         "aboard": 4,
         "diff": "+2"
       },
       {
-        "rate": "PO",
+        "rank": "LCDR",
         "spec": "Signals",
         "req": 1,
         "aboard": 1,
@@ -208,28 +208,28 @@
         "group": "NNS LANA"
       },
       {
-        "rate": "AB",
+        "rank": "SLT",
         "spec": "Clerical",
         "req": 1,
         "aboard": 3,
         "diff": "+2"
       },
       {
-        "rate": "CPO",
+        "rank": "CAPT",
         "spec": "Signals",
         "req": 8,
         "aboard": 6,
         "diff": "-2"
       },
       {
-        "rate": "CPO",
+        "rank": "CAPT",
         "spec": "Cook",
         "req": 6,
         "aboard": 6,
         "diff": "0"
       },
       {
-        "rate": "PO",
+        "rank": "LCDR",
         "spec": "Survey",
         "req": 2,
         "aboard": 2,
@@ -239,28 +239,28 @@
         "group": "NNS QUORRA"
       },
       {
-        "rate": "AB",
+        "rank": "SLT",
         "spec": "Signals",
         "req": 5,
         "aboard": 4,
         "diff": "-1"
       },
       {
-        "rate": "MPO",
+        "rank": "CDR",
         "spec": "Gunnery",
         "req": 7,
         "aboard": 5,
         "diff": "-2"
       },
       {
-        "rate": "MPO",
+        "rank": "CDR",
         "spec": "Clerical",
         "req": 7,
         "aboard": 6,
         "diff": "-1"
       },
       {
-        "rate": "MPO",
+        "rank": "CDR",
         "spec": "Steward",
         "req": 4,
         "aboard": 4,
@@ -270,28 +270,28 @@
         "group": "NNS SAPELE"
       },
       {
-        "rate": "LS",
+        "rank": "LT",
         "spec": "Cook",
         "req": 4,
         "aboard": 5,
         "diff": "+1"
       },
       {
-        "rate": "AB",
+        "rank": "SLT",
         "spec": "Electrician",
         "req": 1,
         "aboard": 0,
         "diff": "-1"
       },
       {
-        "rate": "MCPO",
+        "rank": "CDRE",
         "spec": "Clerical",
         "req": 2,
         "aboard": 2,
         "diff": "0"
       },
       {
-        "rate": "OS",
+        "rank": "MID",
         "spec": "Survey",
         "req": 2,
         "aboard": 3,
@@ -301,28 +301,28 @@
         "group": "NNS PATHFINDER"
       },
       {
-        "rate": "OS",
+        "rank": "MID",
         "spec": "Survey",
         "req": 6,
         "aboard": 6,
         "diff": "0"
       },
       {
-        "rate": "MPO",
+        "rank": "CDR",
         "spec": "Steward",
         "req": 7,
         "aboard": 6,
         "diff": "-1"
       },
       {
-        "rate": "MCPO",
+        "rank": "CDRE",
         "spec": "Radar",
         "req": 7,
         "aboard": 7,
         "diff": "0"
       },
       {
-        "rate": "MPO",
+        "rank": "CDR",
         "spec": "Steward",
         "req": 4,
         "aboard": 5,
@@ -330,7 +330,7 @@
       }
     ],
     "totals": {
-      "rate": "Total",
+      "rank": "Total",
       "req": 146,
       "aboard": 158,
       "diff": "+12"

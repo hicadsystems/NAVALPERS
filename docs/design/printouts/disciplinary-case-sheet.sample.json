@@ -1,13 +1,13 @@
 {
   "title": "DISCIPLINARY CASE SHEET",
-  "generatedBy": "PO OKONKWO Chukwuemeka",
+  "generatedBy": "LCDR OKONKWO Chukwuemeka",
   "generatedAt": "2026-11-19T10:42:00",
   "ref": "DC/2026/0031",
   "subtitle": "Concluded",
-  "rating": [
+  "officer": [
     {
-      "label": "Official No",
-      "value": "B0539",
+      "label": "Service No",
+      "value": "NN/0005",
       "kind": "code"
     },
     {
@@ -15,8 +15,8 @@
       "value": "OKONKWO Chukwuemeka Ifeanyi"
     },
     {
-      "label": "Rate",
-      "value": "Petty Officer"
+      "label": "Rank",
+      "value": "Lieutenant Commander"
     },
     {
       "label": "Ship",

@@ -2,7 +2,7 @@
 
 ## Available test type
 
-CIRERMS currently uses Playwright end-to-end walk-through scripts in `tests/e2e/`. They are not npm dependencies; the scripts assume Playwright is installed in the machine environment.
+NAVALPERS currently uses Playwright end-to-end walk-through scripts in `tests/e2e/`. They are not npm dependencies; the scripts assume Playwright is installed in the machine environment.
 
 ## Standard test setup
 

@@ -8,7 +8,7 @@ Uploaded files are kept outside `public/`:
 - documents: `storage/uploads/documents`
 - the root of both is `UPLOAD_DIR` (default `./storage/uploads`)
 
-Docker Compose mounts the root at `/app/storage/uploads` using the named volume `cirerms_uploads`. Files are stored under generated (UUID) names, and the database records which stored file belongs to which photo or document. They are served only through authenticated API routes. Never add a static route for them.
+Docker Compose mounts the root at `/app/storage/uploads` using the named volume `navpers_uploads`. Files are stored under generated (UUID) names, and the database records which stored file belongs to which photo or document. They are served only through authenticated API routes. Never add a static route for them.
 
 ## Limits and checks
 
@@ -29,7 +29,7 @@ docker compose exec app df -h /app/storage/uploads
 docker volume ls
 ```
 
-Compose prefixes named volumes with the project name, so the real name is not necessarily `cirerms_uploads`. Read the exact name from the `docker volume ls` output and use that in volume commands.
+Compose prefixes named volumes with the project name, so the real name is not necessarily `navpers_uploads`. Read the exact name from the `docker volume ls` output and use that in volume commands.
 
 Host:
 
@@ -57,13 +57,13 @@ Docker named volume (use the real volume name):
 docker run --rm \
   -v <actual-compose-upload-volume>:/data \
   -v "${PWD}:/backup" \
-  alpine tar czf /backup/cirerms_uploads_backup.tar.gz -C /data .
+  alpine tar czf /backup/navpers_uploads_backup.tar.gz -C /data .
 ```
 
 Local configured directory:
 
 ```bash
-tar czf cirerms_uploads_backup.tar.gz storage/uploads
+tar czf navpers_uploads_backup.tar.gz storage/uploads
 ```
 
 Adapt the commands for your shell and your approved backup system. Take this backup at the same time as the database backup.

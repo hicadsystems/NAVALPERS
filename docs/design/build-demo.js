@@ -16,7 +16,7 @@ const ROOT = path.join(__dirname, '..', '..');
 const HERE = __dirname;
 const at = (...p) => path.join(ROOT, ...p);
 
-const cssOut = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'cirerms-demo-')), 'demo.css');
+const cssOut = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'navalpers-demo-')), 'demo.css');
 execFileSync(at('node_modules', '.bin', 'tailwindcss'), [
   '-c', at('tailwind.config.js'),
   '--content', [path.join(HERE, 'demo-src.html'), at('public', 'js', 'core', 'choices.js')].join(','),

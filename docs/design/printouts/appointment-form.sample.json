@@ -1,0 +1,593 @@
+{
+  "title": "APPOINTMENT FORM",
+  "generatedBy": "LCDR OKONKWO Chukwuemeka",
+  "generatedAt": "2026-11-19T10:42:00",
+  "ref": "DOD-SM-ALL-ALL-000006",
+  "subtitle": "Batch awaiting approval",
+  "facts": [
+    {
+      "label": "Batch Number",
+      "value": "DOD-SM-ALL-ALL-000006",
+      "kind": "code"
+    },
+    {
+      "label": "Branch",
+      "value": "Seaman"
+    },
+    {
+      "label": "Specialisation",
+      "value": "All"
+    },
+    {
+      "label": "Initiated By",
+      "value": "LCDR OKONKWO Chukwuemeka"
+    },
+    {
+      "label": "Date",
+      "value": "2026-11-12",
+      "kind": "date"
+    },
+    {
+      "label": "Officers",
+      "value": "38"
+    }
+  ],
+  "table": {
+    "dense": true,
+    "columns": [
+      {
+        "label": "Service No",
+        "key": "sn",
+        "kind": "code",
+        "w": "7%"
+      },
+      {
+        "label": "Name",
+        "key": "name",
+        "kind": "name",
+        "w": "17%"
+      },
+      {
+        "label": "Rank",
+        "key": "rank",
+        "w": "5%"
+      },
+      {
+        "label": "Sex",
+        "key": "sex",
+        "kind": "ctr",
+        "w": "4%"
+      },
+      {
+        "label": "Current Ship",
+        "key": "from",
+        "w": "11%"
+      },
+      {
+        "label": "Months",
+        "key": "months",
+        "kind": "num",
+        "w": "6%"
+      },
+      {
+        "label": "Proposed Ship",
+        "key": "to",
+        "w": "12%"
+      },
+      {
+        "label": "Vice / Deployment",
+        "key": "vice",
+        "w": "13%"
+      },
+      {
+        "label": "Remark",
+        "key": "remark"
+      }
+    ],
+    "rows": [
+      {
+        "sn": "C0311",
+        "name": "OKONKWO Danladi Ifeanyi",
+        "rank": "SLT",
+        "sex": "M",
+        "from": "NNS UNITY",
+        "months": 21,
+        "to": "NNS BEECROFT",
+        "vice": "Deployment",
+        "remark": "",
+        "struck": false,
+        "flag": ""
+      },
+      {
+        "sn": "NN/0319",
+        "name": "ADEYEMI Kehinde Samson",
+        "rank": "CDRE",
+        "sex": "M",
+        "from": "NNS DELTA",
+        "months": 30,
+        "to": "NNS DELTA",
+        "vice": "Vice ONYEKACHI",
+        "remark": "",
+        "struck": false,
+        "flag": ""
+      },
+      {
+        "sn": "NN/0321",
+        "name": "BELLO Chidi Sunday",
+        "rank": "LT",
+        "sex": "M",
+        "from": "NNS BEECROFT",
+        "months": 30,
+        "to": "NNS THUNDER",
+        "vice": "Deployment",
+        "remark": "",
+        "struck": false,
+        "flag": ""
+      },
+      {
+        "sn": "A0323",
+        "name": "EZE Ime Friday",
+        "rank": "LCDR",
+        "sex": "M",
+        "from": "NNS OKPABANA",
+        "months": 21,
+        "to": "NNS PATHFINDER",
+        "vice": "Vice GARBA",
+        "remark": "Medical board pending",
+        "struck": false,
+        "flag": ""
+      },
+      {
+        "sn": "NN/0332",
+        "name": "IBRAHIM Umar Peter",
+        "rank": "LT",
+        "sex": "M",
+        "from": "NNS OKPABANA",
+        "months": 15,
+        "to": "NNS THUNDER",
+        "vice": "Vice ADEYEMI",
+        "remark": "",
+        "struck": false,
+        "flag": ""
+      },
+      {
+        "sn": "A0337",
+        "name": "OBI Danladi Ade",
+        "rank": "LCDR",
+        "sex": "F",
+        "from": "NNS LANA",
+        "months": 13,
+        "to": "NOT RECOMMENDED: sea time not met",
+        "vice": "",
+        "remark": "",
+        "struck": true,
+        "flag": ""
+      },
+      {
+        "sn": "C0340",
+        "name": "NWACHUKWU Kehinde Friday",
+        "rank": "CDR",
+        "sex": "M",
+        "from": "NNS UNITY",
+        "months": 23,
+        "to": "NNS BEECROFT",
+        "vice": "Vice AKPAN",
+        "remark": "",
+        "struck": false,
+        "flag": ""
+      },
+      {
+        "sn": "NN/0354",
+        "name": "ABUBAKAR Danladi Peter",
+        "rank": "LCDR",
+        "sex": "M",
+        "from": "NNS UNITY",
+        "months": 28,
+        "to": "NNS LANA",
+        "vice": "Deployment",
+        "remark": "",
+        "struck": false,
+        "flag": ""
+      },
+      {
+        "sn": "A0359",
+        "name": "OLADIPO Blessing Friday",
+        "rank": "SLT",
+        "sex": "M",
+        "from": "NNS KADA",
+        "months": 27,
+        "to": "NNS ARADU",
+        "vice": "Deployment",
+        "remark": "",
+        "struck": false,
+        "flag": ""
+      },
+      {
+        "sn": "A0374",
+        "name": "UDOH Tunde Ugochukwu",
+        "rank": "LT",
+        "sex": "M",
+        "from": "NNS PATHFINDER",
+        "months": 16,
+        "to": "NNS LANA",
+        "vice": "Vice AFOLABI",
+        "remark": "",
+        "struck": false,
+        "flag": ""
+      },
+      {
+        "sn": "NN/0382",
+        "name": "AKPAN Chidi Sunday",
+        "rank": "MID",
+        "sex": "F",
+        "from": "NNS DELTA",
+        "months": 25,
+        "to": "NNS THUNDER",
+        "vice": "Deployment",
+        "remark": "",
+        "struck": false,
+        "flag": ""
+      },
+      {
+        "sn": "C0392",
+        "name": "MOHAMMED Grace Ifeanyi",
+        "rank": "CAPT",
+        "sex": "F",
+        "from": "NNS PATHFINDER",
+        "months": 19,
+        "to": "NNS PATHFINDER",
+        "vice": "Vice UDOH",
+        "remark": "",
+        "struck": false,
+        "flag": ""
+      },
+      {
+        "sn": "C0406",
+        "name": "CHUKWU Victor Dauda",
+        "rank": "SLT",
+        "sex": "M",
+        "from": "NNS THUNDER",
+        "months": 30,
+        "to": "NNS THUNDER",
+        "vice": "Vice ONYEKACHI",
+        "remark": "",
+        "struck": false,
+        "flag": ""
+      },
+      {
+        "sn": "C0418",
+        "name": "AFOLABI Peter Michael",
+        "rank": "CDRE",
+        "sex": "M",
+        "from": "NNS KADA",
+        "months": 12,
+        "to": "NNS ARADU",
+        "vice": "Vice LAWAL",
+        "remark": "",
+        "struck": false,
+        "flag": ""
+      },
+      {
+        "sn": "NN/0427",
+        "name": "DANJUMA Victor Abdul",
+        "rank": "MID",
+        "sex": "F",
+        "from": "NNS QUORRA",
+        "months": 29,
+        "to": "NNS ARADU",
+        "vice": "New vacancy",
+        "remark": "Medical board pending",
+        "struck": false,
+        "flag": ""
+      },
+      {
+        "sn": "A0435",
+        "name": "ETIM Aminu Friday",
+        "rank": "CDR",
+        "sex": "F",
+        "from": "NNS PATHFINDER",
+        "months": 27,
+        "to": "NNS OKPABANA",
+        "vice": "Deployment",
+        "remark": "",
+        "struck": false,
+        "flag": ""
+      },
+      {
+        "sn": "A0450",
+        "name": "OGUNLEYE Effiong Samson",
+        "rank": "CDR",
+        "sex": "M",
+        "from": "NNS LANA",
+        "months": 15,
+        "to": "NOT RECOMMENDED: sea time not met",
+        "vice": "",
+        "remark": "",
+        "struck": true,
+        "flag": ""
+      },
+      {
+        "sn": "C0460",
+        "name": "SANI Ime Friday",
+        "rank": "MID",
+        "sex": "M",
+        "from": "NNS QUORRA",
+        "months": 27,
+        "to": "NNS LANA",
+        "vice": "New vacancy",
+        "remark": "",
+        "struck": false,
+        "flag": ""
+      },
+      {
+        "sn": "NN/0469",
+        "name": "NNAMDI Samuel Obinna",
+        "rank": "MID",
+        "sex": "M",
+        "from": "NNS UNITY",
+        "months": 14,
+        "to": "NNS OKPABANA",
+        "vice": "Deployment",
+        "remark": "",
+        "struck": false,
+        "flag": ""
+      },
+      {
+        "sn": "NN/0485",
+        "name": "OKAFOR Ifeanyi Abdul",
+        "rank": "SLT",
+        "sex": "M",
+        "from": "NNS NGURU",
+        "months": 20,
+        "to": "NNS KADA",
+        "vice": "Vice AKPAN",
+        "remark": "",
+        "struck": false,
+        "flag": ""
+      },
+      {
+        "sn": "NN/0501",
+        "name": "BASSEY Bright Ifeanyi",
+        "rank": "SLT",
+        "sex": "M",
+        "from": "NNS UNITY",
+        "months": 10,
+        "to": "NNS LANA",
+        "vice": "Deployment",
+        "remark": "",
+        "struck": false,
+        "flag": ""
+      },
+      {
+        "sn": "NN/0511",
+        "name": "LAWAL Grace Dauda",
+        "rank": "LT",
+        "sex": "M",
+        "from": "NNS SAPELE",
+        "months": 11,
+        "to": "NNS DELTA",
+        "vice": "Vice MOHAMMED",
+        "remark": "",
+        "struck": false,
+        "flag": ""
+      },
+      {
+        "sn": "C0523",
+        "name": "AMADI Chidi Abdul",
+        "rank": "CDR",
+        "sex": "M",
+        "from": "NNS SAPELE",
+        "months": 10,
+        "to": "NNS NGURU",
+        "vice": "New vacancy",
+        "remark": "",
+        "struck": false,
+        "flag": ""
+      },
+      {
+        "sn": "C0538",
+        "name": "YAKUBU Peter Ifeanyi",
+        "rank": "LT",
+        "sex": "M",
+        "from": "NNS BEECROFT",
+        "months": 30,
+        "to": "NNS BEECROFT",
+        "vice": "Deployment",
+        "remark": "",
+        "struck": false,
+        "flag": ""
+      },
+      {
+        "sn": "A0555",
+        "name": "ONYEKACHI Tunde Obinna",
+        "rank": "CDRE",
+        "sex": "M",
+        "from": "NNS UNITY",
+        "months": 10,
+        "to": "NNS LANA",
+        "vice": "Vice NWACHUKWU",
+        "remark": "",
+        "struck": false,
+        "flag": ""
+      },
+      {
+        "sn": "NN/0560",
+        "name": "EDET Effiong Michael",
+        "rank": "LCDR",
+        "sex": "M",
+        "from": "NNS PATHFINDER",
+        "months": 18,
+        "to": "NNS QUORRA",
+        "vice": "New vacancy",
+        "remark": "Medical board pending",
+        "struck": false,
+        "flag": ""
+      },
+      {
+        "sn": "NN/0574",
+        "name": "FASHOLA Aminu Okon",
+        "rank": "LT",
+        "sex": "F",
+        "from": "NNS DELTA",
+        "months": 23,
+        "to": "NNS UNITY",
+        "vice": "New vacancy",
+        "remark": "",
+        "struck": false,
+        "flag": ""
+      },
+      {
+        "sn": "NN/0578",
+        "name": "GARBA Umar Olusegun",
+        "rank": "LT",
+        "sex": "M",
+        "from": "NNS UNITY",
+        "months": 21,
+        "to": "NOT RECOMMENDED: sea time not met",
+        "vice": "",
+        "remark": "",
+        "struck": true,
+        "flag": ""
+      },
+      {
+        "sn": "A0592",
+        "name": "IGWE Segun Michael",
+        "rank": "CDRE",
+        "sex": "M",
+        "from": "NNS OKPABANA",
+        "months": 26,
+        "to": "NNS NGURU",
+        "vice": "Deployment",
+        "remark": "",
+        "struck": false,
+        "flag": ""
+      },
+      {
+        "sn": "NN/0607",
+        "name": "JOSEPH Joseph Ugochukwu",
+        "rank": "LT",
+        "sex": "F",
+        "from": "NNS THUNDER",
+        "months": 19,
+        "to": "NNS UNITY",
+        "vice": "Vice OKONKWO",
+        "remark": "",
+        "struck": false,
+        "flag": ""
+      },
+      {
+        "sn": "NN/0623",
+        "name": "OKONKWO Grace Peter",
+        "rank": "SLT",
+        "sex": "M",
+        "from": "NNS LANA",
+        "months": 13,
+        "to": "NNS THUNDER",
+        "vice": "Vice JOSEPH",
+        "remark": "",
+        "struck": false,
+        "flag": ""
+      },
+      {
+        "sn": "C0640",
+        "name": "ADEYEMI Emeka Ugochukwu",
+        "rank": "CAPT",
+        "sex": "M",
+        "from": "NNS PATHFINDER",
+        "months": 11,
+        "to": "NNS ARADU",
+        "vice": "Vice ABUBAKAR",
+        "remark": "",
+        "struck": false,
+        "flag": ""
+      },
+      {
+        "sn": "NN/0645",
+        "name": "BELLO Bright Ifeanyi",
+        "rank": "SLT",
+        "sex": "M",
+        "from": "NNS ARADU",
+        "months": 20,
+        "to": "NNS UNITY",
+        "vice": "Vice FASHOLA",
+        "remark": "",
+        "struck": false,
+        "flag": ""
+      },
+      {
+        "sn": "NN/0652",
+        "name": "EZE Peter Friday",
+        "rank": "CAPT",
+        "sex": "F",
+        "from": "NNS KADA",
+        "months": 17,
+        "to": "NNS DELTA",
+        "vice": "Vice OKONKWO",
+        "remark": "",
+        "struck": false,
+        "flag": ""
+      },
+      {
+        "sn": "C0665",
+        "name": "IBRAHIM Emeka Ekong",
+        "rank": "MID",
+        "sex": "M",
+        "from": "NNS ARADU",
+        "months": 16,
+        "to": "NNS KADA",
+        "vice": "Vice OBI",
+        "remark": "",
+        "struck": false,
+        "flag": ""
+      },
+      {
+        "sn": "C0670",
+        "name": "OBI Joseph Michael",
+        "rank": "LT",
+        "sex": "M",
+        "from": "NNS THUNDER",
+        "months": 28,
+        "to": "NNS NGURU",
+        "vice": "Vice LAWAL",
+        "remark": "",
+        "struck": false,
+        "flag": ""
+      },
+      {
+        "sn": "A0678",
+        "name": "NWACHUKWU Chukwuemeka Sunday",
+        "rank": "LT",
+        "sex": "M",
+        "from": "NNS UNITY",
+        "months": 17,
+        "to": "NNS QUORRA",
+        "vice": "Vice YAKUBU",
+        "remark": "Medical board pending",
+        "struck": false,
+        "flag": ""
+      },
+      {
+        "sn": "NN/0687",
+        "name": "ABUBAKAR Umar Michael",
+        "rank": "CDRE",
+        "sex": "M",
+        "from": "NNS LANA",
+        "months": 29,
+        "to": "NNS QUORRA",
+        "vice": "Vice NNAMDI",
+        "remark": "",
+        "struck": false,
+        "flag": ""
+      }
+    ]
+  },
+  "note": "Lines struck through are officers the approving department did not recommend.",
+  "signatures": [
+    {
+      "role": "Appointment Officer"
+    },
+    {
+      "role": "Director of Personnel (Navy)"
+    }
+  ]
+}
