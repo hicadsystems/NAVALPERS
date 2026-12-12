@@ -17,7 +17,8 @@ package you take before you start, so two people never take the same one.
 |---|---|---|---|---|---|---|---|---|
 | 0 | `wave-0-legacy-map.md` | WP0 the map of Navpers | `legacy-map` | `project-plan` | Sonnet 5.5 · high | M | none | none |
 | 1 | `wave-1-rename.md` | R1a the app in officers' words; Training removed; one Rank list | `officers-rename` | WP0 | Opus 5.5 · high | L | none (rewrites) | existing seeds |
-| 1 | `wave-1-rename.md` | R1b the documents in officers' words | `officers-docs` | R1a | Sonnet 5.5 · medium | M | none | none |
+| 1 | `wave-1-rename.md` | R1c the officers' numbers, `NN/` and four digits | `officer-numbers` | R1a | Sonnet 5.5 · medium | S | none (rewrites) | existing seeds |
+| 1 | `wave-1-rename.md` | R1b the documents in officers' words | `officers-docs` | R1a, R1c | Sonnet 5.5 · medium | M | none | none |
 | 2 | `wave-2s-records.md` | SD1, SB1, SB2, SB3: Personal Records and Static Tables (second administrator) | see the file | R1b / R1a | see the file | | `50` to `52` | `050` to `052` |
 | 2 | `wave-2s-reports-admin.md` | SD2, SB4, SB5: Reports, the dashboard, System Administration, Disciplinary Action (second administrator) | see the file | R1b, SD1 / SB2 | see the file | | `53`, `54` | `053`, `054` |
 | 2 | `wave-2-lead-design.md` | LD1 Appointment, LD2 Promotion and Career & Advancement, LD3 Exit / Retirement: design (lead) | `design-appointment`, `design-promotion-career`, `design-retirement` | R1b, SD1 | Sonnet 5.5 · high / medium | M, M, S | none | none |

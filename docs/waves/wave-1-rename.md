@@ -3,7 +3,8 @@
 | Package | Branch | Needs merged first | Model · effort (AI session) | Size | Migration block | Seed file |
 |---|---|---|---|---|---|---|
 | R1a The app in officers' words | `officers-rename` | WP0 | Opus 5.5 · high | L | none: the existing files are rewritten in place | the existing seeds, rewritten |
-| R1b The documents in officers' words (run by the second administrator, owner 12/12/2026) | `officers-docs` | R1a | Sonnet 5.5 · medium | M | none | none |
+| R1c The officers' numbers | `officer-numbers` | R1a | Sonnet 5.5 · medium | S | none: the seeds are rewritten | the existing seeds |
+| R1b The documents in officers' words (run by the second administrator, owner 12/12/2026) | `officers-docs` | R1a, R1c | Sonnet 5.5 · medium | M | none | none |
 
 NAVALPERS is today an exact copy of CIRERMS, the ratings' system. The owner decided (02/12/2026) that everything is
 renamed to the officers' words, **the code included**: "we can't be seeing a ratings table name for an officers
@@ -115,9 +116,38 @@ Commit in steps (database, modules, screens, tests, docs), push, write `docs/rep
 time, the screens you looked at. Push it. Then ONE report with `send_message` to `session_01G8Rfvj5XUdF2PXhW4DjDNW`
 and stop.
 
+## R1c: the officers' numbers (`officer-numbers`)
+
+The owner (12/12/2026): officers' Service Numbers are **`NN/` followed by four digits**, as `NN/1234`. R1a kept the
+ratings-style demo numbers (`B0539`, `B0559F`, `B1201`, `HICO001` and the rest).
+
+### Scope
+
+1. **Renumber every seeded officer** (and so every account, whose user name is its officer's number) to `NN/` and four
+   digits in **`NN/0001` to `NN/0999`** (the later packages own `NN/1000` up), keeping each officer's name, rank and
+   data. `HICO001`, the administrator, becomes `NN/0001`. Keep the order stable (sort the old numbers, number from
+   `NN/0002`), and put the full mapping, old to new, in `CONVENTIONS.md` under the Names table. The seeds are
+   rewritten in place, as R1a did; `npm run migrate:fresh && npm run seed` builds from nothing.
+2. **Every walkthrough, script and guide screen-key file** that names an officer or account uses the new number
+   (`tests/e2e/`, `scripts/`, the guide's shot definitions in `docs/manual/*.md`, not their prose: R1b's).
+3. **New officers must match `NN/` and four digits**: the record form (New Officers), Batch Upload and any other path
+   that creates an officer refuse anything else, with a clear message; the column stays wide enough for the old
+   numbers, and paths that only look an officer up (searches, the other uploads keyed by the number) accept any
+   number, so the old records can still be imported and flagged later.
+4. A `/` in a number must work everywhere a number travels: hash routes, API paths and query strings (encode it),
+   file names of printouts and exports (replace it), the officer search select, sign-in. Check each.
+
+### Check and finish
+
+As R1a: every walkthrough passes on a fresh database within 5 minutes each; the screens at 1440 and 390 px in both
+themes (an officer's record opened from a list and by its route, a printout, an export file name); no `B0`-style or
+`HICO001` number left (`grep -rnE "\bB[0-9]{4}|HICO001"`), except in the mapping table. Commit, push, write
+`docs/reports/R1c.md`, then ONE report with `send_message` to `session_01G8Rfvj5XUdF2PXhW4DjDNW`, and stop.
+
 ## R1b: the documents in officers' words (`officers-docs`)
 
-Starts when R1a is merged. Uses R1a's names table in `CONVENTIONS.md`.
+Starts when R1a and R1c are merged. Uses R1a's names table and R1c's number mapping in `CONVENTIONS.md`; every
+officer in the demo, the guide's prose and the printout samples has an `NN/` and four-digit Service Number.
 
 ### Scope
 
