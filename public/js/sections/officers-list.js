@@ -5,7 +5,7 @@
  * Search (Service No or name) and the Rank and Ship filters above the list;
  * 25 a page from the server; a table on desktop and cards on a phone. A row
  * shows the officer beside the list at 1280 px and up, in a dialog from 761 to
- * 1279 px and in a bottom sheet on a phone (Open Record, Print Report,
+ * 1279 px and in a bottom sheet on a phone (Open Record, Print Profile,
  * Documents). The header has Export (Copy Rows, Excel, PDF, CSV, with the
  * list's filters) and New Officer.
  */
@@ -42,14 +42,16 @@ const COLUMNS = {
     { key: 'name', label: 'Name', render: (r) => personName(r) },
     { key: 'rank', label: 'Rank', render: (r) => shortRank(r) },
     { key: 'exit_date', label: 'Exit Date', render: (r) => formatDisplayDate(r.exit_date) },
-    { key: 'exit_type_name', label: 'Reason', render: (r) => r.exit_type_name || r.exit_reason },
+    { key: 'exit_type_name', label: 'Exit Type' },
+    { key: 'exit_reason', label: 'Exit Reason' },
   ],
 };
 
-async function printReport(sn) {
+// the Nigerian Navy Officers Profile (SB2, wave 2s decision 11)
+async function printProfile(sn) {
   try {
-    const { blob, mimeType, fileName } = await api.fetchBlob(`/api/officers/${encodeURIComponent(sn)}/pdf`);
-    previewBlobModal({ title: `Report: ${sn}`, blob, mimeType, fileName: fileName || `NAVPERS_Dossier_${fileSafe(sn)}.pdf` });
+    const { blob, mimeType, fileName } = await api.fetchBlob(`/api/officers/${encodeURIComponent(sn)}/profile/pdf`);
+    previewBlobModal({ title: `Officers Profile: ${sn}`, blob, mimeType, fileName: fileName || `NAVPERS_Officers_Profile_${fileSafe(sn)}.pdf` });
   } catch (err) {
     toast(err.message || 'Could not make the report.', 'error');
   }
@@ -75,15 +77,18 @@ async function officerCard(row) {
         ['Current Ship', r.current_ship_name],
         ['On Ship For', posting && posting.start_date ? durationSince(posting.start_date) : ''],
         ['Command', r.command_name],
+        ['Commission Type', r.commission_type_name],
         ['Enlisted', formatDisplayDate(r.date_employed)],
         ['Phone', r.phone],
         ['Age', age === null ? '' : String(age)],
         ['State of Origin', r.state_name],
+        ['Nationality', r.nationality],
         ['Documents', String(docs)],
       ]
     : [
         ['Exit Date', formatDisplayDate(r.exit_date)],
-        ['Reason', r.exit_type_name || r.exit_reason],
+        ['Exit Type', r.exit_type_name],
+        ['Exit Reason', r.exit_reason],
         ['Last Ship', (children.appointment || [])[0] ? children.appointment[0].ship_name : ''],
         ['Enlisted', formatDisplayDate(r.date_employed)],
         ['Service', r.date_employed ? `${yearsBetween(r.date_employed, r.exit_date)} years` : ''],
@@ -102,7 +107,7 @@ async function officerCard(row) {
     facts(rows),
     h('div', { className: 'flex flex-wrap gap-2 phone:flex-col phone:items-stretch' }, [
       can('officers.edit') ? button({ label: 'Open Record', icon: 'id-card', variant: 'primary', href: `#officers/edit/${sn}` }) : null,
-      can('officers.edit') ? button({ label: 'Print Report', icon: 'printer', variant: 'blue', onClick: () => printReport(r.service_number) }) : null,
+      can('officers.edit') ? button({ label: 'Print Profile', icon: 'printer', variant: 'blue', onClick: () => printProfile(r.service_number) }) : null,
       can('officers.documents') ? button({ label: 'Documents', icon: 'folder-open', variant: 'outline', href: `#officers/documents/${sn}` }) : null,
     ]),
   ]);

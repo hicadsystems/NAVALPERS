@@ -1070,7 +1070,7 @@ async function specification(browser) {
   const legacy = await api(page, 'POST', '/api/officers/NN%2F0005/records/education', { institution: 'Old Text School', qualification: 'WT Old' });
   check(legacy.status === 201, 'an entry with only text (before the table) is still accepted');
   const noInst = await api(page, 'POST', '/api/officers/NN%2F0005/records/training', { qualification: 'x' });
-  check(noInst.status === 422 && noInst.body.error.fields.institution_id, 'a training entry with no institution or course is refused');
+  check(noInst.status === 422 && noInst.body.error.fields.training_course_id, 'a training entry with no course is refused');
   const refusedInst = await api(page, 'DELETE', `/api/tables/institution/${inst.id}`);
   check(refusedInst.status === 409 && /training record/.test(refusedInst.body.error.message) && /education record/.test(refusedInst.body.error.message), 'the in-use check reads declared foreign keys: the institution is held by training and education entries', refusedInst.body && refusedInst.body.error.message);
   const refusedCourse = await api(page, 'DELETE', `/api/tables/training/${gun.id}`);
