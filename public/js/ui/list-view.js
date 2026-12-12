@@ -7,7 +7,7 @@
  *               (render defaults to row[key]; the first column is muted, the second bold, as in the demo)
  *     load      async ({ page, pageSize }) => the API response { data: rows, meta }
  *     card      { title(row), subtitle(row), avatar(row) -> name for initials | null,
- *                 avatarNode(row) -> node, aside(row) -> node }
+ *                 avatarNode(row) -> node, aside(row) -> node, body(row) -> text | node (a line under the subtitle) }
  *               (defaults: the second column as title, the first as subtitle)
  *     onPick(row)   a row or card was clicked or Enter was pressed on it; omit for a read-only list
  *     rowKey(row)   a row's id (default row.id), used to mark the picked row
@@ -90,6 +90,7 @@ export function listView({ columns = [], load, card = {}, onPick = null, rowKey 
         h('span', { className: 'min-w-0 flex-1' }, [
           h('b', { className: 'block truncate text-sm font-semibold' }, text(title(row))),
           h('span', { className: 'block truncate text-xs text-muted-foreground' }, subtitle(row) || ''),
+          card.body ? h('span', { className: 'mt-1 block break-words text-xs text-muted-foreground' }, card.body(row) || '') : null,
         ]),
         card.aside ? card.aside(row) : null,
         onPick ? icon('chevron-right', 'icon text-muted-foreground') : null,

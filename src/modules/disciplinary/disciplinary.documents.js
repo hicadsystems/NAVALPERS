@@ -26,7 +26,7 @@ async function pendingListPdf({ rows, offence, search, generatedBy }) {
       columns: [
         { label: 'Case', key: 'caseNumber', kind: 'code', w: '9%' }, { label: 'Service No', key: 'serviceNumber', kind: 'code', w: '7%' },
         { label: 'Name', key: 'who', kind: 'name', w: '15%' }, { label: 'Ship', key: 'ship', w: '10%' }, { label: 'Offence', key: 'offence', w: '13%' },
-        { label: 'Incident', key: 'incidentDate', kind: 'date', w: '8%' }, { label: 'What Happened', key: 'what', w: '24%' }, { label: 'Reported By', key: 'reportedBy' },
+        { label: 'Incident', key: 'incidentDate', kind: 'date', w: '8%' }, { label: 'What Happened', key: 'what', w: '24%', pre: true }, { label: 'Reported By', key: 'reportedBy' },
       ],
       rows: rows.map((c) => ({ ...c, who: nameOf(c) })),
       empty: 'No cases.',
@@ -47,7 +47,7 @@ async function reportPdf({ rows, labels, generatedBy }) {
         { label: 'Case', key: 'caseNumber', kind: 'code', w: '8%' }, { label: 'Service No', key: 'serviceNumber', kind: 'code', w: '7%' },
         { label: 'Name', key: 'who', kind: 'name', w: '13%' }, { label: 'Ship', key: 'ship', w: '8%' }, { label: 'Offence', key: 'offence', w: '11%' },
         { label: 'Incident', key: 'incidentDate', kind: 'date', w: '7%' }, { label: 'Decided', key: 'decisionDate', kind: 'date', w: '7%' },
-        { label: 'Sanction', key: 'sanction', w: '10%' }, { label: 'Decision', key: 'decision', w: '15%' }, { label: 'Authority', key: 'authority' },
+        { label: 'Sanction', key: 'sanction', w: '10%' }, { label: 'Decision', key: 'decision', w: '15%', pre: true }, { label: 'Authority', key: 'authority' },
       ],
       rows: rows.map((c) => ({ ...c, who: nameOf(c) })),
       empty: 'No cases.',

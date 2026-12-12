@@ -19,6 +19,9 @@
  *   before    the row before the change (UPDATE, DELETE)
  *   after     the row after the change (INSERT, UPDATE)
  *   changes   [{ field, from, to }] instead of before/after, for events that are not a row
+ *   officer   the service number of the officer the row belongs to (SB5, wave 2s decision 6). When it is not
+ *             given, the row's own service_number (after, else before) is used, except for the users table:
+ *             a user account is not an officer's record. Sign-ins and static tables stay empty.
  *
  * What changed is worked out from before and after: an INSERT keeps every filled field, a
  * DELETE every field it had, an UPDATE only the fields that differ. Secrets (password hashes,
@@ -71,6 +74,16 @@ function hide(table, list) {
     : c));
 }
 
+// rows that carry a service_number column but do not belong to the officer (an account is not an officer's record)
+const NOT_OFFICER = new Set(['users']);
+
+function officerOf(table, officer, before, after) {
+  if (officer !== undefined) return officer === null || officer === '' ? null : String(officer).slice(0, 20);
+  if (!table || NOT_OFFICER.has(table)) return null;
+  const sn = (after && after.service_number) || (before && before.service_number);
+  return sn ? String(sn).slice(0, 20) : null;
+}
+
 function clean(changes) {
   return (changes || [])
     .filter((c) => c && c.field && keep(c.field))
@@ -81,7 +94,7 @@ function clean(changes) {
  * Writes one audit row through the transaction `tx` (from db.transaction). Returns the row's
  * id, or null when an UPDATE changed nothing.
  */
-async function record(tx, actor, { action, table = null, recordId = null, before = null, after = null, changes = null } = {}) {
+async function record(tx, actor, { action, table = null, recordId = null, before = null, after = null, changes = null, officer } = {}) {
   if (!tx || typeof tx.query !== 'function') {
     throw new Error('audit.record must be called inside db.transaction(), with its tx.');
   }
@@ -95,14 +108,15 @@ async function record(tx, actor, { action, table = null, recordId = null, before
   if (action === 'UPDATE' && list.length === 0) return null;
 
   const res = await tx.query(
-    `INSERT INTO audit_trail (user_id, username, action, table_name, record_id, changes, ip_address, user_agent)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO audit_trail (user_id, username, action, table_name, record_id, service_number, changes, ip_address, user_agent)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       actor.userId || null,
       String(actor.username).slice(0, 50),
       action,
       table,
       recordId === null || recordId === undefined ? null : String(recordId).slice(0, 100),
+      officerOf(table, officer, before, after),
       list.length ? JSON.stringify(list) : null,
       actor.ip ? String(actor.ip).slice(0, 45) : null,
       actor.userAgent ? String(actor.userAgent).slice(0, 255) : null,

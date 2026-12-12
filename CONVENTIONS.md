@@ -154,6 +154,10 @@ what the code said before it was renamed; it is listed only so an old name can b
 | Navpers report Status Former, Exit Type; Rank From / To; Course From / To; LGA | `status=former` (the API also takes `rtd`), `exitTypeId`; `rankFrom`, `rankTo` (by `ref_rank.sort_order`); `courseFrom`, `courseTo` (`ref_entry_mode`, by its order); `lgaId` (SB4) | RTD, Exit Type, Rank From, Rank To, Course From, Course To, Local Government |
 | Navpers Ship/Unit on a report, the Disposition Report's officers by name | the open posting's `ref_ship`; `GET /api/reports/disposition?view=list` (a Specialisation required) (SB4) | Ship/Establishment, List Officers |
 | Members tile, Recently Enlisted | dashboard `members` (kept as the key), `currentByBranch`, `recentlyCommissioned` (SB4) | Officers, Current Officers by Branch, Recently Commissioned |
+| Navpers audit trail (no officer column) | `audit_trail.service_number` (block 54), filled by `src/shared/audit.js` (its `officer` option, else the row's own `service_number`; never for `users`); `GET /api/audit?officer=` (SB5) | Officer |
+| Navpers role names `UpdateDetails` ... `SystemAdministration` | demo roles `Navpers <old name>` with SD2's role map, seed `054_officers_admin_disciplinary.sql` (SB5) | the old names, after Navpers |
+| Navpers What Happened, Decision (no limit) | `discipline_cases.what_happened`, `decision` up to 4,000 characters, line breaks kept (SB5) | What Happened, Decision |
+| Initiate Incident's Date Enlisted | `officers.commission_date` in the officer lookup, `commissionDate` (SB5) | Commission Date |
 
 Kept as they were (not ratings words, or changed later by the design and build packages): the batch flows and codes
 `DOD` (appointment) and `DOA` (promotion) until the `APPT-` codes come; `batches`, `batch_approvals`,
@@ -497,7 +501,10 @@ module.exports = {
   out, secrets and bookkeeping columns are never kept, an UPDATE that changed nothing is not recorded). Routes
   pass `req.actor` to the service; services never read `req`. Sign in, sign out, lock and unlock are recorded
   by the auth service. The record id is the record's key: a service number, `NN/0005:12` for a child row.
-- **Reading the trail.** `GET /api/audit?from=&to=&user=&userId=&action=&table=&record=&page=` (25 a page,
+  The row also keeps the officer it belongs to (`audit_trail.service_number`, SB5): pass `officer` when the row
+  has no `service_number` of its own (a correction, a document's download); otherwise the writer takes the
+  row's own, except for `users` (an account is not an officer's record). Sign-ins and static tables stay empty.
+- **Reading the trail.** `GET /api/audit?from=&to=&user=&userId=&action=&table=&record=&officer=&page=` (25 a page,
   newest first, dates `YYYY-MM-DD`), `GET /api/audit/:id` (with its changes), `GET /api/audit/filters`;
   `GET /api/access/privileges` and `GET /api/access/roles` for Manage Roles. Screen ids `admin.audit` (view)
   and `admin.roles` (view, add, edit, delete); see *System Administration* below.

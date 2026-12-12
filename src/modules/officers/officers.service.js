@@ -510,6 +510,7 @@ async function deleteOfficer(serviceNumberRaw, actor) {
         action: 'DELETE',
         table: 'officer_documents',
         recordId: `${sn}:${doc.id}`,
+        officer: sn,
         changes: [
           { field: 'original_name', from: doc.original_name, to: null },
           { field: 'category', from: doc.category_name, to: null },
@@ -1259,6 +1260,7 @@ async function resolveOfficerDocumentFile(serviceNumberRaw, docIdRaw, actor = nu
         action: 'DOWNLOAD',
         table: 'officer_documents',
         recordId: `${sn}:${doc.id}`,
+        officer: sn,
         changes: [
           { field: 'original_name', from: null, to: doc.original_name },
           { field: 'category', from: null, to: doc.category_name },

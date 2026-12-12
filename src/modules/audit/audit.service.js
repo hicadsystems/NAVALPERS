@@ -24,7 +24,7 @@ function text(value, max = 100) {
   return s ? s.slice(0, max) : null;
 }
 
-/** Filters from the query string: from, to (YYYY-MM-DD), userId, user, action, table, record. */
+/** Filters from the query string: from, to (YYYY-MM-DD), userId, user, action, table, record, officer (a service number). */
 function parseFilters(q = {}) {
   const errors = {};
   const filters = {
@@ -35,7 +35,9 @@ function parseFilters(q = {}) {
     action: null,
     table: text(q.table, 64),
     record: text(q.record, 100),
+    officer: text(q.officer, 20),
   };
+  if (filters.officer) filters.officer = filters.officer.toUpperCase();
   if (q.userId !== undefined && q.userId !== '') {
     const id = Number.parseInt(q.userId, 10);
     if (!Number.isFinite(id) || id <= 0) errors.userId = 'userId must be a positive whole number.';
@@ -61,6 +63,7 @@ function toItem(r) {
     action: r.action,
     table: r.table_name,
     recordId: r.record_id,
+    officer: r.service_number || null,
     ip: r.ip_address,
   };
 }
