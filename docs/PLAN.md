@@ -220,6 +220,14 @@ service numbers `NN/1000` to `NN/1499`:
 | LB2 | `promotion-career`        | Build: LD2's design                                                                                                                                                     | Sonnet 5.5 · high   | LB1, LD2           | M    | `61`            |
 | LB3 | `retirement`              | Build: LD3's design                                                                                                                                                     | Sonnet 5.5 · high   | SB2, LD3           | M    | `62`            |
 
+**The NAVPERS look** (second administrator; `docs/waves/wave-2x-navpers-look.md`), after the design wave and before
+every build package:
+
+| Pkg | Branch                | Scope                                                                                                   | Model · effort    | Needs merged first | Size |
+| --- | --------------------- | ------------------------------------------------------------------------------------------------------- | ----------------- | ------------------ | ---- |
+| DX  | `design-navpers-look` | The demo: the teal theme (light and dark), the name NAVPERS, every details dialog in the app's style     | Sonnet 5.5 · high | the design wave    | M    |
+| T1  | `navpers-look`        | The app: DX's colours, NAVPERS wherever the name shows, every details dialog in `facts` or `factPanels` | Sonnet 5.5 · high | DX                 | M    |
+
 **The finish** (lead; `docs/waves/wave-4-finish.md`), when every package above and below is merged:
 
 | Pkg | Branch         | Scope                                                                                                                                                | Model · effort      | Needs merged first     | Size |
@@ -349,6 +357,12 @@ the record form or Batch Upload must match it (numbers that only look up an exis
 old records can still be imported and flagged); and **R1c** renumbers the officers R1a seeded (`B0539` and the rest)
 into `NN/0001` to `NN/0999`, leaving `NN/1000` up to the later packages' ranges. **`HICO001` stays as it is**: it is
 the system administrator's account (owner, 12/12/2026).
+
+**Owner, 12/12/2026, with a screenshot of the live Navpers sidebar:** the theme colour is the live system's **teal
+`#00A89E`** (the current item's pill `#02A9F4`), with a deep teal night for dark mode; the **name people see is
+NAVPERS** (NAVALPERS stays only as the repository's name and in identifiers nobody sees); and the **demo's dialogs take
+the app's details style** (label and value rows, panels with brand-coloured headings) everywhere it applies. DX draws
+it in the demo, then T1 brings it into the app before the other builds (`docs/waves/wave-2x-navpers-look.md`).
 
 **Inherited from CIRERMS** (decided there between 18/11 and 27/11/2026, recorded in `hicadsystems/cirerms`
 `docs/PLAN.md` sections 9 to 9e; they hold for NAVALPERS until WP0 shows the officers' system differs, and the
