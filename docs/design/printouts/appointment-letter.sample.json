@@ -1,0 +1,170 @@
+{
+  "title": "APPOINTMENT LETTER",
+  "generatedBy": "LCDR OKONKWO Chukwuemeka",
+  "generatedAt": "2026-11-18T10:42:00",
+  "ref": "NHQ/NP/PA/052/2026",
+  "letterDate": "2026-11-18",
+  "subtitle": "Provisional appointments on one signal",
+  "facts": [
+    {
+      "label": "Signal Code",
+      "value": "NHQ/NP/PA/052/2026",
+      "kind": "code"
+    },
+    {
+      "label": "Officers",
+      "value": "6"
+    },
+    {
+      "label": "Date",
+      "value": "2026-11-18",
+      "kind": "date"
+    },
+    {
+      "label": "Prepared By",
+      "value": "LCDR OKONKWO Chukwuemeka"
+    }
+  ],
+  "table": {
+    "dense": true,
+    "columns": [
+      {
+        "label": "Service No",
+        "key": "sn",
+        "kind": "code",
+        "w": "8%"
+      },
+      {
+        "label": "Name",
+        "key": "name",
+        "kind": "name",
+        "w": "17%"
+      },
+      {
+        "label": "Rank",
+        "key": "rank",
+        "w": "5%"
+      },
+      {
+        "label": "Sex",
+        "key": "sex",
+        "kind": "ctr",
+        "w": "4%"
+      },
+      {
+        "label": "Present Ship",
+        "key": "from",
+        "w": "11%"
+      },
+      {
+        "label": "Months",
+        "key": "mo",
+        "kind": "num",
+        "w": "6%"
+      },
+      {
+        "label": "Appointed To",
+        "key": "to",
+        "w": "11%"
+      },
+      {
+        "label": "Appointed As",
+        "key": "as",
+        "w": "13%"
+      },
+      {
+        "label": "Deployment / Vice",
+        "key": "vice",
+        "w": "12%"
+      },
+      {
+        "label": "WEF",
+        "key": "wef",
+        "kind": "date"
+      }
+    ],
+    "rows": [
+      {
+        "sn": "NN/1003",
+        "name": "ADEBAYO Tunde Olumide",
+        "rank": "LT",
+        "sex": "M",
+        "from": "NNS UNITY",
+        "mo": 22,
+        "to": "NNS DELTA",
+        "as": "Navigating Officer",
+        "vice": "-",
+        "wef": "2026-11-16"
+      },
+      {
+        "sn": "NN/1011",
+        "name": "OKORO Nneka Adaeze",
+        "rank": "LCDR",
+        "sex": "F",
+        "from": "NNS ARADU",
+        "mo": 26,
+        "to": "NNS THUNDER",
+        "as": "Executive Officer",
+        "vice": "Vice LCDR EZE",
+        "wef": "2026-11-23"
+      },
+      {
+        "sn": "NN/1017",
+        "name": "MUSA Ibrahim Garba",
+        "rank": "SLT",
+        "sex": "M",
+        "from": "NNS KADA",
+        "mo": 19,
+        "to": "NNS CENTENARY",
+        "as": "Gunnery Officer",
+        "vice": "-",
+        "wef": "2026-12-01"
+      },
+      {
+        "sn": "NN/1024",
+        "name": "BASSEY Effiong Asuquo",
+        "rank": "CDR",
+        "sex": "M",
+        "from": "NNS BEECROFT",
+        "mo": 30,
+        "to": "NNS QUORRA",
+        "as": "Commanding Officer",
+        "vice": "Vice CDR AKPAN",
+        "wef": "2026-12-07"
+      },
+      {
+        "sn": "NN/1032",
+        "name": "IBRAHIM Aisha Hauwa",
+        "rank": "LT",
+        "sex": "F",
+        "from": "NNS DELTA",
+        "mo": 21,
+        "to": "NNS UNITY",
+        "as": "Logistics Officer",
+        "vice": "-",
+        "wef": "2026-12-07"
+      },
+      {
+        "sn": "NN/1041",
+        "name": "NWOSU Chinedu Emeka",
+        "rank": "SLT",
+        "sex": "M",
+        "from": "NNS THUNDER",
+        "mo": 24,
+        "to": "NAVTRAC EBUTE-ERO",
+        "as": "Training Officer",
+        "vice": "Deployment",
+        "wef": "2027-01-04"
+      }
+    ]
+  },
+  "note": "WEF dates after the date of this letter are scheduled: the officer moves on that date.",
+  "signatures": [
+    {
+      "role": "Appointment Officer"
+    },
+    {
+      "role": "Director of Personnel (Navy)"
+    }
+  ]
+}

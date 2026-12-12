@@ -1,18 +1,18 @@
 {
-  "title": "APPOINTMENT REPORT",
+  "title": "BATCH/SIGNAL CONTENT",
   "generatedBy": "LCDR OKONKWO Chukwuemeka",
   "generatedAt": "2026-11-19T10:42:00",
-  "ref": "DOD-SM-ALL-ALL-000004",
+  "ref": "APPT-SM-ALL-ALL-000004",
   "subtitle": "Closed batch",
   "facts": [
     {
       "label": "Batch Number",
-      "value": "DOD-SM-ALL-ALL-000004",
+      "value": "APPT-SM-ALL-ALL-000004",
       "kind": "code"
     },
     {
-      "label": "Authority",
-      "value": "NHQ/DOP/DR/118/26",
+      "label": "Signal Code",
+      "value": "NHQ/NP/APPT/118/2026",
       "kind": "code"
     },
     {
@@ -64,8 +64,8 @@
         "w": "14%"
       },
       {
-        "label": "Vice / Deployment",
-        "key": "vice",
+        "label": "Appointed As",
+        "key": "as",
         "w": "18%"
       },
       {
@@ -77,13 +77,13 @@
     ],
     "rows": [
       {
-        "sn": "C0311",
+        "sn": "NN/0311",
         "name": "OKONKWO Danladi Ifeanyi",
         "rank": "SLT",
         "from": "NNS UNITY",
         "to": "NNS KADA",
-        "vice": "New vacancy",
-        "wef": "2026-04-20"
+        "wef": "2026-04-20",
+        "as": "Commanding Officer"
       },
       {
         "sn": "NN/0319",
@@ -91,8 +91,8 @@
         "rank": "CDRE",
         "from": "NNS DELTA",
         "to": "NNS QUORRA",
-        "vice": "Vice AKPAN",
-        "wef": "2026-01-17"
+        "wef": "2026-01-17",
+        "as": "Logistics Officer"
       },
       {
         "sn": "NN/0321",
@@ -100,17 +100,17 @@
         "rank": "LT",
         "from": "NNS BEECROFT",
         "to": "NNS SAPELE",
-        "vice": "New vacancy",
-        "wef": "2026-01-16"
+        "wef": "2026-01-16",
+        "as": "Gunnery Officer"
       },
       {
-        "sn": "A0323",
+        "sn": "NN/0323",
         "name": "EZE Ime Friday",
         "rank": "LCDR",
         "from": "NNS OKPABANA",
         "to": "NNS SAPELE",
-        "vice": "New vacancy",
-        "wef": "2026-09-05"
+        "wef": "2026-09-05",
+        "as": "Executive Officer"
       },
       {
         "sn": "NN/0332",
@@ -118,26 +118,26 @@
         "rank": "LT",
         "from": "NNS OKPABANA",
         "to": "NNS OKPABANA",
-        "vice": "Vice OKONKWO",
-        "wef": "2026-10-10"
+        "wef": "2026-10-10",
+        "as": "Staff Officer"
       },
       {
-        "sn": "A0337",
+        "sn": "NN/0337",
         "name": "OBI Danladi Ade",
         "rank": "LCDR",
         "from": "NNS LANA",
         "to": "NNS LANA",
-        "vice": "New vacancy",
-        "wef": "2026-08-21"
+        "wef": "2026-08-21",
+        "as": "Training Officer"
       },
       {
-        "sn": "C0340",
+        "sn": "NN/0340",
         "name": "NWACHUKWU Kehinde Friday",
         "rank": "CDR",
         "from": "NNS UNITY",
         "to": "NNS ARADU",
-        "vice": "New vacancy",
-        "wef": "2026-07-25"
+        "wef": "2026-07-25",
+        "as": "Navigating Officer"
       },
       {
         "sn": "NN/0354",
@@ -145,26 +145,26 @@
         "rank": "LCDR",
         "from": "NNS UNITY",
         "to": "NNS DELTA",
-        "vice": "Vice OGUNLEYE",
-        "wef": "2026-10-18"
+        "wef": "2026-10-18",
+        "as": "Principal Staff Officer"
       },
       {
-        "sn": "A0359",
+        "sn": "NN/0359",
         "name": "OLADIPO Blessing Friday",
         "rank": "SLT",
         "from": "NNS KADA",
         "to": "NNS OKPABANA",
-        "vice": "Deployment",
-        "wef": "2026-08-03"
+        "wef": "2026-08-03",
+        "as": "Commanding Officer"
       },
       {
-        "sn": "A0374",
+        "sn": "NN/0374",
         "name": "UDOH Tunde Ugochukwu",
         "rank": "LT",
         "from": "NNS PATHFINDER",
         "to": "NNS UNITY",
-        "vice": "New vacancy",
-        "wef": "2026-06-05"
+        "wef": "2026-06-05",
+        "as": "Logistics Officer"
       },
       {
         "sn": "NN/0382",
@@ -172,35 +172,35 @@
         "rank": "MID",
         "from": "NNS DELTA",
         "to": "NNS SAPELE",
-        "vice": "New vacancy",
-        "wef": "2026-04-22"
+        "wef": "2026-04-22",
+        "as": "Gunnery Officer"
       },
       {
-        "sn": "C0392",
+        "sn": "NN/0392",
         "name": "MOHAMMED Grace Ifeanyi",
         "rank": "CAPT",
         "from": "NNS PATHFINDER",
         "to": "NNS BEECROFT",
-        "vice": "Deployment",
-        "wef": "2026-05-12"
+        "wef": "2026-05-12",
+        "as": "Executive Officer"
       },
       {
-        "sn": "C0406",
+        "sn": "NN/0406",
         "name": "CHUKWU Victor Dauda",
         "rank": "SLT",
         "from": "NNS THUNDER",
         "to": "NNS UNITY",
-        "vice": "Vice OKONKWO",
-        "wef": "2026-06-06"
+        "wef": "2026-06-06",
+        "as": "Staff Officer"
       },
       {
-        "sn": "C0418",
+        "sn": "NN/0418",
         "name": "AFOLABI Peter Michael",
         "rank": "CDRE",
         "from": "NNS KADA",
         "to": "NNS DELTA",
-        "vice": "Vice NWACHUKWU",
-        "wef": "2026-10-08"
+        "wef": "2026-10-08",
+        "as": "Training Officer"
       },
       {
         "sn": "NN/0427",
@@ -208,35 +208,35 @@
         "rank": "MID",
         "from": "NNS QUORRA",
         "to": "NNS NGURU",
-        "vice": "Vice UDOH",
-        "wef": "2026-03-10"
+        "wef": "2026-03-10",
+        "as": "Navigating Officer"
       },
       {
-        "sn": "A0435",
+        "sn": "NN/0435",
         "name": "ETIM Aminu Friday",
         "rank": "CDR",
         "from": "NNS PATHFINDER",
         "to": "NNS KADA",
-        "vice": "Vice OKAFOR",
-        "wef": "2026-02-14"
+        "wef": "2026-02-14",
+        "as": "Principal Staff Officer"
       },
       {
-        "sn": "A0450",
+        "sn": "NN/0450",
         "name": "OGUNLEYE Effiong Samson",
         "rank": "CDR",
         "from": "NNS LANA",
         "to": "NNS LANA",
-        "vice": "New vacancy",
-        "wef": "2026-03-14"
+        "wef": "2026-03-14",
+        "as": "Commanding Officer"
       },
       {
-        "sn": "C0460",
+        "sn": "NN/0460",
         "name": "SANI Ime Friday",
         "rank": "MID",
         "from": "NNS QUORRA",
         "to": "NNS QUORRA",
-        "vice": "New vacancy",
-        "wef": "2026-08-05"
+        "wef": "2026-08-05",
+        "as": "Logistics Officer"
       },
       {
         "sn": "NN/0469",
@@ -244,8 +244,8 @@
         "rank": "MID",
         "from": "NNS UNITY",
         "to": "NNS QUORRA",
-        "vice": "Vice ABUBAKAR",
-        "wef": "2026-09-22"
+        "wef": "2026-09-22",
+        "as": "Gunnery Officer"
       },
       {
         "sn": "NN/0485",
@@ -253,8 +253,8 @@
         "rank": "SLT",
         "from": "NNS NGURU",
         "to": "NNS NGURU",
-        "vice": "Deployment",
-        "wef": "2026-08-18"
+        "wef": "2026-08-18",
+        "as": "Executive Officer"
       },
       {
         "sn": "NN/0501",
@@ -262,8 +262,8 @@
         "rank": "SLT",
         "from": "NNS UNITY",
         "to": "NNS UNITY",
-        "vice": "New vacancy",
-        "wef": "2026-10-24"
+        "wef": "2026-10-24",
+        "as": "Staff Officer"
       },
       {
         "sn": "NN/0511",
@@ -271,35 +271,35 @@
         "rank": "LT",
         "from": "NNS SAPELE",
         "to": "NNS SAPELE",
-        "vice": "Deployment",
-        "wef": "2026-05-19"
+        "wef": "2026-05-19",
+        "as": "Training Officer"
       },
       {
-        "sn": "C0523",
+        "sn": "NN/0523",
         "name": "AMADI Chidi Abdul",
         "rank": "CDR",
         "from": "NNS SAPELE",
         "to": "NNS OKPABANA",
-        "vice": "Vice OKAFOR",
-        "wef": "2026-02-16"
+        "wef": "2026-02-16",
+        "as": "Navigating Officer"
       },
       {
-        "sn": "C0538",
+        "sn": "NN/0538",
         "name": "YAKUBU Peter Ifeanyi",
         "rank": "LT",
         "from": "NNS BEECROFT",
         "to": "NNS PATHFINDER",
-        "vice": "New vacancy",
-        "wef": "2026-02-20"
+        "wef": "2026-02-20",
+        "as": "Principal Staff Officer"
       },
       {
-        "sn": "A0555",
+        "sn": "NN/0555",
         "name": "ONYEKACHI Tunde Obinna",
         "rank": "CDRE",
         "from": "NNS UNITY",
         "to": "NNS ARADU",
-        "vice": "New vacancy",
-        "wef": "2026-10-17"
+        "wef": "2026-10-17",
+        "as": "Commanding Officer"
       },
       {
         "sn": "NN/0560",
@@ -307,8 +307,8 @@
         "rank": "LCDR",
         "from": "NNS PATHFINDER",
         "to": "NNS BEECROFT",
-        "vice": "Vice OLADIPO",
-        "wef": "2026-02-12"
+        "wef": "2026-02-12",
+        "as": "Logistics Officer"
       },
       {
         "sn": "NN/0574",
@@ -316,8 +316,8 @@
         "rank": "LT",
         "from": "NNS DELTA",
         "to": "NNS BEECROFT",
-        "vice": "New vacancy",
-        "wef": "2026-05-13"
+        "wef": "2026-05-13",
+        "as": "Gunnery Officer"
       },
       {
         "sn": "NN/0578",
@@ -325,17 +325,17 @@
         "rank": "LT",
         "from": "NNS UNITY",
         "to": "NNS LANA",
-        "vice": "Vice LAWAL",
-        "wef": "2026-07-11"
+        "wef": "2026-07-11",
+        "as": "Executive Officer"
       },
       {
-        "sn": "A0592",
+        "sn": "NN/0592",
         "name": "IGWE Segun Michael",
         "rank": "CDRE",
         "from": "NNS OKPABANA",
         "to": "NNS KADA",
-        "vice": "New vacancy",
-        "wef": "2026-07-20"
+        "wef": "2026-07-20",
+        "as": "Staff Officer"
       },
       {
         "sn": "NN/0607",
@@ -343,8 +343,8 @@
         "rank": "LT",
         "from": "NNS THUNDER",
         "to": "NNS PATHFINDER",
-        "vice": "Vice ABUBAKAR",
-        "wef": "2026-10-15"
+        "wef": "2026-10-15",
+        "as": "Training Officer"
       },
       {
         "sn": "NN/0623",
@@ -352,17 +352,17 @@
         "rank": "SLT",
         "from": "NNS LANA",
         "to": "NNS PATHFINDER",
-        "vice": "Vice BELLO",
-        "wef": "2026-06-09"
+        "wef": "2026-06-09",
+        "as": "Navigating Officer"
       },
       {
-        "sn": "C0640",
+        "sn": "NN/0640",
         "name": "ADEYEMI Emeka Ugochukwu",
         "rank": "CAPT",
         "from": "NNS PATHFINDER",
         "to": "NNS BEECROFT",
-        "vice": "Deployment",
-        "wef": "2026-09-28"
+        "wef": "2026-09-28",
+        "as": "Principal Staff Officer"
       },
       {
         "sn": "NN/0645",
@@ -370,8 +370,8 @@
         "rank": "SLT",
         "from": "NNS ARADU",
         "to": "NNS UNITY",
-        "vice": "Vice GARBA",
-        "wef": "2026-10-19"
+        "wef": "2026-10-19",
+        "as": "Commanding Officer"
       },
       {
         "sn": "NN/0652",
@@ -379,35 +379,35 @@
         "rank": "CAPT",
         "from": "NNS KADA",
         "to": "NNS DELTA",
-        "vice": "New vacancy",
-        "wef": "2026-07-12"
+        "wef": "2026-07-12",
+        "as": "Logistics Officer"
       },
       {
-        "sn": "C0665",
+        "sn": "NN/0665",
         "name": "IBRAHIM Emeka Ekong",
         "rank": "MID",
         "from": "NNS ARADU",
         "to": "NNS QUORRA",
-        "vice": "Deployment",
-        "wef": "2026-10-22"
+        "wef": "2026-10-22",
+        "as": "Gunnery Officer"
       },
       {
-        "sn": "C0670",
+        "sn": "NN/0670",
         "name": "OBI Joseph Michael",
         "rank": "LT",
         "from": "NNS THUNDER",
         "to": "NNS KADA",
-        "vice": "Vice JOSEPH",
-        "wef": "2026-07-22"
+        "wef": "2026-07-22",
+        "as": "Executive Officer"
       },
       {
-        "sn": "A0678",
+        "sn": "NN/0678",
         "name": "NWACHUKWU Chukwuemeka Sunday",
         "rank": "LT",
         "from": "NNS UNITY",
         "to": "NNS UNITY",
-        "vice": "Vice NNAMDI",
-        "wef": "2026-04-08"
+        "wef": "2026-04-08",
+        "as": "Staff Officer"
       },
       {
         "sn": "NN/0687",
@@ -415,8 +415,8 @@
         "rank": "CDRE",
         "from": "NNS LANA",
         "to": "NNS KADA",
-        "vice": "Deployment",
-        "wef": "2026-10-26"
+        "wef": "2026-10-26",
+        "as": "Training Officer"
       },
       {
         "sn": "NN/0017",
@@ -424,17 +424,17 @@
         "rank": "SLT",
         "from": "NNS LANA",
         "to": "NNS QUORRA",
-        "vice": "Deployment",
-        "wef": "2026-02-16"
+        "wef": "2026-02-16",
+        "as": "Navigating Officer"
       },
       {
-        "sn": "A0716",
+        "sn": "NN/0716",
         "name": "UDOH Peter Olusegun",
         "rank": "SLT",
         "from": "NNS SAPELE",
         "to": "NNS BEECROFT",
-        "vice": "Deployment",
-        "wef": "2026-04-17"
+        "wef": "2026-04-17",
+        "as": "Principal Staff Officer"
       }
     ]
   },

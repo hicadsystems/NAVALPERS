@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+{{> head orientation="landscape"}}
+</head>
+<body>
+{{> header}}
+<div class="letter">
+  <div class="refline"><span>Signal: <b style="font-family:var(--font-mono)">{{ref}}</b></span><span>{{date letterDate}}</span></div>
+  <p>The Commanding Officers concerned</p>
+  <div class="subject">Provisional appointments: signal {{ref}}</div>
+  <p>1. I am directed to inform you that the officers named below are appointed as shown, with effect from the dates given.</p>
+</div>
+{{> facts items=facts cols=4}}
+{{> datatable table}}
+<div class="letter">
+  <p>2. The officers are to be released to report on or before the dates shown, with their documents and records of service. Please acknowledge receipt.</p>
+</div>
+{{#if note}}<p class="note">{{note}}</p>{{/if}}
+{{> signatures items=signatures}}
+</body>
+</html>
