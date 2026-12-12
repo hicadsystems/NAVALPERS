@@ -116,7 +116,10 @@ async function settle(page) {
   await page.waitForFunction(() => !document.querySelector('#app-main')?.textContent.includes('Loading'), null, { timeout: 15000 });
 }
 async function go(page, route) {
+  // the same address again only changes nothing, so the page is loaded afresh (its filters back to their first values)
+  const again = page.url() === `${BASE}/app.html#${route}`;
   await page.goto(`${BASE}/app.html#${route}`);
+  if (again) await page.reload();
   await page.waitForFunction(() => document.querySelector('#app-main h1'), null, { timeout: 15000 });
   await settle(page);
 }
@@ -700,7 +703,7 @@ async function privileges(browser) {
   check(ok.every((s) => s === 200), 'The Report role: every report route is a 200', ok.join(','));
   check((await api(page, 'GET', '/api/appointment/manning')).status === 403 && (await api(page, 'GET', '/api/retirement/due')).status === 403, 'The Report role: reads nothing outside Reports (Appointment, Retirement: 403)');
   await go(page, 'reports/ship-history');
-  const tabs = await page.locator('#module-tabs a').allInnerTexts();
+  const tabs = await page.locator('#module-tabs a:visible').allInnerTexts();
   check(LIVE_TABS.every((t, i) => tabs[i] && tabs[i].includes(t)) && tabs.length === 7, 'The Report role: sees the seven report tabs, Ten Appointments included', tabs.join(', '));
   check((await page.locator('#rail nav a', { hasText: 'Report' }).count()) > 0, 'The Report role: Report is in the menu');
   check(errors.length === 0, 'The Report role: no browser errors', errors.join(' | '));
@@ -721,7 +724,7 @@ async function screensFlow(browser, shared) {
   await railReports.click();
   await page.waitForFunction(() => location.hash === '#reports/all-personnel');
   await settle(page);
-  const tabs = await page.locator('#module-tabs a').allInnerTexts();
+  const tabs = await page.locator('#module-tabs a:visible').allInnerTexts();
   check(tabs.length === 7 && LIVE_TABS.every((t, i) => tabs[i].includes(t)), 'Reports: the seven tabs in the live order', tabs.join(', '));
   for (const [typed, hash, label] of [['Nominal Roll', '#reports/nominal-roll', 'Nominal Roll'], ['Manning State', '#reports/manning-state', 'Manning State'], ['Retirement Forecast', '#reports/retirement-forecast', 'Retirement Forecast'],
     ['Ship History', '#reports/ship-history', 'Ship History'], ['All Personnel', '#reports/all-personnel', 'All Personnel'], ['Disposition', '#reports/disposition', 'Disposition'],
@@ -800,7 +803,7 @@ async function screensFlow(browser, shared) {
   const offered = await optionsOf(page, 'lgaId');
   check(offered.join('|') === lagosLgas.join('|'), 'All Personnel: Local Government lists only that State\'s', offered.join(', '));
   await filterSelect(page, false, 'lgaId', 'Apapa');
-  const apapaN = Number((await shared.db.query("SELECT COUNT(*) AS n FROM officers r JOIN ref_local_government l ON l.id = r.local_government_id WHERE l.name = 'Apapa'"))[0][0].n);
+  const apapaN = Number((await shared.db.query("SELECT COUNT(*) AS n FROM officers r JOIN ref_local_government l ON l.id = r.local_government_id JOIN ref_state s ON s.id = r.state_id WHERE l.name = 'Apapa' AND s.name = 'Lagos'"))[0][0].n);
   check(new RegExp(`\\b${apapaN} officers?\\b`).test(await main(page).locator('[data-row-count]').innerText()), `All Personnel: Apapa lists its ${apapaN}`, await main(page).locator('[data-row-count]').innerText());
   // a Rank From above Rank To says so and lists nothing
   await go(page, 'reports/all-personnel');
