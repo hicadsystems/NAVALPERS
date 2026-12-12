@@ -515,7 +515,7 @@ async function screens(browser, db) {
 
   await goRecord(page, FULL, 'Spouse');
   const sp = await body(page).innerText();
-  check(sp.includes('Date of Marriage') && sp.includes('22/04/2006'), 'Spouse: the list shows the Date of Marriage');
+  check(/Date of Marriage/i.test(sp) && sp.includes('22/04/2006'), 'Spouse: the list shows the Date of Marriage');
   await goRecord(page, FULL, 'Next of Kin');
   await body(page).locator('section[data-view-details]', { hasText: 'Etim' }).first().click();
   dlg = dialogOf(page);
@@ -527,7 +527,7 @@ async function screens(browser, db) {
   await page.goto(`${BASE}/app.html#officers/current`);
   await page.waitForSelector('#app-main table tbody tr');
   await page.locator('#app-main input[name="q"]').fill(FULL);
-  await page.waitForFunction(() => document.querySelectorAll('#app-main table tbody tr').length === 1, null, { timeout: 10000 });
+  await page.waitForFunction((sn) => { const r = document.querySelectorAll('#app-main table tbody tr'); return r.length === 1 && r[0].innerText.includes(sn); }, FULL, { timeout: 10000 });
   await body(page).locator('tbody tr', { hasText: FULL }).first().click();
   await page.getByRole('button', { name: 'Print Profile' }).first().waitFor({ timeout: 8000 });
   const cardText = await page.locator('body').innerText();
@@ -543,7 +543,7 @@ async function screens(browser, db) {
   const rtdHeads = (await body(page).locator('thead th').allInnerTexts()).map((x) => x.trim().toUpperCase());
   check(['EXIT DATE', 'EXIT TYPE', 'EXIT REASON'].every((x) => rtdHeads.includes(x)), 'RTD Officers: Exit Date, Exit Type and Exit Reason', rtdHeads.join(' | '));
   await page.locator('#app-main input[name="q"]').fill('NN/1505');
-  await page.waitForFunction(() => document.querySelectorAll('#app-main table tbody tr').length === 1, null, { timeout: 10000 });
+  await page.waitForFunction(() => { const r = document.querySelectorAll('#app-main table tbody tr'); return r.length === 1 && r[0].innerText.includes('NN/1505'); }, null, { timeout: 10000 });
   const rtdRow = await body(page).locator('tbody tr').first().innerText();
   check(/RETIRED/i.test(rtdRow) && rtdRow.includes('Retired on reaching the age limit'), 'RTD Officers: a row shows its Exit Type and Exit Reason', rtdRow);
   await shot(page, 'officers-rtd');
