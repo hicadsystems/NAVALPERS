@@ -1,9 +1,9 @@
-visits 280, dialogs 172, problems 0, 280.3 s
+visits 280, dialogs 172, problems 0, 285.7 s
  * light 1440 sidebar #00a89e: menu text #faf9f0 2.80:1, group label "Overview" #e1f1e8 2.53:1, current pill #02a9f4 with #faf9f0 2.49:1 (pill against the sidebar 1.13:1)
- * light 1440 panels seen: Appointment, Appraisal, Batch, Case, Decision, Department, New Ranks, Offence, Officer, Progress, Proposal, Ranks, Service
+ * light 1440 panels seen: Appointment, Appraisal, Authority, Batch, Case, Decision, Department, New Ranks, Offence, Officer, Progress, Proposal, Ranks, Service
  * light 390 sidebar #00a89e: menu text #faf9f0 2.80:1, group label "Overview" #e1f1e8 2.53:1, current pill #02a9f4 with #faf9f0 2.49:1 (pill against the sidebar 1.13:1)
- * light 390 panels seen: Appointment, Appraisal, Batch, Case, Decision, Department, New Ranks, Offence, Officer, Progress, Proposal, Ranks, Service
+ * light 390 panels seen: Appointment, Appraisal, Authority, Batch, Case, Decision, Department, New Ranks, Offence, Officer, Progress, Proposal, Ranks, Service
  * dark 1440 sidebar #0b3d3a: menu text #e6f2f0 10.51:1, group label "Overview" #8fcfc9 6.85:1, current pill #02a9f4 with #04201d 6.49:1 (pill against the sidebar 4.58:1)
- * dark 1440 panels seen: Appointment, Appraisal, Batch, Case, Decision, Department, New Ranks, Offence, Officer, Progress, Proposal, Ranks, Service
+ * dark 1440 panels seen: Appointment, Appraisal, Authority, Batch, Case, Decision, Department, New Ranks, Offence, Officer, Progress, Proposal, Ranks, Service
  * dark 390 sidebar #0b3d3a: menu text #e6f2f0 10.51:1, group label "Overview" #8fcfc9 6.85:1, current pill #02a9f4 with #04201d 6.49:1 (pill against the sidebar 4.58:1)
- * dark 390 panels seen: Appointment, Appraisal, Batch, Case, Decision, Department, New Ranks, Offence, Officer, Progress, Proposal, Ranks, Service
+ * dark 390 panels seen: Appointment, Appraisal, Authority, Batch, Case, Decision, Department, New Ranks, Offence, Officer, Progress, Proposal, Ranks, Service
