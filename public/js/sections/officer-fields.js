@@ -31,7 +31,7 @@ export const SECTIONS = [
     title: 'Basic Details',
     fields: [
       sel('rank_id', 'Rank', 'ranks'),
-      txt('service_number', 'Service Number', { required: true, placeholder: 'e.g. B0539', upper: true, attrs: { maxlength: '10' } }),
+      txt('service_number', 'Service Number', { required: true, placeholder: 'e.g. NN/1234', upper: true, attrs: { maxlength: '10' } }),
       txt('surname', 'Surname', { required: true, upper: true }),
       txt('first_name', 'First Name', { required: true, upper: true }),
       txt('middle_name', 'Middle Name', { upper: true }),

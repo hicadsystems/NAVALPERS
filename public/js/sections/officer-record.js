@@ -16,6 +16,7 @@ import { getLookups } from '../core/lookups.js';
 import { navigate } from '../core/router.js';
 import { icon } from '../core/icons.js';
 import { previewBlobModal } from '../core/dom.js';
+import { fileSafe } from '../core/file-name.js';
 import { formatDisplayDate, durationSince } from '../core/dates.js';
 import { h, cx, fill } from '../ui/html.js';
 import { CARD } from '../ui/classes.js';
@@ -213,7 +214,7 @@ function recordView(outlet, { data, readOnly, lookups, initialTab = 'details', d
   async function printDossier() {
     try {
       const { blob, mimeType, fileName } = await api.fetchBlob(`/api/officers/${encodeURIComponent(sn())}/pdf`);
-      previewBlobModal({ title: `Dossier: ${sn()}`, blob, mimeType, fileName: fileName || `NAVALPERS_Dossier_${sn()}.pdf` });
+      previewBlobModal({ title: `Dossier: ${sn()}`, blob, mimeType, fileName: fileName || `NAVALPERS_Dossier_${fileSafe(sn())}.pdf` });
     } catch (err) {
       toast(err.message || 'Could not make the dossier.', 'error');
     }

@@ -22,7 +22,7 @@ const BASE = process.env.BASE || 'http://localhost:3000';
 const IDLE_BASE = process.env.IDLE_BASE || 'http://localhost:3001';
 const SHOTS = process.env.SHOTS || '';
 const ADMIN = { username: 'HICO001', password: 'Admin@123' };
-const MEMBER = { username: 'B0539', password: 'Officer@123' };
+const MEMBER = { username: 'NN/0005', password: 'Officer@123' };
 const DESKTOP = { width: 1440, height: 900 };
 const PHONE = { width: 390, height: 844 };
 
@@ -134,7 +134,7 @@ async function adminDesktop(browser, theme) {
   const tabs = await page.locator('#module-tabs a').count();
   check(tabs >= 5, 'all five Officers tabs show', `${tabs}`);
 
-  await page.goto(`${BASE}/app.html#officers/edit/B0539`);
+  await page.goto(`${BASE}/app.html#officers/edit/NN%2F0005`);
   await page.waitForSelector('text=Edit Details');
   check(await page.getByRole('button', { name: 'Delete' }).first().isVisible(), 'Delete shows on the record');
 
@@ -148,12 +148,13 @@ async function adminDesktop(browser, theme) {
   await phoneField.fill('08031112233');
   await dialog.getByRole('button', { name: 'Save' }).click();
   await page.waitForSelector('text=saved', { timeout: 10000 });
-  let rows = await latestAudit(page, 'action=UPDATE&table=officers&record=B0539');
+  let rows = await latestAudit(page, 'action=UPDATE&table=officers&record=NN/0005');
   let detail = rows[0] ? (await api(page, 'GET', `/api/audit/${rows[0].id}`)).body.data : null;
   check(detail && detail.changes.some((c) => c.field === 'phone' && c.to === '08031112233'), 'editing a section leaves an UPDATE audit row with the change', JSON.stringify(detail && detail.changes));
 
   // every other officer write, through the API the screens call
-  const sn = `T${String(Date.now()).slice(-6)}`;
+  const sn = `NN/${String(9000 + (Date.now() % 1000)).padStart(4, '0')}`;
+  const esn = encodeURIComponent(sn);
   const lookups = (await api(page, 'GET', '/api/lookups')).body.data;
   const created = await api(page, 'POST', '/api/officers', {
     service_number: sn,
@@ -166,26 +167,26 @@ async function adminDesktop(browser, theme) {
     date_employed: '2015-01-01',
   });
   check(created.status === 201, 'create an officer', JSON.stringify(created.body && created.body.error));
-  const updated = await api(page, 'PUT', `/api/officers/${sn}`, { home_address: 'Navy Town, Lagos' });
+  const updated = await api(page, 'PUT', `/api/officers/${esn}`, { home_address: 'Navy Town, Lagos' });
   check(updated.status === 200, 'update an officer');
   const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
-  const photo = await uploadVia(page, `/api/officers/${sn}/photo/passport`, 'photo', 'p.png', 'image/png', png);
+  const photo = await uploadVia(page, `/api/officers/${esn}/photo/passport`, 'photo', 'p.png', 'image/png', png);
   check(photo.status === 200, 'upload a passport photo', JSON.stringify(photo.body && photo.body.error));
-  const child = await api(page, 'POST', `/api/officers/${sn}/records/children`, { name: 'Walk Child' });
+  const child = await api(page, 'POST', `/api/officers/${esn}/records/children`, { name: 'Walk Child' });
   check(child.status === 201, 'add a child row');
   const childId = child.body && child.body.data.items[0] && child.body.data.items[0].id;
-  const childEdit = await api(page, 'PUT', `/api/officers/${sn}/records/children/${childId}`, { name: 'Walk Child Two' });
+  const childEdit = await api(page, 'PUT', `/api/officers/${esn}/records/children/${childId}`, { name: 'Walk Child Two' });
   check(childEdit.status === 200, 'edit a child row');
-  const childDel = await api(page, 'DELETE', `/api/officers/${sn}/records/children/${childId}`);
+  const childDel = await api(page, 'DELETE', `/api/officers/${esn}/records/children/${childId}`);
   check(childDel.status === 200, 'delete a child row');
   const cat = (lookups.documentCategories || lookups.document_categories || [])[0];
   const pdf = Buffer.from('%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n').toString('base64');
-  const doc = await uploadVia(page, `/api/officers/${sn}/documents`, 'document', 'walk.pdf', 'application/pdf', pdf, { category_id: cat ? String(cat.id) : '' });
+  const doc = await uploadVia(page, `/api/officers/${esn}/documents`, 'document', 'walk.pdf', 'application/pdf', pdf, { category_id: cat ? String(cat.id) : '' });
   check(doc.status === 201, 'upload a document', JSON.stringify(doc.body && doc.body.error));
   const docId = doc.body && doc.body.data.documents[0] && doc.body.data.documents[0].id;
-  const docDel = await api(page, 'DELETE', `/api/officers/${sn}/documents/${docId}`);
+  const docDel = await api(page, 'DELETE', `/api/officers/${esn}/documents/${docId}`);
   check(docDel.status === 200, 'delete a document');
-  const del = await api(page, 'DELETE', `/api/officers/${sn}`);
+  const del = await api(page, 'DELETE', `/api/officers/${esn}`);
   check(del.status === 200, 'delete the officer');
 
   rows = await latestAudit(page, `record=${sn}`);
@@ -199,7 +200,7 @@ async function adminDesktop(browser, theme) {
 
   // a refused write leaves no audit row
   const before = (await latestAudit(page)).length;
-  const bad = await api(page, 'POST', '/api/officers', { service_number: 'B0539', surname: 'Dup' });
+  const bad = await api(page, 'POST', '/api/officers', { service_number: 'NN/0005', surname: 'Dup' });
   const after = (await latestAudit(page)).length;
   check(bad.status >= 400 && after === before, 'a refused write leaves no audit row');
 
@@ -221,8 +222,8 @@ async function adminDesktop(browser, theme) {
   check(JSON.stringify(officer.privileges) === JSON.stringify({ 'officers.my-details': ['view'] }), 'the Officer role holds View My Details only');
 
   // every page opens for the administrator
-  const pages = ['dashboard', 'officers/current', 'officers/former', 'officers/new', 'officers/edit/B0539', 'officers/upload',
-    'officers/documents', 'officers/documents/B0539', 'officers/my-details', 'soon/appointment'];
+  const pages = ['dashboard', 'officers/current', 'officers/former', 'officers/new', 'officers/edit/NN%2F0005', 'officers/upload',
+    'officers/documents', 'officers/documents/NN%2F0005', 'officers/my-details', 'soon/appointment'];
   const blocked = [];
   for (const route of pages) {
     await page.goto(`${BASE}/app.html#${route}`);
@@ -282,7 +283,7 @@ async function adminPhone(browser, theme) {
   await signIn(page, BASE, ADMIN);
   check(await page.locator('#bottom-bar > *').count() === 5, 'the bottom bar shows its five items');
   await page.goto(`${BASE}/app.html#officers/current`);
-  await page.locator('#app-main').getByText(/B0\d+ ·/).first().waitFor();
+  await page.locator('#app-main').getByText(/NN\/\d{4} ·/).first().waitFor();
   check(await page.locator('#fab').isVisible(), 'the New Officer button shows on the list');
   await lockFromMenu(page, true);
   check(await isLockShown(page), 'Lock Screen from the phone account menu');
@@ -317,13 +318,13 @@ async function printouts(browser) {
     await dlg().waitFor({ state: 'detached' });
     return pages;
   };
-  await page.goto(`${BASE}/app.html#officers/edit/B0539`);
+  await page.goto(`${BASE}/app.html#officers/edit/NN%2F0005`);
   await page.getByRole('button', { name: 'Print Dossier' }).click();
-  const dossierPages = await previews('Personnel Dossier', /Dossier: B0539/);
+  const dossierPages = await previews('Personnel Dossier', /Dossier: NN\/0005/);
   check(dossierPages >= 2, 'Personnel Dossier: a full record runs to more than one page', `${dossierPages}`);
   await page.locator('[role="tab"]', { hasText: 'Appointment' }).click();
   await page.getByRole('button', { name: 'Print', exact: true }).click();
-  await previews('Appointment record', /Appointment: B0539/);
+  await previews('Appointment record', /Appointment: NN\/0005/);
   for (const format of ['current', 'former']) {
     const r = await page.evaluate(async (status) => {
       const res = await fetch(`/api/officers/export?status=${status}&format=pdf`, { credentials: 'include' });
@@ -343,7 +344,7 @@ async function printouts(browser) {
 }
 
 // ---------------------------------------------------------------------------
-// B0539, the Officer role: View My Details only; 403 from every other API.
+// NN/0005, the Officer role: View My Details only; 403 from every other API.
 // ---------------------------------------------------------------------------
 async function officerRole(browser, viewport, theme) {
   const phone = viewport.width < 700;
@@ -390,12 +391,12 @@ async function officerRole(browser, viewport, theme) {
   if (!phone) {
     const forbidden = [
       ['GET', '/api/dashboard/summary'], ['GET', '/api/officers'], ['GET', '/api/officers/export?format=csv'],
-      ['GET', '/api/officers/batch-template'], ['GET', '/api/officers/B0539'], ['GET', '/api/officers/B0559F'],
-      ['GET', '/api/officers/B0559F/pdf'], ['GET', '/api/officers/B0559F/documents'], ['GET', '/api/officers/B0559F/photo/passport'],
-      ['POST', '/api/officers', { service_number: 'X1' }], ['PUT', '/api/officers/B0539', { phone: '1' }], ['DELETE', '/api/officers/B0559F'],
-      ['POST', '/api/officers/B0539/records/children', { name: 'x' }], ['PUT', '/api/officers/B0539/records/children/1', { name: 'x' }],
-      ['DELETE', '/api/officers/B0539/records/children/1'], ['DELETE', '/api/officers/B0539/documents/1'],
-      ['POST', '/api/officers/B0539/documents'], ['POST', '/api/officers/B0539/photo/passport'], ['POST', '/api/officers/batch-upload'],
+      ['GET', '/api/officers/batch-template'], ['GET', '/api/officers/NN%2F0005'], ['GET', '/api/officers/NN%2F0007'],
+      ['GET', '/api/officers/NN%2F0007/pdf'], ['GET', '/api/officers/NN%2F0007/documents'], ['GET', '/api/officers/NN%2F0007/photo/passport'],
+      ['POST', '/api/officers', { service_number: 'X1' }], ['PUT', '/api/officers/NN%2F0005', { phone: '1' }], ['DELETE', '/api/officers/NN%2F0007'],
+      ['POST', '/api/officers/NN%2F0005/records/children', { name: 'x' }], ['PUT', '/api/officers/NN%2F0005/records/children/1', { name: 'x' }],
+      ['DELETE', '/api/officers/NN%2F0005/records/children/1'], ['DELETE', '/api/officers/NN%2F0005/documents/1'],
+      ['POST', '/api/officers/NN%2F0005/documents'], ['POST', '/api/officers/NN%2F0005/photo/passport'], ['POST', '/api/officers/batch-upload'],
       ['GET', '/api/audit'], ['GET', '/api/audit/filters'], ['GET', '/api/access/roles'], ['GET', '/api/access/privileges'],
     ];
     const wrong = [];
@@ -404,7 +405,7 @@ async function officerRole(browser, viewport, theme) {
       if (res.status !== 403 || !res.body || !res.body.error || res.body.error.code !== 'FORBIDDEN') wrong.push(`${method} ${url} ${res.status}`);
     }
     check(wrong.length === 0, `403 FORBIDDEN from every other API (${forbidden.length} tried)`, wrong.join(', '));
-    const allowed = [['GET', '/api/officers/me'], ['GET', '/api/lookups'], ['GET', '/api/officers/B0539/pdf'], ['GET', '/api/officers/B0539/documents'], ['GET', '/api/auth/me']];
+    const allowed = [['GET', '/api/officers/me'], ['GET', '/api/lookups'], ['GET', '/api/officers/NN%2F0005/pdf'], ['GET', '/api/officers/NN%2F0005/documents'], ['GET', '/api/auth/me']];
     const refused = [];
     for (const [method, url] of allowed) {
       const res = await api(page, method, url);

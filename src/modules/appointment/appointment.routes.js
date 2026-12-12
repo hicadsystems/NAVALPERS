@@ -46,6 +46,7 @@ const reportDocs = require('./reports.documents');
 const { requireAuth } = require('../../middleware/auth');
 const { requirePrivilege, requireAnyPrivilege } = require('../../middleware/access');
 const { asyncHandler } = require('../../shared/errors');
+const { fileSafe } = require('../../shared/file-name');
 
 const router = express.Router();
 router.use(requireAuth);
@@ -206,11 +207,11 @@ router.get('/report/history', requirePrivilege('appointment.history', 'view'), a
 }));
 router.get('/report/history/pdf', requirePrivilege('appointment.history', 'view'), asyncHandler(async (req, res) => {
   const p = await reports.historyForPrint(req.query, req.user, 'pdf');
-  send(res, { buffer: await reportDocs.historyPdf({ ...p, generatedBy: who(req) }), fileName: p.officer ? `Appointment History ${p.officer.serviceNumber}.pdf` : 'Appointment History.pdf', mimeType: PDF });
+  send(res, { buffer: await reportDocs.historyPdf({ ...p, generatedBy: who(req) }), fileName: p.officer ? `Appointment History ${fileSafe(p.officer.serviceNumber)}.pdf` : 'Appointment History.pdf', mimeType: PDF });
 }));
 router.get('/report/history/excel', requirePrivilege('appointment.history', 'view'), asyncHandler(async (req, res) => {
   const p = await reports.historyForPrint(req.query, req.user, 'excel');
-  send(res, { buffer: await reportDocs.historyWorkbook({ ...p, generatedBy: who(req) }), fileName: p.officer ? `Appointment History ${p.officer.serviceNumber}.xlsx` : 'Appointment History.xlsx', mimeType: XLSX, attachment: true });
+  send(res, { buffer: await reportDocs.historyWorkbook({ ...p, generatedBy: who(req) }), fileName: p.officer ? `Appointment History ${fileSafe(p.officer.serviceNumber)}.xlsx` : 'Appointment History.xlsx', mimeType: XLSX, attachment: true });
 }));
 router.get('/report/postings', requirePrivilege('appointment.report', 'view'), asyncHandler(async (req, res) => {
   const r = await reports.postings(req.query, req.user);

@@ -33,9 +33,9 @@ const { chromium } = require('playwright');
 const BASE = process.env.BASE || 'http://localhost:3000';
 const SHOTS = process.env.SHOTS || '';
 const ADMIN = { username: 'HICO001', password: 'Admin@123' };
-const REPORT = { username: 'B1301', password: 'Admin@123' }; // the old Report role
-const APPOINTMENT = { username: 'B0705', password: 'Admin@123' }; // Appointment: no Reports grant
-const MEMBER = { username: 'B0539', password: 'Officer@123' };
+const REPORT = { username: 'NN/0112', password: 'Admin@123' }; // the old Report role
+const APPOINTMENT = { username: 'NN/0019', password: 'Admin@123' }; // Appointment: no Reports grant
+const MEMBER = { username: 'NN/0005', password: 'Officer@123' };
 const DESKTOP = { width: 1440, height: 900 };
 const PHONE = { width: 390, height: 844 };
 
@@ -409,14 +409,14 @@ async function apiFlow(browser, db) {
   check(dates.every((d, i) => i === 0 || dates[i - 1] <= d), 'Retirement Forecast: soonest first');
   check(f24.body.data.every((x) => ['age', 'service', 'both'].includes(x.why) && x.whyText), 'Retirement Forecast: each says why (age or service)');
   // the rule, from the settings: the date is the sooner of the two
-  const [seeded] = await db.query("SELECT service_number, date_of_birth, date_employed FROM officers WHERE service_number IN ('B1302', 'B1304', 'B1309')");
+  const [seeded] = await db.query("SELECT service_number, date_of_birth, date_employed FROM officers WHERE service_number IN ('NN/0113', 'NN/0115', 'NN/0120')");
   for (const r of seeded) {
     const row = f24.body.data.find((x) => x.serviceNumber === r.service_number);
     const age = addYears(iso(r.date_of_birth), rule['retirement.age_due']);
     const svc = addYears(iso(r.date_employed), rule['retirement.service_due']);
     check(row && row.dueOn === (age < svc ? age : svc), `Retirement Forecast: ${r.service_number} becomes due on the sooner of age ${rule['retirement.age_due']} and ${rule['retirement.service_due']} years' service`, row ? `${row.dueOn} vs ${age}/${svc}` : 'missing');
   }
-  check(f24.body.data.find((x) => x.serviceNumber === 'B1302').why === 'age' && f24.body.data.find((x) => x.serviceNumber === 'B1304').why === 'service' && f24.body.data.find((x) => x.serviceNumber === 'B1309').why === 'both', 'Retirement Forecast: age, service and both');
+  check(f24.body.data.find((x) => x.serviceNumber === 'NN/0113').why === 'age' && f24.body.data.find((x) => x.serviceNumber === 'NN/0115').why === 'service' && f24.body.data.find((x) => x.serviceNumber === 'NN/0120').why === 'both', 'Retirement Forecast: age, service and both');
   // nobody List Of Officers Due already lists as due today is listed here, and the figure is List Of Officers Due's own count
   const dueNow = [];
   for (let p = 1; p <= 10; p += 1) {
@@ -427,9 +427,9 @@ async function apiFlow(browser, db) {
   check(f12.body.summary.dueToday === dueNow.length && dueNow.length > 0, 'Retirement Forecast: "already due today" is the count List Of Officers Due lists', `${f12.body.summary.dueToday} vs ${dueNow.length}`);
   check(!f24.body.data.some((x) => dueNow.includes(x.serviceNumber)), 'Retirement Forecast: nobody already due today is listed');
   check(f24.body.meta.pageSize === 25 && f24.body.data.length === Math.min(25, f24.body.summary.due), 'Retirement Forecast: 25 a page');
-  const fBranch = await api(page, 'GET', `${R}/retirement-forecast?months=24&branchId=${(await db.query("SELECT branch_id AS id FROM officers WHERE service_number = 'B1302'"))[0][0].id}`);
-  check(fBranch.body.summary.due >= 1 && fBranch.body.summary.due < f24.body.summary.due && fBranch.body.data.some((x) => x.serviceNumber === 'B1302'), 'Retirement Forecast: the Branch filter');
-  const fRank = await api(page, 'GET', `${R}/retirement-forecast?months=24&rankId=${(await db.query("SELECT rank_id AS id FROM officers WHERE service_number = 'B1302'"))[0][0].id}`);
+  const fBranch = await api(page, 'GET', `${R}/retirement-forecast?months=24&branchId=${(await db.query("SELECT branch_id AS id FROM officers WHERE service_number = 'NN/0113'"))[0][0].id}`);
+  check(fBranch.body.summary.due >= 1 && fBranch.body.summary.due < f24.body.summary.due && fBranch.body.data.some((x) => x.serviceNumber === 'NN/0113'), 'Retirement Forecast: the Branch filter');
+  const fRank = await api(page, 'GET', `${R}/retirement-forecast?months=24&rankId=${(await db.query("SELECT rank_id AS id FROM officers WHERE service_number = 'NN/0113'"))[0][0].id}`);
   check(fRank.body.summary.due >= 1 && fRank.body.summary.due < f24.body.summary.due, 'Retirement Forecast: the Rank filter');
   const fShip = await api(page, 'GET', `${R}/retirement-forecast?months=24&shipId=${aradu.id}`);
   check(fShip.body.data.length >= 1 && fShip.body.data.every((x) => x.ship === 'NNS ARADU'), 'Retirement Forecast: the Ship filter');
@@ -444,7 +444,7 @@ async function apiFlow(browser, db) {
   try {
     const f49 = await api(page, 'GET', `${R}/retirement-forecast`);
     check(f49.status === 200 && f49.body.summary.ageDue === 49 && f49.body.summary.dueToday >= f12.body.summary.dueToday, 'Retirement Forecast: a changed setting changes the rule with no code change');
-    check(f49.body.data.find((x) => x.serviceNumber === 'B1302') === undefined || f49.body.data.find((x) => x.serviceNumber === 'B1302').dueOn < f12.body.data.find((x) => x.serviceNumber === 'B1302').dueOn, 'Retirement Forecast: B1302 now falls due a year sooner or is due today');
+    check(f49.body.data.find((x) => x.serviceNumber === 'NN/0113') === undefined || f49.body.data.find((x) => x.serviceNumber === 'NN/0113').dueOn < f12.body.data.find((x) => x.serviceNumber === 'NN/0113').dueOn, 'Retirement Forecast: NN/0113 now falls due a year sooner or is due today');
   } finally {
     await db.query("UPDATE settings SET value = ? WHERE setting_key = 'retirement.age_due'", [String(rule['retirement.age_due'])]);
   }
@@ -453,7 +453,7 @@ async function apiFlow(browser, db) {
   check(auditAfter.n === auditBefore.n, 'Audit trail: the reports write nothing', `${auditBefore.n} to ${auditAfter.n}`);
 
   // the exclusions of List Of Officers Due: an officer in a waiting proposal is no longer forecast; a re-engaged one neither
-  const target = f12.body.data.find((x) => x.serviceNumber === 'B1303') ? 'B1303' : f12.body.data[1].serviceNumber;
+  const target = f12.body.data.find((x) => x.serviceNumber === 'NN/0114') ? 'NN/0114' : f12.body.data[1].serviceNumber;
   const prop = await api(page, 'POST', '/api/retirement/proposals', { serviceNumbers: [target] });
   check(prop.status === 201, 'Exclusions: an officer is added to a retirement proposal', JSON.stringify(prop.body));
   const afterProposal = await api(page, 'GET', `${R}/retirement-forecast?months=24`);

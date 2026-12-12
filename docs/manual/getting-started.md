@@ -285,7 +285,7 @@ open: /
 as: guest
 do:
   - click: button "Forgot password?"
-  - fill: label "Official Number" = B0539
+  - fill: label "Official Number" = NN/0005
   - click: button "Send Code"
   - wait: button "Reset Password"
 crop: div:has(> #reset-form)

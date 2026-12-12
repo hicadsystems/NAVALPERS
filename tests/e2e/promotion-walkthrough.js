@@ -38,10 +38,10 @@ const { chromium } = require('playwright');
 const BASE = process.env.BASE || 'http://localhost:3000';
 const SHOTS = process.env.SHOTS || '';
 const ADMIN = { username: 'HICO001', password: 'Admin@123' };
-const OFFICER = { username: 'B0801', password: 'Admin@123' }; // Promotion
-const APPROVER = { username: 'B0802', password: 'Admin@123' }; // Promotion Approver
-const DEPT_OFFICER = { username: 'B0803', password: 'Admin@123' }; // Promotion, Gunnery only
-const MEMBER = { username: 'B0539', password: 'Officer@123' };
+const OFFICER = { username: 'NN/0042', password: 'Admin@123' }; // Promotion
+const APPROVER = { username: 'NN/0043', password: 'Admin@123' }; // Promotion Approver
+const DEPT_OFFICER = { username: 'NN/0044', password: 'Admin@123' }; // Promotion, Gunnery only
+const MEMBER = { username: 'NN/0005', password: 'Officer@123' };
 const DESKTOP = { width: 1440, height: 900 };
 const PHONE = { width: 390, height: 844 };
 
@@ -247,16 +247,16 @@ async function adminFlow(browser, db, state) {
   check(all.length === 25 && /mo/.test(all.join(' ')), 'Due: 25 a page with the months in rank', String(all.length));
   await filterSelect(page, false, 'branchId', 'Naval Police');
   const due = await rowTexts(page, false);
-  check(due.length === 3 && ['B0717', 'B0718', 'B0588'].every((sn) => due.some((t) => t.includes(sn))), 'Due: the Naval Police branch lists its three due officers', due.join(' | '));
+  check(due.length === 3 && ['NN/0028', 'NN/0029', 'NN/0010'].every((sn) => due.some((t) => t.includes(sn))), 'Due: the Naval Police branch lists its three due officers', due.join(' | '));
   check(/3 officers are due/.test(await main(page).locator('[data-due-count]').innerText()), 'Due: the count');
   const [[{ n: batchesAfterSearch }]] = await db.query('SELECT COUNT(*) AS n FROM batches');
   check(batchesAfterSearch === batchesBefore, 'Due: a search makes no batch (the list only reads)');
   const bandsApi = (await api(page, 'GET', '/api/promotion/due?page=1')).body.data.concat((await api(page, 'GET', '/api/promotion/due?page=2')).body.data);
   const tone = (sn) => (bandsApi.find((r) => r.serviceNumber === sn) || {}).band;
-  check(tone('B0812') === 'success' && tone('B0811') === 'warning' && tone('B0813') === 'error', 'Due: months in rank as a pill, 48-50 green, 51-54 amber, over 54 red (from the settings)', `${tone('B0812')} ${tone('B0811')} ${tone('B0813')}`);
-  check(!bandsApi.some((r) => r.serviceNumber === 'B0825') && !bandsApi.some((r) => r.rankCode === 'RADM'), 'Due: under 48 months and the top rank are not due');
-  check(bandsApi.some((r) => r.serviceNumber === 'B0813' && !r.inBatch) && bandsApi.some((r) => r.serviceNumber === 'B0824' && !r.inBatch), 'Due: an officer not recommended is back on the due list');
-  await openRow(page, false, 'B0588');
+  check(tone('NN/0046') === 'success' && tone('NN/0045') === 'warning' && tone('NN/0047') === 'error', 'Due: months in rank as a pill, 48-50 green, 51-54 amber, over 54 red (from the settings)', `${tone('NN/0046')} ${tone('NN/0045')} ${tone('NN/0047')}`);
+  check(!bandsApi.some((r) => r.serviceNumber === 'NN/0059') && !bandsApi.some((r) => r.rankCode === 'RADM'), 'Due: under 48 months and the top rank are not due');
+  check(bandsApi.some((r) => r.serviceNumber === 'NN/0047' && !r.inBatch) && bandsApi.some((r) => r.serviceNumber === 'NN/0058' && !r.inBatch), 'Due: an officer not recommended is back on the due list');
+  await openRow(page, false, 'NN/0010');
   const dueDlg = await dialogOf(page).innerText();
   check(/In Rank Since/.test(dueDlg) && /1 pending disciplinary case/.test(dueDlg) && /does not change who is due/.test(dueDlg), 'Due: a row opens the officer; a pending case is shown as information only');
   await closeAll(page);
@@ -280,9 +280,9 @@ async function adminFlow(browser, db, state) {
   const rowId = async (sn, batch = np.id) => (await api(page, 'GET', `/api/promotion/batches/${batch}/rows`)).body.data.find((x) => x.serviceNumber === sn).id;
   const notReady = await api(page, 'POST', '/api/promotion/approvals/12', { rank: 'CDR', name: 'A', appointment: 'B' });
   check(notReady.status === 409 && notReady.body.error.code === 'TARGET_MISSING', 'Approval: refused while an officer has no new rank (409)');
-  const skip = await api(page, 'PUT', `/api/promotion/batches/${np.id}/rows/${await rowId('B0717')}`, { newRankId: 6 });
+  const skip = await api(page, 'PUT', `/api/promotion/batches/${np.id}/rows/${await rowId('NN/0028')}`, { newRankId: 6 });
   check(skip.status === 422 && /one rank at a time/.test(skip.body.error.fields.newRankId), 'Review: an officer is promoted one rank at a time; a skip is refused (422)');
-  await openRow(page, false, 'B0717');
+  await openRow(page, false, 'NN/0028');
   await press(page, 'Set New Rank');
   check(/(?<!Lieutenant )Commander\b/.test(await dialogOf(page).locator('[data-next-rank]').innerText()), 'Review: Set New Rank shows the next rank (LCDR to CDR) and offers no choice');
   check(await dialogOf(page).locator('.custom-dropdown-wrapper').count() === 0, 'Review: no rank list to choose from');
@@ -290,12 +290,12 @@ async function adminFlow(browser, db, state) {
   await press(page, 'Set New Rank');
   check(/New rank CDR set/.test(await toastText(page, /New rank/)), 'Review: Set New Rank saved with remarks');
   await settle(page);
-  await openRow(page, false, 'B0718');
+  await openRow(page, false, 'NN/0029');
   await press(page, 'Set New Rank');
   await press(page, 'Set New Rank');
   check(/New rank LT set/.test(await toastText(page, /New rank/)), 'Review: remarks are optional');
   await settle(page);
-  await openRow(page, false, 'B0588');
+  await openRow(page, false, 'NN/0010');
   await press(page, 'Not Recommended');
   await press(page, 'Not Recommended');
   check(/Give the reason/.test(await errorText(page, 'reason')), 'Review: Not Recommended needs a reason');
@@ -303,20 +303,20 @@ async function adminFlow(browser, db, state) {
   await press(page, 'Not Recommended');
   check(/not recommended/.test(await toastText(page, /not recommended/)), 'Review: Not Recommended saved');
   await settle(page);
-  const struck = rowsOf(page, false).filter({ hasText: 'B0588' });
+  const struck = rowsOf(page, false).filter({ hasText: 'NN/0010' });
   check(await struck.locator('s').count() === 1 && /Pending disciplinary case/.test(await struck.innerText()), 'Review: the officer is struck out with the reason');
   check(/2 of 2 have a new rank/.test(await main(page).locator('[data-progress]').innerText()), 'Review: progress 2 of 2');
   // Add Personnel: an officer not yet due may be added; one in another batch is refused
   await main(page).getByRole('button', { name: 'Add Personnel' }).click();
   await dialogOf(page).waitFor();
-  await pickOfficer(page, dialogOf(page), 'Officer', 'B0811', 'B0811');
+  await pickOfficer(page, dialogOf(page), 'Officer', 'NN/0045', 'NN/0045');
   await press(page, 'Add to Batch');
   check(/already in batch DOA-ALL-ALL-SLT-000001/.test(await errorText(page, 'serviceNumber')), 'Review: Add Personnel refuses an officer already in a batch (naming it)');
-  await pickOfficer(page, dialogOf(page), 'Officer', 'B0825', 'B0825');
+  await pickOfficer(page, dialogOf(page), 'Officer', 'NN/0059', 'NN/0059');
   await press(page, 'Add to Batch');
   check(/added to DOA-NP-ALL-ALL-000001/.test(await toastText(page, /added to/)), 'Review: Add Personnel adds an officer (picked with the officer search select)');
   await settle(page);
-  await openRow(page, false, 'B0825');
+  await openRow(page, false, 'NN/0059');
   await press(page, 'Remove');
   check(/Remove LT BELLO/.test(await dialogOf(page).innerText()), 'Review: Remove asks first');
   await press(page, 'Remove Officer');
@@ -382,7 +382,7 @@ async function adminFlow(browser, db, state) {
   await settle(page);
   const closedAgain = await api(page, 'POST', `/api/promotion/batches/${np.id}/close`, { authority: 'X/1', closeDate: isoOf(new Date()) });
   check(closedAgain.status === 409 && closedAgain.body.error.code === 'BATCH_CLOSED', 'Close: a closed batch is final (409, no reopen)');
-  const editClosed = await api(page, 'PUT', `/api/promotion/batches/${np.id}/rows/${await rowId('B0717')}`, { remark: 'x' });
+  const editClosed = await api(page, 'PUT', `/api/promotion/batches/${np.id}/rows/${await rowId('NN/0028')}`, { remark: 'x' });
   check(editClosed.status === 409, 'Review: a closed batch can no longer be changed (409)');
   const notApproved = (await api(page, 'GET', '/api/promotion/batches?stage=open')).body.data.find((b) => b.batchNumber === 'DOA-ALL-ALL-SLT-000001');
   const early = await api(page, 'POST', `/api/promotion/batches/${notApproved.id}/close`, { authority: 'NHQ/NP/DOA/061/2026', closeDate: isoOf(new Date()) });
@@ -391,7 +391,7 @@ async function adminFlow(browser, db, state) {
   // ---- 5. Report For Board
   check(/DOA-NP-ALL-ALL-000001/.test(await main(page).locator('[data-batch-facts]').innerText()), 'Board: opens on the batch just closed');
   check((await rowTexts(page, false)).length === 2, 'Board: the officers to promote (not the one not recommended)');
-  await openRow(page, false, 'B0717');
+  await openRow(page, false, 'NN/0028');
   await press(page, 'Set Date');
   await fillIn(page, 'date', ddmmyyyy(monthsAgo(100)));
   await press(page, 'Save Date');
@@ -403,8 +403,8 @@ async function adminFlow(browser, db, state) {
   await press(page, 'Save Date');
   check(/promoted to CDR from/.test(await toastText(page, /promoted to CDR/)), 'Board: a date today applies the new rank now');
   await settle(page);
-  check(/Promoted/.test(await rowsOf(page, false).filter({ hasText: 'B0717' }).innerText()), 'Board: the row is Promoted');
-  const rec = (await api(page, 'GET', '/api/officers/B0717')).body.data;
+  check(/Promoted/.test(await rowsOf(page, false).filter({ hasText: 'NN/0028' }).innerText()), 'Board: the row is Promoted');
+  const rec = (await api(page, 'GET', '/api/officers/NN%2F0028')).body.data;
   const lines = rec.children.promotion || [];
   check(rec.officer.rank_name === 'Commander' && lines.some((l) => l.rank_name === 'Commander' && l.start_date === isoOf(new Date()) && !l.end_date && l.authority === 'NHQ/NP/DOA/060/2026'),
     'Board: the officer\'s rank changes from the date and its Promotion tab gets the line (with the authority)', JSON.stringify({ rank: rec.officer.rank_name, lines: lines.map((l) => `${l.rank_name} ${l.start_date}-${l.end_date}`) }));
@@ -416,12 +416,12 @@ async function adminFlow(browser, db, state) {
   await press(page, 'Save Date');
   check(/saved for 1 officer \(1 scheduled\)/.test(await toastText(page, /saved for/)), 'Set Date for Batch: a future date is Scheduled');
   await settle(page);
-  check(/Scheduled/.test(await rowsOf(page, false).filter({ hasText: 'B0718' }).innerText()) && /Promoted/.test(await rowsOf(page, false).filter({ hasText: 'B0717' }).innerText()), 'Board: the batch date left the date already entered alone');
-  await go(page, 'officers/edit/B0718?tab=promotion');
+  check(/Scheduled/.test(await rowsOf(page, false).filter({ hasText: 'NN/0029' }).innerText()) && /Promoted/.test(await rowsOf(page, false).filter({ hasText: 'NN/0028' }).innerText()), 'Board: the batch date left the date already entered alone');
+  await go(page, 'officers/edit/NN%2F0029?tab=promotion');
   await page.locator('[data-scheduled-promotion]').first().waitFor({ timeout: 10000 });
   const line = await page.locator('[data-scheduled-promotion]').first().innerText();
   check(new RegExp(`Promoted to LT wef ${ddmmyyyy(future).replace(/\//g, '\\/')}`).test(line) && /Scheduled/.test(line), 'Record: the Promotion tab shows the scheduled rank change', line);
-  check((await api(page, 'GET', '/api/officers/B0718')).body.data.officer.rank_name === 'Sub-Lieutenant', 'Record: the rank does not change before the date');
+  check((await api(page, 'GET', '/api/officers/NN%2F0029')).body.data.officer.rank_name === 'Sub-Lieutenant', 'Record: the rank does not change before the date');
   await shot(page, 'desktop-light-record-scheduled');
 
   // ---- the scheduled change is made on its date (the server's hourly run, here with a date three weeks ahead)
@@ -430,12 +430,12 @@ async function adminFlow(browser, db, state) {
   const ran = await scheduled.applyDue({ today: isoOf(dayFrom(21)) });
   await require(path.join(__dirname, '..', '..', 'src', 'db')).close();
   check(ran.applied >= 2 && ran.failed === 0, 'Scheduled: the changes due are made on their date', JSON.stringify(ran));
-  const after = (await api(page, 'GET', '/api/officers/B0718')).body.data;
+  const after = (await api(page, 'GET', '/api/officers/NN%2F0029')).body.data;
   check(after.officer.rank_name === 'Lieutenant' && after.children.promotion.some((l) => l.rank_name === 'Lieutenant' && l.start_date === isoOf(future)), 'Scheduled: the rank follows, with its Promotion line');
   const rows = (await api(page, 'GET', `/api/promotion/batches/${np.id}/rows`)).body.data;
   check(rows.filter((x) => x.status === 'promoted').length === 2, 'Scheduled: both rows are Promoted');
   const due2 = (await api(page, 'GET', '/api/promotion/due?branchId=8')).body.data;
-  check(due2.length === 1 && due2[0].serviceNumber === 'B0588' && !due2[0].inBatch, 'Due: the officer not recommended is back on the due list; the promoted ones are not');
+  check(due2.length === 1 && due2[0].serviceNumber === 'NN/0010' && !due2[0].inBatch, 'Due: the officer not recommended is back on the due list; the promoted ones are not');
 
   // ---- 6. Update New Promotions
   await go(page, 'promotion/promoted');
@@ -477,21 +477,21 @@ async function adminFlow(browser, db, state) {
   // ---- 7. Excel Upload
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'adv-upload-'));
   const good = await workbook(path.join(dir, 'promotions.xlsx'), [
-    ['B0826', 'CAPT', 'CDRE', ddmmyyyy(dayFrom(-30)), 'NHQ/NP/DOA/040/2026', 'Long Service Medal', 'Board of October'], // ready
-    ['B0824', 'LCDR', 'CDR', ddmmyyyy(dayFrom(-60)), 'NHQ/NP/DOA/038/2026', '', ''], // ready
-    ['B0824', 'CDR', 'CAPT', ddmmyyyy(dayFrom(-10)), 'NHQ/NP/DOA/041/2026', '', ''], // ready, after the row above
-    ['B0824', 'CDR', 'CAPT', ddmmyyyy(dayFrom(-10)), 'NHQ/NP/DOA/041/2026', '', ''], // the same promotion twice: skipped
-    ['B0539', 'LT', 'LCDR', '01/07/2022', 'NHQ/CNS/ADV/2022/059', '', ''], // already on the record: skipped
-    ['B9999', 'SLT', 'LT', '01/01/2026', '', '', ''], // not on the roll
-    ['B0801', 'LT', 'LCDR', '01/01/2026', '', '', ''], // old rank not the officer's
-    ['B0802', 'CDR', 'LCDR', '01/01/2026', '', '', ''], // new rank not above
-    ['B0727', 'LT', 'LCDR', '', '', '', ''], // date empty
-    ['B0726', 'LT', 'LCDR', ddmmyyyy(dayFrom(5)), '', '', ''], // future
-    ['B0811', 'SLT', 'LT', '01/01/2026', '', '', ''], // in a promotion batch not finished
-    ['B0705', 'CDR', 'CAPT', '31/02/2026', '', '', ''], // not a date
+    ['NN/0060', 'CAPT', 'CDRE', ddmmyyyy(dayFrom(-30)), 'NHQ/NP/DOA/040/2026', 'Long Service Medal', 'Board of October'], // ready
+    ['NN/0058', 'LCDR', 'CDR', ddmmyyyy(dayFrom(-60)), 'NHQ/NP/DOA/038/2026', '', ''], // ready
+    ['NN/0058', 'CDR', 'CAPT', ddmmyyyy(dayFrom(-10)), 'NHQ/NP/DOA/041/2026', '', ''], // ready, after the row above
+    ['NN/0058', 'CDR', 'CAPT', ddmmyyyy(dayFrom(-10)), 'NHQ/NP/DOA/041/2026', '', ''], // the same promotion twice: skipped
+    ['NN/0005', 'LT', 'LCDR', '01/07/2022', 'NHQ/CNS/ADV/2022/059', '', ''], // already on the record: skipped
+    ['NN/9999', 'SLT', 'LT', '01/01/2026', '', '', ''], // not on the roll
+    ['NN/0042', 'LT', 'LCDR', '01/01/2026', '', '', ''], // old rank not the officer's
+    ['NN/0043', 'CDR', 'LCDR', '01/01/2026', '', '', ''], // new rank not above
+    ['NN/0038', 'LT', 'LCDR', '', '', '', ''], // date empty
+    ['NN/0037', 'LT', 'LCDR', ddmmyyyy(dayFrom(5)), '', '', ''], // future
+    ['NN/0045', 'SLT', 'LT', '01/01/2026', '', '', ''], // in a promotion batch not finished
+    ['NN/0019', 'CDR', 'CAPT', '31/02/2026', '', '', ''], // not a date
   ]);
   const empty = await workbook(path.join(dir, 'promotions-empty.xlsx'), []);
-  const oldHeads = await workbook(path.join(dir, 'promotions-old-format.xlsx'), [['B0826', 'CAPT', 'CDRE']], ['svcno', 'oldrate', 'newrate']);
+  const oldHeads = await workbook(path.join(dir, 'promotions-old-format.xlsx'), [['NN/0060', 'CAPT', 'CDRE']], ['svcno', 'oldrate', 'newrate']);
   const csv = path.join(dir, 'promotions.csv');
   fs.writeFileSync(csv, 'Service No,Old Rank\nB0826,CAPT\n');
   await go(page, 'promotion/upload');
@@ -515,19 +515,19 @@ async function adminFlow(browser, db, state) {
   const counts = (await main(page).locator('[data-upload-counts]').innerText()).replace(/\s+/g, ' ');
   check(/3 Ready 2 Skipped 7 Errors/.test(counts), 'Upload: the whole file is read first: 3 ready, 2 skipped, 7 errors', counts);
   const issues = (await rowTexts(page, false)).join(' | ');
-  check(/B9999 is not on the roll/.test(issues) && /does not match the officer's rank on record \(LCDR\)/.test(issues) && /New Rank must be above the old rank/.test(issues)
+  check(/NN\/9999 is not on the roll/.test(issues) && /does not match the officer's rank on record \(LCDR\)/.test(issues) && /New Rank must be above the old rank/.test(issues)
     && /effective date is empty/.test(issues) && /in the future/.test(issues) && /is in promotion batch DOA-ALL-ALL-SLT-000001/.test(issues) && /31\/02\/2026 is not a date/.test(issues),
   'Upload: each error row is listed with its row number and problem', issues);
   check(/was already promoted to CAPT/.test(issues) && /was already promoted to LCDR on 01\/07\/2022/.test(issues), 'Upload: the same promotion twice is skipped (in the file, and on the record)');
-  const [[{ n: linesBefore }]] = await db.query("SELECT COUNT(*) AS n FROM officer_promotion WHERE service_number IN ('B0826','B0824')");
+  const [[{ n: linesBefore }]] = await db.query("SELECT COUNT(*) AS n FROM officer_promotion WHERE service_number IN ('NN/0060','NN/0058')");
   check(linesBefore === 2, 'Upload: checking writes nothing');
   await main(page).getByRole('button', { name: 'Import 3 Promotions' }).click();
   check(/adds a line to each officer's Promotion tab and sets its rank/.test(await dialogOf(page).innerText()), 'Upload: Import asks first');
   await press(page, 'Import 3');
   check(/3 promotions imported/.test(await toastText(page, /imported/)), 'Upload: the ready rows are imported');
   await main(page).getByText('3 promotions imported.').waitFor();
-  const b0826 = (await api(page, 'GET', '/api/officers/B0826')).body.data;
-  const b0824 = (await api(page, 'GET', '/api/officers/B0824')).body.data;
+  const b0826 = (await api(page, 'GET', '/api/officers/NN%2F0060')).body.data;
+  const b0824 = (await api(page, 'GET', '/api/officers/NN%2F0058')).body.data;
   check(b0826.officer.rank_name === 'Commodore' && b0826.children.promotion.some((l) => l.rank_name === 'Commodore' && l.decoration === 'Long Service Medal' && !l.end_date)
     && b0826.children.promotion.some((l) => l.rank_name === 'Captain' && l.end_date === isoOf(dayFrom(-31))), 'Upload: importing sets the rank and adds the line (the old line ends the day before)');
   check(b0824.officer.rank_name === 'Captain' && b0824.children.promotion.filter((l) => /^(Commander|Captain)$/.test(l.rank_name)).length === 2, 'Upload: two rows for one officer are applied in order');
@@ -574,7 +574,7 @@ async function rolesAndRules(browser, db, state) {
   s = await open(browser, { viewport: DESKTOP, theme: 'light' });
   await signIn(s.page, APPROVER);
   check((await api(s.page, 'POST', '/api/promotion/batches', { branchId: 3 })).status === 403, 'Approver role: may not make a batch (403)');
-  check((await api(s.page, 'POST', `/api/promotion/batches/${me.id}/rows`, { serviceNumber: 'B0720' })).status === 403, 'Approver role: may not add personnel (403)');
+  check((await api(s.page, 'POST', `/api/promotion/batches/${me.id}/rows`, { serviceNumber: 'NN/0031' })).status === 403, 'Approver role: may not add personnel (403)');
   await go(s.page, 'promotion/due');
   check(await main(s.page).getByRole('button', { name: 'Create Promotion Batch' }).count() === 0, 'Approver role: no Create Promotion Batch button');
   const closed = await api(s.page, 'POST', `/api/promotion/batches/${me.id}/close`, { authority: 'NHQ/NP/DOA/062/2026', closeDate: isoOf(new Date()) });
@@ -593,7 +593,7 @@ async function rolesAndRules(browser, db, state) {
   check((await api(s.page, 'GET', '/api/promotion/due?specialisationId=2')).status === 403, 'Department officer: may not propose another department (403)');
   const mine = await api(s.page, 'POST', '/api/promotion/batches', {});
   check(mine.status === 201 && /^DOA-ALL-GUN-ALL-/.test(mine.body.data.batch.batchNumber), 'Department officer: a batch is made for their department', mine.body && mine.body.data && mine.body.data.batch.batchNumber);
-  const other = await api(s.page, 'POST', `/api/promotion/batches/${mine.body.data.batch.id}/rows`, { serviceNumber: 'B0720' });
+  const other = await api(s.page, 'POST', `/api/promotion/batches/${mine.body.data.batch.id}/rows`, { serviceNumber: 'NN/0031' });
   check(other.status === 422 && /another department/.test(other.body.error.fields.serviceNumber), 'Department officer: may not add an officer of another department (422)');
   await go(s.page, 'promotion/due');
   check(/You propose for your department: Gunnery/.test(await main(s.page).innerText()), 'Department officer: the page says which department');
@@ -602,10 +602,10 @@ async function rolesAndRules(browser, db, state) {
 
   s = await open(browser, { viewport: DESKTOP, theme: 'light' });
   await signIn(s.page, MEMBER);
-  for (const u of ['/api/promotion/options', '/api/promotion/due', '/api/promotion/batches?stage=open', '/api/promotion/approvals', '/api/promotion/report', '/api/promotion/upload/template', '/api/promotion/officer/B0821/scheduled']) {
+  for (const u of ['/api/promotion/options', '/api/promotion/due', '/api/promotion/batches?stage=open', '/api/promotion/approvals', '/api/promotion/report', '/api/promotion/upload/template', '/api/promotion/officer/NN%2F0055/scheduled']) {
     check((await api(s.page, 'GET', u)).status === 403, `Officer: ${u} answers 403`);
   }
-  check((await api(s.page, 'GET', '/api/promotion/officer/B0539/scheduled')).status === 200, 'Officer: reads the rank changes to come on their own record');
+  check((await api(s.page, 'GET', '/api/promotion/officer/NN%2F0005/scheduled')).status === 200, 'Officer: reads the rank changes to come on their own record');
   await s.page.goto(`${BASE}/app.html#promotion/review`);
   await s.page.getByText('You Do Not Have Access to This Page').waitFor();
   check(true, 'Officer: the page shows the not-allowed state');
@@ -679,7 +679,7 @@ async function main_() {
   try {
     await adminFlow(browser, db, state);
     await rolesAndRules(browser, db, state);
-    state.uploadFile = await workbook(path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'adv-layout-')), 'check.xlsx'), [['B9999', 'SLT', 'LT', '01/01/2026', '', '', ''], ['B0811', 'SLT', 'LT', '', '', '', '']]);
+    state.uploadFile = await workbook(path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'adv-layout-')), 'check.xlsx'), [['NN/9999', 'SLT', 'LT', '01/01/2026', '', '', ''], ['NN/0045', 'SLT', 'LT', '', '', '', '']]);
     for (const vp of [DESKTOP, PHONE]) for (const theme of ['light', 'dark']) await layoutPass(browser, vp, theme, state);
   } finally {
     await browser.close();

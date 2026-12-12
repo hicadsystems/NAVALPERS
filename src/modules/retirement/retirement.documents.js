@@ -4,13 +4,14 @@ const ExcelJS = require('exceljs');
 const { renderPdf } = require('../../shared/printouts');
 const { dmy } = require('../appointment/appointment.format');
 const { notFound, conflict } = require('../../shared/errors');
+const { fileSafe } = require('../../shared/file-name');
 
 const f = (label, value, kind) => (kind ? { label, value, kind } : { label, value });
 
 async function servicePdf(r, generatedBy) {
   return {
     mimeType: 'application/pdf',
-    fileName: `Personnel Details ${r.service_number}.pdf`,
+    fileName: `Personnel Details ${fileSafe(r.service_number)}.pdf`,
     buffer: await renderPdf('personnel-details', {
       title: `PERSONNEL DETAILS — ${r.service_number}`,
       generatedBy,
@@ -131,7 +132,7 @@ async function verificationPdf(kind, v, generatedBy) {
 
   return {
     mimeType: 'application/pdf',
-    fileName: `${label} ${officer.service_number}.pdf`,
+    fileName: `${label} ${fileSafe(officer.service_number)}.pdf`,
     buffer: await renderPdf(template, {
       title: label,
       generatedBy,

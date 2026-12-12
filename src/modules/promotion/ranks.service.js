@@ -6,13 +6,13 @@
  *
  *   const ranks = require('../promotion/ranks.service');
  *   const r = await ranks.promote(tx, actor, {
- *     serviceNumber: 'B0539', fromRankId: 4, toRankId: 5, date: '2026-11-19', authority: 'NHQ/NP/DOA/052/2026',
+ *     serviceNumber: 'NN/0005', fromRankId: 4, toRankId: 5, date: '2026-11-19', authority: 'NHQ/NP/DOA/052/2026',
  *     decoration: '', source: { table: 'promotion_rows', id: 12 },
  *   });
  *   // r = { status: 'promoted', promotionId, rank } or { status: 'scheduled', scheduledId, rank }
  *   ranks.onSource('promotion_rows', { applied: async (tx, { sourceId, promotionId, actor }) => {},
  *                                        cancelled: async (tx, { sourceId, reason, actor }) => {} });
- *   await ranks.scheduledFor('B0539')   // [{ id, rankId, rank, date, authority }] still to come
+ *   await ranks.scheduledFor('NN/0005')   // [{ id, rankId, rank, date, authority }] still to come
  *
  * A date today or earlier applies now: the officer's open Promotion line (officer_promotion) ends the day
  * before, a new line of the new rank starts on the date (with the authority and decoration), and the

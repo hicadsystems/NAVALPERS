@@ -1,4 +1,5 @@
 import { api, downloadFile } from '../core/api.js';
+import { fileSafe } from '../core/file-name.js';
 import { can } from '../core/access.js';
 import { formatDisplayDate } from '../core/dates.js';
 import { h } from '../ui/html.js';
@@ -84,7 +85,7 @@ export async function mountService(outlet) {
           ['Rank History', x.rankHistory.length ? `${x.rankHistory.length} ${x.rankHistory.length === 1 ? 'line' : 'lines'}` : ''],
         ]),
         actionGroup([button({ label: 'Print Service Details', icon: 'printer', variant: 'blue', onClick: () =>
-          preview(`${BASE}/service-details/${encodeURIComponent(sn)}/pdf`, 'Personnel Details', `${sn}-personnel-details.pdf`) })]),
+          preview(`${BASE}/service-details/${encodeURIComponent(sn)}/pdf`, 'Personnel Details', `${fileSafe(sn)}-personnel-details.pdf`) })]),
       ]);
     },
   });
@@ -106,7 +107,7 @@ export async function mountForms(outlet) {
           h('h3', { className: 'font-semibold', text: f.title }),
           h('p', { className: 'flex-1 text-sm leading-relaxed text-muted-foreground', text: f.available ? f.text : f.reason }),
           button({ label: 'Preview', icon: 'file-text', variant: 'blue', disabled: !f.available, onClick: () =>
-            preview(`${BASE}/verification/${encodeURIComponent(sn)}/${f.kind}/pdf`, f.title, `${sn}-${f.kind}.pdf`) }),
+            preview(`${BASE}/verification/${encodeURIComponent(sn)}/${f.kind}/pdf`, f.title, `${fileSafe(sn)}-${f.kind}.pdf`) }),
         ]))),
       ]);
     },
@@ -200,7 +201,7 @@ export async function mountReport(outlet) {
       can('retirement.forms', 'view') ? button({ label: r.type === 'reengagement' ? 'Re-engagement Verification' : 'Retirement Routine', icon: 'file-text', variant: 'blue', onClick: () => openPdfPreview({
         url: `${BASE}/verification/${encodeURIComponent(r.service_number)}/${form}/pdf`,
         title: r.type === 'reengagement' ? 'Re-engagement Verification' : 'Retirement Routine',
-        filename: `${r.service_number}-${form}.pdf`,
+        filename: `${fileSafe(r.service_number)}-${form}.pdf`,
       }) }) : null,
       button({ label: 'Close', variant: 'outline', onClick: () => dlg.close() }),
     ].filter(Boolean);

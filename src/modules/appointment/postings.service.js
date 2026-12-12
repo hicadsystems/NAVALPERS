@@ -14,7 +14,7 @@
  *
  *   const postings = require('../appointment/postings.service');
  *   const r = await postings.move(tx, actor, {
- *     serviceNumber: 'B0539', shipId: 4, wef: '2026-12-01', authority: 'NHQ/NP/DOD/135/2026',
+ *     serviceNumber: 'NN/0005', shipId: 4, wef: '2026-12-01', authority: 'NHQ/NP/DOD/135/2026',
  *     remarks: 'optional; default "Appointed under <authority>"', source: { table: 'provisional_appointments', id: 12 },
  *   });
  *   // r = { status: 'reported', postingId, ship } or { status: 'scheduled', scheduledId, ship }
@@ -22,7 +22,7 @@
  *     applied: async (tx, { sourceId, postingId, wef, actor }) => {},
  *     cancelled: async (tx, { sourceId, reason, actor }) => {},
  *   });
- *   await postings.scheduledFor('B0539')                  // [{ id, shipId, ship, wef, authority }] still to come
+ *   await postings.scheduledFor('NN/0005')                  // [{ id, shipId, ship, wef, authority }] still to come
  *
  * Refused (422, with the field): an officer that is not current, a ship that does not exist, the ship the officer
  * is already on, and a WEF on or before the day the current posting began. A move inside the caller's

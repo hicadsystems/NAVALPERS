@@ -127,7 +127,7 @@ marks:
 open: #disciplinary/initiate
 as: admin
 do:
-  - fill: role combobox "Official No or Name" = B0539
+  - fill: role combobox "Official No or Name" = NN/0005
   - click: css [role=option]
   - click: button "Open Case"
   - wait: label "What Happened"

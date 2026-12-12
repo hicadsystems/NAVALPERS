@@ -11,7 +11,7 @@
  * BASE changes the address; SHOTS=<dir> saves screenshots there. It reads .env for the database (the audit trail).
  * Exits non-zero when a check fails. Browser errors fail the run.
  *
- * The rules through the API as the Career & Advancement Officer (B1202): a period (name, dates, overlap, edit, close and
+ * The rules through the API as the Career & Advancement Officer (NN\/0097): a period (name, dates, overlap, edit, close and
  * read-only afterwards); an appraisal (every refusal: no officer, a former officer, a closed period, a grade not in the
  * table, no CO, the director's name without a date, a future date, a date before the period, a second appraisal for the
  * officer and period); edit (nothing changed refused, a change listed in the audit trail); cancel (a reason is needed,
@@ -29,9 +29,9 @@ const { chromium } = require('playwright');
 
 const BASE = process.env.BASE || 'http://localhost:3000';
 const SHOTS = process.env.SHOTS || '';
-const OFFICER = { username: 'B1202', password: 'Admin@123' }; // Career & Advancement Officer
-const CLERK = { username: 'B1201', password: 'Admin@123' }; // Career & Advancement
-const MEMBER = { username: 'B0539', password: 'Officer@123' };
+const OFFICER = { username: 'NN/0097', password: 'Admin@123' }; // Career & Advancement Officer
+const CLERK = { username: 'NN/0096', password: 'Admin@123' }; // Career & Advancement
+const MEMBER = { username: 'NN/0005', password: 'Officer@123' };
 const DESKTOP = { width: 1440, height: 900 };
 const PHONE = { width: 390, height: 844 };
 
@@ -160,7 +160,7 @@ async function rules(browser, db) {
 
   // appraisals
   const ap = (body) => api(page, 'POST', '/api/career/appraisals', body);
-  const good = { serviceNumber: 'B1222', periodId: openPeriod.id, characterGradeId: grade('B').id, efficiencyGradeId: grade('C').id, remark: 'Walk-through', coName: 'CDR A. DANJUMA' };
+  const good = { serviceNumber: 'NN/0109', periodId: openPeriod.id, characterGradeId: grade('B').id, efficiencyGradeId: grade('C').id, remark: 'Walk-through', coName: 'CDR A. DANJUMA' };
   check((await ap({ ...good, serviceNumber: '' })).status === 422, 'no officer is refused');
   check((await ap({ ...good, serviceNumber: 'NOPE1' })).status === 422, 'an unknown officer is refused');
   check((await ap({ ...good, periodId: closedPeriod.id })).status === 422, 'a closed period is refused');
@@ -181,7 +181,7 @@ async function rules(browser, db) {
   check((await upd(a1.id, same)).status === 422, 'an edit that changes nothing is refused');
   const edited = await upd(a1.id, { ...same, efficiencyGradeId: grade('A').id, directorName: 'CAPT N. EZE', directorDate: openPeriod.start > '2026-07-01' ? openPeriod.start : '2026-08-01' });
   check(edited.status === 200 && edited.body.data.efficiency.code === 'A', 'an edit is saved');
-  const [[trail]] = await db.query("SELECT changes FROM audit_trail WHERE table_name = 'appraisals' AND record_id = ? AND action = 'UPDATE' ORDER BY id DESC LIMIT 1", [`B1222:${a1.id}`]);
+  const [[trail]] = await db.query("SELECT changes FROM audit_trail WHERE table_name = 'appraisals' AND record_id = ? AND action = 'UPDATE' ORDER BY id DESC LIMIT 1", [`NN/0109:${a1.id}`]);
   const changes = trail ? (typeof trail.changes === 'string' ? JSON.parse(trail.changes) : trail.changes) : [];
   check(changes.some((c) => c.field === 'Efficiency Grade' && /C - /.test(c.from) && /A - /.test(c.to)), 'the audit trail lists the change with before and after', JSON.stringify(changes));
   const one = (await api(page, 'GET', `/api/career/appraisals/${a1.id}`)).body.data;
@@ -192,7 +192,7 @@ async function rules(browser, db) {
   check((await api(page, 'POST', `/api/career/appraisals/${a1.id}/cancel`, { reason: 'Walk-through cancel' })).status === 200, 'an appraisal is cancelled with a reason');
   check((await api(page, 'POST', `/api/career/appraisals/${a1.id}/cancel`, { reason: 'again' })).status === 409, 'a cancelled appraisal cannot be cancelled again');
   check((await upd(a1.id, { ...same, remark: 'x' })).status === 409, 'a cancelled appraisal cannot be edited');
-  const list1 = (await api(page, 'GET', `/api/career/appraisals?serviceNumber=B1222&periodId=${openPeriod.id}`)).body;
+  const list1 = (await api(page, 'GET', `/api/career/appraisals?serviceNumber=NN%2F0109&periodId=${openPeriod.id}`)).body;
   check(list1.data.length === 0, 'the cancelled appraisal has left the list');
   const again = await ap(good);
   check(again.status === 201, 'the officer can be appraised again for that period');
@@ -219,8 +219,8 @@ async function rules(browser, db) {
   check(xls.status === 200 && xls.head.startsWith('PK'), 'Export Excel is a workbook');
 
   // the record's list and the dashboard
-  const rec = (await api(page, 'GET', '/api/career/officer/B1211/appraisals')).body.data;
-  check(rec.items.length >= 3 && rec.canInitiate === true, 'the record lists the officer\u2019s appraisals and can initiate one (WT Period A2 is open and B1211 has none in it)');
+  const rec = (await api(page, 'GET', '/api/career/officer/NN%2F0098/appraisals')).body.data;
+  check(rec.items.length >= 3 && rec.canInitiate === true, 'the record lists the officer\u2019s appraisals and can initiate one (WT Period A2 is open and NN/0098 has none in it)');
   const dash = (await api(page, 'GET', '/api/dashboard/summary')).body.data;
   check(dash.appraisals.month >= 1 && dash.appraisals.openPeriods >= 1, 'the dashboard counts the appraisals this month and the open periods');
 
@@ -228,7 +228,7 @@ async function rules(browser, db) {
   const [former] = await db.query("SELECT service_number FROM officers WHERE status = 'former' LIMIT 1");
   if (former) check((await ap({ ...good, serviceNumber: former.service_number })).status === 422, 'a former officer cannot be appraised');
 
-  await db.query("DELETE FROM appraisals WHERE service_number = 'B1222' AND period_id = ? AND remark = 'Walk-through'", [openPeriod.id]); // leave the demo as it was
+  await db.query("DELETE FROM appraisals WHERE service_number = 'NN/0109' AND period_id = ? AND remark = 'Walk-through'", [openPeriod.id]); // leave the demo as it was
   check(errors.length === 0, 'no browser errors', errors.join(' | '));
   await context.close();
 }
@@ -251,7 +251,7 @@ async function screens(browser, db) {
   await closeAll(page);
 
   // the same through the officer's record: Initiate from the Promotion tab
-  await go(page, 'officers/edit/B1222?tab=promotion');
+  await go(page, 'officers/edit/NN%2F0109?tab=promotion');
   await page.locator('[data-record-appraisals]').waitFor();
   check(await page.getByRole('button', { name: 'Initiate Appraisal' }).count() === 1, 'the record\u2019s Promotion tab offers Initiate Appraisal');
   await page.getByRole('button', { name: 'Initiate Appraisal' }).click();
@@ -274,7 +274,7 @@ async function screens(browser, db) {
 
   // edit one from the list
   await go(page, 'career/grading');
-  await openRow(page, phone, 'B1211');
+  await openRow(page, phone, 'NN/0098');
   await page.getByRole('button', { name: 'Edit', exact: true }).click();
   await dialogOf(page).waitFor();
   await press(page, 'Save Changes');
@@ -282,7 +282,7 @@ async function screens(browser, db) {
   await fillIn(page, 'remark', 'Edited by the walk-through');
   await press(page, 'Save Changes');
   check(/saved/.test(await toastText(page, /saved/)), 'an edit is saved');
-  await openRow(page, phone, 'B1211');
+  await openRow(page, phone, 'NN/0098');
   check(await dialogOf(page).locator('[data-appraisal-edits]').count() === 1, 'the appraisal lists its changes');
   await closeAll(page);
 
@@ -345,7 +345,7 @@ async function privileges(browser) {
 
   const officer = await open(browser, { viewport: DESKTOP, theme: 'light' });
   await signIn(officer.page, MEMBER);
-  for (const url of ['/api/career/options', '/api/career/appraisals', '/api/career/periods', '/api/career/report', '/api/career/officer/B0539/appraisals']) {
+  for (const url of ['/api/career/options', '/api/career/appraisals', '/api/career/periods', '/api/career/report', '/api/career/officer/NN%2F0005/appraisals']) {
     check((await api(officer.page, 'GET', url)).status === 403, `an officer may not open ${url}`);
   }
   await go(officer.page, 'officers/my-details');
@@ -364,7 +364,7 @@ async function layoutPass(browser, viewport, theme) {
     await noOverflow(page, `${label} ${route}`);
   }
   await go(page, 'career/grading');
-  await openRow(page, phone, 'B1211');
+  await openRow(page, phone, 'NN/0098');
   await dialogFits(page, `${label} appraisal`);
   await closeAll(page);
   await page.getByRole('button', { name: 'Initiate Appraisal' }).click();
@@ -375,7 +375,7 @@ async function layoutPass(browser, viewport, theme) {
   await openRow(page, phone, '2026 Second Half');
   await dialogFits(page, `${label} period`);
   await closeAll(page);
-  await go(page, 'officers/edit/B1211?tab=promotion');
+  await go(page, 'officers/edit/NN%2F0098?tab=promotion');
   await page.locator('[data-record-appraisals]').waitFor();
   await noOverflow(page, `${label} record appraisals`);
   await go(page, 'dashboard');

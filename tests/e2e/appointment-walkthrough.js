@@ -36,10 +36,10 @@ const { chromium } = require('playwright');
 const BASE = process.env.BASE || 'http://localhost:3000';
 const SHOTS = process.env.SHOTS || '';
 const ADMIN = { username: 'HICO001', password: 'Admin@123' };
-const OFFICER = { username: 'B0705', password: 'Admin@123' }; // Appointment
-const DEPT_OFFICER = { username: 'B0706', password: 'Admin@123' }; // Appointment, Marine Propulsion only
-const APPROVER = { username: 'B0707', password: 'Admin@123' }; // Appointment Approver
-const MEMBER = { username: 'B0539', password: 'Officer@123' };
+const OFFICER = { username: 'NN/0019', password: 'Admin@123' }; // Appointment
+const DEPT_OFFICER = { username: 'NN/0020', password: 'Admin@123' }; // Appointment, Marine Propulsion only
+const APPROVER = { username: 'NN/0021', password: 'Admin@123' }; // Appointment Approver
+const MEMBER = { username: 'NN/0005', password: 'Officer@123' };
 const DESKTOP = { width: 1440, height: 900 };
 const PHONE = { width: 390, height: 844 };
 
@@ -268,14 +268,14 @@ async function adminFlow(browser, db, state) {
   await go(page, 'appointment/proposal');
   await filterSelect(page, false, 'branchId', 'Medical');
   const due = await rowTexts(page, false);
-  check(due.length === 4 && due.some((t) => /B0601F/.test(t)) && due.some((t) => /B0723/.test(t)), 'Proposal: the Medical branch lists its four due officers', due.join(' | '));
+  check(due.length === 4 && due.some((t) => /NN\/0011/.test(t)) && due.some((t) => /NN\/0034/.test(t)), 'Proposal: the Medical branch lists its four due officers', due.join(' | '));
   check(/4 officers are due/.test(await main(page).locator('[data-due-count]').innerText()), 'Proposal: the count');
   const [[{ n: batchesAfterSearch }]] = await db.query('SELECT COUNT(*) AS n FROM batches');
   check(batchesAfterSearch === batchesBefore, 'Proposal: a search makes no batch (the list only reads)');
   const dueApi = await api(page, 'GET', '/api/appointment/due?branchId=5');
   const bands = Object.fromEntries(dueApi.body.data.map((r) => [r.serviceNumber, `${r.months}:${r.band}`]));
-  check(/:error$/.test(bands.B0601F) && /^1[0-9]:success$/.test(bands.B0722), 'Proposal: months on the ship as a coloured band from the settings', JSON.stringify(bands));
-  await openRow(page, false, 'B0601F');
+  check(/:error$/.test(bands['NN/0011']) && /^1[0-9]:success$/.test(bands['NN/0033']), 'Proposal: months on the ship as a coloured band from the settings', JSON.stringify(bands));
+  await openRow(page, false, 'NN/0011');
   check(/Last Ship 1/.test(await dialogOf(page).innerText()) && await dialogOf(page).getByRole('button', { name: 'Open Record' }).count() === 1, 'Proposal: a row opens the officer with its postings');
   await closeAll(page);
   await main(page).getByRole('button', { name: 'Create Appointment Batch' }).click();
@@ -296,9 +296,9 @@ async function adminFlow(browser, db, state) {
   check(/DOD-MD-ALL-ALL-000001/.test(await main(page).locator('[data-batch-facts]').innerText()), 'Review: opens on the new batch');
   check(/0 of 4 have a proposed ship/.test(await main(page).locator('[data-progress]').innerText()), 'Review: progress 0 of 4');
   const rowId = async (sn) => (await api(page, 'GET', `/api/appointment/batches/${md.id}/rows`)).body.data.find((x) => x.serviceNumber === sn).id;
-  const same = await api(page, 'PUT', `/api/appointment/batches/${md.id}/rows/${await rowId('B0601F')}`, { shipId: 15 });
+  const same = await api(page, 'PUT', `/api/appointment/batches/${md.id}/rows/${await rowId('NN/0011')}`, { shipId: 15 });
   check(same.status === 422 && /already on NHQ ABUJA/.test(same.body.error.fields.shipId), 'Review: the proposed ship must differ from the current one (422)');
-  await openRow(page, false, 'B0601F');
+  await openRow(page, false, 'NN/0011');
   await press(page, 'Edit Posting');
   await press(page, 'Save Posting');
   check(/Choose the ship/.test(await errorText(page, 'shipId')), 'Review: Edit Posting needs a ship');
@@ -308,13 +308,13 @@ async function adminFlow(browser, db, state) {
   await press(page, 'Save Posting');
   check(/Posting saved/.test(await toastText(page, /Posting saved/)), 'Review: Edit Posting saved');
   await settle(page);
-  await openRow(page, false, 'B0722');
+  await openRow(page, false, 'NN/0033');
   await press(page, 'Edit Posting');
   await chooseIn(page, 'shipId', 'NNS ARADU');
   await press(page, 'Save Posting');
   await toastText(page, /Posting saved/);
   await settle(page);
-  await openRow(page, false, 'B0723');
+  await openRow(page, false, 'NN/0034');
   await press(page, 'Not Recommended');
   await press(page, 'Not Recommended');
   check(/Give the reason/.test(await errorText(page, 'reason')), 'Review: Not Recommended needs a reason');
@@ -322,25 +322,25 @@ async function adminFlow(browser, db, state) {
   await press(page, 'Not Recommended');
   check(/not recommended/.test(await toastText(page, /not recommended/)), 'Review: Not Recommended saved');
   await settle(page);
-  const struck = rowsOf(page, false).filter({ hasText: 'B0723' });
+  const struck = rowsOf(page, false).filter({ hasText: 'NN/0034' });
   check(await struck.locator('s').count() === 1 && /Medical board pending/.test(await struck.innerText()), 'Review: the officer is struck out with the reason');
-  await openRow(page, false, 'B0724');
+  await openRow(page, false, 'NN/0035');
   await press(page, 'Remove');
   await press(page, 'Remove Officer');
   check(/Removed/.test(await toastText(page, /Removed from the batch/)), 'Review: Remove asks first, then removes');
   await settle(page);
   await main(page).getByRole('button', { name: 'Add Personnel' }).click();
   await dialogOf(page).waitFor();
-  await pickOfficer(page, dialogOf(page), 'Officer', 'odigie', 'B0701');
+  await pickOfficer(page, dialogOf(page), 'Officer', 'odigie', 'NN/0015');
   await press(page, 'Add to Batch');
   check(/already in batch DOD-SM-ALL-ALL-000001/.test(await errorText(page, 'serviceNumber')), 'Add Personnel: an officer in another batch is refused, naming it');
   await dialogOf(page).getByRole('button', { name: 'Clear officer' }).click();
-  await pickOfficer(page, dialogOf(page), 'Officer', 'B0724', 'B0724');
+  await pickOfficer(page, dialogOf(page), 'Officer', 'NN/0035', 'NN/0035');
   await chooseIn(page, 'request', 'Medical');
   await press(page, 'Add to Batch');
   check(/added to DOD-MD-ALL-ALL-000001/.test(await toastText(page, /added to/)), 'Add Personnel: added (officer search select)');
   await settle(page);
-  await openRow(page, false, 'B0724');
+  await openRow(page, false, 'NN/0035');
   check(/Request\s*Medical/.test(await dialogOf(page).innerText()), 'Add Personnel: the request is saved');
   await press(page, 'Edit Posting');
   await chooseIn(page, 'shipId', 'NNS VICTORY');
@@ -361,12 +361,12 @@ async function adminFlow(browser, db, state) {
   const ws = wb.worksheets[0];
   const cells = [];
   ws.eachRow((r) => cells.push(r.values.slice(1).join('|')));
-  check(/Service No\|Name/.test(cells.join('\n')) && /B0723.*Not Recommended.*Medical board pending/.test(cells.join('\n')), 'Review: Export Excel opens with the batch rows');
+  check(/Service No\|Name/.test(cells.join('\n')) && /NN\/0034.*Not Recommended.*Medical board pending/.test(cells.join('\n')), 'Review: Export Excel opens with the batch rows');
   fs.unlinkSync(file);
   // the manning pill on a seeded batch: Logistics proposes NNS BEECROFT for an MID of Catering (needs 2)
   const lg = (await api(page, 'GET', '/api/appointment/batches?stage=open')).body.data.find((b) => b.batchNumber === 'DOD-LG-ALL-ALL-000001');
   await go(page, `appointment/review?batch=${lg.id}`);
-  check(/Under by 1/.test(rowsOf(page, false).filter({ hasText: 'B0715' }).first() ? await rowsOf(page, false).filter({ hasText: 'B0715' }).innerText() : ''), 'Review: the Under by n pill against the manning requirement');
+  check(/Under by 1/.test(rowsOf(page, false).filter({ hasText: 'NN/0026' }).first() ? await rowsOf(page, false).filter({ hasText: 'NN/0026' }).innerText() : ''), 'Review: the Under by n pill against the manning requirement');
 
   // ---- 4. Approval
   await go(page, 'appointment/approval');
@@ -428,12 +428,12 @@ async function adminFlow(browser, db, state) {
   await settle(page);
   const closedAgain = await api(page, 'POST', `/api/appointment/batches/${md.id}/close`, { authority: 'NHQ/NP/DOD/141/2026', closeDate: isoOf(new Date()) });
   check(closedAgain.status === 409 && closedAgain.body.error.code === 'BATCH_CLOSED', 'Close: a closed batch is final (409, no reopen)');
-  const editClosed = await api(page, 'PUT', `/api/appointment/batches/${md.id}/rows/${await rowId('B0601F')}`, { shipId: 9 });
+  const editClosed = await api(page, 'PUT', `/api/appointment/batches/${md.id}/rows/${await rowId('NN/0011')}`, { shipId: 9 });
   check(editClosed.status === 409, 'Review: a closed batch can no longer be edited (409)');
 
   // ---- 6. Update New Appointment
   check(/DOD-MD-ALL-ALL-000001/.test(await main(page).locator('[data-batch-facts]').innerText()), 'WEF: opens on the batch just closed');
-  await openRow(page, false, 'B0601F');
+  await openRow(page, false, 'NN/0011');
   await press(page, 'Set WEF');
   await fillIn(page, 'wef', ddmmyyyy(dayFrom(-1)));
   await press(page, 'Save WEF');
@@ -442,8 +442,8 @@ async function adminFlow(browser, db, state) {
   await press(page, 'Save WEF');
   check(/is on NNS BEECROFT from/.test(await toastText(page, /is on NNS BEECROFT/)), 'WEF: a WEF today moves the officer now');
   await settle(page);
-  check(/Reported/.test(await rowsOf(page, false).filter({ hasText: 'B0601F' }).innerText()), 'WEF: the row is Reported');
-  const rec = (await api(page, 'GET', '/api/officers/B0601F')).body.data;
+  check(/Reported/.test(await rowsOf(page, false).filter({ hasText: 'NN/0011' }).innerText()), 'WEF: the row is Reported');
+  const rec = (await api(page, 'GET', '/api/officers/NN%2F0011')).body.data;
   const recOfficer = rec.officer || rec;
   const posts = (rec.children && rec.children.appointment) || [];
   const openPosts = posts.filter((p) => !p.end_date);
@@ -458,11 +458,11 @@ async function adminFlow(browser, db, state) {
   check(/saved for 2 officers \(2 scheduled\)/.test(await toastText(page, /saved for/)), 'WEF for Department: a WEF after today is Scheduled');
   await settle(page);
   check((await rowTexts(page, false)).filter((t) => /Scheduled/.test(t)).length === 2, 'WEF: the rows show Scheduled');
-  await go(page, 'officers/edit/B0722?tab=appointment');
+  await go(page, 'officers/edit/NN%2F0033?tab=appointment');
   await page.locator('[data-scheduled-move]').first().waitFor({ timeout: 10000 });
   const line = await page.locator('[data-scheduled-move]').first().innerText();
   check(new RegExp(`Appointed to NNS ARADU wef ${ddmmyyyy(future).replace(/\//g, '\\/')}`).test(line) && /Scheduled/.test(line), 'Record: the Appointment tab shows the scheduled move', line);
-  const before = (await api(page, 'GET', '/api/officers/B0722')).body.data;
+  const before = (await api(page, 'GET', '/api/officers/NN%2F0033')).body.data;
   check((before.officer || before).current_ship_name === 'NHQ ABUJA', 'Record: the ship does not change before the WEF');
   await shot(page, 'desktop-light-record-scheduled');
 
@@ -472,7 +472,7 @@ async function adminFlow(browser, db, state) {
   const ran = await scheduled.applyDue({ today: isoOf(dayFrom(21)) });
   await require(path.join(__dirname, '..', '..', 'src', 'db')).close();
   check(ran.applied >= 2 && ran.failed === 0, 'Scheduled: the moves due are made on their date', JSON.stringify(ran));
-  const after = (await api(page, 'GET', '/api/officers/B0722')).body.data;
+  const after = (await api(page, 'GET', '/api/officers/NN%2F0033')).body.data;
   check((after.officer || after).current_ship_name === 'NNS ARADU', 'Scheduled: the current ship follows');
   const rows = (await api(page, 'GET', `/api/appointment/batches/${md.id}/rows`)).body.data;
   check(rows.filter((x) => x.status === 'reported').length === 3, 'Scheduled: the appointment rows are Reported');
@@ -514,7 +514,7 @@ async function rolesAndRules(browser, db, state) {
   s = await open(browser, { viewport: DESKTOP, theme: 'light' });
   await signIn(s.page, APPROVER);
   check((await api(s.page, 'POST', '/api/appointment/batches', { branchId: 2 })).status === 403, 'Approver role: may not make a batch (403)');
-  check((await api(s.page, 'POST', `/api/appointment/batches/${lg.id}/rows`, { serviceNumber: 'B0729' })).status === 403, 'Approver role: may not add personnel (403)');
+  check((await api(s.page, 'POST', `/api/appointment/batches/${lg.id}/rows`, { serviceNumber: 'NN/0040' })).status === 403, 'Approver role: may not add personnel (403)');
   await go(s.page, 'appointment/proposal');
   check(await main(s.page).getByRole('button', { name: 'Create Appointment Batch' }).count() === 0, 'Approver role: no Create Appointment Batch button');
   check(s.errors.length === 0, 'no browser errors', s.errors.join(' | '));
@@ -538,10 +538,10 @@ async function rolesAndRules(browser, db, state) {
 
   s = await open(browser, { viewport: DESKTOP, theme: 'light' });
   await signIn(s.page, MEMBER);
-  for (const u of ['/api/appointment/options', '/api/appointment/due', '/api/appointment/manning', '/api/appointment/batches?stage=open', '/api/appointment/approvals', '/api/appointment/officer/B0722/scheduled']) {
+  for (const u of ['/api/appointment/options', '/api/appointment/due', '/api/appointment/manning', '/api/appointment/batches?stage=open', '/api/appointment/approvals', '/api/appointment/officer/NN%2F0033/scheduled']) {
     check((await api(s.page, 'GET', u)).status === 403, `Officer: ${u} answers 403`);
   }
-  check((await api(s.page, 'GET', '/api/appointment/officer/B0539/scheduled')).status === 200, 'Officer: reads the moves to come on their own record');
+  check((await api(s.page, 'GET', '/api/appointment/officer/NN%2F0005/scheduled')).status === 200, 'Officer: reads the moves to come on their own record');
   await s.page.goto(`${BASE}/app.html#appointment/review`);
   await s.page.getByText('You Do Not Have Access to This Page').waitFor();
   check(true, 'Officer: the page shows the not-allowed state');
@@ -571,7 +571,7 @@ async function layoutPass(browser, viewport, theme) {
   await signIn(page, ADMIN);
   const plan = [
     ['appointment/manning', async () => { await main(page).getByRole('button', { name: 'Add Requirement' }).click(); }],
-    ['appointment/proposal', async () => { await openRow(page, phone, 'B0640'); }],
+    ['appointment/proposal', async () => { await openRow(page, phone, 'NN/0014'); }],
     ['appointment/review', async () => { await rowsOf(page, phone).first().click(); }],
     ['appointment/approval', async () => { await rowsOf(page, phone).first().click(); }],
     ['appointment/close', async () => { await rowsOf(page, phone).first().click(); }],

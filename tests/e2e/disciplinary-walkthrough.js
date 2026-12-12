@@ -18,7 +18,7 @@
  * the Discipline tab on an officer's record, every rule refused with its message (in the dialogs and
  * on the API), the Static Tables in-use refusal, and the audit trail. Then each layout (1440 and
  * 390 px, light and dark) draws every page and dialog with nothing overflowing; the role that may
- * initiate and view but not conclude (B0588), an officer and a report-only role are checked.
+ * initiate and view but not conclude (NN\/0010), an officer and a report-only role are checked.
  */
 const fs = require('fs');
 const os = require('os');
@@ -32,10 +32,10 @@ const { chromium } = require('playwright');
 const BASE = process.env.BASE || 'http://localhost:3000';
 const SHOTS = process.env.SHOTS || '';
 const ADMIN = { username: 'HICO001', password: 'Admin@123' };
-const OFFICER = { username: 'B0575', password: 'Admin@123' };
-const INITIATOR = { username: 'B0588', password: 'Admin@123' };
-const MEMBER = { username: 'B0539', password: 'Officer@123' };
-const REPORTER = { username: 'B0601F', password: 'Report@123' };
+const OFFICER = { username: 'NN/0009', password: 'Admin@123' };
+const INITIATOR = { username: 'NN/0010', password: 'Admin@123' };
+const MEMBER = { username: 'NN/0005', password: 'Officer@123' };
+const REPORTER = { username: 'NN/0011', password: 'Report@123' };
 const DESKTOP = { width: 1440, height: 900 };
 const PHONE = { width: 390, height: 844 };
 
@@ -244,7 +244,7 @@ async function adminFlow(browser, state) {
   const offered = page.locator('[role="listbox"] [data-officer]');
   await offered.first().waitFor();
   const found = await offered.allInnerTexts();
-  check(found.length === 1 && /B0539/.test(found[0]) && /OKONKWO/.test(found[0]), 'Initiate: a partial name offers the current officer', found.join('|'));
+  check(found.length === 1 && /NN\/0005/.test(found[0]) && /OKONKWO/.test(found[0]), 'Initiate: a partial name offers the current officer', found.join('|'));
   await shot(page, 'desktop-light-initiate');
   await offered.first().click();
   await dialogOf(page).waitFor();
@@ -288,25 +288,25 @@ async function adminFlow(browser, state) {
   check(/DC-\d{4}-0012/.test(newNo) || /DC-2026-0012/.test(newNo), 'the number follows the year\'s last (DC-2026-0012)', newNo);
 
   // the server refuses a former officer and a missing officer, whatever the screen did
-  let r = await api(page, 'POST', '/api/disciplinary/cases', { serviceNumber: 'B0410', incident_date: '2026-11-01', offence_id: 1, what_happened: 'x', reported_by: 'y' });
+  let r = await api(page, 'POST', '/api/disciplinary/cases', { serviceNumber: 'NN/0003', incident_date: '2026-11-01', offence_id: 1, what_happened: 'x', reported_by: 'y' });
   check(r.status === 422 && /Only a current officer/.test(r.body.error.message), 'API: only a current officer can have a case opened', JSON.stringify(r.body));
   r = await api(page, 'POST', '/api/disciplinary/cases', { serviceNumber: 'NOPE', incident_date: '2026-11-01', offence_id: 1, what_happened: 'x', reported_by: 'y' });
   check(r.status === 404, 'API: an unknown officer is refused');
-  r = await api(page, 'POST', '/api/disciplinary/cases', { serviceNumber: 'B0539', incident_date: '2099-01-01', offence_id: 1, what_happened: 'x', reported_by: 'y' });
+  r = await api(page, 'POST', '/api/disciplinary/cases', { serviceNumber: 'NN/0005', incident_date: '2099-01-01', offence_id: 1, what_happened: 'x', reported_by: 'y' });
   check(r.status === 422 && r.body.error.fields.incident_date, 'API: a future incident date is refused');
-  r = await api(page, 'POST', '/api/disciplinary/cases', { serviceNumber: 'B0539', incident_date: '2026-11-02', offence_id: 4, what_happened: 'x', reported_by: 'y' });
+  r = await api(page, 'POST', '/api/disciplinary/cases', { serviceNumber: 'NN/0005', incident_date: '2026-11-02', offence_id: 4, what_happened: 'x', reported_by: 'y' });
   check(r.status === 422 && /already open as/.test(r.body.error.fields.offence_id), 'API: a duplicate is refused');
 
   // ---- Pending Cases
   await go(page, 'disciplinary/pending'); await waitRows(page);
   check(/\d+ cases are waiting for a decision/.test(await main(page).innerText()), 'Pending: the count line');
-  await pickFilter(page, false, 'okon', 'B0539');
+  await pickFilter(page, false, 'okon', 'NN/0005');
   let texts = await rowTexts(page, false);
-  check(texts.length === 2 && texts.every((t) => /B0539/.test(t)), 'Pending: the name filter', `${texts.length}`);
+  check(texts.length === 2 && texts.every((t) => /NN\/0005/.test(t)), 'Pending: the name filter', `${texts.length}`);
   await filterSelect(page, 'offenceId', 'Insubordination'); await waitRows(page);
   texts = await rowTexts(page, false);
   check(texts.length === 1 && texts[0].includes(newNo), 'Pending: the offence filter', texts.join('|'));
-  await pickFilter(page, false, 'briggs', 'B0562');
+  await pickFilter(page, false, 'briggs', 'NN/0008');
   check(/No Pending Cases/.test(await main(page).innerText()), 'Pending: nothing matching shows the empty state');
   await clearOfficerFilter(page, false);
   await filterSelect(page, 'offenceId', 'All Offences'); await waitRows(page);
@@ -329,14 +329,14 @@ async function adminFlow(browser, state) {
   await closeTop(page);
 
   // a case with a pending list that has other cases and the one we opened: Case Sheet, then Conclude
-  await pickFilter(page, false, 'okon', 'B0539');
+  await pickFilter(page, false, 'okon', 'NN/0005');
   await rowsOf(page, false).first().click();
   await dialogOf(page).waitFor();
   const dlgText = await dialogOf(page).innerText();
   check(dlgText.includes(newNo) && /Rank at the Time/i.test(dlgText) && /Ship at the Time/i.test(dlgText) && /Walk-through incident/.test(dlgText), 'the case dialog shows the case, with the rank and ship at the time');
   for (const b of ['Conclude', 'Cancel Case', 'Print Case', 'Open Record']) check(await dialogOf(page).getByRole('button', { name: b }).count() === 1, `the case dialog offers ${b}`);
   await shot(page, 'desktop-light-case-dialog');
-  const mine = (await api(page, 'GET', '/api/disciplinary/cases/pending?serviceNumber=B0539')).body.data.find((c) => c.caseNumber === newNo);
+  const mine = (await api(page, 'GET', '/api/disciplinary/cases/pending?serviceNumber=NN%2F0005')).body.data.find((c) => c.caseNumber === newNo);
   state.id = mine.id;
   const sheet = await fileHead(page, `/api/disciplinary/cases/${mine.id}/pdf`);
   check(sheet.head === '%PDF' && sheet.status === 200, 'Case Sheet is a PDF');
@@ -373,11 +373,11 @@ async function adminFlow(browser, state) {
   check(r.status === 404 || r.status === 405, 'nothing is deleted outright: there is no delete route', String(r.status));
 
   // Cancel: a case opened for the purpose
-  r = await api(page, 'POST', '/api/disciplinary/cases', { serviceNumber: 'B0562', incident_date: '2026-11-16', offence_id: 7, what_happened: 'Opened to be cancelled.', reported_by: 'Walk-through Officer' });
+  r = await api(page, 'POST', '/api/disciplinary/cases', { serviceNumber: 'NN/0008', incident_date: '2026-11-16', offence_id: 7, what_happened: 'Opened to be cancelled.', reported_by: 'Walk-through Officer' });
   check(r.status === 201, 'API: a case opens');
   const cancelNo = r.body.data.caseNumber; const cancelId = r.body.data.id;
   await go(page, 'disciplinary/pending'); await waitRows(page);
-  await pickFilter(page, false, 'briggs', 'B0562');
+  await pickFilter(page, false, 'briggs', 'NN/0008');
   await rowsOf(page, false).first().click();
   await dialogOf(page).waitFor();
   await dialogOf(page).getByRole('button', { name: 'Cancel Case' }).click();
@@ -399,7 +399,7 @@ async function adminFlow(browser, state) {
   texts = await rowTexts(page, false);
   check(texts.length === 8 && texts[0].includes(newNo), 'Concluded: the new case is first (8 cases)', `${texts.length}`);
   check(!texts.some((t) => t.includes(cancelNo)), 'Concluded: a cancelled case is not listed');
-  await pickFilter(page, false, 'musa', 'B0541');
+  await pickFilter(page, false, 'musa', 'NN/0006');
   check((await rowTexts(page, false)).length === 1, 'Concluded: the officer filter');
   await clearOfficerFilter(page, false);
   await filterSelect(page, 'offenceId', 'Absence without leave'); await waitRows(page);
@@ -448,12 +448,12 @@ async function adminFlow(browser, state) {
   check(/extra duties/.test(corrBlock) && /Sanction: Reprimand → Extra duties/.test(corrBlock) && /HICO001/.test(corrBlock), 'the correction shows its reason, who and the before and after', corrBlock.replace(/\s+/g, ' '));
   await shot(page, 'desktop-light-corrections');
   await closeTop(page);
-  const seededCorrected = (await api(page, 'GET', '/api/disciplinary/cases/concluded?serviceNumber=B0562')).body.data[0];
+  const seededCorrected = (await api(page, 'GET', '/api/disciplinary/cases/concluded?serviceNumber=NN%2F0008')).body.data[0];
   const seeded = (await api(page, 'GET', `/api/disciplinary/cases/${seededCorrected.id}`)).body.data;
   check(seeded.corrections.length === 1 && seeded.corrections[0].changes.length === 2, 'the seeded corrected case shows its correction');
-  const officer = await api(page, 'POST', `/api/disciplinary/cases/${state.id}/correct`, { offence_id: 1, incident_date: '2026-11-10', what_happened: 'a', reported_by: 'b', decision_date: '2026-11-16', sanction_id: 1, decision: 'c', authority: 'd', reason: 'r', serviceNumber: 'B0541' });
+  const officer = await api(page, 'POST', `/api/disciplinary/cases/${state.id}/correct`, { offence_id: 1, incident_date: '2026-11-10', what_happened: 'a', reported_by: 'b', decision_date: '2026-11-16', sanction_id: 1, decision: 'c', authority: 'd', reason: 'r', serviceNumber: 'NN/0006' });
   const afterOfficer = (await api(page, 'GET', `/api/disciplinary/cases/${state.id}`)).body.data;
-  check(officer.status === 200 && afterOfficer.serviceNumber === 'B0539', 'Correct changes every field but the officer (an officer in the body is ignored)');
+  check(officer.status === 200 && afterOfficer.serviceNumber === 'NN/0005', 'Correct changes every field but the officer (an officer in the body is ignored)');
   r = await api(page, 'POST', `/api/disciplinary/cases/${cancelId}/correct`, { offence_id: 1, incident_date: '2026-11-10', what_happened: 'a', reported_by: 'b', decision_date: '2026-11-16', sanction_id: 1, decision: 'c', authority: 'd', reason: 'r' });
   check(r.status === 409 && r.body.error.code === 'CASE_NOT_CONCLUDED', 'API: only a concluded case can be corrected');
   r = await api(page, 'POST', `/api/disciplinary/cases/${state.id}/correct`, { offence_id: 4, incident_date: '2026-11-02', what_happened: 'a', reported_by: 'b', decision_date: '2026-11-16', sanction_id: 1, decision: 'c', authority: 'd', reason: 'r' });
@@ -507,7 +507,7 @@ async function adminFlow(browser, state) {
   await clearFilters(page, false);
 
   // ---- the officer's Discipline tab
-  await go(page, 'officers/edit/B0539');
+  await go(page, 'officers/edit/NN%2F0005');
   const tab = page.locator('[role="tab"]', { hasText: 'Discipline' });
   check(await tab.count() === 1, 'the record has a Discipline tab');
   await tab.click(); await waitRows(page);
@@ -594,11 +594,11 @@ async function layoutPass(browser, viewport, theme) {
   await closeAll(page);
   if (phone) { await openFilters(page, true); await shot(page, `${tag}-pending-filters`); }
   await go(page, 'disciplinary/concluded'); await waitRows(page);
-  await pickFilter(page, phone, 'briggs', 'B0562');
+  await pickFilter(page, phone, 'briggs', 'NN/0008');
   await rowsOf(page, phone).first().click(); await dialogOf(page).waitFor();
   await shot(page, `${tag}-concluded-case`);
   await closeAll(page);
-  await go(page, 'officers/edit/B0539');
+  await go(page, 'officers/edit/NN%2F0005');
   await page.locator('[role="tab"]', { hasText: 'Discipline' }).click(); await waitRows(page);
   await noOverflow(page, 'Discipline tab');
   await shot(page, `${tag}-discipline-tab`);
@@ -611,11 +611,11 @@ async function layoutPass(browser, viewport, theme) {
 // ---------------------------------------------------------------------------
 async function limitedRoles(browser, db) {
   console.log('\nRoles that may not do everything');
-  // B0588: initiate and view
+  // NN/0010: initiate and view
   let s = await open(browser, { viewport: DESKTOP, theme: 'dark' });
   await signIn(s.page, INITIATOR);
   await go(s.page, 'disciplinary/pending'); await waitRows(s.page);
-  for (const t of ['Initiate Incident', 'Pending Cases', 'Concluded Cases', 'Disciplinary Report']) check(await s.page.locator('a', { hasText: t }).filter({ visible: true }).count() > 0, `B0588 sees the ${t} tab`);
+  for (const t of ['Initiate Incident', 'Pending Cases', 'Concluded Cases', 'Disciplinary Report']) check(await s.page.locator('a', { hasText: t }).filter({ visible: true }).count() > 0, `NN/0010 sees the ${t} tab`);
   await rowsOf(s.page, false).first().click(); await dialogOf(s.page).waitFor();
   check(await dialogOf(s.page).getByRole('button', { name: 'Conclude', exact: true }).count() === 0 && await dialogOf(s.page).getByRole('button', { name: 'Cancel Case' }).count() === 0, 'without approve and delete: no Conclude and no Cancel Case');
   check(await dialogOf(s.page).getByRole('button', { name: 'Print Case' }).count() === 1, 'but Print Case is there');
@@ -643,12 +643,12 @@ async function limitedRoles(browser, db) {
   await dialogOf(s.page).locator('[name="what_happened"]').fill('Opened by the initiator role.');
   await dialogOf(s.page).locator('[name="reported_by"]').fill('Walk-through Officer');
   await dialogOf(s.page).getByRole('button', { name: 'Open Case' }).last().click();
-  check(/opened for/.test(await toastText(s.page, /opened for/)), 'B0588 can open a case');
-  check((await api(s.page, 'GET', '/api/disciplinary/officer/B0539/cases')).status === 200, 'it may view Concluded Cases, so the Discipline tab\'s list is open to it');
+  check(/opened for/.test(await toastText(s.page, /opened for/)), 'NN/0010 can open a case');
+  check((await api(s.page, 'GET', '/api/disciplinary/officer/NN%2F0005/cases')).status === 200, 'it may view Concluded Cases, so the Discipline tab\'s list is open to it');
   check(s.errors.length === 0, 'no browser errors', s.errors.join(' | '));
   await s.context.close();
 
-  // the Disciplinary Actions role (B0575) has everything
+  // the Disciplinary Actions role (NN\/0009) has everything
   s = await open(browser, { viewport: DESKTOP, theme: 'light' });
   await signIn(s.page, OFFICER);
   await go(s.page, 'disciplinary/pending'); await waitRows(s.page);
@@ -669,10 +669,10 @@ async function limitedRoles(browser, db) {
   await s.page.goto(`${BASE}/app.html#disciplinary/pending`);
   await s.page.getByText('You Do Not Have Access to This Page').waitFor();
   check(/Do Not Have Access/.test(await main(s.page).innerText()), 'an officer who types the address gets the not-allowed state');
-  for (const u of ['/api/disciplinary/cases/pending', '/api/disciplinary/cases/concluded', '/api/disciplinary/report', '/api/disciplinary/options', '/api/disciplinary/officer/B0539/cases', '/api/disciplinary/cases/1']) {
+  for (const u of ['/api/disciplinary/cases/pending', '/api/disciplinary/cases/concluded', '/api/disciplinary/report', '/api/disciplinary/options', '/api/disciplinary/officer/NN%2F0005/cases', '/api/disciplinary/cases/1']) {
     check((await api(s.page, 'GET', u)).status === 403, `API: ${u} answers 403 to an officer`);
   }
-  check((await api(s.page, 'POST', '/api/disciplinary/cases', { serviceNumber: 'B0539' })).status === 403, 'API: an officer cannot open a case');
+  check((await api(s.page, 'POST', '/api/disciplinary/cases', { serviceNumber: 'NN/0005' })).status === 403, 'API: an officer cannot open a case');
   await s.page.evaluate(() => fetch('/api/auth/logout', { method: 'POST', credentials: 'include' }));
   check((await api(s.page, 'GET', '/api/disciplinary/cases/pending')).status === 401, 'API: signed out answers 401');
   check(s.errors.length === 0, 'no browser errors', s.errors.join(' | '));
@@ -706,7 +706,7 @@ async function main_() {
   await db.query("INSERT INTO roles (name, description) VALUES ('WTDREPORT', 'Walk-through: the report only')");
   const [[{ id: roleId }]] = [await db.query("SELECT id FROM roles WHERE name = 'WTDREPORT'").then(([r]) => r)];
   await db.query("INSERT INTO role_privileges (role_id, privilege_id) SELECT ?, id FROM privileges WHERE screen = 'disciplinary.report' AND action = 'view'", [roleId]);
-  await db.query('INSERT INTO users (username, password_hash, full_name, role_id, service_number, is_active) VALUES (?, ?, ?, ?, ?, 1)', [REPORTER.username, await bcrypt.hash(REPORTER.password, 10), 'Walk-through Reporter', roleId, 'B0601F']);
+  await db.query('INSERT INTO users (username, password_hash, full_name, role_id, service_number, is_active) VALUES (?, ?, ?, ?, ?, 1)', [REPORTER.username, await bcrypt.hash(REPORTER.password, 10), 'Walk-through Reporter', roleId, 'NN/0011']);
 
   const browser = await chromium.launch();
   const state = {};

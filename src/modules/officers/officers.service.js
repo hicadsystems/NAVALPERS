@@ -16,6 +16,7 @@ const {
 } = require('../../shared/excel');
 const printouts = require('./officers.printouts');
 const { passportPhotoUrl } = require('../../shared/officer-photo');
+const { fileSafe } = require('../../shared/file-name');
 const {
   badRequest,
   validationError,
@@ -25,6 +26,11 @@ const {
 
 // A service number: up to 10 characters (owner, 03/12/2026), as Navpers allows
 const SERVICE_NUMBER_RE = /^[A-Z0-9][A-Z0-9/-]{1,9}$/;
+
+// A number given to a new officer (owner, 12/12/2026): NN/ and four digits, as NN/1234. Looking an officer up
+// (searches, the uploads keyed by the number) accepts any number, so the old records can still be imported and flagged.
+const NEW_SERVICE_NUMBER_RE = /^NN\/[0-9]{4}$/;
+const NEW_SERVICE_NUMBER_MESSAGE = 'Service Number must be NN/ followed by four digits, for example NN/1234.';
 
 function normaliseServiceNumber(raw) {
   return String(raw || '').trim().toUpperCase();
@@ -70,7 +76,8 @@ function parseCheckedDate(val, fieldName, errors) {
   return res.value;
 }
 
-function sanitiseOfficerPayload(payload = {}, { isCreate = false } = {}) {
+// `renumberFrom`: the officer's current number, when the record is being changed: a number that stays as it is is not checked again
+function sanitiseOfficerPayload(payload = {}, { isCreate = false, renumberFrom = null } = {}) {
   const errors = {};
   const record = {};
 
@@ -79,7 +86,9 @@ function sanitiseOfficerPayload(payload = {}, { isCreate = false } = {}) {
     if (!sn) {
       errors.service_number = 'Service Number is required.';
     } else if (!SERVICE_NUMBER_RE.test(sn)) {
-      errors.service_number = 'Service Number must be 2–10 letters/digits (e.g. B0539 or B0559F).';
+      errors.service_number = NEW_SERVICE_NUMBER_MESSAGE;
+    } else if ((isCreate || sn !== renumberFrom) && !NEW_SERVICE_NUMBER_RE.test(sn)) {
+      errors.service_number = NEW_SERVICE_NUMBER_MESSAGE;
     } else {
       record.service_number = sn;
     }
@@ -328,7 +337,7 @@ async function getMyDetails(user) {
       serviceNumber: null,
       message:
         `Account "${user.username}" is an administrative account and is not linked to a personal officer service number. `
-        + 'Use Current Officers List or Former Officers List to view personnel dossiers, or sign in as demo officer B0539 to preview a personal service dossier.',
+        + 'Use Current Officers List or Former Officers List to view personnel dossiers, or sign in as demo officer NN/0005 to preview a personal service dossier.',
       officer: null,
       children: null,
     };
@@ -383,7 +392,7 @@ async function updateOfficer(serviceNumberRaw, payload, actor) {
     throw notFound(`No officer found with Service Number "${currentSn}".`);
   }
 
-  const fields = sanitiseOfficerPayload(payload, { isCreate: false });
+  const fields = sanitiseOfficerPayload(payload, { isCreate: false, renumberFrom: currentSn });
   if (fields.service_number && fields.service_number !== currentSn) {
     const targetTaken = await officersRepo.existsByServiceNumber(fields.service_number);
     if (targetTaken) {
@@ -1149,7 +1158,7 @@ async function exportOfficerDossierPdf(serviceNumberRaw, generatedBy = '') {
   const buffer = await printouts.dossierPdf({ officer, children, generatedBy });
   return {
     buffer,
-    fileName: `NAVALPERS_Dossier_${officer.service_number}.pdf`,
+    fileName: `NAVALPERS_Dossier_${fileSafe(officer.service_number)}.pdf`,
   };
 }
 
@@ -1219,7 +1228,7 @@ async function exportOfficerTabPdf(serviceNumberRaw, tabKey, generatedBy = '') {
 
   return {
     buffer,
-    fileName: `NAVALPERS_${officer.service_number}_${spec.title}.pdf`,
+    fileName: `NAVALPERS_${fileSafe(officer.service_number)}_${spec.title}.pdf`,
   };
 }
 
@@ -1302,8 +1311,8 @@ async function processBatchUpload(buffer, actor) {
 
     if (!sn) {
       issues.push('Service Number is compulsory.');
-    } else if (!SERVICE_NUMBER_RE.test(sn)) {
-      issues.push(`Service Number "${sn}" is invalid (use 2–10 letters/digits).`);
+    } else if (!NEW_SERVICE_NUMBER_RE.test(sn)) {
+      issues.push(`Service Number "${sn}" is invalid (use NN/ and four digits, as NN/1234).`);
     } else if (existingSnSet.has(sn)) {
       skippedDuplicates.push({
         rowNumber,

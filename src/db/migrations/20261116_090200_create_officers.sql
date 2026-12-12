@@ -1,5 +1,5 @@
 -- UP
--- Personnel record. service_number is the primary key (e.g. B0539, B0559F), so this table
+-- Personnel record. service_number is the primary key (e.g. NN/0005, NN/0007), so this table
 -- has no surrogate id. Every child table points at it with ON UPDATE CASCADE, so a
 -- corrected service number carries through to all related records.
 CREATE TABLE officers (
