@@ -62,7 +62,7 @@ const hex = (s) => '#' + over(rgb(s), { c: [0, 0, 0], a: 1 }).map((v) => Math.ro
           const boxes = [];
           if (deep) {
             for (const e of document.querySelectorAll('#view *, #dialog *')) {
-              if (e.closest('#tabs') || e.querySelector('[data-act="record-tab"], [data-act="doc-cat"]')) continue; // tab and chip strips scroll on a phone by design
+              if (e.closest('#tabs') || e.querySelector('[data-act="record-tab"], [data-act="doc-cat"], [data-act="role-pick"]')) continue; // tab and chip strips scroll on a phone by design
               const ox = getComputedStyle(e).overflowX;
               if (!(ox === 'auto' || ox === 'scroll')) continue;
               if (e.offsetParent === null || e.scrollWidth <= e.clientWidth + 1) continue;
@@ -84,7 +84,7 @@ const hex = (s) => '#' + over(rgb(s), { c: [0, 0, 0], a: 1 }).map((v) => Math.ro
           }
           const heads = dlg ? [...dlg.querySelectorAll('section > div > h3.text-brand')].map((h) => h.textContent.trim()) : [];
           const viewHeads = [...document.querySelectorAll('#view section > div > h3.text-brand')].map((h) => h.textContent.trim());
-          return { text, side, boxes, facts: [...new Set(facts)].slice(0, 4), heads, viewHeads, hash: location.hash, dialog: !!dlg };
+          return { text, side, boxes, facts: [...new Set(facts)].slice(0, 4), heads, viewHeads, hash: location.hash, dialog: !!dlg, dl: !!(dlg && dlg.querySelector('dl')) };
         }, deep);
         const words = (res.text.replace(OK, '').match(new RegExp(BAD.source, 'gi')) || []);
         if (res.side) problems.push(`${tag} ${where}: scrolls sideways`);
@@ -100,7 +100,7 @@ const hex = (s) => '#' + over(rgb(s), { c: [0, 0, 0], a: 1 }).map((v) => Math.ro
         const ok = await open(); await wait(160);
         if (!ok || !await isOpen()) { if (await page.evaluate(() => location.hash) !== before) await go(before.slice(1)); return null; }
         const res = await check('dialog ' + name, true); dialogs += 1;
-        const key = shotKey || (res.heads.length ? res.heads.join('+') : null);
+        const key = shotKey || (res.heads.length ? res.heads.join('+') : res.dl ? 'facts:' + name.split('/')[0] : null);
         if (key && !shotKeys.has(key)) { shotKeys.add(key); await shot('dlg-' + name.replace(/[^a-z0-9]+/gi, '-')); }
         await closeDialog();
         if (await page.evaluate(() => location.hash) !== before) await go(before.slice(1));
@@ -125,7 +125,7 @@ const hex = (s) => '#' + over(rgb(s), { c: [0, 0, 0], a: 1 }).map((v) => Math.ro
 
       // 2. every page of every module, each page's first row, and the other openers
       const groups = await page.evaluate(() => [...document.querySelectorAll('#rail a[href^="#"], #bottom-nav a[href^="#"], nav a[href^="#"]')].map((a) => a.getAttribute('href').slice(1)).filter((h) => h && !h.startsWith('i-')));
-      const routes = new Set(['dashboard', 'officers/my-details']);
+      const routes = new Set(['dashboard', 'officers/my-details', 'officers/edit/' + encodeURIComponent('NN/0554')]);
       for (const g of groups) {
         await go(g); routes.add(g);
         (await page.evaluate(() => [...document.querySelectorAll('#tabs a[href^="#"]')].map((a) => a.getAttribute('href').slice(1)))).forEach((r) => routes.add(r));

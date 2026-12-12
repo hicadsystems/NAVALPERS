@@ -28,9 +28,6 @@ jobs:
       - id: smoke
         run: set -o pipefail; node .github/dx/smoke.js docs/design/demo.html docs/reports/DX-shots 2>&1 | tee .github/dx/smoke.txt
         if: always()
-      - name: The same walk on main's demo, to tell what DX changed from what was there before
-        run: git show origin/main:docs/design/demo.html > /tmp/main-demo.html && node .github/dx/smoke.js /tmp/main-demo.html "" > .github/dx/smoke-main.txt 2>&1 || true
-        if: always()
       - run: set -o pipefail; npm run printouts:render 2>&1 | tee .github/dx/render.txt
         if: always()
       - run: set -o pipefail; node .github/dx/pdftext.mjs docs/design/printouts/pdf 2>&1 | tee .github/dx/pdftext.txt
