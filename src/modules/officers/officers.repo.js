@@ -482,9 +482,17 @@ async function listLanguage(serviceNumber) {
   );
 }
 
-async function listDocuments(serviceNumber, { categoryId = null, categoryCode = null } = {}) {
+/**
+ * An officer's documents, newest first. `ordinary` and `confidential` say which kinds the reader may see (SB3, wave
+ * 2s decision 12): a document in a confidential category is listed only when `confidential` is true, so a reader
+ * without View Confidential Doc never gets its row or its count. Neither kind: no rows.
+ */
+async function listDocuments(serviceNumber, { categoryId = null, categoryCode = null, ordinary = true, confidential = false } = {}) {
+  if (!ordinary && !confidential) return [];
   const clauses = ['doc.service_number = ?'];
   const params = [serviceNumber];
+  if (!confidential) clauses.push('cat.is_confidential = 0');
+  if (!ordinary) clauses.push('cat.is_confidential = 1');
 
   if (categoryId) {
     clauses.push('doc.category_id = ?');
@@ -502,7 +510,9 @@ async function listDocuments(serviceNumber, { categoryId = null, categoryCode = 
        doc.category_id,
        cat.code AS category_code,
        cat.name AS category_name,
+       cat.is_confidential,
        doc.original_name,
+       doc.description,
        doc.stored_name,
        doc.mime_type,
        doc.size_bytes,
@@ -515,7 +525,8 @@ async function listDocuments(serviceNumber, { categoryId = null, categoryCode = 
   );
 }
 
-async function fetchAllChildBundles(serviceNumber) {
+// documentAccess: which kinds the reader may see (listDocuments); by default the ordinary ones only, never a confidential one
+async function fetchAllChildBundles(serviceNumber, documentAccess = { ordinary: true, confidential: false }) {
   const [
     nextOfKin,
     spouse,
@@ -535,7 +546,7 @@ async function fetchAllChildBundles(serviceNumber) {
     listTraining(serviceNumber),
     listEducation(serviceNumber),
     listLanguage(serviceNumber),
-    listDocuments(serviceNumber),
+    listDocuments(serviceNumber, documentAccess),
   ]);
 
   return {
@@ -596,7 +607,7 @@ async function deleteChildRow(tableName, id, serviceNumber, conn = null) {
 
 async function findDocumentById(docId, serviceNumber, conn = null) {
   const rows = await db.query(
-    `SELECT doc.*, cat.code AS category_code, cat.name AS category_name
+    `SELECT doc.*, cat.code AS category_code, cat.name AS category_name, cat.is_confidential
        FROM officer_documents doc
        INNER JOIN ref_document_category cat ON cat.id = doc.category_id
       WHERE doc.id = ? AND doc.service_number = ?

@@ -16,13 +16,14 @@ router.use(requireAnyPrivilege([
   ['officers.edit', 'view'],
   ['officers.upload', 'view'],
   ['officers.documents', 'view'],
+  ['officers.confidential', 'view'],
   ['officers.my-details', 'view'],
 ]));
 
 router.get(
   '/',
-  asyncHandler(async (_req, res) => {
-    const data = await lookupsService.getAllLookups();
+  asyncHandler(async (req, res) => {
+    const data = await lookupsService.getAllLookups({ canConfidential: req.can('officers.confidential', 'view') });
     res.json({ data });
   })
 );

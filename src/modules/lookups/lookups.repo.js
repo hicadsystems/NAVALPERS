@@ -135,9 +135,10 @@ async function fetchInactiveLocalGovernments() {
   );
 }
 
+// is_confidential (SB3): a confidential category is listed only to a person with View Confidential Doc (lookups.service.js)
 async function fetchDocumentCategories() {
   return db.query(
-    `SELECT id, code, name
+    `SELECT id, code, name, is_confidential AS confidential
        FROM ref_document_category
       WHERE is_active = 1
       ORDER BY sort_order ASC, name ASC`

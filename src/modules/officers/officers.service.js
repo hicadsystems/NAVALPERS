@@ -22,6 +22,7 @@ const {
   validationError,
   notFound,
   conflict,
+  forbidden,
 } = require('../../shared/errors');
 
 // A service number: up to 10 characters (owner, 03/12/2026), as Navpers allows
@@ -362,7 +363,9 @@ async function listOfficers(queryParams = {}) {
   };
 }
 
-async function getFullDossier(serviceNumberRaw) {
+// documents: which documents the reader may see (the Documents tab's count and list): ordinary ones, and confidential
+// ones only with View Confidential Doc (SB3)
+async function getFullDossier(serviceNumberRaw, documents = { ordinary: true, confidential: false }) {
   const sn = normaliseServiceNumber(serviceNumberRaw);
   if (!sn) throw badRequest('Service Number is required.');
 
@@ -371,14 +374,14 @@ async function getFullDossier(serviceNumberRaw) {
     throw notFound(`No officer found with Service Number "${sn}".`);
   }
 
-  const children = await officersRepo.fetchAllChildBundles(sn);
+  const children = await officersRepo.fetchAllChildBundles(sn, documents);
   return {
     officer: decoratePhotoUrls(officer),
     children,
   };
 }
 
-async function getMyDetails(user) {
+async function getMyDetails(user, documents = { ordinary: true, confidential: false }) {
   if (!user.serviceNumber) {
     return {
       linked: false,
@@ -402,7 +405,7 @@ async function getMyDetails(user) {
     };
   }
 
-  const children = await officersRepo.fetchAllChildBundles(officer.service_number);
+  const children = await officersRepo.fetchAllChildBundles(officer.service_number, documents);
   return {
     linked: true,
     serviceNumber: officer.service_number,
@@ -412,7 +415,7 @@ async function getMyDetails(user) {
   };
 }
 
-async function createOfficer(payload, actor) {
+async function createOfficer(payload, actor, documents = undefined) {
   const fields = sanitiseOfficerPayload(payload, { isCreate: true });
   fields.created_by = actor.userId || null;
 
@@ -430,10 +433,10 @@ async function createOfficer(payload, actor) {
     const after = await officersRepo.findRawOfficer(fields.service_number, tx.connection);
     await audit.record(tx, actor, { action: 'INSERT', table: 'officers', recordId: fields.service_number, after });
   });
-  return getFullDossier(fields.service_number);
+  return getFullDossier(fields.service_number, documents);
 }
 
-async function updateOfficer(serviceNumberRaw, payload, actor) {
+async function updateOfficer(serviceNumberRaw, payload, actor, documents = undefined) {
   const currentSn = normaliseServiceNumber(serviceNumberRaw);
   const existing = await officersRepo.findByServiceNumber(currentSn);
   if (!existing) {
@@ -481,7 +484,7 @@ async function updateOfficer(serviceNumberRaw, payload, actor) {
       }
     }
   });
-  return getFullDossier(effectiveSn);
+  return getFullDossier(effectiveSn, documents);
 }
 
 async function deleteOfficer(serviceNumberRaw, actor) {
@@ -495,11 +498,24 @@ async function deleteOfficer(serviceNumberRaw, actor) {
   if (account) {
     throw conflict(`This officer has a user account (${account}) and cannot be deleted. Accounts are deactivated, not deleted.`, 'HAS_ACCOUNT');
   }
-  const docs = await officersRepo.listDocuments(sn);
+  const docs = await officersRepo.listDocuments(sn, { ordinary: true, confidential: true });
   await db.transaction(async (tx) => {
     const before = await officersRepo.findRawOfficer(sn, tx.connection);
     await officersRepo.deleteOfficer(sn, tx.connection);
     await audit.record(tx, actor, { action: 'DELETE', table: 'officers', recordId: sn, before });
+    // the officer's confidential documents go with the record: each delete is in the trail with its file name (SB3)
+    for (const doc of docs.filter(isConfidential)) {
+      await audit.record(tx, actor, {
+        action: 'DELETE',
+        table: 'officer_documents',
+        recordId: `${sn}:${doc.id}`,
+        changes: [
+          { field: 'original_name', from: doc.original_name, to: null },
+          { field: 'category', from: doc.category_name, to: null },
+          { field: 'description', from: doc.description, to: null },
+        ],
+      });
+    }
   });
 
   // Clean up stored files best-effort after DB delete succeeds
@@ -1061,10 +1077,25 @@ async function deleteChildRecord(serviceNumberRaw, tabKey, rowIdRaw, actor) {
 }
 
 // ============================================================================
-// Documents (Navpers / View Document & 10th Profile Tab)
+// Documents (Navpers / View Document & 10th Profile Tab, View Confidential Doc)
 // ============================================================================
 
-async function getDocumentsBundle(serviceNumberRaw, queryParams = {}) {
+/*
+ * Who may do what with documents (SB3, wave 2s decision 12). The routes build it from the person's privileges:
+ *   ordinary          see the documents of an ordinary category (View Document's view, or the officer's own record)
+ *   confidential      see those of a confidential category (View Confidential Doc's view)
+ *   addOrdinary, addConfidential, deleteOrdinary, deleteConfidential   the same for upload and delete
+ * A confidential document is never shown, counted, opened, uploaded or deleted without the confidential grant, and a
+ * request for one answers as if it did not exist: no row, no count, a plain "not found".
+ */
+const NO_DOCUMENT_ACCESS = Object.freeze({
+  ordinary: false, confidential: false, addOrdinary: false, addConfidential: false, deleteOrdinary: false, deleteConfidential: false,
+});
+const DESCRIPTION_MAX = 200;
+const isConfidential = (row) => !!Number(row && row.is_confidential);
+const sees = (access, row) => (isConfidential(row) ? !!access.confidential : !!access.ordinary);
+
+async function getDocumentsBundle(serviceNumberRaw, queryParams = {}, access = NO_DOCUMENT_ACCESS) {
   const officer = await ensureOfficerExists(serviceNumberRaw);
 
   let categoryId = null;
@@ -1077,10 +1108,14 @@ async function getDocumentsBundle(serviceNumberRaw, queryParams = {}) {
   }
 
   const categoryCode = queryParams.categoryCode ? String(queryParams.categoryCode).trim().toUpperCase() : null;
+  // ?confidential=1: the View Confidential Doc page, the confidential documents only
+  const onlyConfidential = ['1', 'true', 'yes'].includes(String(queryParams.confidential || '').toLowerCase());
 
   const documents = await officersRepo.listDocuments(officer.service_number, {
     categoryId,
     categoryCode,
+    ordinary: !onlyConfidential && !!access.ordinary,
+    confidential: !!access.confidential,
   });
 
   const decoratedDocs = documents.map((d) => ({
@@ -1089,7 +1124,9 @@ async function getDocumentsBundle(serviceNumberRaw, queryParams = {}) {
     category_id: d.category_id,
     category_code: d.category_code,
     category_name: d.category_name,
+    confidential: isConfidential(d),
     original_name: d.original_name,
+    description: d.description || null,
     mime_type: d.mime_type,
     size_bytes: d.size_bytes,
     created_at: d.created_at,
@@ -1111,7 +1148,19 @@ async function getDocumentsBundle(serviceNumberRaw, queryParams = {}) {
   };
 }
 
-async function uploadOfficerDocument(serviceNumberRaw, body, savedDocument, actor) {
+/** The document's Description: optional, trimmed, up to 200 characters (null when empty). */
+function documentDescription(body) {
+  const raw = body && body.description !== undefined && body.description !== null ? String(body.description).trim() : '';
+  if (!raw) return null;
+  if (raw.length > DESCRIPTION_MAX) {
+    throw validationError('Please correct the highlighted fields.', {
+      description: `Description can have at most ${DESCRIPTION_MAX} characters (${raw.length} now).`,
+    });
+  }
+  return raw;
+}
+
+async function uploadOfficerDocument(serviceNumberRaw, body, savedDocument, actor, access = NO_DOCUMENT_ACCESS) {
   const sn = normaliseServiceNumber(serviceNumberRaw);
   const officer = await officersRepo.findByServiceNumber(sn);
   if (!officer) {
@@ -1119,7 +1168,9 @@ async function uploadOfficerDocument(serviceNumberRaw, body, savedDocument, acto
     throw notFound(`No officer found with Service Number "${sn}".`);
   }
 
-  const categories = await lookupsRepo.fetchDocumentCategories();
+  // a confidential category is offered only to a person who may upload one; to anyone else it does not exist
+  const categories = (await lookupsRepo.fetchDocumentCategories())
+    .filter((c) => (isConfidential({ is_confidential: c.confidential }) ? !!access.addConfidential : true));
   let matchedCat = null;
 
   if (body && body.category_id) {
@@ -1136,6 +1187,19 @@ async function uploadOfficerDocument(serviceNumberRaw, body, savedDocument, acto
       category_id: 'Document Category is required.',
     });
   }
+  const confidential = !!Number(matchedCat.confidential);
+  if (!confidential && !access.addOrdinary) {
+    safeUnlink(savedDocument.diskPath);
+    throw forbidden('You may upload confidential documents only. Other documents are uploaded in View Document.');
+  }
+
+  let description;
+  try {
+    description = documentDescription(body);
+  } catch (err) {
+    safeUnlink(savedDocument.diskPath);
+    throw err;
+  }
 
   try {
     await db.transaction(async (tx) => {
@@ -1143,38 +1207,64 @@ async function uploadOfficerDocument(serviceNumberRaw, body, savedDocument, acto
         service_number: officer.service_number,
         category_id: matchedCat.id,
         original_name: savedDocument.originalName,
+        description,
         stored_name: savedDocument.storedName,
         mime_type: savedDocument.mimeType,
         size_bytes: savedDocument.sizeBytes,
         created_by: actor.userId || null,
       }, tx.connection);
       const after = await officersRepo.findChildRow('officer_documents', id, officer.service_number, tx.connection);
-      await audit.record(tx, actor, { action: 'INSERT', table: 'officer_documents', recordId: `${officer.service_number}:${id}`, after });
+      // the trail names the category too, so a confidential upload reads as one (decision 12)
+      await audit.record(tx, actor, { action: 'INSERT', table: 'officer_documents', recordId: `${officer.service_number}:${id}`, after: { ...after, category: matchedCat.name } });
     });
   } catch (err) {
     safeUnlink(savedDocument.diskPath);
     throw err;
   }
 
-  return getDocumentsBundle(officer.service_number);
+  return getDocumentsBundle(officer.service_number, {}, access);
 }
 
-async function resolveOfficerDocumentFile(serviceNumberRaw, docIdRaw) {
-  const sn = normaliseServiceNumber(serviceNumberRaw);
+/** One document the person may see, or a plain "not found" (a confidential one is not found without the grant). */
+async function visibleDocument(sn, docIdRaw, access) {
   const docId = Number.parseInt(docIdRaw, 10);
   if (!Number.isFinite(docId) || docId <= 0) {
     throw badRequest('Invalid document ID.');
   }
-
   const doc = await officersRepo.findDocumentById(docId, sn);
-  if (!doc) {
+  if (!doc || !sees(access, doc)) {
     throw notFound('Document not found.');
   }
+  return doc;
+}
+
+/**
+ * The stored file of one document, to open or download. A confidential document's every opening is written to the
+ * audit trail (DOWNLOAD, with its file name) before the file is sent.
+ */
+async function resolveOfficerDocumentFile(serviceNumberRaw, docIdRaw, actor = null, access = NO_DOCUMENT_ACCESS, { download = false } = {}) {
+  const sn = normaliseServiceNumber(serviceNumberRaw);
+  const doc = await visibleDocument(sn, docIdRaw, access);
 
   const safeStored = path.basename(doc.stored_name);
   const diskPath = path.join(config.uploads.documentsDir, safeStored);
   if (!fs.existsSync(diskPath)) {
     throw notFound('Stored document file is missing on server.');
+  }
+
+  if (isConfidential(doc) && actor) {
+    await db.transaction(async (tx) => {
+      await audit.record(tx, actor, {
+        action: 'DOWNLOAD',
+        table: 'officer_documents',
+        recordId: `${sn}:${doc.id}`,
+        changes: [
+          { field: 'original_name', from: null, to: doc.original_name },
+          { field: 'category', from: null, to: doc.category_name },
+          { field: 'opened_as', from: null, to: download ? 'download' : 'preview' },
+        ],
+      });
+    });
   }
 
   return {
@@ -1184,26 +1274,22 @@ async function resolveOfficerDocumentFile(serviceNumberRaw, docIdRaw) {
   };
 }
 
-async function deleteOfficerDocument(serviceNumberRaw, docIdRaw, actor) {
+async function deleteOfficerDocument(serviceNumberRaw, docIdRaw, actor, access = NO_DOCUMENT_ACCESS) {
   const sn = normaliseServiceNumber(serviceNumberRaw);
-  const docId = Number.parseInt(docIdRaw, 10);
-  if (!Number.isFinite(docId) || docId <= 0) {
-    throw badRequest('Invalid document ID.');
+  const doc = await visibleDocument(sn, docIdRaw, access);
+  if (!(isConfidential(doc) ? access.deleteConfidential : access.deleteOrdinary)) {
+    throw forbidden('You do not have permission to delete this document.');
   }
-
-  const doc = await officersRepo.findDocumentById(docId, sn);
-  if (!doc) {
-    throw notFound('Document not found.');
-  }
+  const docId = doc.id;
 
   await db.transaction(async (tx) => {
     const before = await officersRepo.findChildRow('officer_documents', docId, sn, tx.connection);
     await officersRepo.deleteChildRow('officer_documents', docId, sn, tx.connection);
-    await audit.record(tx, actor, { action: 'DELETE', table: 'officer_documents', recordId: `${sn}:${docId}`, before });
+    await audit.record(tx, actor, { action: 'DELETE', table: 'officer_documents', recordId: `${sn}:${docId}`, before: { ...before, category: doc.category_name } });
   });
   safeUnlink(path.join(config.uploads.documentsDir, path.basename(doc.stored_name)));
 
-  return getDocumentsBundle(sn);
+  return getDocumentsBundle(sn, {}, access);
 }
 
 // ============================================================================

@@ -19,6 +19,18 @@ router.use(requireAuth);
 const ownRecord = (req) => req.can('officers.my-details', 'view')
   && !!req.user.serviceNumber
   && String(req.params.serviceNumber || '').trim().toUpperCase() === String(req.user.serviceNumber).toUpperCase();
+// What the person may do with documents (SB3, wave 2s decision 12): ordinary ones under View Document (or their own
+// record), confidential ones only under View Confidential Doc. The service hides what they may not see.
+const documentAccess = (req) => ({
+  ordinary: req.can('officers.documents', 'view') || ownRecord(req),
+  confidential: req.can('officers.confidential', 'view'),
+  addOrdinary: req.can('officers.documents', 'add'),
+  addConfidential: req.can('officers.confidential', 'add'),
+  deleteOrdinary: req.can('officers.documents', 'delete'),
+  deleteConfidential: req.can('officers.confidential', 'delete'),
+});
+// the documents a record's reader sees in its Documents tab and counts
+const recordDocuments = (req) => ({ ordinary: true, confidential: req.can('officers.confidential', 'view') });
 const ownPassportPhoto = (req) => req.params.kind === 'passport'
   && !!req.user.serviceNumber
   && String(req.params.serviceNumber || '').trim().toUpperCase() === String(req.user.serviceNumber).toUpperCase();
@@ -49,7 +61,7 @@ router.get(
 router.get(
   '/search',
   requireAnyPrivilege([
-    ['officers.list', 'view'], ['officers.edit', 'view'], ['officers.documents', 'view'],
+    ['officers.list', 'view'], ['officers.edit', 'view'], ['officers.documents', 'view'], ['officers.confidential', 'view'],
     ['admin.users', 'add'], ['admin.users', 'view'], ['admin.password', 'view'], ['admin.audit', 'view'],
     ['disciplinary.initiate', 'add'], ['disciplinary.pending', 'view'], ['disciplinary.concluded', 'view'], ['disciplinary.report', 'view'],
     ['appointment.provisional', 'add'],
@@ -64,7 +76,7 @@ router.get(
   '/me',
   requirePrivilege('officers.my-details', 'view'),
   asyncHandler(async (req, res) => {
-    const data = await officersService.getMyDetails(req.user);
+    const data = await officersService.getMyDetails(req.user, recordDocuments(req));
     res.json({ data });
   })
 );
@@ -108,7 +120,7 @@ router.post(
   '/',
   requirePrivilege('officers.new', 'add'),
   asyncHandler(async (req, res) => {
-    const dossier = await officersService.createOfficer(req.body, req.actor);
+    const dossier = await officersService.createOfficer(req.body, req.actor, recordDocuments(req));
     res.status(201).json({ data: dossier });
   })
 );
@@ -121,7 +133,7 @@ router.get(
   '/:serviceNumber',
   requireAnyPrivilege([['officers.edit', 'view'], ['officers.list', 'view']]),
   asyncHandler(async (req, res) => {
-    const dossier = await officersService.getFullDossier(req.params.serviceNumber);
+    const dossier = await officersService.getFullDossier(req.params.serviceNumber, recordDocuments(req));
     res.json({ data: dossier });
   })
 );
@@ -130,7 +142,7 @@ router.put(
   '/:serviceNumber',
   requirePrivilege('officers.edit', 'edit'),
   asyncHandler(async (req, res) => {
-    const dossier = await officersService.updateOfficer(req.params.serviceNumber, req.body, req.actor);
+    const dossier = await officersService.updateOfficer(req.params.serviceNumber, req.body, req.actor, recordDocuments(req));
     res.json({ data: dossier });
   })
 );
@@ -208,7 +220,7 @@ router.post(
 router.get(
   '/:serviceNumber/photo/:kind',
   requireAnyPrivilege([
-    ['officers.edit', 'view'], ['officers.list', 'view'], ['officers.documents', 'view'], ['admin.users', 'view'],
+    ['officers.edit', 'view'], ['officers.list', 'view'], ['officers.documents', 'view'], ['officers.confidential', 'view'], ['admin.users', 'view'],
   ], { own: (req) => ownRecord(req) || ownPassportPhoto(req) }),
   asyncHandler(async (req, res) => {
     const file = await officersService.resolveOfficerPhotoFile(
@@ -222,26 +234,27 @@ router.get(
   })
 );
 
-// Documents (Navpers / View Document & 10th Profile Tab)
+// Documents (Navpers / View Document & 10th Profile Tab, and View Confidential Doc: ?confidential=1 lists only those)
 router.get(
   '/:serviceNumber/documents',
-  requirePrivilege('officers.documents', 'view', { own: ownRecord }),
+  requireAnyPrivilege([['officers.documents', 'view'], ['officers.confidential', 'view']], { own: ownRecord }),
   asyncHandler(async (req, res) => {
-    const bundle = await officersService.getDocumentsBundle(req.params.serviceNumber, req.query);
+    const bundle = await officersService.getDocumentsBundle(req.params.serviceNumber, req.query, documentAccess(req));
     res.json({ data: bundle });
   })
 );
 
 router.post(
   '/:serviceNumber/documents',
-  requirePrivilege('officers.documents', 'add'),
+  requireAnyPrivilege([['officers.documents', 'add'], ['officers.confidential', 'add']]),
   persistValidatedDocument,
   asyncHandler(async (req, res) => {
     const bundle = await officersService.uploadOfficerDocument(
       req.params.serviceNumber,
       req.body,
       req.savedDocument,
-      req.actor
+      req.actor,
+      documentAccess(req)
     );
     res.status(201).json({ data: bundle });
   })
@@ -249,11 +262,14 @@ router.post(
 
 router.get(
   '/:serviceNumber/documents/:docId/file',
-  requirePrivilege('officers.documents', 'view', { own: ownRecord }),
+  requireAnyPrivilege([['officers.documents', 'view'], ['officers.confidential', 'view']], { own: ownRecord }),
   asyncHandler(async (req, res) => {
     const file = await officersService.resolveOfficerDocumentFile(
       req.params.serviceNumber,
-      req.params.docId
+      req.params.docId,
+      req.actor,
+      documentAccess(req),
+      { download: req.query.download === '1' }
     );
     const forceDownload =
       req.query.download === '1'
@@ -264,18 +280,20 @@ router.get(
     res.setHeader('Content-Type', file.mimeType);
     res.setHeader('Content-Disposition', `${disp}; filename="${safeDownloadName}"`);
     res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Cache-Control', 'private, no-store');
     res.sendFile(file.diskPath);
   })
 );
 
 router.delete(
   '/:serviceNumber/documents/:docId',
-  requirePrivilege('officers.documents', 'delete'),
+  requireAnyPrivilege([['officers.documents', 'delete'], ['officers.confidential', 'delete']]),
   asyncHandler(async (req, res) => {
     const bundle = await officersService.deleteOfficerDocument(
       req.params.serviceNumber,
       req.params.docId,
-      req.actor
+      req.actor,
+      documentAccess(req)
     );
     res.json({ data: bundle });
   })

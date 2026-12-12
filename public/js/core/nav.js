@@ -72,6 +72,7 @@ export const AREAS = [
           { route: 'officers/former', label: 'RTD Officers', icon: 'history', screen: 'officers.list' },
           { route: 'officers/current', label: 'Current Officers List', icon: 'users', screen: 'officers.list' },
           { route: 'officers/documents', label: 'View Document', icon: 'folder-open', screen: 'officers.documents' },
+          { route: 'officers/confidential', label: 'View Confidential Doc', icon: 'lock', screen: 'officers.confidential' },
         ],
       },
     ],
@@ -263,6 +264,9 @@ export const PAGES = [
     screen: 'officers.documents',
     view: { file: 'officers-documents.js', mount: 'mountOfficersDocuments' },
   },
+  // View Confidential Doc (SB3): an officer's confidential documents only
+  { pattern: 'officers/confidential', module: 'officers', tab: 'officers/confidential', title: 'View Confidential Doc', subtitle: 'Confidential documents by service number', short: 'Confidential Documents', screen: 'officers.confidential', view: { file: 'officers-confidential.js', mount: 'mountOfficersConfidential' } },
+  { pattern: 'officers/confidential/:serviceNumber', module: 'officers', tab: 'officers/confidential', title: 'View Confidential Doc', subtitle: 'Confidential documents by service number', short: 'Confidential Documents', screen: 'officers.confidential', view: { file: 'officers-confidential.js', mount: 'mountOfficersConfidential' } },
   { pattern: 'officers/my-details', module: 'officers', tab: 'officers/my-details', title: 'My Details', subtitle: 'Your service record', short: 'My Details', screen: 'officers.my-details', view: { file: 'officer-record.js', mount: 'mountMyDetails' } },
   // the User Guide: open to every signed-in person (`open`); the server cuts what it sends to their privileges
   { pattern: 'guide', title: 'User Guide', subtitle: 'How to use NAVPERS', short: 'User Guide', screen: 'guide', open: true, view: { file: 'guide.js', mount: 'mountGuide' } },

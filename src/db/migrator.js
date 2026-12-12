@@ -368,8 +368,25 @@ async function syncPrivilegeCatalogue() {
   return accessService.syncCatalogue(privilegeCatalogue());
 }
 
+// The demo documents' small invented files (seeds/files/documents/), copied into the uploads folder by the seed so
+// the rows the seed files insert open (SB3). A file already there is left as it is.
+const SEED_DOCUMENTS_DIR = path.join(SEEDS_DIR, 'files', 'documents');
+function copySeedDocuments() {
+  if (!fs.existsSync(SEED_DOCUMENTS_DIR)) return 0;
+  fs.mkdirSync(config.uploads.documentsDir, { recursive: true });
+  let copied = 0;
+  for (const name of fs.readdirSync(SEED_DOCUMENTS_DIR)) {
+    const target = path.join(config.uploads.documentsDir, name);
+    if (fs.existsSync(target)) continue;
+    fs.copyFileSync(path.join(SEED_DOCUMENTS_DIR, name), target);
+    copied += 1;
+  }
+  return copied;
+}
+
 async function runSeedsOnConn(conn) {
   await syncPrivilegeCatalogue();
+  copySeedDocuments();
   const seedFiles = readDiskSqlFiles(SEEDS_DIR);
   const completedFiles = [];
   const results = [];
