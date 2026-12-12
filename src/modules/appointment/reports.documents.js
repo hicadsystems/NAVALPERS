@@ -11,12 +11,13 @@
  */
 const ExcelJS = require('exceljs');
 const { renderPdf } = require('../../shared/printouts');
+const { EXCEL_BAND } = require('../../shared/excel');
 const { dmy, todayIso } = require('./appointment.format');
 const { STATUS_TEXT, ROW_STATE } = require('./reports.service');
 
 const f = (label, value, kind) => (kind ? { label, value, kind } : { label, value });
 const sexLetter = (g) => (g ? String(g)[0].toUpperCase() : '');
-const BLUE = 'FF0074A8';
+const TEAL = EXCEL_BAND;
 const PAPER = 'FFF5F7F9';
 
 /** A DATE or DATETIME as YYYY-MM-DD for a fact or cell of kind date. */
@@ -38,7 +39,7 @@ function sheet(wb, name, title, line, headers, widths) {
   const head = ws.addRow(headers);
   head.eachCell((cell) => {
     cell.font = { bold: true, color: { argb: PAPER } };
-    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: BLUE } };
+    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: TEAL } };
   });
   widths.forEach((w, i) => { ws.getColumn(i + 1).width = w; });
   ws.views = [{ state: 'frozen', ySplit: 4 }];

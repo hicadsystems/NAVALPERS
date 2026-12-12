@@ -6,6 +6,7 @@
  */
 const ExcelJS = require('exceljs');
 const { renderPdf } = require('../../shared/printouts');
+const { EXCEL_BAND } = require('../../shared/excel');
 const { dmy, todayIso } = require('./appointment.format');
 
 const f = (label, value, kind) => (kind ? { label, value, kind } : { label, value });
@@ -79,7 +80,7 @@ function dmyIso(v) {
   return s ? `${s.slice(6)}-${s.slice(3, 5)}-${s.slice(0, 2)}` : '';
 }
 
-const BLUE = 'FF0074A8';
+const TEAL = EXCEL_BAND;
 const PAPER = 'FFF5F7F9';
 const STATUS_ROW = { proposed: 'Proposed', not_recommended: 'Not Recommended', awaiting_wef: 'Awaiting WEF', scheduled: 'Scheduled', reported: 'Reported' };
 
@@ -93,7 +94,7 @@ async function batchWorkbook({ b, rows, generatedBy }) {
   const head = ws.addRow(['Service No', 'Name', 'Rank', 'Sex', 'Specialisation', 'Current Ship', 'Date Joined', 'Months', 'Proposed Ship', 'Vice/Deployment', 'Remark', 'Request', 'Status', 'Not Recommended Because', 'WEF']);
   head.eachCell((cell) => {
     cell.font = { bold: true, color: { argb: PAPER } };
-    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: BLUE } };
+    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: TEAL } };
   });
   rows.forEach((x) => ws.addRow([
     x.serviceNumber, x.name, x.rankCode, x.sex, x.specialisation, x.currentShip, dmy(x.joinedOn), x.months, x.proposedShip, x.vice, x.remark, x.request,
@@ -115,7 +116,7 @@ async function departmentsWorkbook({ rows, department, generatedBy }) {
   const head = ws.addRow(['Department', 'Batch Number', 'Service No', 'Name', 'Rank', 'Sex', 'Current Ship', 'Date Joined', 'Months', 'Proposed Ship', 'Vice/Deployment', 'Remark', 'Request', 'Approved By']);
   head.eachCell((cell) => {
     cell.font = { bold: true, color: { argb: PAPER } };
-    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: BLUE } };
+    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: TEAL } };
   });
   rows.slice().sort((a, b) => a.specialisation.localeCompare(b.specialisation)).forEach((x) => ws.addRow([
     x.specialisation, x.batchNumber, x.serviceNumber, x.name, x.rankCode, x.sex, x.currentShip, dmy(x.joinedOn), x.months, x.proposedShip, x.vice, x.remark, x.request,

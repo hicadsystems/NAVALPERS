@@ -3,10 +3,10 @@
 /* Disciplinary Action printouts (PDF) and the report workbook (Excel). */
 const ExcelJS = require('exceljs');
 const { renderPdf, today, todayIso } = require('../../shared/printouts');
+const { EXCEL_BAND } = require('../../shared/excel');
 const { dmy: formatDisplayDate } = require('./disciplinary.format');
 
 // the workbook's header colours (the printouts have their own stylesheet)
-const BLUE = '#0074a8';
 const STRIPE = '#f5f7f9';
 const argb = (hex) => `FF${hex.slice(1).toUpperCase()}`;
 const d = (v) => formatDisplayDate(v) || '-';
@@ -103,7 +103,7 @@ async function reportWorkbook({ rows, labels, generatedBy }) {
   const head = ws.addRow(['Case', 'Service No', 'Name', 'Rank', 'Ship', 'Offence', 'Incident Date', 'What Happened', 'Reported By', 'Decision Date', 'Sanction', 'Decision', 'Authority']);
   head.eachCell((cell) => {
     cell.font = { bold: true, color: { argb: argb(STRIPE) } };
-    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: argb(BLUE) } };
+    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: EXCEL_BAND } };
   });
   rows.forEach((c) => ws.addRow([c.caseNumber, c.serviceNumber, c.name, c.rank, c.ship, c.offence, d(c.incidentDate), c.what, c.reportedBy, d(c.decisionDate), c.sanction, c.decision, c.authority]));
   [14, 14, 30, 24, 22, 30, 14, 44, 30, 14, 20, 44, 28].forEach((w, i) => { ws.getColumn(i + 1).width = w; });

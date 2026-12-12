@@ -5,6 +5,7 @@ const db = require('../../db');
 const audit = require('../../shared/audit');
 const { badRequest, validationError } = require('../../shared/errors');
 const { parseIsoDate } = require('../../shared/dates');
+const { EXCEL_BAND } = require('../../shared/excel');
 const scheduled = require('../../shared/scheduled');
 const repo = require('./retirement.repo');
 const { applyExit } = require('./retirement.service');
@@ -36,7 +37,7 @@ async function template() {
   wb.creator = 'NAVPERS';
   const ws = wb.addWorksheet('Excel Upload');
   ws.columns = COLUMNS.map((c) => ({ header: c.header, key: c.key, width: c.key === 'comment' ? 36 : 24 }));
-  ws.getRow(1).eachCell((c) => { c.font = { bold: true, color: { argb: 'FFFFFFFF' } }; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0074A8' } }; });
+  ws.getRow(1).eachCell((c) => { c.font = { bold: true, color: { argb: 'FFFFFFFF' } }; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: EXCEL_BAND } }; });
   ws.views = [{ state: 'frozen', ySplit: 1 }];
   return { mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', fileName: 'Excel Upload.xlsx', buffer: Buffer.from(await wb.xlsx.writeBuffer()) };
 }

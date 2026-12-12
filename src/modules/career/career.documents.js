@@ -6,6 +6,7 @@
  */
 const ExcelJS = require('exceljs');
 const { renderPdf } = require('../../shared/printouts');
+const { EXCEL_BAND } = require('../../shared/excel');
 const { dmy } = require('../appointment/appointment.format');
 
 const f = (label, value) => ({ label, value });
@@ -57,7 +58,7 @@ async function reportExcel(r, generatedBy) {
   r.gradeCounts.forEach((g) => ws.addRow([`${g.code} - ${g.name}`, g.character, g.efficiency]));
   ws.addRow([]);
   const head = ws.addRow(['Appraisal No', 'Service No', 'Name', 'Rank', 'Ship', 'Branch', 'Period', 'Character', 'Efficiency', 'CO\u2019s Name', 'Director\u2019s Name', 'Director\u2019s Date', 'Remark']);
-  head.eachCell((c) => { c.font = { bold: true, color: { argb: 'FFFFFFFF' } }; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0074A8' } }; });
+  head.eachCell((c) => { c.font = { bold: true, color: { argb: 'FFFFFFFF' } }; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: EXCEL_BAND } }; });
   const headRow = head.number;
   r.rows.forEach((a) => ws.addRow([
     a.no, a.serviceNumber, a.name, a.rankCode, a.ship, a.branch, a.periodName, a.character.label, a.efficiency.label,
