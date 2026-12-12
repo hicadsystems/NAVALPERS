@@ -146,4 +146,4 @@ The worker, the cache, offline and updates at 390px light
   ok    390px light: no browser errors
 
 PASSED in 31 s
-RESULT installable-walkthrough~2: passed in 32 s
+RESULT installable-walkthrough~2: passed in 31 s
