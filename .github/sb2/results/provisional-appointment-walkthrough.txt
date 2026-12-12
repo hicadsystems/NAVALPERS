@@ -1,0 +1,146 @@
+
+Provisional Appointment Officer, desktop, light: the three screens
+  ok    Proposal: the page opens
+  ok    Proposal: six appointments wait to be printed
+  ok    Proposal: the list shows them
+  ok    Proposal: Search finds one by service number
+  ok    Proposal: the Posting Type filter shows the two Vice appointments
+  ok    Proposal: an appointment’s record shows the officer, current ship, months, Appointed To, Authority and Deployment/Vice
+  ok    Proposal: Appointment Letter: opens in the preview with its pages (1 page)
+  ok    Proposal: Appointment Letter: no browser PDF viewer
+  ok    Proposal: the Appointment Letter is a PDF
+  ok    Proposal: the Appointment Letter marks nothing printed
+  ok    Proposal: Remove takes an appointment off the list
+  ok    Proposal: five appointments wait after Remove
+  ok    Proposal: the removed appointment is gone
+  ok    Appoint an Officer: nothing chosen is refused under Officer
+  ok    Appoint an Officer: the officer’s current ship and months show
+  ok    Appoint an Officer: posting type, ship, authority and WEF are each refused when empty
+  ok    Appoint an Officer: the ship the officer is already on is refused
+  ok    Appoint an Officer: a Vice appointment needs Deployment/Vice
+  ok    Appoint an Officer: a WEF before the officer joined its ship is refused
+  ok    Appoint an Officer: a WEF more than a year ahead is refused
+  ok    Appoint an Officer: a good appointment is made
+  ok    Appoint an Officer: the list has six again
+  ok    Appoint an Officer: an officer with an appointment not printed is told so before the form is filled
+  ok    Appoint an Officer: a second appointment for the officer is refused
+  ok    Report: the posting types are listed
+  ok    Report: the counts by posting type are right
+  ok    Report: Complement says one moves now and one is scheduled
+  ok    Report: the Complement appointments wait
+  ok    Report: Preview Appointment Form: opens in the preview with its pages (1 page)
+  ok    Report: Preview Appointment Form: no browser PDF viewer
+  ok    Report: Preview marks nothing
+  ok    Report: the preview made no form
+  ok    Report: Print and Mark Printed confirms what will move and what is scheduled
+  ok    Report: the form is numbered and says how many moved and were scheduled
+  ok    Report: the printed form opens: opens in the preview with its pages (1 page)
+  ok    Report: the printed form opens: no browser PDF viewer
+  ok    Report: NN/0084 moved (WEF past), NN/0083 is scheduled (WEF ahead)
+  ok    Report: the move closed the old posting and opened the new one
+  ok    Report: the officer’s record is readable after the move
+  ok    Report: the printed appointments leave the waiting list
+  ok    Report: Printed Forms lists the new form
+  ok    Report: a printed form opens with its officers
+  ok    Report: Reprint Form: opens in the preview with its pages (1 page)
+  ok    Report: Reprint Form: no browser PDF viewer
+  ok    Report: Reprint makes no new form
+  ok    Report: nothing left to print is refused
+  ok    Report: a printed appointment cannot be removed
+  ok    Report: an appointment that cannot be moved stops the print, naming the officer
+  ok    Report: nothing was printed when one appointment could not move
+  ok    Report: the page says why and keeps Print off
+  ok    Upload: the template downloads as a workbook
+  ok    Upload: two rows ready, two skipped (an appointment already waiting; the officer twice), six errors
+  ok    Upload: every problem is named in the list
+  ok    Upload: the choose-file control stays
+  ok    Upload: checking writes nothing
+  ok    Upload: the ready rows import
+  ok    Upload: they wait to be printed (nothing moved)
+  ok    Upload: no officer moved
+  ok    Upload: the old Appointment6 sheet is refused with a message that says so
+  ok    Upload: an empty workbook is refused
+  ok    Upload: a CSV is refused
+
+The server makes a scheduled move on its date
+  ok    Scheduled: the moves due are made on their date (NN/0092 from the demo data, NN/0083 from this run)
+  ok    Scheduled: each appointment follows its move (Moved, with the posting it opened)
+  ok    Scheduled: NN/0083 is on NNS PATHFINDER
+
+The audit trail
+  ok    Audit: proposals, removals, prints and the form are in the trail
+  ok    Officer flow: no browser errors
+
+Privileges
+  ok    Clerk: may Appoint an Officer
+  ok    Clerk: the report has no Print and Mark Printed
+  ok    Clerk: printing is refused by the server (403)
+  ok    Clerk: may read the report
+  ok    Clerk: the officer search is open to the proposal
+  ok    Clerk: the officer search works
+  ok    Clerk: no browser errors
+  ok    An officer: /api/provisional-appointment/options is 403
+  ok    An officer: /api/provisional-appointment/appointments is 403
+  ok    An officer: /api/provisional-appointment/forms is 403
+  ok    Administrator: reaches Provisional Appointment
+  ok    Navigation: Provisional Appointment is no longer marked Soon
+
+Layout: 1440 px light
+  ok    1440 px light appointment/provisional: nothing scrolls sideways
+  ok    1440 px light appointment/provisional: no null, undefined or NaN
+  ok    1440 px light appointment/provisional: its dialog fits
+  ok    1440 px light appointment/provisional: no null, undefined or NaN in the dialog
+  ok    1440 px light appointment/provisional-report: nothing scrolls sideways
+  ok    1440 px light appointment/provisional-report: no null, undefined or NaN
+  ok    1440 px light appointment/provisional-report: its dialog fits
+  ok    1440 px light appointment/provisional-report: no null, undefined or NaN in the dialog
+  ok    1440 px light appointment/upload: nothing scrolls sideways
+  ok    1440 px light appointment/upload: no null, undefined or NaN
+  ok    1440 px light: the Appoint an Officer dialog fits
+  ok    1440 px light: no browser errors
+
+Layout: 1440 px dark
+  ok    1440 px dark appointment/provisional: nothing scrolls sideways
+  ok    1440 px dark appointment/provisional: no null, undefined or NaN
+  ok    1440 px dark appointment/provisional: its dialog fits
+  ok    1440 px dark appointment/provisional: no null, undefined or NaN in the dialog
+  ok    1440 px dark appointment/provisional-report: nothing scrolls sideways
+  ok    1440 px dark appointment/provisional-report: no null, undefined or NaN
+  ok    1440 px dark appointment/provisional-report: its dialog fits
+  ok    1440 px dark appointment/provisional-report: no null, undefined or NaN in the dialog
+  ok    1440 px dark appointment/upload: nothing scrolls sideways
+  ok    1440 px dark appointment/upload: no null, undefined or NaN
+  ok    1440 px dark: the Appoint an Officer dialog fits
+  ok    1440 px dark: no browser errors
+
+Layout: 390 px light
+  ok    390 px light appointment/provisional: nothing scrolls sideways
+  ok    390 px light appointment/provisional: no null, undefined or NaN
+  ok    390 px light appointment/provisional: its dialog fits
+  ok    390 px light appointment/provisional: no null, undefined or NaN in the dialog
+  ok    390 px light appointment/provisional-report: nothing scrolls sideways
+  ok    390 px light appointment/provisional-report: no null, undefined or NaN
+  ok    390 px light appointment/provisional-report: its dialog fits
+  ok    390 px light appointment/provisional-report: no null, undefined or NaN in the dialog
+  ok    390 px light appointment/upload: nothing scrolls sideways
+  ok    390 px light appointment/upload: no null, undefined or NaN
+  ok    390 px light: the Appoint an Officer dialog fits
+  ok    390 px light: no browser errors
+
+Layout: 390 px dark
+  ok    390 px dark appointment/provisional: nothing scrolls sideways
+  ok    390 px dark appointment/provisional: no null, undefined or NaN
+  ok    390 px dark appointment/provisional: its dialog fits
+  ok    390 px dark appointment/provisional: no null, undefined or NaN in the dialog
+  ok    390 px dark appointment/provisional-report: nothing scrolls sideways
+  ok    390 px dark appointment/provisional-report: no null, undefined or NaN
+  ok    390 px dark appointment/provisional-report: its dialog fits
+  ok    390 px dark appointment/provisional-report: no null, undefined or NaN in the dialog
+  ok    390 px dark appointment/upload: nothing scrolls sideways
+  ok    390 px dark appointment/upload: no null, undefined or NaN
+  ok    390 px dark: the Appoint an Officer dialog fits
+  ok    390 px dark: no browser errors
+
+Total time 34 s (limit 300 s).
+126 checks passed, 0 failed.
+RESULT provisional-appointment-walkthrough: passed in 34 s
