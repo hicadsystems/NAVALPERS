@@ -224,7 +224,7 @@ async function officerTrail(page, phone, theme) {
   const added = await api(page, 'POST', `/api/officers/${encodeURIComponent(sn)}/records/language`, { language_id: lang.id, can_read: 1 });
   check(added.status === 201, `Officer filter (${sn}): a change to the officer's record is saved`, `${added.status}`);
   // a row as the trail held it before the Officer column: no officer
-  await dbExec("INSERT INTO audit_trail (username, action, table_name, record_id) VALUES ('HICO001', 'UPDATE', 'officers', ?)", [sn]);
+  await dbExec("INSERT INTO audit_trail (user_id, username, action, table_name, record_id, ip_address) SELECT id, username, 'UPDATE', 'officers', ?, '127.0.0.1' FROM users WHERE username = 'HICO001'", [sn]);
   await go(page, 'admin/audit');
   await pickOfficer(page, page.locator('#app-main'), 'Officer', sn, sn);
   await auditGo(page, 'Search');

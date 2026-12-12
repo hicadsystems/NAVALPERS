@@ -416,8 +416,15 @@ async function adminFlow(browser, state) {
   const flat = sheetPdf.text.replace(/\s+/g, ' ');
   check(sheetRes.status() === 200 && flat.includes('Walk-through incident.') && flat.includes('WHATENDS4000') && flat.includes('Found guilty. Reprimanded.') && flat.includes('DECISIONENDS4000'), 'Case Sheet: both 4,000-character texts are printed whole', `${sheetPdf.pages} pages`);
   check(/Walk-through incident\.\s*\n/.test(sheetPdf.text), 'Case Sheet: the paragraphs are kept');
+  const thin = sheetPdf.text.split('\n\f\n').slice(0, -1).map((t) => t.split('\n').filter((l) => l.trim()).length).filter((n) => n < 12);
+  check(sheetPdf.pages <= 4 && thin.length === 0, 'Case Sheet: the long texts run on from page to page, no page left nearly empty', `${sheetPdf.pages} pages; lines on the short ones: ${thin.join(', ')}`);
+  // the Pending Cases list with seed 054's case of nearly 4,000 characters (DC-2025-0101), for the report
+  const pendRes = await page.request.get(`${BASE}/api/disciplinary/cases/pending/pdf`);
+  const pendPdf = await pdfText(await pendRes.body());
+  check(pendRes.status() === 200 && pendPdf.text.replace(/\s+/g, ' ').includes('DC-2025-0101'), 'Pending Cases printout: prints the long case', `${pendPdf.pages} pages`);
   if (SHOTS) {
     fs.mkdirSync(SHOTS, { recursive: true });
+    fs.writeFileSync(path.join(SHOTS, 'pending-cases.txt'), `Pending Cases printout, with DC-2025-0101 (What Happened of 3,778 characters): the PDF's text (${pendPdf.pages} pages)\n\n${pendPdf.text}\n`);
     fs.writeFileSync(path.join(SHOTS, 'case-sheet-4000.txt'), `Case Sheet of ${newNo}, What Happened and Decision at 4,000 characters each: the PDF's text (${sheetPdf.pages} pages)\n\n${sheetPdf.text}\n`);
   }
   await waitRows(page);
@@ -606,7 +613,10 @@ async function adminFlow(browser, state) {
   const detail = (await api(page, 'GET', `/api/audit/${forCancel.find((a) => a.action === 'UPDATE').id}`)).body.data;
   check(JSON.stringify(detail).includes('opened by mistake'), 'Audit: the cancellation keeps its reason');
   const corr = await audit('discipline_case_corrections');
-  check(corr.length >= 1 && JSON.stringify((await api(page, 'GET', `/api/audit/${corr[0].id}`)).body.data).includes('extra duties'), 'Audit: a correction keeps its reason and what changed');
+  // the screen's correction (the API's came after it); an audit value is kept to its first 500 characters, so with a
+  // 4,000-character Decision in the change list the reason and the sanction are what the entry is checked by
+  const corrDetails = await Promise.all(corr.slice(0, 3).map(async (c) => JSON.stringify((await api(page, 'GET', `/api/audit/${c.id}`)).body.data)));
+  check(corrDetails.some((d) => d.includes('awarded extra duties') && d.includes('Extra duties')), 'Audit: a correction keeps its reason and what changed');
 
   // ---- the lists and the dialogs draw in this layout too
   await noOverflow(page, 'desktop light');

@@ -80,6 +80,10 @@ dl.facts dt { margin: 0; color: var(--muted); font-size: 8pt; }
 dl.facts dd { margin: 0; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; white-space: pre-line; }
 dl.facts dd.empty { font-weight: 400; color: var(--muted); }
 dl.facts.stacked .fact { grid-template-columns: 1fr; padding: 1mm 0; }
+/* a long text (What Happened, Decision: up to 4,000 characters) runs on to the next page, its label above it */
+dl.facts:has(.fact.long) { display: block; break-inside: auto; }
+dl.facts .fact.long { display: block; break-inside: auto; }
+dl.facts .fact.long dt { margin-bottom: 0.6mm; }
 
 /* a strip of totals under the header (NAVY-PAYROLL's summary box) */
 .summary { display: flex; border-top: 1pt solid var(--navy); border-bottom: 1pt solid var(--navy); margin: 0 0 4mm; padding: 2mm 0; }

@@ -56,15 +56,18 @@ async function reportPdf({ rows, labels, generatedBy }) {
   });
 }
 
+// a long text may run across pages on the Case Sheet, its label above it (printout.css, .fact.long)
+const longFact = (label, value) => ({ ...f(label, value), long: /\n/.test(value || '') || String(value || '').length > 300 });
+
 async function caseSheetPdf({ c, generatedBy }) {
   const status = STATUS[c.status] || c.status;
   const particulars = [
     f('Case Number', c.caseNumber, 'code'), f('Status', status), f('Offence', c.offence), f('Incident date', c.incidentDate, 'date'),
-    f('What happened', c.what), f('Reported by', c.reportedBy), f('Opened', `${d(c.openedAt)}${c.openedBy ? ` by ${c.openedBy}` : ''}`),
+    longFact('What happened', c.what), f('Reported by', c.reportedBy), f('Opened', `${d(c.openedAt)}${c.openedBy ? ` by ${c.openedBy}` : ''}`),
   ];
   let decision = null;
   if (c.status === 'concluded') {
-    decision = [f('Decision date', c.decisionDate, 'date'), f('Sanction', c.sanction), f('Decision', c.decision), f('Authority', c.authority)];
+    decision = [f('Decision date', c.decisionDate, 'date'), f('Sanction', c.sanction), longFact('Decision', c.decision), f('Authority', c.authority)];
   } else if (c.status === 'cancelled') {
     decision = [f('Cancelled', `${d(c.cancelledAt)}${c.cancelledBy ? ` by ${c.cancelledBy}` : ''}`), f('Reason', c.cancelReason)];
   } else {
