@@ -1,5 +1,5 @@
 /*
- * router: hash routes (#ratings/current). Shows "Loading" in the outlet and
+ * router: hash routes (#officers/current). Shows "Loading" in the outlet and
  * runs the route's mount function, which draws the screen (with the kit in
  * js/ui) into the outlet; a mount may return a cleanup function (or a promise
  * of one), run before the next page.
@@ -7,7 +7,7 @@
  *   startRouter({ routes, outlet, onRouteActivated })
  *     routes            [{ pattern, mount(outlet, { params, query, route }) }] (patterns as in core/nav.js PAGES)
  *     onRouteActivated(route, params, query, path)   before the page draws (the shell redraws its chrome)
- *   navigate('#ratings/current')   goes there (draws the page again if already there)
+ *   navigate('#officers/current')   goes there (draws the page again if already there)
  */
 import { clear, el } from './dom.js';
 import { matchPattern, parseHash } from './nav.js';

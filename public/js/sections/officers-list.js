@@ -1,13 +1,13 @@
 /*
- * Current and Former Ratings (#ratings/current, #ratings/former; #ratings/new
- * is the current list with the New Rating dialog open over it).
+ * Current and Former Officers (#officers/current, #officers/former; #officers/new
+ * is the current list with the New Officer dialog open over it).
  *
- * Search (Official No or name) and the Rate and Ship filters above the list;
+ * Search (Service No or name) and the Rank and Ship filters above the list;
  * 25 a page from the server; a table on desktop and cards on a phone. A row
- * shows the rating beside the list at 1280 px and up, in a dialog from 761 to
+ * shows the officer beside the list at 1280 px and up, in a dialog from 761 to
  * 1279 px and in a bottom sheet on a phone (Open Record, Print Report,
  * Documents). The header has Export (Copy Rows, Excel, PDF, CSV, with the
- * list's filters) and New Rating.
+ * list's filters) and New Officer.
  */
 import { api } from '../core/api.js';
 import { can } from '../core/access.js';
@@ -25,21 +25,21 @@ import { facts } from '../ui/facts.js';
 import { emptyState } from '../ui/empty-state.js';
 import { toast } from '../ui/toast.js';
 import { photoAvatar } from '../ui/avatar.js';
-import { openNewRating, newRatingButton } from './rating-new.js';
-import { ratingName, personName, shortRate } from './rating-names.js';
+import { openNewOfficer, newOfficerButton } from './officer-new.js';
+import { officerName, personName, shortRank } from './officer-names.js';
 
 const COLUMNS = {
   current: [
-    { key: 'service_number', label: 'Official No', headClassName: 'whitespace-nowrap' },
+    { key: 'service_number', label: 'Service No', headClassName: 'whitespace-nowrap' },
     { key: 'name', label: 'Name', render: (r) => personName(r) },
-    { key: 'rate', label: 'Rate', render: (r) => shortRate(r.rate_name) },
+    { key: 'rank', label: 'Rank', render: (r) => shortRank(r) },
     { key: 'current_ship_name', label: 'Ship' },
     { key: 'branch_name', label: 'Branch' },
   ],
   former: [
-    { key: 'service_number', label: 'Official No', headClassName: 'whitespace-nowrap' },
+    { key: 'service_number', label: 'Service No', headClassName: 'whitespace-nowrap' },
     { key: 'name', label: 'Name', render: (r) => personName(r) },
-    { key: 'rate', label: 'Rate', render: (r) => shortRate(r.rate_name) },
+    { key: 'rank', label: 'Rank', render: (r) => shortRank(r) },
     { key: 'exit_date', label: 'Exit Date', render: (r) => formatDisplayDate(r.exit_date) },
     { key: 'exit_type_name', label: 'Reason', render: (r) => r.exit_type_name || r.exit_reason },
   ],
@@ -47,26 +47,26 @@ const COLUMNS = {
 
 async function printReport(sn) {
   try {
-    const { blob, mimeType, fileName } = await api.fetchBlob(`/api/ratings/${encodeURIComponent(sn)}/pdf`);
-    previewBlobModal({ title: `Report: ${sn}`, blob, mimeType, fileName: fileName || `CIRERMS_Dossier_${sn}.pdf` });
+    const { blob, mimeType, fileName } = await api.fetchBlob(`/api/officers/${encodeURIComponent(sn)}/pdf`);
+    previewBlobModal({ title: `Report: ${sn}`, blob, mimeType, fileName: fileName || `NAVALPERS_Dossier_${sn}.pdf` });
   } catch (err) {
     toast(err.message || 'Could not make the report.', 'error');
   }
 }
 
-/** The rating beside the list (or in its dialog or sheet): who, where, and the three actions. */
-async function ratingCard(row) {
+/** The officer beside the list (or in its dialog or sheet): who, where, and the three actions. */
+async function officerCard(row) {
   let r = row;
   let children = {};
   try {
-    const res = await api.get(`/api/ratings/${encodeURIComponent(row.service_number)}`);
-    r = res.data.rating;
+    const res = await api.get(`/api/officers/${encodeURIComponent(row.service_number)}`);
+    r = res.data.officer;
     children = res.data.children || {};
   } catch (err) {
-    return emptyState({ icon: 'circle-alert', title: 'Could Not Load the Rating', text: err.message || '' });
+    return emptyState({ icon: 'circle-alert', title: 'Could Not Load the Officer', text: err.message || '' });
   }
   const current = r.status !== 'former';
-  const posting = (children.drafting || []).find((p) => !p.end_date);
+  const posting = (children.appointment || []).find((p) => !p.end_date);
   const age = yearsBetween(r.date_of_birth);
   const docs = (children.documents || []).length;
   const rows = current
@@ -83,7 +83,7 @@ async function ratingCard(row) {
     : [
         ['Exit Date', formatDisplayDate(r.exit_date)],
         ['Reason', r.exit_type_name || r.exit_reason],
-        ['Last Ship', (children.drafting || [])[0] ? children.drafting[0].ship_name : ''],
+        ['Last Ship', (children.appointment || [])[0] ? children.appointment[0].ship_name : ''],
         ['Enlisted', formatDisplayDate(r.date_employed)],
         ['Service', r.date_employed ? `${yearsBetween(r.date_employed, r.exit_date)} years` : ''],
         ['State of Origin', r.state_name],
@@ -93,23 +93,23 @@ async function ratingCard(row) {
     h('div', { className: 'flex items-start gap-3' }, [
       photoAvatar(personName(r), r.passport_photo_url, 'lg'),
       h('div', { className: 'min-w-0' }, [
-        h('div', { className: 'text-base font-semibold leading-tight', text: ratingName(r) }),
-        h('div', { className: 'text-sm text-muted-foreground', text: [r.service_number, r.rate_name].filter(Boolean).join(' · ') }),
+        h('div', { className: 'text-base font-semibold leading-tight', text: officerName(r) }),
+        h('div', { className: 'text-sm text-muted-foreground', text: [r.service_number, r.rank_name].filter(Boolean).join(' · ') }),
         h('div', { className: 'mt-1.5 flex flex-wrap gap-1.5' }, [pill(current ? 'Current' : 'Former', current ? 'success' : 'neutral'), r.branch_name ? pill(r.branch_name, 'info') : null]),
       ]),
     ]),
     facts(rows),
     h('div', { className: 'flex flex-wrap gap-2 phone:flex-col phone:items-stretch' }, [
-      can('ratings.edit') ? button({ label: 'Open Record', icon: 'id-card', variant: 'primary', href: `#ratings/edit/${sn}` }) : null,
-      can('ratings.edit') ? button({ label: 'Print Report', icon: 'printer', variant: 'blue', onClick: () => printReport(r.service_number) }) : null,
-      can('ratings.documents') ? button({ label: 'Documents', icon: 'folder-open', variant: 'outline', href: `#ratings/documents/${sn}` }) : null,
+      can('officers.edit') ? button({ label: 'Open Record', icon: 'id-card', variant: 'primary', href: `#officers/edit/${sn}` }) : null,
+      can('officers.edit') ? button({ label: 'Print Report', icon: 'printer', variant: 'blue', onClick: () => printReport(r.service_number) }) : null,
+      can('officers.documents') ? button({ label: 'Documents', icon: 'folder-open', variant: 'outline', href: `#officers/documents/${sn}` }) : null,
     ]),
   ]);
 }
 
-export async function mountRatingsList(outlet, { status = 'current', info, openNew = false } = {}) {
+export async function mountOfficersList(outlet, { status = 'current', info, openNew = false } = {}) {
   const isCurrent = status === 'current';
-  const filters = { q: '', rateId: '', shipId: '' };
+  const filters = { q: '', rankId: '', shipId: '' };
   const params = (extra = {}) => {
     const p = new URLSearchParams({ status, ...extra });
     Object.entries(filters).forEach(([k, v]) => { if (v) p.set(k, v); });
@@ -125,7 +125,7 @@ export async function mountRatingsList(outlet, { status = 'current', info, openN
   ];
   async function download(format) {
     try {
-      await api.downloadFile(`/api/ratings/export?${params({ format })}`, `ratings.${format}`);
+      await api.downloadFile(`/api/officers/export?${params({ format })}`, `officers.${format}`);
       toast(`${format === 'xlsx' ? 'Excel' : format.toUpperCase()} downloaded.`);
     } catch (err) {
       toast(err.message || 'Export failed.', 'error');
@@ -147,12 +147,12 @@ export async function mountRatingsList(outlet, { status = 'current', info, openN
   const phoneExport = attachMenu(button({ icon: 'download', ariaLabel: 'Export', variant: 'outline', className: 'desk:hidden' }), exportItems, { title: 'Export' });
 
   const tb = toolbar({
-    search: { placeholder: 'Official No or name', name: 'q' },
+    search: { placeholder: 'Service No or name', name: 'q' },
     filters: [
-      { name: 'rateId', label: 'Rates', options: [], placeholder: 'All Rates', width: 'w-56' },
+      { name: 'rankId', label: 'Ranks', options: [], placeholder: 'All Ranks', width: 'w-56' },
       { name: 'shipId', label: 'Ships', options: [], placeholder: 'All Ships', width: 'w-48' },
     ],
-    noun: ['rating', 'ratings'],
+    noun: ['officer', 'officers'],
     actions: [phoneExport],
     onChange: (values) => {
       Object.assign(filters, values);
@@ -163,36 +163,36 @@ export async function mountRatingsList(outlet, { status = 'current', info, openN
   const view = listRecordView({
     list: {
       columns: COLUMNS[status],
-      load: ({ page, pageSize }) => api.get(`/api/ratings?${params({ page, pageSize })}`),
+      load: ({ page, pageSize }) => api.get(`/api/officers?${params({ page, pageSize })}`),
       card: {
         avatarNode: (r) => photoAvatar(personName(r), r.passport_photo_url, 'md'),
-        title: (r) => ratingName(r),
+        title: (r) => officerName(r),
         subtitle: (r) => `${r.service_number} · ${isCurrent ? r.current_ship_name || 'No current posting' : `Left ${formatDisplayDate(r.exit_date) || '-'}`}`,
       },
       rowKey: (r) => r.service_number,
-      empty: { icon: 'search', title: 'No Ratings Found' },
+      empty: { icon: 'search', title: 'No Officers Found' },
       onLoaded: ({ meta }) => tb.setCount(meta.total),
     },
-    renderRecord: ratingCard,
-    recordTitle: (r, { phone }) => (phone ? 'Rating' : ratingName(r)),
+    renderRecord: officerCard,
+    recordTitle: (r, { phone }) => (phone ? 'Officer' : officerName(r)),
   });
 
   outlet.replaceChildren(
-    pageHeader({ title: info ? info.title : isCurrent ? 'Current Ratings' : 'Former Ratings', subtitle: info ? info.subtitle : '', actions: [exportBtn, newRatingButton()], phoneActions: 'hide' }),
+    pageHeader({ title: info ? info.title : isCurrent ? 'Current Officers' : 'Former Officers', subtitle: info ? info.subtitle : '', actions: [exportBtn, newOfficerButton()], phoneActions: 'hide' }),
     tb.el,
     h('div', { className: cx('min-w-0') }, view.el),
   );
 
   getLookups().then((lookups) => {
-    tb.setOptions('rateId', (lookups.rates || []).map((x) => ({ value: x.id, label: x.name })));
+    tb.setOptions('rankId', (lookups.ranks || []).map((x) => ({ value: x.id, label: x.name })));
     tb.setOptions('shipId', (lookups.ships || []).map((x) => ({ value: x.id, label: x.name })));
   }).catch(() => {});
 
   if (openNew) {
-    // #ratings/new: the dialog over the current list; closing it leaves the list's address
-    openNewRating({
+    // #officers/new: the dialog over the current list; closing it leaves the list's address
+    openNewOfficer({
       onClose: () => {
-        if (window.location.hash.startsWith('#ratings/new')) window.history.replaceState(null, '', '#ratings/current');
+        if (window.location.hash.startsWith('#officers/new')) window.history.replaceState(null, '', '#officers/current');
       },
     });
   }

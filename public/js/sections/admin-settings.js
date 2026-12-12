@@ -1,6 +1,6 @@
 /*
- * admin-settings (admin.settings): the Settings page. The numbers behind the due rules (Drafting,
- * Advancement, Discharge), one card per module with a plain label, the value with its unit and the
+ * admin-settings (admin.settings): the Settings page. The numbers behind the due rules (Appointment,
+ * Promotion, Retirement), one card per module with a plain label, the value with its unit and the
  * description under it. Edit opens a dialog (a bottom sheet on a phone) with the group's numbers;
  * the server checks them, a confirmation states what changes, a toast follows. A change takes
  * effect at once: the due lists read the values every time.

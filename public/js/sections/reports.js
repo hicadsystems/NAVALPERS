@@ -1,12 +1,12 @@
 /*
  * Reports (WP9): six read-only pages in the Reports module (each page's `view` in core/nav.js).
  *
- *   mountShipHistory        Ship History Report: a ship and a period, the ratings posted to it; Print PDF and Export Excel
- *   mountAllPersonnel       All Personnel: filters, figures, the list; Print PDF (the Ratings Report) and Export Excel
- *   mountDisposition        Disposition Report: where the current ratings serve, by ship or unit and rate; Print PDF
- *   mountNominalRoll        Nominal Roll: the ratings serving on a ship or unit, or on every ship of a command
+ *   mountShipHistory        Ship History Report: a ship and a period, the officers posted to it; Print PDF and Export Excel
+ *   mountAllPersonnel       All Personnel: filters, figures, the list; Print PDF (the Officers Report) and Export Excel
+ *   mountDisposition        Disposition Report: where the current officers serve, by ship or unit and rank; Print PDF
+ *   mountNominalRoll        Nominal Roll: the officers serving on a ship or unit, or on every ship of a command
  *   mountManningState       Manning State: every ship's manning requirement against who is aboard
- *   mountRetirementForecast Retirement Forecast: who becomes due for discharge in the next 6, 12 or 24 months
+ *   mountRetirementForecast Retirement Forecast: who becomes due for retirement in the next 6, 12 or 24 months
  *
  * One filtered query feeds each list, its PDF and its workbook: the same filters go to all three. Lists are 25 a page
  * from the server with about four key columns; a row opens its full record in a dialog (a sheet on a phone).
@@ -17,7 +17,7 @@ import { emptyState } from '../ui/empty-state.js';
 import { filterBar } from './disciplinary-parts.js';
 import {
   fmt, plural, qs, choicesOf, notice, two, detailsDialog, openRecordButton, list, previewPdf, emptyCard, button, pill, h, cx, icon, toast, can, navigate, CARD,
-} from './drafting-parts.js';
+} from './appointment-parts.js';
 
 const BASE = '/api/reports';
 const EMPTY_META = { page: 1, pageSize: 25, total: 0, totalPages: 1 };
@@ -27,7 +27,7 @@ const withQuery = (url, query) => { const s = qs(query); return s ? `${url}?${s}
 const loading = () => h('div', { className: cx(CARD, 'flex items-center justify-center gap-2 px-4 py-10 text-sm text-muted-foreground') }, [icon('loader-circle', 'icon animate-spin'), 'Loading']);
 const failed = (err) => emptyCard(emptyState({ icon: 'circle-alert', title: 'Could Not Load the Page', text: (err && err.message) || '' }));
 const header = (info, actions) => pageHeader({ title: info.title, subtitle: info.subtitle, actions: actions.filter(Boolean) });
-const nameLine = (x) => [x.rateCode, x.name].filter(Boolean).join(' ');
+const nameLine = (x) => [x.rankCode, x.name].filter(Boolean).join(' ');
 const dash = (v) => v || '-';
 
 let optionCache = null;
@@ -46,20 +46,20 @@ function figures(items) {
   ])));
 }
 
-/** A card of small counts in a row that wraps (the demo's rate strip). */
+/** A card of small counts in a row that wraps (the demo's rank strip). */
 const countStrip = (title, items, dataKey) => h('div', { className: cx(CARD, 'mb-4 flex flex-wrap items-center gap-x-5 gap-y-1 px-4 py-3 text-sm'), dataset: { [dataKey]: '' } }, [
   h('b', { className: 'text-sm font-semibold text-brand', text: title }),
   ...items.map((g) => h('span', { className: 'text-muted-foreground' }, [`${g.code || g.label}: `, h('b', { className: 'text-foreground', text: String(g.count) })])),
 ]);
 
-/** The total and its rate groups in one card (Nominal Roll). */
+/** The total and its rank groups in one card (Nominal Roll). */
 const totalStrip = (total, groups) => h('div', { className: cx(CARD, 'mb-4 flex flex-wrap items-center gap-x-8 gap-y-2 px-4 py-3'), dataset: { stats: '' } }, [
   h('div', { className: 'min-w-0' }, [
     h('div', { className: 'text-2xs font-semibold uppercase tracking-wider text-muted-foreground', text: 'Total' }),
     h('div', { className: 'text-2xl font-semibold text-primary-hover', text: total.toLocaleString() }),
   ]),
-  h('div', { className: 'flex min-w-0 flex-wrap items-center gap-x-5 gap-y-1 text-sm', dataset: { rateStrip: '' } }, [
-    h('b', { className: 'text-sm font-semibold text-brand', text: 'By Rate' }),
+  h('div', { className: 'flex min-w-0 flex-wrap items-center gap-x-5 gap-y-1 text-sm', dataset: { rankStrip: '' } }, [
+    h('b', { className: 'text-sm font-semibold text-brand', text: 'By Rank' }),
     ...groups.map((g) => h('span', { className: 'text-muted-foreground' }, [`${g.code}: `, h('b', { className: 'text-foreground', text: String(g.count) })])),
   ]),
 ]);
@@ -149,19 +149,19 @@ export async function mountShipHistory(outlet, { info } = {}) {
   const ready = () => !!bar.values().shipId && !bar.bad();
   const redraw = () => warn.say(bar.bad());
   const out = outputs({ screen: 'reports.ship-history', pdfUrl: `${BASE}/ship-history/pdf`, pdfTitle: 'Ship History Report', pdfName: 'Ship History.pdf', excelUrl: `${BASE}/ship-history/excel`, excelName: 'Ship History.xlsx', query: () => bar.query() });
-  const prompt = pickPrompt('ship', 'Choose a Ship', 'Pick a ship or unit to see the ratings posted to it.');
+  const prompt = pickPrompt('ship', 'Choose a Ship', 'Pick a ship or unit to see the officers posted to it.');
 
   const lv = list({
     columns: [
-      { key: 'serviceNumber', label: 'Official No', render: (x) => x.serviceNumber },
-      { key: 'name', label: 'Name', render: (x) => two(x.name, x.rateCode), className: 'font-normal' },
+      { key: 'serviceNumber', label: 'Service No', render: (x) => x.serviceNumber },
+      { key: 'name', label: 'Name', render: (x) => two(x.name, x.rankCode), className: 'font-normal' },
       { key: 'from', label: 'From', render: (x) => fmt(x.from) || '-' },
       { key: 'to', label: 'To', render: (x) => (x.aboard ? pill('Aboard', 'success') : fmt(x.to) || '-') },
     ],
     load: async ({ page }) => {
       if (!ready()) {
         const bad = bar.bad();
-        prompt.show(true, lv, bad ? { icon: 'circle-alert', title: 'Check the Dates', text: 'Fix the dates above to see the report.' } : { icon: 'ship', title: 'Choose a Ship', text: 'Pick a ship or unit to see the ratings posted to it.' });
+        prompt.show(true, lv, bad ? { icon: 'circle-alert', title: 'Check the Dates', text: 'Fix the dates above to see the report.' } : { icon: 'ship', title: 'Choose a Ship', text: 'Pick a ship or unit to see the officers posted to it.' });
         stats.replaceChildren();
         return { data: [], meta: EMPTY_META };
       }
@@ -180,7 +180,7 @@ export async function mountShipHistory(outlet, { info } = {}) {
     },
     card: { title: (x) => nameLine(x), subtitle: (x) => `${x.serviceNumber} · ${fmt(x.from) || '-'} to ${x.aboard ? 'date' : fmt(x.to) || '-'}`, aside: (x) => (x.aboard ? pill('Aboard', 'success') : null) },
     autoLoad: false,
-    empty: { icon: 'search', title: 'No Postings Found', text: 'No rating has been posted to this ship in this period.' },
+    empty: { icon: 'search', title: 'No Postings Found', text: 'No officer has been posted to this ship in this period.' },
   });
 
   function record(x) {
@@ -188,7 +188,7 @@ export async function mountShipHistory(outlet, { info } = {}) {
     detailsDialog({
       title: nameLine(x),
       panels: [
-        { title: 'Rating', rows: [['Official No', x.serviceNumber], ['Name', x.name], ['Rate', x.rate], ['Specialisation', x.specialisation]] },
+        { title: 'Officer', rows: [['Service No', x.serviceNumber], ['Name', x.name], ['Rank', x.rank], ['Specialisation', x.specialisation]] },
         { title: 'Posting', rows: [['Ship or Unit', shipName], ['From', fmt(x.from)], ['To', x.aboard ? pill('Aboard', 'success') : fmt(x.to)], ['Tour', x.tour], ['Remarks', x.remarks]] },
       ],
       actions: [openRecordButton(x.serviceNumber)],
@@ -211,7 +211,7 @@ export async function mountAllPersonnel(outlet, { info } = {}) {
   const bar = filterBar({
     fields: [
       { name: 'status', label: 'Status', type: 'select', options: [{ value: 'current', label: 'Current' }, { value: 'former', label: 'Former' }], placeholder: 'All' },
-      select('rateId', 'Rate', o.rates, 'All Rates'),
+      select('rankId', 'Rank', o.ranks, 'All Ranks'),
       select('branchId', 'Branch', o.branches, 'All Branches'),
       select('commandId', 'Command', o.commands, 'All Commands'),
       select('shipId', 'Ship or Unit', o.ships, 'All Ships'),
@@ -220,17 +220,17 @@ export async function mountAllPersonnel(outlet, { info } = {}) {
       select('entryModeId', 'AK (Entry Mode)', o.entryModes, 'All Entry Modes'),
       select('stateId', 'State', o.states, 'All States'),
       select('zoneId', 'Geo-Political Zone', o.zones, 'All Zones'),
-      { name: 'sort', label: 'Sort By', type: 'select', options: o.sorts.filter((s) => s.value !== 'number'), placeholder: 'Official Number' },
+      { name: 'sort', label: 'Sort By', type: 'select', options: o.sorts.filter((s) => s.value !== 'number'), placeholder: 'Service Number' },
     ],
     onChange: () => lv.reload({ resetPage: true }),
   });
-  const out = outputs({ screen: 'reports.all-personnel', pdfUrl: `${BASE}/personnel/pdf`, excelUrl: `${BASE}/personnel/excel`, pdfTitle: 'Ratings Report', pdfName: 'Personel.pdf', excelName: 'Personel.xlsx', query: () => bar.query() });
+  const out = outputs({ screen: 'reports.all-personnel', pdfUrl: `${BASE}/personnel/pdf`, excelUrl: `${BASE}/personnel/excel`, pdfTitle: 'Officers Report', pdfName: 'Personel.pdf', excelName: 'Personel.xlsx', query: () => bar.query() });
   const statusPill = (x) => pill(x.status === 'current' ? 'Current' : 'Former', x.status === 'current' ? 'success' : 'neutral');
 
   const lv = list({
     columns: [
-      { key: 'serviceNumber', label: 'Official No', render: (x) => x.serviceNumber },
-      { key: 'name', label: 'Name', render: (x) => two(x.name, x.rateCode), className: 'font-normal' },
+      { key: 'serviceNumber', label: 'Service No', render: (x) => x.serviceNumber },
+      { key: 'name', label: 'Name', render: (x) => two(x.name, x.rankCode), className: 'font-normal' },
       { key: 'ship', label: 'Ship or Unit', render: (x) => dash(x.ship) },
       { key: 'status', label: 'Status', render: statusPill },
     ],
@@ -242,16 +242,16 @@ export async function mountAllPersonnel(outlet, { info } = {}) {
     },
     rowKey: (x) => x.serviceNumber,
     onPick: (x) => record(x),
-    onLoaded: ({ meta }) => { count.textContent = plural(meta.total, 'rating'); out.enable(meta.total > 0); },
+    onLoaded: ({ meta }) => { count.textContent = plural(meta.total, 'officer'); out.enable(meta.total > 0); },
     card: { title: (x) => nameLine(x), subtitle: (x) => `${x.serviceNumber} · ${x.branch || '-'}`, aside: statusPill },
-    empty: { icon: 'users', title: 'No Ratings Match', text: 'Change the filters to see ratings.' },
+    empty: { icon: 'users', title: 'No Officers Match', text: 'Change the filters to see officers.' },
   });
 
   function record(x) {
     detailsDialog({
       title: nameLine(x),
       panels: [
-        { title: 'Rating', rows: [['Official No', x.serviceNumber], ['Name', x.name], ['Rate', x.rate], ['Sex', x.sex], ['Status', statusPill(x)], ['Date of Birth', fmt(x.dateOfBirth)], ['Date Joined', fmt(x.dateJoined)], ['Seniority Date', fmt(x.seniorityDate)], x.status === 'former' ? ['Exit Date', fmt(x.exitDate)] : null].filter(Boolean) },
+        { title: 'Officer', rows: [['Service No', x.serviceNumber], ['Name', x.name], ['Rank', x.rank], ['Sex', x.sex], ['Status', statusPill(x)], ['Date of Birth', fmt(x.dateOfBirth)], ['Date Joined', fmt(x.dateJoined)], ['Seniority Date', fmt(x.seniorityDate)], x.status === 'former' ? ['Exit Date', fmt(x.exitDate)] : null].filter(Boolean) },
         { title: 'Service', rows: [['Ship or Unit', x.ship], ['Command', x.command], ['Area Office', x.areaOffice], ['Branch', x.branch], ['Staff Branch', x.staffBranch], ['Specialisation', x.specialisation], ['AK (Entry Mode)', x.entryMode], ['State', x.state], ['Geo-Political Zone', x.zone]] },
       ],
       actions: [openRecordButton(x.serviceNumber)],
@@ -286,34 +286,34 @@ export async function mountDisposition(outlet, { info } = {}) {
     fill.style.width = `${s.share}%`;
     return h('div', { className: 'h-2 rounded-full bg-muted', role: 'img', 'aria-label': `${s.share}% of the largest` }, fill);
   };
-  const ratesText = (s) => s.rates.filter((r) => r.count).map((r) => `${r.code} ${r.count}`).join(' · ');
+  const ranksText = (s) => s.ranks.filter((r) => r.count).map((r) => `${r.code} ${r.count}`).join(' · ');
 
   const lv = list({
     columns: [
       { key: 'ship', label: 'Ship or Unit', render: (s) => h('b', { className: 'font-medium', text: s.ship }) },
-      { key: 'total', label: 'Ratings', render: (s) => h('b', { text: String(s.total) }), headClassName: 'w-28' },
+      { key: 'total', label: 'Officers', render: (s) => h('b', { text: String(s.total) }), headClassName: 'w-28' },
       { key: 'share', label: 'Share', render: share, headClassName: 'w-1/3' },
     ],
     load: async ({ page }) => {
       const res = await api.get(`${BASE}/disposition?${qs({ ...bar.query(), page })}`);
       const s = res.summary;
-      stats.replaceChildren(figures([['Ships and Units', s.ships, 'primary'], ['Current Ratings', s.ratings.toLocaleString()], ['Largest', s.largest || '-']]));
-      strip.replaceChildren(countStrip('By Rate', s.byRate, 'rateStrip'));
+      stats.replaceChildren(figures([['Ships and Units', s.ships, 'primary'], ['Current Officers', s.officers.toLocaleString()], ['Largest', s.largest || '-']]));
+      strip.replaceChildren(countStrip('By Rank', s.byRank, 'rankStrip'));
       return res;
     },
     rowKey: (s) => s.shipId || 0,
     onPick: (s) => record(s),
     onLoaded: ({ meta }) => { count.textContent = plural(meta.total, 'ship or unit', 'ships and units'); out.enable(meta.total > 0); },
-    card: { title: (s) => s.ship, subtitle: ratesText, aside: (s) => pill(String(s.total), 'info') },
-    empty: { icon: 'ship', title: 'No Ships Found', text: 'No current rating matches these filters.' },
+    card: { title: (s) => s.ship, subtitle: ranksText, aside: (s) => pill(String(s.total), 'info') },
+    empty: { icon: 'ship', title: 'No Ships Found', text: 'No current officer matches these filters.' },
   });
 
   function record(s) {
     detailsDialog({
       title: s.ship,
       panels: [
-        { title: 'Ship or Unit', rows: [['Ship or Unit', h('b', { text: s.ship })], ['Type', s.type], ['Current Ratings', h('b', { text: String(s.total) })]] },
-        { title: 'By Rate', rows: [...s.rates.map((r) => [r.name.replace(/\s*\([^)]*\)\s*$/, ''), String(r.count)]), s.noRate ? ['No rate recorded', String(s.noRate)] : null].filter(Boolean) },
+        { title: 'Ship or Unit', rows: [['Ship or Unit', h('b', { text: s.ship })], ['Type', s.type], ['Current Officers', h('b', { text: String(s.total) })]] },
+        { title: 'By Rank', rows: [...s.ranks.map((r) => [r.name.replace(/\s*\([^)]*\)\s*$/, ''), String(r.count)]), s.noRank ? ['No rank recorded', String(s.noRank)] : null].filter(Boolean) },
       ],
       actions: [s.shipId ? rowLink('Nominal Roll', 'list', `#reports/nominal-roll?shipId=${s.shipId}`, 'reports.nominal-roll') : null],
     });
@@ -337,7 +337,7 @@ export async function mountNominalRoll(outlet, { info, query = {} } = {}) {
       select('commandId', 'Command', o.commands, 'All Commands'),
       { name: 'shipId', label: 'Ship or Unit', type: 'select', options: choicesOf(o.ships), placeholder: 'All Ships' },
       select('branchId', 'Branch', o.branches, 'All Branches'),
-      select('rateId', 'Rate', o.rates, 'All Rates'),
+      select('rankId', 'Rank', o.ranks, 'All Ranks'),
     ],
     onChange: () => { fill(); lv.reload({ resetPage: true }); },
   });
@@ -348,8 +348,8 @@ export async function mountNominalRoll(outlet, { info, query = {} } = {}) {
 
   const lv = list({
     columns: [
-      { key: 'serviceNumber', label: 'Official No', render: (x) => x.serviceNumber },
-      { key: 'name', label: 'Name', render: (x) => two(x.name, commandWide ? `${x.rateCode} · ${x.ship}` : x.rateCode), className: 'font-normal' },
+      { key: 'serviceNumber', label: 'Service No', render: (x) => x.serviceNumber },
+      { key: 'name', label: 'Name', render: (x) => two(x.name, commandWide ? `${x.rankCode} · ${x.ship}` : x.rankCode), className: 'font-normal' },
       { key: 'specialisation', label: 'Specialisation', render: (x) => dash(x.specialisation) },
       { key: 'joinedOn', label: 'Joined Ship', render: (x) => two(fmt(x.joinedOn) || '-', x.months === null ? '' : `${x.months} ${x.months === 1 ? 'month' : 'months'}`), className: 'font-normal' },
     ],
@@ -369,19 +369,19 @@ export async function mountNominalRoll(outlet, { info, query = {} } = {}) {
     onPick: (x) => record(x),
     onLoaded: ({ meta }) => {
       const n = ready() ? meta.total : 0;
-      count.textContent = ready() ? plural(n, 'rating') : '';
+      count.textContent = ready() ? plural(n, 'officer') : '';
       out.enable(n > 0);
     },
     card: { title: (x) => nameLine(x), subtitle: (x) => `${x.serviceNumber} · ${commandWide ? x.ship : x.specialisation || '-'}`, aside: (x) => (x.months === null ? null : pill(`${x.months} mo`, 'neutral')) },
     autoLoad: false,
-    empty: { icon: 'search', title: 'Nobody Is Serving Here', text: 'No current rating matches these filters. Clear the Branch or Rate, or pick another ship.' },
+    empty: { icon: 'search', title: 'Nobody Is Serving Here', text: 'No current officer matches these filters. Clear the Branch or Rank, or pick another ship.' },
   });
 
   function record(x) {
     detailsDialog({
       title: nameLine(x),
       panels: [
-        { title: 'Rating', rows: [['Official No', x.serviceNumber], ['Name', x.name], ['Rate', x.rate], ['Sex', x.sex], ['Branch', x.branch], ['Specialisation', x.specialisation], ['Seniority Date', fmt(x.seniorityDate)]] },
+        { title: 'Officer', rows: [['Service No', x.serviceNumber], ['Name', x.name], ['Rank', x.rank], ['Sex', x.sex], ['Branch', x.branch], ['Specialisation', x.specialisation], ['Seniority Date', fmt(x.seniorityDate)]] },
         { title: 'Posting', rows: [['Ship or Unit', x.ship], ['Command', x.command], ['Joined Ship', fmt(x.joinedOn)], ['Months on Ship', x.months === null ? '' : String(x.months)]] },
       ],
       actions: [openRecordButton(x.serviceNumber)],
@@ -413,7 +413,7 @@ export async function mountManningState(outlet, { info } = {}) {
     fields: [
       select('commandId', 'Command', o.commands, 'All Commands'),
       { name: 'shipId', label: 'Ship or Unit', type: 'select', options: choicesOf(o.ships), placeholder: 'All Ships' },
-      select('rateId', 'Rate', o.rates, 'All Rates'),
+      select('rankId', 'Rank', o.ranks, 'All Ranks'),
       select('specialisationId', 'Specialisation', o.specialisations, 'All Specialisations'),
       { name: 'short', label: 'Show', type: 'select', options: [{ value: '1', label: 'Short Only' }], placeholder: 'All Ships' },
     ],
@@ -445,7 +445,7 @@ export async function mountManningState(outlet, { info } = {}) {
   function record(s) {
     const lines = h('div', { className: 'divide-y divide-border rounded-card border border-border', dataset: { manningLines: '' } }, s.lines.map((l) => h('div', { className: 'flex items-center gap-3 px-3 py-2' }, [
       h('div', { className: 'min-w-0 flex-1' }, [
-        h('b', { className: 'block truncate text-sm font-medium', text: `${l.rateCode} · ${l.specialisation}` }),
+        h('b', { className: 'block truncate text-sm font-medium', text: `${l.rankCode} · ${l.specialisation}` }),
         h('span', { className: 'block text-xs text-muted-foreground', text: `Required ${l.required} · Borne ${l.borne}` }),
       ]),
       diffPill(l),
@@ -453,7 +453,7 @@ export async function mountManningState(outlet, { info } = {}) {
     detailsDialog({
       title: s.ship,
       panels: [{ title: 'Ship or Unit', rows: [['Ship or Unit', h('b', { text: s.ship })], ['Required', String(s.required)], ['Borne', String(s.borne)], ['Difference', diffPill(s)], ['State', `The ship is ${STATE_WORD[s.state]}`]] }],
-      after: h('div', {}, [h('div', { className: 'mb-1.5 text-sm font-semibold text-brand', text: 'By Rate and Specialisation' }), lines]),
+      after: h('div', {}, [h('div', { className: 'mb-1.5 text-sm font-semibold text-brand', text: 'By Rank and Specialisation' }), lines]),
       actions: [rowLink('Nominal Roll', 'list', `#reports/nominal-roll?shipId=${s.shipId}`, 'reports.nominal-roll')],
     });
   }
@@ -476,7 +476,7 @@ export async function mountRetirementForecast(outlet, { info } = {}) {
       // 12 months is the default, so it is the placeholder; the choice offers the other two
       { name: 'months', label: 'Period', type: 'select', options: [{ value: '6', label: 'Next 6 Months' }, { value: '24', label: 'Next 24 Months' }], placeholder: 'Next 12 Months' },
       select('branchId', 'Branch', o.branches, 'All Branches'),
-      select('rateId', 'Rate', o.rates, 'All Rates'),
+      select('rankId', 'Rank', o.ranks, 'All Ranks'),
       select('shipId', 'Ship or Unit', o.ships, 'All Ships'),
     ],
     onChange: () => lv.reload({ resetPage: true }),
@@ -486,33 +486,33 @@ export async function mountRetirementForecast(outlet, { info } = {}) {
 
   const lv = list({
     columns: [
-      { key: 'serviceNumber', label: 'Official No', render: (x) => x.serviceNumber },
-      { key: 'name', label: 'Name', render: (x) => two(x.name, x.rateCode), className: 'font-normal' },
+      { key: 'serviceNumber', label: 'Service No', render: (x) => x.serviceNumber },
+      { key: 'name', label: 'Name', render: (x) => two(x.name, x.rankCode), className: 'font-normal' },
       { key: 'ship', label: 'Ship or Unit', render: (x) => dash(x.ship) },
       { key: 'dueOn', label: 'Becomes Due', render: (x) => two(fmt(x.dueOn), x.whyText), className: 'font-normal' },
     ],
     load: async ({ page }) => {
       const res = await api.get(`${BASE}/retirement-forecast?${qs({ ...bar.query(), page })}`);
       const s = res.summary;
-      const dischargeLink = can('discharge.process', 'view')
-        ? h('a', { href: '#discharge/process', className: 'mt-1 inline-flex items-center gap-1 text-xs font-medium text-brand hover:underline', dataset: { dueTodayLink: '' } }, ['Open Process Discharge', icon('arrow-right', 'icon h-3.5 w-3.5')])
+      const retirementLink = can('retirement.process', 'view')
+        ? h('a', { href: '#retirement/process', className: 'mt-1 inline-flex items-center gap-1 text-xs font-medium text-brand hover:underline', dataset: { dueTodayLink: '' } }, ['Open List Of Officers Due', icon('arrow-right', 'icon h-3.5 w-3.5')])
         : null;
-      stats.replaceChildren(figures([[`Due in ${s.months} Months`, s.due.toLocaleString(), 'primary'], ['Already Due Today', s.dueToday.toLocaleString(), s.dueToday ? 'warning' : undefined, dischargeLink]]));
+      stats.replaceChildren(figures([[`Due in ${s.months} Months`, s.due.toLocaleString(), 'primary'], ['Already Due Today', s.dueToday.toLocaleString(), s.dueToday ? 'warning' : undefined, retirementLink]]));
       strip.replaceChildren(countStrip('Each Quarter', s.quarters, 'quarterStrip'));
       return res;
     },
     rowKey: (x) => x.serviceNumber,
     onPick: (x) => record(x),
-    onLoaded: ({ meta }) => { count.textContent = plural(meta.total, 'rating'); out.enable(meta.total > 0); },
+    onLoaded: ({ meta }) => { count.textContent = plural(meta.total, 'officer'); out.enable(meta.total > 0); },
     card: { title: (x) => nameLine(x), subtitle: (x) => `${x.serviceNumber} · ${x.ship || '-'}`, aside: (x) => pill(fmt(x.dueOn), x.why === 'service' ? 'info' : 'warning') },
-    empty: { icon: 'calendar', title: 'Nobody Falls Due', text: 'No rating becomes due in this period with these filters. Choose a longer period.' },
+    empty: { icon: 'calendar', title: 'Nobody Falls Due', text: 'No officer becomes due in this period with these filters. Choose a longer period.' },
   });
 
   function record(x) {
     detailsDialog({
       title: nameLine(x),
       panels: [
-        { title: 'Rating', rows: [['Official No', x.serviceNumber], ['Name', x.name], ['Rate', x.rate], ['Ship or Unit', x.ship], ['Date of Birth', fmt(x.dateOfBirth)], ['Date Joined', fmt(x.dateEmployed)]] },
+        { title: 'Officer', rows: [['Service No', x.serviceNumber], ['Name', x.name], ['Rank', x.rank], ['Ship or Unit', x.ship], ['Date of Birth', fmt(x.dateOfBirth)], ['Date Joined', fmt(x.dateEmployed)]] },
         { title: 'Becomes Due', rows: [['Becomes Due', h('b', { text: fmt(x.dueOn) })], ['Why', whyPill(x)], ['Rule', x.whyText], ['Age Reached On', fmt(x.ageDueOn)], ['Service Reached On', fmt(x.serviceDueOn)]] },
       ],
       actions: [openRecordButton(x.serviceNumber)],

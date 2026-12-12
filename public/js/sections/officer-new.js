@@ -1,12 +1,12 @@
 /*
- * New Rating: the four steps (Basic Details, Contact, Health, Official) in one
+ * New Officer: the four steps (Basic Details, Contact, Health, Official) in one
  * wide dialog (a bottom sheet on a phone). Every step's fields stay in the form
  * and only the current one shows, so moving between steps keeps what was typed.
- * Save Rating creates the rating, uploads the passport photo if one was chosen,
+ * Save Officer creates the officer, uploads the passport photo if one was chosen,
  * and opens the new record.
  *
- *   openNewRating({ onClose })   opens it (the lists, the dashboard, the phone's
- *                                button, Ctrl K and #ratings/new all call this)
+ *   openNewOfficer({ onClose })   opens it (the lists, the dashboard, the phone's
+ *                                button, Ctrl K and #officers/new all call this)
  */
 import { api } from '../core/api.js';
 import { can } from '../core/access.js';
@@ -20,7 +20,7 @@ import { openDialog } from '../ui/dialog.js';
 import { stepper } from '../ui/stepper.js';
 import { toast } from '../ui/toast.js';
 import { setFieldErrors, clearFieldErrors } from '../ui/field.js';
-import { SECTIONS, sectionFields, wireCascades, readForm } from './rating-fields.js';
+import { SECTIONS, sectionFields, wireCascades, readForm } from './officer-fields.js';
 
 const PHOTO_TYPES = '.jpg,.jpeg,.png,.webp';
 
@@ -67,15 +67,15 @@ export function photoPicker({ currentUrl = null } = {}) {
   return box;
 }
 
-/** Uploads a passport photo for a rating; returns the updated rating. */
+/** Uploads a passport photo for an officer; returns the updated officer. */
 export async function uploadPassport(serviceNumber, file) {
   const fd = new FormData();
   fd.append('photo', file);
-  const res = await api.upload(`/api/ratings/${encodeURIComponent(serviceNumber)}/photo/passport`, fd);
-  return res.data.rating;
+  const res = await api.upload(`/api/officers/${encodeURIComponent(serviceNumber)}/photo/passport`, fd);
+  return res.data.officer;
 }
 
-export async function openNewRating({ onClose } = {}) {
+export async function openNewOfficer({ onClose } = {}) {
   let lookups;
   try {
     lookups = await getLookups();
@@ -92,7 +92,7 @@ export async function openNewRating({ onClose } = {}) {
   form.addEventListener('submit', (e) => { e.preventDefault(); if (step < SECTIONS.length) go(step + 1); else save(); });
 
   const panels = SECTIONS.map((section, i) => h('div', { className: i ? 'hidden' : '', dataset: { panel: String(i + 1) } }, [
-    i === 0 ? h('p', { className: 'mb-4 text-sm text-muted-foreground', text: 'Official Number, Surname and First Name are required; everything else can be added later.' }) : null,
+    i === 0 ? h('p', { className: 'mb-4 text-sm text-muted-foreground', text: 'Service Number, Surname and First Name are required; everything else can be added later.' }) : null,
     h('div', { className: 'flex gap-6 phone:flex-col' }, [
       h('div', { className: 'min-w-0 flex-1' }, sectionFields(section, lookups, i === 3 ? { status: 'current' } : {})),
       i === 0 ? photo : null,
@@ -101,7 +101,7 @@ export async function openNewRating({ onClose } = {}) {
   form.append(steps.el, ...panels);
 
   const dlg = openDialog({
-    title: 'New Rating',
+    title: 'New Officer',
     size: '2xl',
     body: form,
     initialFocus: '[name="service_number"]',
@@ -112,7 +112,7 @@ export async function openNewRating({ onClose } = {}) {
   const back = button({ label: 'Back', icon: 'chevron-left', variant: 'outline', className: 'desk:mr-auto', onClick: () => go(step - 1) });
   const cancel = button({ label: 'Cancel', variant: 'outline', onClick: () => dlg.close() });
   const next = button({ label: 'Next', iconAfter: 'chevron-right', variant: 'blue', onClick: () => go(step + 1) });
-  const saveBtn = button({ label: 'Save Rating', icon: 'check', variant: 'primary', onClick: () => save() });
+  const saveBtn = button({ label: 'Save Officer', icon: 'check', variant: 'primary', onClick: () => save() });
 
   function paintFoot() {
     back.disabled = step === 1;
@@ -133,20 +133,20 @@ export async function openNewRating({ onClose } = {}) {
     saveBtn.disabled = true;
     dlg.setDismissible(false);
     try {
-      const res = await api.post('/api/ratings', readForm(form));
-      const sn = res.data.rating.service_number;
+      const res = await api.post('/api/officers', readForm(form));
+      const sn = res.data.officer.service_number;
       const file = photo.file();
       if (file) {
         try {
           await uploadPassport(sn, file);
         } catch (err) {
-          toast(`Rating saved, but the photo was not: ${err.message}`, 'warning', { timeout: 6000 });
+          toast(`Officer saved, but the photo was not: ${err.message}`, 'warning', { timeout: 6000 });
         }
       }
-      toast(`Rating ${sn} added.`);
+      toast(`Officer ${sn} added.`);
       dlg.setDismissible(true);
       dlg.close('saved');
-      navigate(`#ratings/edit/${encodeURIComponent(sn)}`);
+      navigate(`#officers/edit/${encodeURIComponent(sn)}`);
     } catch (err) {
       dlg.setDismissible(true);
       saveBtn.disabled = false;
@@ -158,7 +158,7 @@ export async function openNewRating({ onClose } = {}) {
         const panel = ctl && ctl.closest('[data-panel]');
         if (panel) go(Number(panel.dataset.panel));
       }
-      toast(err.message || 'Could not save the rating.', 'error');
+      toast(err.message || 'Could not save the officer.', 'error');
     }
   }
 
@@ -166,9 +166,9 @@ export async function openNewRating({ onClose } = {}) {
   return dlg;
 }
 
-/** The "New Rating" button: opens the dialog. */
-export function newRatingButton({ className = '' } = {}) {
-  // only for a role that may add ratings (core/access.js)
-  if (!can('ratings.new', 'add')) return null;
-  return button({ label: 'New Rating', icon: 'user-plus', variant: 'primary', className, onClick: () => openNewRating() });
+/** The "New Officer" button: opens the dialog. */
+export function newOfficerButton({ className = '' } = {}) {
+  // only for a role that may add officers (core/access.js)
+  if (!can('officers.new', 'add')) return null;
+  return button({ label: 'New Officer', icon: 'user-plus', variant: 'primary', className, onClick: () => openNewOfficer() });
 }

@@ -1,7 +1,7 @@
 {
-  "name": "CIRERMS",
-  "short_name": "CIRERMS",
-  "description": "The Nigerian Navy's ratings records system: service records, drafting, advancement, training, discharge and reports.",
+  "name": "NAVALPERS",
+  "short_name": "NAVALPERS",
+  "description": "The Nigerian Navy's officers records system: service records, appointment, promotion, training, retirement and reports.",
   "id": "/app.html",
   "start_url": "/app.html",
   "scope": "/",

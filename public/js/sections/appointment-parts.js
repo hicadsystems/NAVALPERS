@@ -1,14 +1,14 @@
 /*
- * drafting-parts: what the six Drafting screens share (drafting.js draws them).
+ * appointment-parts: what the six Appointment screens share (appointment.js draws them).
  *
- *   loadOptions(force)                  ships, rates, branches, specialisations, ranks, requests, the user's
- *                                       department and the due rule (GET /api/drafting/options)
+ *   loadOptions(force)                  ships, ranks, branches, specialisations, ranks, requests, the user's
+ *                                       department and the due rule (GET /api/appointment/options)
  *   monthsPill(row)                     months on the ship as a coloured pill (the tone comes from the server's
  *                                       settings; nothing on screen explains the colours)
  *   rowStatusPill(row)                  Proposed / Not Recommended / Awaiting WEF / Scheduled / Reported
  *   formDialog({ ... })                 a dialog with a form: errors from the server land under their fields
  *   list({ ... })                       a server-paged list (25) with the View Details tooltip on desktop
- *   statStrip(items)  notice(...)  ratingStrip(...)  batchFacts(b)  shipOptions(o, exceptId)
+ *   statStrip(items)  notice(...)  officerStrip(...)  batchFacts(b)  shipOptions(o, exceptId)
  *   batchSelect({ label, batches, value, labelOf, onChange })
  *   previewPdf(url, title, fileName)    the app's own PDF preview
  */
@@ -29,7 +29,7 @@ import { toast } from '../ui/toast.js';
 import { listView } from '../ui/list-view.js';
 import { rowTips } from './disciplinary-parts.js';
 
-export const BASE = '/api/drafting';
+export const BASE = '/api/appointment';
 export const fmt = (v) => formatDisplayDate(v) || '';
 export const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 export const qs = (obj) => new URLSearchParams(Object.entries(obj).filter(([, v]) => v !== '' && v !== null && v !== undefined)).toString();
@@ -50,8 +50,8 @@ export const rowStatusPill = (r) => pill(...(ROW_STATUS[r.status] || [r.status, 
 
 export const batchStatusPill = (b) => (b.status === 'closed' ? pill('Closed', 'success') : b.status === 'approved' ? pill('Approved', 'info') : pill('Open', 'warning'));
 
-/** "PO ODIGIE Osaro Felix" */
-export const fullName = (r) => [r.rateCode, r.name].filter(Boolean).join(' ');
+/** "LCDR ODIGIE Osaro Felix" */
+export const fullName = (r) => [r.rankCode, r.name].filter(Boolean).join(' ');
 export const two = (a, b) => h('span', { className: 'block min-w-0' }, [h('span', { className: 'block truncate' }, a), b ? h('span', { className: 'block truncate text-xs font-normal text-muted-foreground' }, b) : null]);
 
 export function notice(tone, iconName, content) {
@@ -59,7 +59,7 @@ export function notice(tone, iconName, content) {
   return h('div', { className: cx('flex gap-2 rounded-ctl px-3 py-2 text-sm', c), role: tone === 'error' ? 'alert' : undefined }, [icon(iconName, 'icon mt-0.5 flex-none'), h('div', { className: 'min-w-0 break-words' }, content)]);
 }
 
-export function ratingStrip(title, sub, aside = null) {
+export function officerStrip(title, sub, aside = null) {
   return h('div', { className: 'flex items-center gap-3 rounded-card border border-border bg-subtle/60 p-3' }, [
     h('div', { className: 'min-w-0 flex-1' }, [h('b', { className: 'block truncate text-sm', text: title }), sub ? h('span', { className: 'block truncate text-xs text-muted-foreground', text: sub }) : null]),
     aside,
@@ -126,8 +126,8 @@ export function detailsDialog({ title, panels, before = null, after = null, acti
 }
 
 // the shell closes every dialog when the page changes
-export const openRecordButton = (sn) => (can('ratings.edit', 'view')
-  ? button({ label: 'Open Record', icon: 'id-card', variant: 'outline', onClick: () => navigate(`#ratings/edit/${encodeURIComponent(sn)}?tab=drafting`) })
+export const openRecordButton = (sn) => (can('officers.edit', 'view')
+  ? button({ label: 'Open Record', icon: 'id-card', variant: 'outline', onClick: () => navigate(`#officers/edit/${encodeURIComponent(sn)}?tab=appointment`) })
   : null);
 
 /** A list from the server, 25 a page, with the View Details tooltip on desktop. */
@@ -141,7 +141,7 @@ export function previewPdf(url, title, fileName) {
   return openPdfPreview({ url, title, filename: fileName });
 }
 
-/** A labelled select of batches (Review, Update WEF). onChange(id). */
+/** A labelled select of batches (Review, Update New Appointment). onChange(id). */
 export function batchSelect({ label = 'Batch Number', batches, value, labelOf, onChange, placeholder = '-- Select Batch --' }) {
   const sel = selectInput({ name: 'batch', options: batches.map((b) => ({ value: b.id, label: labelOf(b) })), value: value || '', placeholder, 'aria-label': label });
   const wrap = h('div', { className: 'min-w-0 desk:w-96 phone:w-full' }, [h('span', { className: LABEL, text: label }), sel]);
@@ -155,7 +155,7 @@ export function batchSelect({ label = 'Batch Number', batches, value, labelOf, o
 /** The facts of a batch, as two panels. */
 export function batchFacts(b, extra = []) {
   return h('section', { className: cx(CARD, 'mb-4 p-4'), dataset: { batchFacts: '' } }, factPanels([
-    { title: 'Batch', rows: [['Batch Number', h('b', { text: b.batchNumber })], ['Branch', b.branch], ['Specialisation', b.specialisation], ['Rate', b.rate]] },
+    { title: 'Batch', rows: [['Batch Number', h('b', { text: b.batchNumber })], ['Branch', b.branch], ['Specialisation', b.specialisation], ['Rank', b.rank]] },
     { title: b.status === 'closed' ? 'Authority' : 'Progress', rows: [['Initiated', `${fmt(b.initiatedAt)}${b.initiatedBy ? ` by ${b.initiatedBy}` : ''}`], ['Status', batchStatusPill(b)], ...extra] },
   ]));
 }

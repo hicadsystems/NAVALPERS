@@ -1,7 +1,7 @@
 /*
  * Disciplinary Action: the four screens (the page's `view` in core/nav.js).
  *
- *   mountInitiate     find a current rating (Official No or name), a row opens the rating with Open Case
+ *   mountInitiate     find a current officer (Service No or name), a row opens the officer with Open Case
  *   mountPending      the cases waiting for a decision; a row opens the case (Conclude, Cancel Case)
  *   mountConcluded    the cases with a decision; a row opens the case (Correct)
  *   mountReport       the Disciplinary Report: filters, three figures, Print PDF, Export Excel
@@ -21,7 +21,7 @@ import { pageHeader } from '../ui/page-header.js';
 import { listView } from '../ui/list-view.js';
 import { statTile } from '../ui/stat-tile.js';
 import { openDialog } from '../ui/dialog.js';
-import { ratingSearch } from '../ui/rating-search.js';
+import { officerSearch } from '../ui/officer-search.js';
 import { facts } from '../ui/facts.js';
 import { emptyState } from '../ui/empty-state.js';
 import { icon } from '../core/icons.js';
@@ -32,8 +32,8 @@ import {
 
 const BASE = '/api/disciplinary';
 const two = (a, b) => h('span', {}, [a, b ? h('span', { className: 'block text-xs font-normal text-muted-foreground', text: b }) : null]);
-const short = (rate) => String(rate || '').replace(/^.*\(([^)]+)\)$/, '$1') || rate || '';
-const nameCell = (c) => two(c.name, `${short(c.rate)} · ${c.caseNumber}`);
+const short = (rank) => String(rank || '').replace(/^.*\(([^)]+)\)$/, '$1') || rank || '';
+const nameCell = (c) => two(c.name, `${short(c.rank)} · ${c.caseNumber}`);
 
 function boundNotice(text) {
   return text ? h('div', { className: 'mb-3 flex gap-2 rounded-ctl bg-error-soft px-3 py-2 text-sm text-error', role: 'alert' }, [icon('circle-alert', 'icon mt-0.5 flex-none'), text]) : null;
@@ -74,25 +74,25 @@ function caseList({ url, fields, columns, card, empty, onPick, bar: barOpts = {}
 export async function mountInitiate(outlet, { info } = {}) {
   const o = await loadOptions(true);
   void o;
-  // Only a current rating can have a case opened, so only current ratings are listed
-  const pick = ratingSearch({ name: 'serviceNumber', status: 'current', ariaLabel: 'Official No or Name', placeholder: 'Official number or name', className: 'desk:w-96' });
+  // Only a current officer can have a case opened, so only current officers are listed
+  const pick = officerSearch({ name: 'serviceNumber', status: 'current', ariaLabel: 'Service No or Name', placeholder: 'Service number or name', className: 'desk:w-96' });
   const result = h('div');
   const bar = h('div', { className: 'mb-4 flex flex-wrap items-end gap-3 phone:flex-col phone:items-stretch' }, [
-    h('div', { className: 'min-w-0' }, [h('span', { className: 'mb-1 block text-xs font-semibold text-muted-foreground', text: 'Official No or Name' }), pick]),
+    h('div', { className: 'min-w-0' }, [h('span', { className: 'mb-1 block text-xs font-semibold text-muted-foreground', text: 'Service No or Name' }), pick]),
   ]);
   const empty = (iconName, title, text) => h('div', { className: CARD }, emptyState({ icon: iconName, title, text }));
-  result.replaceChildren(empty('gavel', 'Find a Rating', 'Enter an Official Number or a name above. A case can only be opened for a current rating.'));
+  result.replaceChildren(empty('gavel', 'Find an Officer', 'Enter a Service Number or a name above. A case can only be opened for a current officer.'));
 
-  function ratingDialog(r) {
+  function officerDialog(r) {
     const dlg = openDialog({
       title: r.name, size: 'md',
       body: h('div', {}, [
         r.pendingCases ? h('div', { className: 'mb-4 flex gap-2 rounded-ctl bg-warning-soft px-3 py-2 text-sm text-warning' }, [icon('triangle-alert', 'icon mt-0.5 flex-none'), `${r.name} already has ${r.pendingCases === 1 ? 'a pending case' : `${r.pendingCases} pending cases`}. A new incident opens a separate case.`]) : null,
-        facts([['Official No', r.serviceNumber], ['Rate', r.rate], ['Branch', r.branch], ['Current Ship', r.ship], ['Command', r.command], ['Date Enlisted', fmt(r.dateEmployed)], ['Cases on File', String(r.cases)]]),
+        facts([['Service No', r.serviceNumber], ['Rank', r.rank], ['Branch', r.branch], ['Current Ship', r.ship], ['Command', r.command], ['Date Enlisted', fmt(r.dateEmployed)], ['Cases on File', String(r.cases)]]),
       ]),
     });
     const acts = [button({ label: 'Close', variant: 'outline', onClick: () => dlg.close() })];
-    if (can('ratings.edit', 'view')) acts.push(button({ label: 'Open Record', icon: 'id-card', variant: 'outline', onClick: () => { dlg.close(); navigate(`#ratings/edit/${encodeURIComponent(r.serviceNumber)}`); } }));
+    if (can('officers.edit', 'view')) acts.push(button({ label: 'Open Record', icon: 'id-card', variant: 'outline', onClick: () => { dlg.close(); navigate(`#officers/edit/${encodeURIComponent(r.serviceNumber)}`); } }));
     acts.push(button({ label: 'Open Case', icon: 'gavel', variant: 'primary', onClick: () => { dlg.close(); openCaseForm(r, { onDone: () => { if (can('disciplinary.pending', 'view')) navigate('#disciplinary/pending'); else run(); } }); } }));
     dlg.setFooter(acts);
   }
@@ -102,15 +102,15 @@ export async function mountInitiate(outlet, { info } = {}) {
   }
 
   async function open(serviceNumber) {
-    const res = await api.get(`${BASE}/ratings?${queryString({ q: serviceNumber, page: 1 })}`).catch((err) => { toast(err.message, 'error'); return null; });
+    const res = await api.get(`${BASE}/officers?${queryString({ q: serviceNumber, page: 1 })}`).catch((err) => { toast(err.message, 'error'); return null; });
     if (!res) return;
     const r = (res.data || []).find((x) => x.serviceNumber === serviceNumber);
-    if (!r) { toast('That rating is not a current rating.', 'error'); pick.clear(); return; }
-    ratingDialog(r);
+    if (!r) { toast('That officer is not a current officer.', 'error'); pick.clear(); return; }
+    officerDialog(r);
     pick.clear();
   }
   pick.addEventListener('change', () => { if (pick.value) open(pick.value); });
-  outlet.replaceChildren(pageHeader({ title: info ? info.title : 'Initiate Incident', subtitle: 'Open a disciplinary case against a current rating' }), bar, result);
+  outlet.replaceChildren(pageHeader({ title: info ? info.title : 'Initiate Incident', subtitle: 'Open a disciplinary case against a current officer' }), bar, result);
   pick.input.focus();
 }
 
@@ -121,11 +121,11 @@ export async function mountPending(outlet, { info } = {}) {
   const list = caseList({
     url: `${BASE}/cases/pending`,
     fields: [
-      { name: 'serviceNumber', label: 'Official No or Name', type: 'rating', span: 'col-span-2 phone:col-span-1' },
+      { name: 'serviceNumber', label: 'Service No or Name', type: 'officer', span: 'col-span-2 phone:col-span-1' },
       { name: 'offenceId', label: 'Offence', type: 'select', options: choices(o.offences), placeholder: 'All Offences', span: 'col-span-2 phone:col-span-1' },
     ],
     columns: [
-      { key: 'serviceNumber', label: 'Official No' },
+      { key: 'serviceNumber', label: 'Service No' },
       { key: 'name', label: 'Name', render: nameCell },
       { key: 'offence', label: 'Offence', className: 'whitespace-normal' },
       { key: 'incidentDate', label: 'Incident', render: (c) => fmt(c.incidentDate) },
@@ -140,7 +140,7 @@ export async function mountPending(outlet, { info } = {}) {
 
 // ---- 3. Concluded Cases ---------------------------------------------------------
 const decidedColumns = [
-  { key: 'serviceNumber', label: 'Official No' },
+  { key: 'serviceNumber', label: 'Service No' },
   { key: 'name', label: 'Name', render: nameCell },
   { key: 'offence', label: 'Offence', className: 'whitespace-normal', render: (c) => two(c.offence, c.sanction) },
   { key: 'decisionDate', label: 'Decided', render: (c) => fmt(c.decisionDate) },
@@ -156,7 +156,7 @@ export async function mountConcluded(outlet, { info } = {}) {
   const list = caseList({
     url: `${BASE}/cases/concluded`,
     fields: [
-      { name: 'serviceNumber', label: 'Official No or Name', type: 'rating', span: 'col-span-2 phone:col-span-1' },
+      { name: 'serviceNumber', label: 'Service No or Name', type: 'officer', span: 'col-span-2 phone:col-span-1' },
       { name: 'offenceId', label: 'Offence', type: 'select', options: choices(o.offences), placeholder: 'All Offences' },
       { name: 'sanctionId', label: 'Sanction', type: 'select', options: choices(o.sanctions), placeholder: 'All Sanctions' },
       ...dateFields,
@@ -187,7 +187,7 @@ export async function mountReport(outlet, { info } = {}) {
       { name: 'offenceId', label: 'Offence', type: 'select', options: choices(o.offences), placeholder: 'All Offences' },
       { name: 'sanctionId', label: 'Sanction', type: 'select', options: choices(o.sanctions), placeholder: 'All Sanctions' },
       { name: 'shipId', label: 'Ship', type: 'select', options: choices(o.ships), placeholder: 'All Ships' },
-      { name: 'rateId', label: 'Rate', type: 'select', options: choices(o.rates), placeholder: 'All Rates' },
+      { name: 'rankId', label: 'Rank', type: 'select', options: choices(o.ranks), placeholder: 'All Ranks' },
     ],
     columns: decidedColumns,
     card: decidedCard,
@@ -202,7 +202,7 @@ export async function mountReport(outlet, { info } = {}) {
     bar: { count: (n) => `${n.toLocaleString()} ${n === 1 ? 'case' : 'cases'} in this report`, onTotal: (n) => { pdf.disabled = !n; xl.disabled = !n; } },
   });
   outlet.replaceChildren(
-    pageHeader({ title: info ? info.title : 'Disciplinary Report', subtitle: 'Concluded cases by period, offence, sanction, ship and rate', actions: [pdf, xl] }),
+    pageHeader({ title: info ? info.title : 'Disciplinary Report', subtitle: 'Concluded cases by period, offence, sanction, ship and rank', actions: [pdf, xl] }),
     list.nodes[0], list.nodes[1], figures, list.nodes[2], list.nodes[3],
   );
 }

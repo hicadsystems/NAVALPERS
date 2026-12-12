@@ -23,7 +23,7 @@ import { button } from '../ui/button.js';
 import { pill } from '../ui/pill.js';
 import { facts } from '../ui/facts.js';
 import { field, textInput, selectInput, setFieldErrors, clearFieldErrors } from '../ui/field.js';
-import { ratingSearch } from '../ui/rating-search.js';
+import { officerSearch } from '../ui/officer-search.js';
 import { openDialog } from '../ui/dialog.js';
 import { confirmDialog } from '../ui/confirm.js';
 import { toast } from '../ui/toast.js';
@@ -80,7 +80,7 @@ export async function mountAdminUsers(outlet, { info } = {}) {
     const isSelf = u.id === me.id;
     const rows = [
       ['Role', u.role],
-      ['Rating', h('a', { href: `#ratings/edit/${encodeURIComponent(u.serviceNumber)}`, className: 'font-medium text-brand underline-offset-2 hover:underline', text: u.serviceNumber })],
+      ['Officer', h('a', { href: `#officers/edit/${encodeURIComponent(u.serviceNumber)}`, className: 'font-medium text-brand underline-offset-2 hover:underline', text: u.serviceNumber })],
       ['Specialisation', u.specialisation || 'None'],
       ['E-mail', u.email],
       ['Phone', u.phone],
@@ -170,31 +170,31 @@ export async function mountAdminUsers(outlet, { info } = {}) {
     const spec = meta.specialisations
       .filter((s) => s.active || (u && u.specialisationId === s.id))
       .map((s) => ({ value: s.id, label: s.active ? s.name : `${s.name} (Inactive)` }));
-    // Add Account starts by finding the rating the account is for; its official number is the user name
-    const rating = ratingSearch({ name: 'serviceNumber', account: 'without', ariaLabel: 'Rating', placeholder: 'Official number or name' });
-    const ratingField = u
-      ? field({ label: 'Official Number (User Name)', control: h('div', { className: 'rounded-ctl border border-border bg-subtle px-3 py-2 text-sm font-semibold', text: u.serviceNumber }), hint: `The account belongs to this rating (${u.fullName}); it cannot be changed.`, className: 'col-span-2 phone:col-span-1' })
+    // Add Account starts by finding the officer the account is for; its service number is the user name
+    const officer = officerSearch({ name: 'serviceNumber', account: 'without', ariaLabel: 'Officer', placeholder: 'Service number or name' });
+    const officerField = u
+      ? field({ label: 'Service Number (User Name)', control: h('div', { className: 'rounded-ctl border border-border bg-subtle px-3 py-2 text-sm font-semibold', text: u.serviceNumber }), hint: `The account belongs to this officer (${u.fullName}); it cannot be changed.`, className: 'col-span-2 phone:col-span-1' })
       : field({
-        label: 'Rating *',
+        label: 'Officer *',
         className: 'col-span-2 phone:col-span-1',
-        control: rating,
-        hint: 'Every account belongs to a rating, and its name is the rating’s. Find it by official number or name (ratings that already have an account are not listed); its official number becomes the user name.',
+        control: officer,
+        hint: 'Every account belongs to an officer, and its name is the officer’s. Find it by service number or name (officers that already have an account are not listed); its service number becomes the user name.',
       });
     const form = h('form', { className: 'grid grid-cols-2 gap-4 phone:grid-cols-1', novalidate: true, autocomplete: 'off' }, [
-      ratingField,
+      officerField,
       field({
         label: 'Role *',
         control: selectInput({ name: 'roleId', options: meta.roles.map((r) => ({ value: r.id, label: r.name })), value: u ? u.roleId : '', disabled: isSelf }),
         hint: isSelf ? 'You cannot change the role of your own account.' : '',
       }),
-      field({ label: 'Specialisation', optional: true, control: selectInput({ name: 'specialisationId', options: spec, value: u ? u.specialisationId || '' : '', placeholder: '-- None --' }), hint: 'A drafting officer then sees only this department’s batches and approvals.' }),
+      field({ label: 'Specialisation', optional: true, control: selectInput({ name: 'specialisationId', options: spec, value: u ? u.specialisationId || '' : '', placeholder: '-- None --' }), hint: 'An appointment officer then sees only this department’s batches and approvals.' }),
       field({ label: 'Phone', optional: true, control: textInput({ name: 'phone', type: 'tel', value: u ? u.phone || '' : '', maxlength: 30 }) }),
       field({ label: 'E-mail', optional: true, control: textInput({ name: 'email', type: 'email', value: u ? u.email || '' : '', maxlength: 150 }) }),
       u ? null : h('div', { className: 'col-span-2 flex items-start gap-2 rounded-card bg-info-soft px-4 py-3 text-sm text-info phone:col-span-1', role: 'note' }, [
         'A one-time password is shown once the account is saved. The person chooses their own at first sign-in.',
       ]),
     ]);
-    const dlg = openDialog({ title: u ? 'Edit Account' : 'Add Account', size: 'lg', body: form, initialFocus: u ? undefined : 'input[name="ratingSearch"]' });
+    const dlg = openDialog({ title: u ? 'Edit Account' : 'Add Account', size: 'lg', body: form, initialFocus: u ? undefined : 'input[name="officerSearch"]' });
     const save = button({ label: u ? 'Save' : 'Add Account', icon: 'check', variant: 'primary', onClick: () => submit() });
     dlg.setFooter([button({ label: 'Cancel', variant: 'outline', onClick: () => dlg.close() }), save]);
     form.addEventListener('submit', (e) => { e.preventDefault(); submit(); });
@@ -207,7 +207,7 @@ export async function mountAdminUsers(outlet, { info } = {}) {
       clearFieldErrors(form);
       const body = {
         roleId: isSelf ? u.roleId : val('roleId'),
-        serviceNumber: u ? u.serviceNumber : rating.value,
+        serviceNumber: u ? u.serviceNumber : officer.value,
         specialisationId: val('specialisationId'),
         phone: val('phone'),
         email: val('email'),

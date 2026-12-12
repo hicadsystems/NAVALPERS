@@ -1,12 +1,12 @@
 /*
- * documents block: a rating's Navpers files. Category chips (with counts), the
+ * documents block: an officer's Navpers files. Category chips (with counts), the
  * file list, and a preview: beside the list at 1280 px and up (the first file
  * picked), in a dialog below that (a bottom sheet on a phone). Upload Document
  * opens a dialog with the category and the file. Used by the record's
  * Documents tab and the Documents screen.
  *
  *   const block = documentsBlock({ serviceNumber, readOnly, onCount, canUpload, canDelete })
- *     onCount(n)   after each load, with how many files the rating has
+ *     onCount(n)   after each load, with how many files the officer has
  *   block.el   block.reload()   block.destroy()
  */
 import { api } from '../core/api.js';
@@ -166,7 +166,7 @@ export function documentsBlock({ serviceNumber, readOnly = false, onCount, canUp
     const ok = await confirmDialog({ title: 'Delete Document', message: `Delete ${d.original_name}? This cannot be undone.`, confirmLabel: 'Delete Document', danger: true });
     if (!ok) return;
     try {
-      const res = await api.del(`/api/ratings/${sn}/documents/${d.id}`);
+      const res = await api.del(`/api/officers/${sn}/documents/${d.id}`);
       docs = res.data.documents || [];
       if (picked && picked.id === d.id) picked = null;
       if (host) host.close();
@@ -203,7 +203,7 @@ export function documentsBlock({ serviceNumber, readOnly = false, onCount, canUp
       saveBtn.disabled = true;
       dlg.setDismissible(false);
       try {
-        const res = await api.upload(`/api/ratings/${sn}/documents`, fd);
+        const res = await api.upload(`/api/officers/${sn}/documents`, fd);
         docs = res.data.documents || [];
         const added = categories.find((c) => String(c.id) === String(catId));
         if (cat !== 'ALL' && added && added.code !== cat) cat = added.code;
@@ -229,7 +229,7 @@ export function documentsBlock({ serviceNumber, readOnly = false, onCount, canUp
   async function reload() {
     fill(listCard, h('div', { className: 'flex items-center justify-center gap-2 px-4 py-10 text-sm text-muted-foreground' }, [icon('loader-circle', 'icon animate-spin'), 'Loading']));
     try {
-      const [lookups, res] = await Promise.all([getLookups(), api.get(`/api/ratings/${sn}/documents`)]);
+      const [lookups, res] = await Promise.all([getLookups(), api.get(`/api/officers/${sn}/documents`)]);
       categories = lookups.documentCategories || [];
       docs = res.data.documents || [];
       changed();

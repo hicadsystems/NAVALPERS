@@ -1,23 +1,23 @@
 /*
- * ratingSearch: the one way a rating is picked, wherever a person must enter a rating's official number.
+ * officerSearch: the one way an officer is picked, wherever a person must enter an officer's service number.
  * A search select: type 2 or more characters and suggestions appear under the field (fewer: no request,
- * no list). It finds by official number or by any of the rating's names, and every further character
- * narrows the list. The server answers 10 suggestions at a time (GET /api/ratings/search); scrolling to
+ * no list). It finds by service number or by any of the officer's names, and every further character
+ * narrows the list. The server answers 10 suggestions at a time (GET /api/officers/search); scrolling to
  * the end of the list, or arrowing to its last rows, loads the next 10.
  *
- *   const pick = ratingSearch({ name: 'serviceNumber', status: 'current', onChange: (rating) => {} });
- *   field({ label: 'Rating', control: pick });
+ *   const pick = officerSearch({ name: 'serviceNumber', status: 'current', onChange: (officer) => {} });
+ *   field({ label: 'Officer', control: pick });
  *
  *   status     'current' | 'former' | 'all' (default)
- *   account    'with' | 'without': only ratings that have / do not have a login account
+ *   account    'with' | 'without': only officers that have / do not have a login account
  *              (each suggestion then also carries `account`)
- *   name       the name of a hidden input holding the chosen official number, so a form reads it
- *   value      a rating to start with ({ serviceNumber, title, names }) or an official number
- *   onChange   called with the chosen rating, or null when it is cleared or edited
+ *   name       the name of a hidden input holding the chosen service number, so a form reads it
+ *   value      an officer to start with ({ serviceNumber, title, names }) or a service number
+ *   onChange   called with the chosen officer, or null when it is cleared or edited
  *   disabled, placeholder, ariaLabel, id, className
  *
- * The returned element (a div) has:  .value (the official number, '' when none), .rating (the chosen
- * suggestion or null), .set(ratingOrNumber), .clear(), .focus(), .input (the text field), and fires a
+ * The returned element (a div) has:  .value (the service number, '' when none), .officer (the chosen
+ * suggestion or null), .set(officerOrNumber), .clear(), .focus(), .input (the text field), and fires a
  * bubbling `change` event when the choice changes. Choose with the mouse or a finger, or with Up, Down,
  * Enter and Escape. The list is drawn over everything (inside dialogs and bottom sheets too), with the
  * theme tokens, so it follows light and dark. Typing is debounced, a stale request is cancelled, and
@@ -36,31 +36,31 @@ const DEBOUNCE_MS = 250;
 
 let seq = 0;
 
-/** "B0539 — PO OKONKWO CHUKWUEMEKA IFEANYI": official number, dash, title (or rate), names. */
-export function ratingLabel(r) {
+/** "B0539 — LCDR OKONKWO CHUKWUEMEKA IFEANYI": service number, dash, title (or rank), names. */
+export function officerLabel(r) {
   return `${r.serviceNumber} — ${[r.title, r.names].filter(Boolean).join(' ')}`;
 }
 
-export function ratingSearch({
+export function officerSearch({
   name = '', status = 'all', account = null, value = null, onChange = null,
-  disabled = false, placeholder = 'Official number or name', ariaLabel = 'Rating', id = '', className = '',
+  disabled = false, placeholder = 'Service number or name', ariaLabel = 'Officer', id = '', className = '',
 } = {}) {
   seq += 1;
-  const listId = `rating-search-list-${seq}`;
+  const listId = `officer-search-list-${seq}`;
   const hidden = h('input', { type: 'hidden', name: name || undefined, value: '' });
   const input = h('input', {
     type: 'text', id: id || undefined, placeholder, autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', maxlength: 80, disabled,
     className: cx(INPUT, 'pr-9'), role: 'combobox', 'aria-expanded': 'false', 'aria-controls': listId, 'aria-autocomplete': 'list', 'aria-label': ariaLabel,
   });
   const clearBtn = h('button', {
-    type: 'button', tabindex: '-1', 'aria-label': 'Clear rating',
+    type: 'button', tabindex: '-1', 'aria-label': 'Clear officer',
     className: 'absolute right-1 top-1/2 hidden h-8 w-8 -translate-y-1/2 items-center justify-center rounded-ctl text-muted-foreground hover:bg-muted hover:text-foreground phone:h-tap phone:w-tap',
     onMousedown: (e) => e.preventDefault(),
     onClick: () => { api_clear(); input.focus(); },
   }, icon('x'));
-  const root = h('div', { className: cx('relative', className), dataset: { ratingSearch: '', name } }, [input, clearBtn, hidden]);
+  const root = h('div', { className: cx('relative', className), dataset: { officerSearch: '', name } }, [input, clearBtn, hidden]);
   const list = h('ul', {
-    id: listId, role: 'listbox', 'aria-label': 'Ratings',
+    id: listId, role: 'listbox', 'aria-label': 'Officers',
     className: 'fixed z-[60] hidden overflow-y-auto overscroll-contain rounded-card border border-border/70 bg-popover p-1 text-sm text-popover-foreground shadow-pop',
   });
 
@@ -84,7 +84,7 @@ export function ratingSearch({
     const was = chosen;
     chosen = r || null;
     hidden.value = chosen ? chosen.serviceNumber : '';
-    input.value = chosen ? ratingLabel(chosen) : input.value;
+    input.value = chosen ? officerLabel(chosen) : input.value;
     syncClearFlex();
     const changed = (was ? was.serviceNumber : '') !== (chosen ? chosen.serviceNumber : '');
     if (changed && !silent) {
@@ -159,7 +159,7 @@ export function ratingSearch({
 
   function draw() {
     const rows = items.map((r, i) => h('li', {
-      id: `${listId}-${i}`, role: 'option', 'aria-selected': String(i === at), dataset: { rating: r.serviceNumber },
+      id: `${listId}-${i}`, role: 'option', 'aria-selected': String(i === at), dataset: { officer: r.serviceNumber },
       className: cx('cursor-pointer rounded-ctl px-3 py-2 text-sm leading-snug phone:min-h-tap phone:py-2.5', i === at ? 'bg-secondary/10' : 'hover:bg-subtle'),
       onMousedown: (e) => e.preventDefault(),
       onClick: () => choose(r),
@@ -167,7 +167,7 @@ export function ratingSearch({
     const rest = [];
     if (!items.length && loading) rest.push(note('Searching…', true));
     else if (!items.length && failed) rest.push(note('Could not search. Try again.'));
-    else if (!items.length) rest.push(note('No ratings found'));
+    else if (!items.length) rest.push(note('No officers found'));
     else if (loading) rest.push(note('Loading more…', true));
     list.replaceChildren(...rows, ...rest);
     if (at >= 0) input.setAttribute('aria-activedescendant', `${listId}-${at}`); else input.removeAttribute('aria-activedescendant');
@@ -190,7 +190,7 @@ export function ratingSearch({
     const params = new URLSearchParams({ q: term, offset: String(offset), limit: String(PAGE), status });
     if (account) params.set('account', account);
     try {
-      const res = await api.get(`/api/ratings/search?${params}`, { signal: ctrl.signal });
+      const res = await api.get(`/api/officers/search?${params}`, { signal: ctrl.signal });
       if (mine !== token) return;
       items = offset === 0 ? res.data || [] : items.concat(res.data || []);
       hasMore = !!(res.meta && res.meta.hasMore);
@@ -225,7 +225,7 @@ export function ratingSearch({
 
   // ---- the field
   input.addEventListener('input', () => {
-    if (chosen) setChosen(null); // typing over a chosen rating un-chooses it
+    if (chosen) setChosen(null); // typing over a chosen officer un-chooses it
     syncClearFlex();
     cancel();
     term = input.value.trim();
@@ -241,7 +241,7 @@ export function ratingSearch({
     else if (term.length >= MIN_CHARS && input.value.trim() === term && (items.length || failed)) { open(); draw(); }
   });
   input.addEventListener('blur', () => { close(); });
-  // the text field's own `change` (fired on blur) is not a choice: only the picker's own `change` event, fired when a rating is chosen or cleared, reaches the form
+  // the text field's own `change` (fired on blur) is not a choice: only the picker's own `change` event, fired when an officer is chosen or cleared, reaches the form
   input.addEventListener('change', (e) => e.stopPropagation());
 
   input.addEventListener('keydown', (e) => {
@@ -271,7 +271,7 @@ export function ratingSearch({
   // ---- the element's own API
   Object.defineProperties(root, {
     value: { get: () => (chosen ? chosen.serviceNumber : '') },
-    rating: { get: () => chosen },
+    officer: { get: () => chosen },
     input: { value: input },
   });
   root.clear = api_clear;
@@ -282,10 +282,10 @@ export function ratingSearch({
     const sn = String(r);
     setChosen({ serviceNumber: sn, title: '', names: '' }, { silent: true });
     try {
-      const res = await api.get(`/api/ratings/search?${new URLSearchParams({ q: sn, limit: '1', status: 'all' })}`);
+      const res = await api.get(`/api/officers/search?${new URLSearchParams({ q: sn, limit: '1', status: 'all' })}`);
       const hit = (res.data || []).find((x) => x.serviceNumber === sn);
       if (hit && chosen && chosen.serviceNumber === sn) setChosen(hit, { silent: true });
-    } catch (_) { /* the official number alone stays */ }
+    } catch (_) { /* the service number alone stays */ }
   };
 
   if (value) root.set(value);

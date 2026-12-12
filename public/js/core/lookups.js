@@ -32,7 +32,7 @@ export function invalidateLookups() {
 }
 
 /**
- * The dropdown options of one lookup (`key`: 'ships', 'rates' ...) as { value, label }, plus the row
+ * The dropdown options of one lookup (`key`: 'ships', 'ranks' ...) as { value, label }, plus the row
  * a record still holds when it has since been made inactive (it is not in the active list).
  */
 export function optionsWithHeld(lookups, key, held, list = lookups && lookups[key]) {

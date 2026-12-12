@@ -1,15 +1,15 @@
 /*
- * rating fields: the rating's own fields in their four sections (Basic
- * Details, Contact, Health, Official), shared by the New Rating dialog, the
+ * officer fields: the officer's own fields in their four sections (Basic
+ * Details, Contact, Health, Official), shared by the New Officer dialog, the
  * record's Edit dialogs and its read-only cards.
  *
  *   SECTIONS                          [{ key, title, icon, fields }]
  *   sectionFields(section, lookups, values)   a grid of the section's fields, filled from `values`
  *   wireCascades(scope, lookups)      Religion > Denomination and State > Local Government
  *   readForm(form)                    the form's values, trimmed, for the API
- *   displayRows(section, rating)      [[label, value]] for facts()
+ *   displayRows(section, officer)      [[label, value]] for facts()
  *
- * Only Official Number, Surname and First Name are required (the API checks them too).
+ * Only Service Number, Surname and First Name are required (the API checks them too).
  */
 import { h, cx } from '../ui/html.js';
 import { field, textInput, selectInput } from '../ui/field.js';
@@ -30,9 +30,8 @@ export const SECTIONS = [
     key: 'basic',
     title: 'Basic Details',
     fields: [
-      sel('rate_id', 'Rate', 'rates'),
-      sel('title_id', 'Title', 'titles'),
-      txt('service_number', 'Official Number', { required: true, placeholder: 'e.g. B0539', upper: true }),
+      sel('rank_id', 'Rank', 'ranks'),
+      txt('service_number', 'Service Number', { required: true, placeholder: 'e.g. B0539', upper: true, attrs: { maxlength: '10' } }),
       txt('surname', 'Surname', { required: true, upper: true }),
       txt('first_name', 'First Name', { required: true, upper: true }),
       txt('middle_name', 'Middle Name', { upper: true }),
@@ -40,7 +39,7 @@ export const SECTIONS = [
       date('date_of_birth', 'Date of Birth', { show: (r) => withAge(r.date_of_birth) }),
       sel('gender_id', 'Gender', 'genders'),
       sel('marital_status_id', 'Marital Status', 'maritalStatuses'),
-      txt('married_to_military_personnel', 'Married to Military Personnel', { placeholder: 'No, or their Official No' }),
+      txt('married_to_military_personnel', 'Married to Military Personnel', { placeholder: 'No, or their Service No' }),
       sel('religion_id', 'Religion', 'religions'),
       sel('religion_denomination_id', 'Denomination', null, { cascade: 'religion' }),
       sel('tribe_id', 'Tribe', 'tribes'),

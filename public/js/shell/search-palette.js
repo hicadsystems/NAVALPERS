@@ -1,7 +1,7 @@
 /*
  * search palette (Ctrl K, Cmd K on a Mac; the top bar's and the phone
  * header's search buttons). Finds screens (from core/nav.js, Soon modules
- * included, and the New Rating action) and ratings by Official No or name (the
+ * included, and the New Officer action) and officers by Service No or name (the
  * server's top matches, as you type). Arrow keys move, Enter opens, Esc closes.
  *
  * Desktop: a dialog near the top of the window. Phones: full screen.
@@ -17,10 +17,10 @@ import { h, cx, fill } from '../ui/html.js';
 import { photoAvatar } from '../ui/avatar.js';
 import { emptyState } from '../ui/empty-state.js';
 import { pillClass } from '../ui/pill.js';
-import { openNewRating } from '../sections/rating-new.js';
-import { ratingName, personName } from '../sections/rating-names.js';
+import { openNewOfficer } from '../sections/officer-new.js';
+import { officerName, personName } from '../sections/officer-names.js';
 
-// the screens the person may open (core/access.js), and New Rating when they may add
+// the screens the person may open (core/access.js), and New Officer when they may add
 function screens() {
   const out = [];
   AREAS.forEach((area) => area.modules.filter(moduleVisible).forEach((m) => {
@@ -30,14 +30,14 @@ function screens() {
       out.push({ label: m.label, words: `${m.label} ${m.short}`, href: moduleHref(m), icon: m.icon, soon: !!m.soon });
     }
   }));
-  if (can('ratings.new', 'add')) out.splice(1, 0, { label: 'New Rating', words: 'new rating add create enlist', icon: 'user-plus', run: () => openNewRating() });
+  if (can('officers.new', 'add')) out.splice(1, 0, { label: 'New Officer', words: 'new officer add create enlist', icon: 'user-plus', run: () => openNewOfficer() });
   // the guide is for everyone
   out.push({ label: 'User Guide', words: 'user guide help manual how to instructions', href: 'guide', icon: 'book-open' });
   return out;
 }
 
-// ratings are found when the person may open the lists and the record
-const findsRatings = () => can('ratings.list') && can('ratings.edit');
+// officers are found when the person may open the lists and the record
+const findsOfficers = () => can('officers.list') && can('officers.edit');
 
 let open = null;
 
@@ -45,7 +45,7 @@ export function openPalette() {
   if (open) { open.input.focus(); return; }
   const all = screens();
   let items = [];
-  let ratings = [];
+  let officers = [];
   let at = 0;
   let timer = null;
   let token = 0;
@@ -55,8 +55,8 @@ export function openPalette() {
     type: 'text',
     autocomplete: 'off',
     spellcheck: 'false',
-    placeholder: findsRatings() ? 'Search ratings and screens' : 'Search screens',
-    'aria-label': findsRatings() ? 'Search ratings and screens' : 'Search screens',
+    placeholder: findsOfficers() ? 'Search officers and screens' : 'Search screens',
+    'aria-label': findsOfficers() ? 'Search officers and screens' : 'Search screens',
     role: 'combobox',
     'aria-expanded': 'true',
     'aria-controls': 'palette-results',
@@ -104,12 +104,12 @@ export function openPalette() {
   function draw() {
     const q = input.value.trim().toLowerCase();
     const found = all.filter((s) => !q || `${s.label} ${s.words}`.toLowerCase().includes(q)).slice(0, q ? 8 : 6);
-    const people = ratings.map((r) => ({ label: ratingName(r), sub: `${r.service_number} · ${r.status === 'former' ? 'Former' : r.current_ship_name || 'Current'}`, href: `ratings/edit/${encodeURIComponent(r.service_number)}`, rating: r }));
-    const groups = [['Screens', found], ['Ratings', people]].filter(([, list]) => list.length);
+    const people = officers.map((r) => ({ label: officerName(r), sub: `${r.service_number} · ${r.status === 'former' ? 'Former' : r.current_ship_name || 'Current'}`, href: `officers/edit/${encodeURIComponent(r.service_number)}`, officer: r }));
+    const groups = [['Screens', found], ['Officers', people]].filter(([, list]) => list.length);
     items = groups.flatMap(([, list]) => list);
     at = Math.max(0, Math.min(at, items.length - 1));
     if (!items.length) {
-      fill(results, emptyState({ icon: 'search', title: 'Nothing Matches', text: 'Try an Official No, a surname or a screen.' }));
+      fill(results, emptyState({ icon: 'search', title: 'Nothing Matches', text: 'Try a Service No, a surname or a screen.' }));
       input.removeAttribute('aria-activedescendant');
       return;
     }
@@ -129,7 +129,7 @@ export function openPalette() {
           onClick: (e) => { e.preventDefault(); activate(it); },
           onMousemove: () => { if (at !== i) { at = i; paintActive(); } },
         }, [
-          it.rating ? photoAvatar(personName(it.rating), it.rating.passport_photo_url, 'xs') : h('span', { className: 'flex h-8 w-8 flex-none items-center justify-center rounded-ctl bg-muted text-muted-foreground' }, icon(it.icon)),
+          it.officer ? photoAvatar(personName(it.officer), it.officer.passport_photo_url, 'xs') : h('span', { className: 'flex h-8 w-8 flex-none items-center justify-center rounded-ctl bg-muted text-muted-foreground' }, icon(it.icon)),
           h('span', { className: 'min-w-0 flex-1' }, [
             h('b', { className: 'block truncate font-medium', text: it.label }),
             it.sub ? h('span', { className: 'block truncate text-xs text-muted-foreground', text: it.sub }) : null,
@@ -154,17 +154,17 @@ export function openPalette() {
     });
   }
 
-  async function findRatings() {
-    if (!findsRatings()) return;
+  async function findOfficers() {
+    if (!findsOfficers()) return;
     const q = input.value.trim();
     const mine = ++token;
     try {
-      const res = await api.get(`/api/ratings?${new URLSearchParams({ status: 'all', q, page: '1', pageSize: q ? '6' : '4', sortBy: q ? 'surname' : 'service_number' })}`);
+      const res = await api.get(`/api/officers?${new URLSearchParams({ status: 'all', q, page: '1', pageSize: q ? '6' : '4', sortBy: q ? 'surname' : 'service_number' })}`);
       if (mine !== token || !open) return;
-      ratings = res.data || [];
+      officers = res.data || [];
       draw();
     } catch (_) {
-      if (mine === token) { ratings = []; draw(); }
+      if (mine === token) { officers = []; draw(); }
     }
   }
 
@@ -180,7 +180,7 @@ export function openPalette() {
     at = 0;
     draw();
     clearTimeout(timer);
-    timer = setTimeout(findRatings, 200);
+    timer = setTimeout(findOfficers, 200);
   });
   scrim.addEventListener('click', close);
   closeBtn.addEventListener('click', close);
@@ -192,7 +192,7 @@ export function openPalette() {
   // focus at once, so keys typed straight after Ctrl K land in the box
   input.focus();
   draw();
-  findRatings();
+  findOfficers();
 }
 
 export function closePalette() {

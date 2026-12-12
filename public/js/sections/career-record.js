@@ -1,8 +1,8 @@
 /*
- * appraisal-record: the rating's appraisals, a list under the record's Advancement tab (no twelfth tab). Seen only by
- * someone who may view Recommendation and Grading; never on My Details; not counted in the record's completeness.
+ * appraisal-record: the officer's appraisals, a list under the record's Promotion tab (no twelfth tab). Seen only by
+ * someone who may view Appraisal Input; never on My Details; not counted in the record's completeness.
  *
- *   appraisalList(serviceNumber)   a section with the rating's appraisals (period, grades, CO), each row opening
+ *   appraisalList(serviceNumber)   a section with the officer's appraisals (period, grades, CO), each row opening
  *                                  the appraisal, and Initiate Appraisal when a period is open
  */
 import { api } from '../core/api.js';
@@ -12,16 +12,16 @@ import { CARD } from '../ui/classes.js';
 import { button } from '../ui/button.js';
 import { pill } from '../ui/pill.js';
 import { emptyState } from '../ui/empty-state.js';
-import { loadOptions, gradePill, openAppraisalForm, openAppraisalRecord } from './appraisal.js';
+import { loadOptions, gradePill, openAppraisalForm, openAppraisalRecord } from './career.js';
 
 export function appraisalList(serviceNumber) {
   const box = h('section', { className: 'mt-6', dataset: { recordAppraisals: '' } });
-  if (!can('appraisal.grading', 'view')) return box;
+  if (!can('career.grading', 'view')) return box;
 
   async function draw() {
     let res; let o;
     try {
-      [o, res] = await Promise.all([loadOptions(), api.get(`/api/appraisal/rating/${encodeURIComponent(serviceNumber)}/appraisals`)]);
+      [o, res] = await Promise.all([loadOptions(), api.get(`/api/career/officer/${encodeURIComponent(serviceNumber)}/appraisals`)]);
     } catch (_) { box.replaceChildren(); return; }
     const d = res.data;
     const reload = () => draw();
@@ -30,7 +30,7 @@ export function appraisalList(serviceNumber) {
       h('div', { className: 'mb-3 flex flex-wrap items-center gap-3' }, [
         h('h2', { className: 'text-sm font-semibold', text: 'Appraisals' }),
         pill(String(d.items.length), 'neutral'),
-        d.canInitiate && can('appraisal.grading', 'add') ? button({ label: 'Initiate Appraisal', icon: 'plus', variant: 'outline', className: 'ml-auto', onClick: () => openAppraisalForm({ rating: serviceNumber, onDone: reload }) }) : null,
+        d.canInitiate && can('career.grading', 'add') ? button({ label: 'Initiate Appraisal', icon: 'plus', variant: 'outline', className: 'ml-auto', onClick: () => openAppraisalForm({ officer: serviceNumber, onDone: reload }) }) : null,
       ]),
       d.items.length
         ? h('div', { className: cx(CARD, 'overflow-hidden') }, h('table', { className: 'w-full text-sm' }, [
@@ -48,7 +48,7 @@ export function appraisalList(serviceNumber) {
             return row;
           })),
         ]))
-        : h('div', { className: CARD }, emptyState({ icon: 'clipboard-check', title: 'No Appraisals Recorded', text: d.rating.status === 'current' ? 'Recorded on Recommendation and Grading, once a period is open.' : 'A former rating is not appraised.' })),
+        : h('div', { className: CARD }, emptyState({ icon: 'clipboard-check', title: 'No Appraisals Recorded', text: d.officer.status === 'current' ? 'Recorded on Appraisal Input, once a period is open.' : 'A former officer is not appraised.' })),
     );
   }
   draw();

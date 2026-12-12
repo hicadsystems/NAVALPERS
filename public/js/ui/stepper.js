@@ -1,5 +1,5 @@
 /*
- * stepper: numbered steps of one form (New Rating's Basic Details, Contact,
+ * stepper: numbered steps of one form (New Officer's Basic Details, Contact,
  * Health, Official). Done steps show a tick; any step can be clicked.
  *
  *   const s = stepper({ steps, current, onStep })

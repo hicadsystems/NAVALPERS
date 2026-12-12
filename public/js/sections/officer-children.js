@@ -1,14 +1,14 @@
 /*
- * the record's list tabs: Next of Kin, Spouse, Children, Advancement,
- * Drafting, Training, Education and Language. Each is a list with Add and Edit
+ * the record's list tabs: Next of Kin, Spouse, Children, Promotion,
+ * Appointment, Training, Education and Language. Each is a list with Add and Edit
  * in a dialog (a bottom sheet on a phone) and Delete after a confirm. Next of
- * Kin shows as cards with the next of kin's photograph; Drafting as a timeline
+ * Kin shows as cards with the next of kin's photograph; Appointment as a timeline
  * with the current posting marked; the rest as tables.
  *
  *   CHILD_TABS                         [{ key, label, bundleKey, ... }] in tab order
- *   childPanel({ serviceNumber, tab, rows, rating, readOnly, lookups, onChange, canAdd, canEdit, canDelete })
+ *   childPanel({ serviceNumber, tab, rows, officer, readOnly, lookups, onChange, canAdd, canEdit, canDelete })
  *     canAdd / canEdit / canDelete   which row actions show (default: all unless readOnly)
- *     onChange({ items, currentShipName, rating })   after a save or delete
+ *     onChange({ items, currentShipName, officer })   after a save or delete
  */
 import { api } from '../core/api.js';
 import { icon } from '../core/icons.js';
@@ -26,9 +26,9 @@ import { toast } from '../ui/toast.js';
 import { field, textInput, selectInput, setFieldErrors, clearFieldErrors } from '../ui/field.js';
 import { optionsWithHeld, filterLgas } from '../core/lookups.js';
 import { rowTip } from '../ui/row-tip.js';
-import { readForm, dateField } from './rating-fields.js';
-import { scheduledMoves } from './drafting-record.js';
-import { scheduledAdvancements } from './advancement-record.js';
+import { readForm, dateField } from './officer-fields.js';
+import { scheduledMoves } from './appointment-record.js';
+import { scheduledPromotions } from './promotion-record.js';
 
 const YES_NO = [{ value: '1', label: 'Yes' }, { value: '0', label: 'No' }];
 const opts = (list = []) => list.map((x) => ({ value: x.id, label: x.name }));
@@ -102,24 +102,24 @@ export const CHILD_TABS = [
     ],
   },
   {
-    key: 'advancement', label: 'Advancement', bundleKey: 'advancement', noun: 'Advancement', addLabel: 'Add Advancement', icon: 'trending-up', pdf: true,
+    key: 'promotion', label: 'Promotion', bundleKey: 'promotion', noun: 'Promotion', addLabel: 'Add Promotion', icon: 'trending-up', pdf: true,
     fields: (L) => [
-      { name: 'rate_id', label: 'Rate', type: 'select', lookup: 'rates', options: opts(L.rates), required: true },
+      { name: 'rank_id', label: 'Rank', type: 'select', lookup: 'ranks', options: opts(L.ranks), required: true },
       { name: 'start_date', label: 'Start Date', type: 'date' },
       { name: 'end_date', label: 'End Date', type: 'date' },
       { name: 'decoration', label: 'Decoration' },
       { name: 'authority', label: 'Authority' },
       { name: 'gcbno', label: 'GCB No' },
     ],
-    columns: [['Rate', (r) => r.rate_name], ['Start', (r) => d(r.start_date)], ['End', (r) => (r.end_date ? d(r.end_date) : 'Present')], ['Decoration', (r) => r.decoration], ['Authority', (r) => r.authority], ['GCB No', (r) => r.gcbno]],
+    columns: [['Rank', (r) => r.rank_name], ['Start', (r) => d(r.start_date)], ['End', (r) => (r.end_date ? d(r.end_date) : 'Present')], ['Decoration', (r) => r.decoration], ['Authority', (r) => r.authority], ['GCB No', (r) => r.gcbno]],
   },
   {
-    key: 'drafting', label: 'Drafting', bundleKey: 'drafting', noun: 'Posting', addLabel: 'Add Posting', icon: 'ship', pdf: true, look: 'timeline',
-    fields: (L, row, rows, rating = {}) => [
+    key: 'appointment', label: 'Appointment', bundleKey: 'appointment', noun: 'Posting', addLabel: 'Add Posting', icon: 'ship', pdf: true, look: 'timeline',
+    fields: (L, row, rows, officer = {}) => [
       sel('ship_id', 'Ship or Unit', 'ships', L, { required: true }),
       sel('command_id', 'Command', 'commands', L, { fallback: '' }),
-      sel('branch_id', 'Branch', 'branches', L, { fallback: rating.branch_id || '' }),
-      sel('rate_id', 'Rate at Posting', 'rates', L),
+      sel('branch_id', 'Branch', 'branches', L, { fallback: officer.branch_id || '' }),
+      sel('rank_id', 'Rank at Posting', 'ranks', L),
       { name: 'start_date', label: 'From', type: 'date' },
       { name: 'end_date', label: 'To', type: 'date', hint: 'Leave empty for the current posting' },
       { name: 'authority', label: 'Authority', hint: 'The signal' },
@@ -128,7 +128,7 @@ export const CHILD_TABS = [
       { name: 'remarks', label: 'Remarks', span: 'full' },
     ],
     details: (r) => [
-      ['Ship or Unit', r.ship_name], ['Command', r.command_name], ['Branch', r.branch_name], ['Rate at Posting', r.rate_name],
+      ['Ship or Unit', r.ship_name], ['Command', r.command_name], ['Branch', r.branch_name], ['Rank at Posting', r.rank_name],
       ['From', d(r.start_date)], ['To', r.end_date ? d(r.end_date) : 'Present'], ['Authority', r.authority], ['Decoration/Award', r.decoration],
       ['Status', r.status_name], ['Remarks', r.remarks],
     ],
@@ -185,11 +185,11 @@ function control(f, row, lookups) {
   return textInput({ name: f.name, type: f.type || 'text', value: raw == null ? '' : String(raw), required: !!f.required });
 }
 
-export function childPanel({ serviceNumber, tab, rows = [], rating = {}, readOnly = false, lookups = {}, onChange, canAdd = !readOnly, canEdit = !readOnly, canDelete = !readOnly } = {}) {
-  const base = `/api/ratings/${encodeURIComponent(serviceNumber)}/records/${tab.key}`;
+export function childPanel({ serviceNumber, tab, rows = [], officer = {}, readOnly = false, lookups = {}, onChange, canAdd = !readOnly, canEdit = !readOnly, canDelete = !readOnly } = {}) {
+  const base = `/api/officers/${encodeURIComponent(serviceNumber)}/records/${tab.key}`;
 
   function openForm(row = null) {
-    const fields = tab.fields(lookups, row, rows, rating);
+    const fields = tab.fields(lookups, row, rows, officer);
     const form = h('form', { className: 'grid grid-cols-2 gap-4 phone:grid-cols-1', novalidate: true, autocomplete: 'off' },
       fields.map((f) => field({ label: f.required ? `${f.label} *` : f.label, control: control(f, row, lookups), hint: f.hint, className: f.span === 'full' ? 'col-span-2 phone:col-span-1' : '' })));
     // the local government list follows the State; a posting's Command follows the ship picked (and can be changed)
@@ -273,7 +273,7 @@ export function childPanel({ serviceNumber, tab, rows = [], rating = {}, readOnl
 
   async function printTab() {
     try {
-      const { blob, mimeType, fileName } = await api.fetchBlob(`/api/ratings/${encodeURIComponent(serviceNumber)}/tabs/${tab.key}/pdf`);
+      const { blob, mimeType, fileName } = await api.fetchBlob(`/api/officers/${encodeURIComponent(serviceNumber)}/tabs/${tab.key}/pdf`);
       previewBlobModal({ title: `${tab.label}: ${serviceNumber}`, blob, mimeType, fileName: fileName || `${serviceNumber}_${tab.label}.pdf` });
     } catch (err) {
       toast(err.message || 'Could not make the report.', 'error');
@@ -281,8 +281,8 @@ export function childPanel({ serviceNumber, tab, rows = [], rating = {}, readOnl
   }
 
   if (!rows.length) {
-    return h('div', { className: cx(CARD, tab.key === 'advancement' && 'overflow-hidden') }, [
-      tab.key === 'advancement' ? scheduledAdvancements(serviceNumber) : null, // a rate change still to come (WP8)
+    return h('div', { className: cx(CARD, tab.key === 'promotion' && 'overflow-hidden') }, [
+      tab.key === 'promotion' ? scheduledPromotions(serviceNumber) : null, // a rank change still to come (WP8)
       emptyState({ icon: tab.icon, title: `No ${tab.label} Recorded`, action: addBtn() }),
     ]);
   }
@@ -290,7 +290,7 @@ export function childPanel({ serviceNumber, tab, rows = [], rating = {}, readOnl
   const band = (!canAdd && !tab.pdf) ? null : h('div', { className: 'flex items-center justify-end gap-2 border-b border-border px-4 py-2.5' }, [printBtn(), addBtn()]);
 
   if (tab.look === 'cards') {
-    const photo = nokPhoto({ serviceNumber, rating, readOnly: !canEdit });
+    const photo = nokPhoto({ serviceNumber, officer, readOnly: !canEdit });
     return h('div', { className: 'space-y-4' }, [
       rowTip(h('div', { className: 'grid grid-cols-2 gap-4 phone:grid-cols-1' }, rows.map((r) => {
         const name = [r.first_name, r.last_name].filter(Boolean).join(' ');
@@ -312,8 +312,8 @@ export function childPanel({ serviceNumber, tab, rows = [], rating = {}, readOnl
   if (tab.look === 'timeline') {
     return h('div', { className: CARD }, [
       band,
-      // Drafting: a move still to come (a WEF after today) shows first, as scheduled
-      rowTip(h('ol', { className: 'relative mx-4 my-4 ml-6 border-l-2 border-border' }, [tab.key === 'drafting' ? scheduledMoves(serviceNumber) : null, ...rows.map((p) => {
+      // Appointment: a move still to come (a WEF after today) shows first, as scheduled
+      rowTip(h('ol', { className: 'relative mx-4 my-4 ml-6 border-l-2 border-border' }, [tab.key === 'appointment' ? scheduledMoves(serviceNumber) : null, ...rows.map((p) => {
         const current = !p.end_date;
         const what = p.ship_name || 'posting';
         const o = opens(p, what);
@@ -321,7 +321,7 @@ export function childPanel({ serviceNumber, tab, rows = [], rating = {}, readOnl
           h('span', { className: cx('absolute -left-[9px] top-1 h-4 w-4 rounded-full border-2 border-background', current ? 'bg-primary' : 'bg-border'), 'aria-hidden': 'true' }),
           h('div', { className: 'flex items-start gap-2' }, [
             h('div', { className: 'min-w-0 flex-1' }, [
-              h('div', { className: 'flex flex-wrap items-center gap-2' }, [h('b', { className: 'text-sm', text: p.ship_name || '-' }), current ? pill('Current', 'success') : null, p.rate_name ? h('span', { className: 'text-xs text-muted-foreground', text: p.rate_name }) : null]),
+              h('div', { className: 'flex flex-wrap items-center gap-2' }, [h('b', { className: 'text-sm', text: p.ship_name || '-' }), current ? pill('Current', 'success') : null, p.rank_name ? h('span', { className: 'text-xs text-muted-foreground', text: p.rank_name }) : null]),
               h('div', { className: 'text-xs text-muted-foreground', text: `${d(p.start_date) || '-'} to ${current ? 'date' : d(p.end_date)}${p.start_date ? ` · ${durationSince(p.start_date)}${current ? ' so far' : ''}` : ''}` }),
               [p.command_name, p.branch_name, p.status_name].some(Boolean) ? h('div', { className: 'text-xs text-muted-foreground', text: [p.command_name, p.branch_name, p.status_name].filter(Boolean).join(' · ') }) : null,
               p.remarks ? h('div', { className: 'mt-0.5 text-xs', text: p.remarks }) : null,
@@ -353,13 +353,13 @@ export function childPanel({ serviceNumber, tab, rows = [], rating = {}, readOnl
   ])));
   return h('div', { className: cx(CARD, 'overflow-hidden') }, [
     band,
-    tab.key === 'advancement' ? scheduledAdvancements(serviceNumber) : null, // a rate change still to come (WP8)
+    tab.key === 'promotion' ? scheduledPromotions(serviceNumber) : null, // a rank change still to come (WP8)
     rowTip(h('div', { className: tab.details ? '' : 'overflow-x-auto' }, [table, cardList])),
   ]);
 }
 
 /** The next of kin's photograph, on the Next of Kin tab. */
-function nokPhoto({ serviceNumber, rating, readOnly }) {
+function nokPhoto({ serviceNumber, officer, readOnly }) {
   const frame = h('span', { className: 'flex h-20 w-16 flex-none items-center justify-center overflow-hidden rounded-ctl border border-border bg-subtle text-muted-foreground' }, icon('image', 'icon h-6 w-6'));
   const load = (url) => {
     if (!url) return;
@@ -368,7 +368,7 @@ function nokPhoto({ serviceNumber, rating, readOnly }) {
       fill(frame, h('img', { src, alt: 'Next of kin photograph', className: 'h-full w-full object-cover' }));
     }).catch(() => {});
   };
-  load(rating.next_of_kin_photo_url);
+  load(officer.next_of_kin_photo_url);
   const input = h('input', { type: 'file', accept: '.jpg,.jpeg,.png,.webp', className: 'hidden', 'aria-label': 'Next of kin photograph' });
   input.addEventListener('change', async () => {
     const f = input.files && input.files[0];
@@ -376,8 +376,8 @@ function nokPhoto({ serviceNumber, rating, readOnly }) {
     const fd = new FormData();
     fd.append('photo', f);
     try {
-      const res = await api.upload(`/api/ratings/${encodeURIComponent(serviceNumber)}/photo/next-of-kin`, fd);
-      load(res.data.rating.next_of_kin_photo_url);
+      const res = await api.upload(`/api/officers/${encodeURIComponent(serviceNumber)}/photo/next-of-kin`, fd);
+      load(res.data.officer.next_of_kin_photo_url);
       toast('Next of kin photograph saved.');
     } catch (err) {
       toast(err.message || 'Could not save the photograph.', 'error');
@@ -389,9 +389,9 @@ function nokPhoto({ serviceNumber, rating, readOnly }) {
     frame,
     h('div', { className: 'min-w-0 flex-1' }, [
       h('b', { className: 'block text-sm', text: 'Next of Kin Photograph' }),
-      h('span', { className: 'block text-xs text-muted-foreground', text: rating.next_of_kin_photo_url ? 'On file' : 'None on file' }),
+      h('span', { className: 'block text-xs text-muted-foreground', text: officer.next_of_kin_photo_url ? 'On file' : 'None on file' }),
     ]),
-    readOnly ? null : button({ label: rating.next_of_kin_photo_url ? 'Change' : 'Upload', icon: 'upload', variant: 'outline', onClick: () => input.click() }),
+    readOnly ? null : button({ label: officer.next_of_kin_photo_url ? 'Change' : 'Upload', icon: 'upload', variant: 'outline', onClick: () => input.click() }),
     input,
   ]);
 }

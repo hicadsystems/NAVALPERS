@@ -6,7 +6,7 @@
  */
 (function () {
   var stored = null;
-  try { stored = window.localStorage.getItem('cirerms-theme'); } catch (e) { /* storage off: follow the device */ }
+  try { stored = window.localStorage.getItem('navalpers-theme'); } catch (e) { /* storage off: follow the device */ }
   var dark = stored === 'dark' || stored === 'light'
     ? stored === 'dark'
     : !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);

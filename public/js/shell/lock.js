@@ -22,8 +22,8 @@ import { photoAvatar } from '../ui/avatar.js';
 import { getUser, roleLabel, signOut } from './session.js';
 import { closePalette } from './search-palette.js';
 
-const LOCK_KEY = 'cirerms-lock';
-const SIGNED_OUT_KEY = 'cirerms-signed-out';
+const LOCK_KEY = 'navalpers-lock';
+const SIGNED_OUT_KEY = 'navalpers-signed-out';
 const REASONS = { idle: 'Locked while you were away', manual: 'You locked this session' };
 const ACTIVITY = ['pointerdown', 'keydown', 'wheel', 'touchstart', 'mousemove'];
 // parts of the page hidden while locked

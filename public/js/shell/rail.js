@@ -16,7 +16,7 @@ import { attachMenu } from '../ui/menu.js';
 import { photoAvatar } from '../ui/avatar.js';
 import { accountItems, getUser, roleLabel } from './session.js';
 
-const KEY = 'cirerms.rail.folded';
+const KEY = 'navalpers.rail.folded';
 let folded = false;
 try { folded = window.localStorage.getItem(KEY) === '1'; } catch (_) { folded = false; }
 let lastInfo = null;
@@ -84,15 +84,15 @@ export function renderRail(info) {
 
   rail.className = cx('flex flex-none flex-col bg-gradient-to-b from-sidebar to-sidebar-deep text-sidebar-foreground transition-all phone:hidden', c ? 'w-rail-collapsed' : 'w-rail');
 
-  const brand = h('a', { href: `#${homeHref() || 'dashboard'}`, className: cx('flex flex-none items-center gap-2.5 pb-3 pt-4', c ? 'justify-center px-0' : 'px-3.5'), 'aria-label': 'CIRERMS Home', dataset: { tip: 'Dashboard' } }, [
+  const brand = h('a', { href: `#${homeHref() || 'dashboard'}`, className: cx('flex flex-none items-center gap-2.5 pb-3 pt-4', c ? 'justify-center px-0' : 'px-3.5'), 'aria-label': 'NAVALPERS Home', dataset: { tip: 'Dashboard' } }, [
     h('span', { className: 'flex h-11 w-11 flex-none items-center justify-center rounded-full bg-background p-0.5 shadow-md ring-2 ring-sidebar-foreground/30' }, h('img', { src: '/assets/navy-logo.png', alt: '', className: 'h-10 w-10 object-contain' })),
     c ? null : h('span', { className: 'min-w-0 leading-tight' }, [
-      h('b', { className: 'block text-base font-bold tracking-wide', text: 'CIRERMS' }),
-      h('span', { className: 'block text-2xs text-sidebar-muted', text: 'Nigerian Navy Ratings' }),
+      h('b', { className: 'block text-base font-bold tracking-wide', text: 'NAVALPERS' }),
+      h('span', { className: 'block text-2xs text-sidebar-muted', text: 'Nigerian Navy Officers' }),
     ]),
   ]);
 
-  const scroll = h('nav', { 'aria-label': 'Modules', className: 'cirerms-scroll flex min-h-0 flex-1 flex-col gap-px overflow-y-auto px-2.5 pb-3', dataset: { railScroll: '' } });
+  const scroll = h('nav', { 'aria-label': 'Modules', className: 'navalpers-scroll flex min-h-0 flex-1 flex-col gap-px overflow-y-auto px-2.5 pb-3', dataset: { railScroll: '' } });
   AREAS.forEach((area) => {
     // only the modules the person may open (core/access.js); an area with none is left out
     const modules = area.modules.filter(moduleVisible);

@@ -3,15 +3,15 @@
  *
  *   const tb = toolbar({ search, filters, onChange, actions, noun })
  *     search    { placeholder, value, name } or null for none
- *     filters   [{ name, label, options, value, placeholder: 'All Rates', width: 'w-56' }]
+ *     filters   [{ name, label, options, value, placeholder: 'All Ranks', width: 'w-56' }]
  *               options: ['A', 'B'] or [{ value, label }]
  *     onChange(values)  called (search debounced 300 ms) with { [search.name || 'q']: ..., [filter name]: ... }
  *     actions   extra nodes at the end (desktop) or after Filter (phone)
- *     noun      ['rating', 'ratings'] for the count ("112 ratings")
+ *     noun      ['officer', 'officers'] for the count ("112 officers")
  *   tb.el  tb.values()  tb.setCount(n)  tb.setOptions(name, options)
  *
  * Phones: the filters fold into a Filter button (with how many are set) that
- * opens a sheet of the same selects (changes apply at once; "Show Ratings"
+ * opens a sheet of the same selects (changes apply at once; "Show Officers"
  * closes it); the count is hidden.
  */
 import { cx, h } from './html.js';

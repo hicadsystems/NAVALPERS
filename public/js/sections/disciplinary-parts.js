@@ -1,11 +1,11 @@
 /*
- * disciplinary-parts: what the four Disciplinary Action screens and the rating's Discipline tab
+ * disciplinary-parts: what the four Disciplinary Action screens and the officer's Discipline tab
  * share: the filter bar, the "View Details" row tooltip, the case dialog (facts, corrections and
  * the actions the person may use), the forms (Open Case, Conclude, Cancel, Correct) and the PDF
  * preview. Rules are checked on the server too; a message it sends lands under its field.
  *
  *   caseDialog(c, { readOnly, onChange })      a case's record; readOnly hides Conclude, Cancel and Correct
- *   openCaseForm(rating, { onDone })            Initiate Incident's form
+ *   openCaseForm(officer, { onDone })            Initiate Incident's form
  *   filterBar({ fields, onChange })             { el, values(), bad() }
  *   rowTips(listEl)                             the "View Details" tooltip on a list's rows
  *   disciplinePanel(serviceNumber)                    the Discipline tab's list (read only)
@@ -22,7 +22,7 @@ import { button } from '../ui/button.js';
 import { pill } from '../ui/pill.js';
 import { facts } from '../ui/facts.js';
 import { icon } from '../core/icons.js';
-import { ratingSearch } from '../ui/rating-search.js';
+import { officerSearch } from '../ui/officer-search.js';
 import { openDialog, closeAllDialogs } from '../ui/dialog.js';
 import { field, textInput, selectInput, setFieldErrors, clearFieldErrors } from '../ui/field.js';
 import { toast } from '../ui/toast.js';
@@ -136,7 +136,7 @@ export function filterBar({ fields, onChange }) {
     let control;
     if (f.type === 'select') control = selectInput({ name: f.name, options: f.options || [], value: '', placeholder: f.placeholder || `All ${f.label}s`, 'aria-label': f.label });
     else if (f.type === 'date') control = wireDateField(textInput({ name: f.name, placeholder: 'dd/mm/yyyy', inputmode: 'numeric', maxlength: '10', 'aria-label': f.label }));
-    else if (f.type === 'rating') control = ratingSearch({ name: f.name, status: 'all', ariaLabel: f.label, placeholder: 'Official number or name' });
+    else if (f.type === 'officer') control = officerSearch({ name: f.name, status: 'all', ariaLabel: f.label, placeholder: 'Service number or name' });
     else control = textInput({ name: f.name, type: 'search', placeholder: f.placeholder || '', autocomplete: 'off', 'aria-label': f.label });
     return field({ label: f.label, control, className: f.span || '' });
   });
@@ -163,10 +163,10 @@ export function filterBar({ fields, onChange }) {
     timer = setTimeout(() => { sync(); emit(); }, 300);
   });
   el.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && e.target.matches && e.target.matches('input') && !e.target.closest('[data-rating-search]')) { e.preventDefault(); clearTimeout(timer); values[e.target.name] = e.target.value.trim(); sync(); emit(); }
+    if (e.key === 'Enter' && e.target.matches && e.target.matches('input') && !e.target.closest('[data-officer-search]')) { e.preventDefault(); clearTimeout(timer); values[e.target.name] = e.target.value.trim(); sync(); emit(); }
   });
   el.addEventListener('change', (e) => {
-    const name = e.target.getAttribute && (e.target.getAttribute('name') || (e.target.dataset && e.target.dataset.ratingSearch !== undefined ? e.target.dataset.name : null));
+    const name = e.target.getAttribute && (e.target.getAttribute('name') || (e.target.dataset && e.target.dataset.officerSearch !== undefined ? e.target.dataset.name : null));
     const f = fields.find((x) => x.name === name);
     if (syncing || !f || f.type === 'text') return;
     values[name] = String(e.target.value || '').trim();
@@ -181,7 +181,7 @@ export function filterBar({ fields, onChange }) {
     reset() {
       syncing = true;
       fields.forEach((f) => { values[f.name] = ''; const c = el.querySelector(`[name="${CSS.escape(f.name)}"]`); if (c) c.value = ''; });
-      el.querySelectorAll('[data-rating-search]').forEach((r) => r.clear());
+      el.querySelectorAll('[data-officer-search]').forEach((r) => r.clear());
       syncing = false;
       sync();
       emit();
@@ -195,8 +195,8 @@ export const queryString = (obj) => new URLSearchParams(Object.entries(obj).filt
 export function caseRows(c) {
   const rows = [
     ['Case Number', h('b', { text: c.caseNumber })], ['Status', statusPill(c)],
-    ['Official No', c.serviceNumber], ['Name', c.name],
-    ['Rate at the Time', c.rate], ['Ship at the Time', c.ship],
+    ['Service No', c.serviceNumber], ['Name', c.name],
+    ['Rank at the Time', c.rank], ['Ship at the Time', c.ship],
     ['Offence', c.offence], ['Incident Date', fmt(c.incidentDate)],
     ['Reported By', c.reportedBy], ['Opened', `${fmt(c.openedAt)}${c.openedBy ? ` by ${c.openedBy}` : ''}`],
     ['What Happened', c.what],
@@ -233,7 +233,7 @@ export async function caseDialog(row, { readOnly = false, onChange = () => {} } 
   ]);
   const dlg = openDialog({ title: `${c.caseNumber} · ${c.serviceNumber}`, size: 'lg', body });
   const acts = [button({ label: 'Close', variant: 'outline', onClick: () => dlg.close() })];
-  if (can('ratings.edit', 'view')) acts.push(button({ label: 'Open Record', icon: 'id-card', variant: 'outline', onClick: () => { closeAllDialogs(); navigate(`#ratings/edit/${encodeURIComponent(c.serviceNumber)}`); } }));
+  if (can('officers.edit', 'view')) acts.push(button({ label: 'Open Record', icon: 'id-card', variant: 'outline', onClick: () => { closeAllDialogs(); navigate(`#officers/edit/${encodeURIComponent(c.serviceNumber)}`); } }));
   acts.push(button({ label: 'Print Case', icon: 'printer', variant: 'outline', onClick: () => previewPdf(`${BASE}/cases/${c.id}/pdf`, `Case ${c.caseNumber}`, `Case ${c.caseNumber}.pdf`) }));
   if (!readOnly && c.status === 'pending' && can('disciplinary.pending', 'delete')) acts.push(button({ label: 'Cancel Case', icon: 'x', variant: 'outline', className: 'text-destructive', onClick: () => cancelDialog(c, finished) }));
   if (!readOnly && c.status === 'pending' && can('disciplinary.pending', 'approve')) acts.push(button({ label: 'Conclude', icon: 'gavel', variant: 'primary', onClick: () => concludeDialog(c, finished) }));
@@ -243,7 +243,7 @@ export async function caseDialog(row, { readOnly = false, onChange = () => {} } 
 }
 
 const strip = (c) => h('div', { className: 'rounded-card border border-border bg-subtle/60 p-3 text-sm' }, [
-  h('b', { text: `${c.name}` }), h('span', { className: 'block text-xs text-muted-foreground', text: [c.serviceNumber, c.rate, c.ship].filter(Boolean).join(' · ') }),
+  h('b', { text: `${c.name}` }), h('span', { className: 'block text-xs text-muted-foreground', text: [c.serviceNumber, c.rank, c.ship].filter(Boolean).join(' · ') }),
 ]);
 
 /** A dialog with a form; submit(form) returns the API call, errors land under their fields. */
@@ -281,7 +281,7 @@ export async function loadOptions(force = false) {
   return optionCache;
 }
 
-/** Initiate Incident's form for one rating (a row of /ratings). */
+/** Initiate Incident's form for one officer (a row of /officers). */
 export async function openCaseForm(r, { onDone = () => {} } = {}) {
   const o = await loadOptions(true);
   const pend = r.pendingCases ? h('span', { className: 'text-xs text-warning', text: `${r.pendingCases} pending` }) : null;
@@ -289,7 +289,7 @@ export async function openCaseForm(r, { onDone = () => {} } = {}) {
     title: 'Initiate Incident', submitLabel: 'Open Case', submitIcon: 'gavel',
     children: [
       h('div', { className: span }, h('div', { className: 'flex items-center gap-3 rounded-card border border-border bg-subtle/60 p-3' }, [
-        h('div', { className: 'min-w-0 flex-1' }, [h('b', { className: 'block truncate text-sm', text: r.name }), h('span', { className: 'block truncate text-xs text-muted-foreground', text: [r.serviceNumber, r.rate, r.ship].filter(Boolean).join(' · ') })]), pend])),
+        h('div', { className: 'min-w-0 flex-1' }, [h('b', { className: 'block truncate text-sm', text: r.name }), h('span', { className: 'block truncate text-xs text-muted-foreground', text: [r.serviceNumber, r.rank, r.ship].filter(Boolean).join(' · ') })]), pend])),
       field({ label: 'Incident Date', control: dateInput('incident_date') }),
       field({ label: 'Offence', control: selectInput({ name: 'offence_id', options: choices(o.offences), placeholder: '-- Select Offence --' }) }),
       wide('What Happened', textarea('what_happened', '', { placeholder: 'Describe the incident: where, when and what was done' }), 'Up to 250 characters.'),
@@ -357,7 +357,7 @@ async function correctDialog(c, finished) {
   });
 }
 
-// ---- the rating's Discipline tab (read only; a row opens the case) -----------
+// ---- the officer's Discipline tab (read only; a row opens the case) -----------
 export function disciplinePanel(serviceNumber, { onLoaded } = {}) {
   const lv = listView({
     columns: [
@@ -366,11 +366,11 @@ export function disciplinePanel(serviceNumber, { onLoaded } = {}) {
       { key: 'status', label: 'Status', render: (c) => statusPill(c) },
       { key: 'sanction', label: 'Sanction', render: (c) => (c.status === 'concluded' ? h('span', {}, [c.sanction, h('span', { className: 'block text-xs text-muted-foreground', text: fmt(c.decisionDate) })]) : '-') },
     ],
-    load: ({ page }) => api.get(`${BASE}/rating/${encodeURIComponent(serviceNumber)}/cases?page=${page}`),
+    load: ({ page }) => api.get(`${BASE}/officer/${encodeURIComponent(serviceNumber)}/cases?page=${page}`),
     onLoaded,
     onPick: (c) => caseDialog(c, { readOnly: true }),
     card: { title: (c) => c.offence, subtitle: (c) => `${c.caseNumber} · incident ${fmt(c.incidentDate)}`, aside: (c) => statusPill(c) },
-    empty: { icon: 'gavel', title: 'No Disciplinary Record', text: 'This rating has no pending or concluded case.' },
+    empty: { icon: 'gavel', title: 'No Disciplinary Record', text: 'This officer has no pending or concluded case.' },
   });
   return rowTips(lv.el);
 }

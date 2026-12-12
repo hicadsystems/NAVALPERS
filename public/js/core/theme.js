@@ -11,7 +11,7 @@
  * Until the person chooses, the app follows the device when its setting changes. A choice
  * made in one tab reaches the others.
  */
-const KEY = 'cirerms-theme';
+const KEY = 'navalpers-theme';
 const listeners = new Set();
 const device = window.matchMedia('(prefers-color-scheme: dark)');
 

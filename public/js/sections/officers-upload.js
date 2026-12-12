@@ -1,7 +1,7 @@
 /*
- * Batch Upload (#ratings/upload): three steps. 1 Download Template, 2 Upload
+ * Batch Upload (#officers/upload): three steps. 1 Download Template, 2 Upload
  * Workbook (choose the .xlsx), 3 Review and Commit: the server checks every
- * row, skips Official Numbers it already has and rows with errors, and adds
+ * row, skips Service Numbers it already has and rows with errors, and adds
  * the rest in one transaction; the counts and the rows not added show after.
  */
 import { api } from '../core/api.js';
@@ -22,7 +22,7 @@ function stepHead(n, title, state) {
   ]);
 }
 
-export function mountRatingsUpload(outlet) {
+export function mountOfficersUpload(outlet) {
   let stage = 0; // 0 nothing yet, 1 template downloaded, 2 workbook chosen, 3 committed
   let file = null;
   let result = null;
@@ -47,7 +47,7 @@ export function mountRatingsUpload(outlet) {
 
   async function template() {
     try {
-      await api.downloadFile('/api/ratings/batch-template', 'CIRERMS_Ratings_Batch_Upload_Template.xlsx');
+      await api.downloadFile('/api/officers/batch-template', 'NAVALPERS_Officers_Batch_Upload_Template.xlsx');
       if (stage < 1) stage = 1;
       toast('Template downloaded.');
       draw();
@@ -63,10 +63,10 @@ export function mountRatingsUpload(outlet) {
     const fd = new FormData();
     fd.append('file', file);
     try {
-      const res = await api.upload('/api/ratings/batch-upload', fd);
+      const res = await api.upload('/api/officers/batch-upload', fd);
       result = res.data;
       stage = 3;
-      toast(`${result.insertedCount} ${result.insertedCount === 1 ? 'rating' : 'ratings'} added.`, result.insertedCount ? 'success' : 'warning');
+      toast(`${result.insertedCount} ${result.insertedCount === 1 ? 'officer' : 'officers'} added.`, result.insertedCount ? 'success' : 'warning');
     } catch (err) {
       toast(err.message || 'The workbook could not be read.', 'error', { timeout: 8000 });
     } finally {
@@ -102,14 +102,14 @@ export function mountRatingsUpload(outlet) {
     ]);
 
     // without the add privilege the page offers the template only
-    s2.classList.toggle('hidden', !can('ratings.upload', 'add'));
-    s3.classList.toggle('hidden', !can('ratings.upload', 'add'));
+    s2.classList.toggle('hidden', !can('officers.upload', 'add'));
+    s3.classList.toggle('hidden', !can('officers.upload', 'add'));
     const committed = stage === 3 && result;
     fill(s3, [
       stepHead(3, 'Review and Commit', committed ? 'done' : stage === 2 ? 'on' : 'off'),
       committed
         ? h('div', { className: 'grid grid-cols-3 gap-2' }, [count(result.insertedCount, 'Added', 'success'), count(result.skippedDuplicateCount, 'Skipped', 'warning'), count(result.errorCount, 'Errors', 'error')])
-        : h('p', { className: 'text-sm text-muted-foreground', text: file ? 'Each row is checked. Official Numbers already on file and rows with errors are skipped; the rest are added together.' : 'Choose a workbook to commit it.' }),
+        : h('p', { className: 'text-sm text-muted-foreground', text: file ? 'Each row is checked. Service Numbers already on file and rows with errors are skipped; the rest are added together.' : 'Choose a workbook to commit it.' }),
       button({
         label: committed ? `Committed (${result.totalRows} rows read)` : busy ? 'Committing' : 'Check and Commit',
         icon: committed ? 'check' : busy ? 'loader-circle' : 'check',
@@ -133,7 +133,7 @@ export function mountRatingsUpload(outlet) {
         ? h('section', { className: cx(CARD, 'mt-4 overflow-hidden') }, [
             h('div', { className: 'border-b border-border px-4 py-3' }, h('h2', { className: 'text-sm font-semibold', text: 'Rows Not Added' })),
             h('div', { className: 'overflow-x-auto' }, h('table', { className: 'w-full text-sm' }, [
-              h('thead', { className: 'bg-subtle' }, h('tr', {}, ['Row', 'Official No', 'Issue'].map((t) => h('th', { className: TH, scope: 'col', text: t })))),
+              h('thead', { className: 'bg-subtle' }, h('tr', {}, ['Row', 'Service No', 'Issue'].map((t) => h('th', { className: TH, scope: 'col', text: t })))),
               h('tbody', {}, notAdded.map((x) => h('tr', { className: 'border-t border-border' }, [
                 h('td', { className: 'whitespace-nowrap px-4 py-2.5 font-medium', text: `Row ${x.row}` }),
                 h('td', { className: 'whitespace-nowrap px-4 py-2.5', text: x.sn || '-' }),
@@ -144,9 +144,9 @@ export function mountRatingsUpload(outlet) {
         : null,
       (r.inserted || []).length
         ? h('section', { className: cx(CARD, 'mt-4 overflow-hidden') }, [
-            h('div', { className: 'border-b border-border px-4 py-3' }, h('h2', { className: 'text-sm font-semibold', text: 'Ratings Added' })),
+            h('div', { className: 'border-b border-border px-4 py-3' }, h('h2', { className: 'text-sm font-semibold', text: 'Officers Added' })),
             h('ul', { className: 'flex flex-wrap gap-2 p-4' }, r.inserted.map((x) => h('li', {}, h('a', {
-              href: `#ratings/edit/${encodeURIComponent(x.serviceNumber)}`,
+              href: `#officers/edit/${encodeURIComponent(x.serviceNumber)}`,
               className: 'inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1 text-xs font-medium hover:bg-subtle',
             }, [h('b', { text: x.serviceNumber }), x.fullName])))),
           ])
@@ -155,7 +155,7 @@ export function mountRatingsUpload(outlet) {
   }
 
   outlet.replaceChildren(
-    pageHeader({ title: 'Batch Upload', subtitle: 'Add many ratings from one workbook' }),
+    pageHeader({ title: 'Batch Upload', subtitle: 'Add many officers from one workbook' }),
     h('div', { className: 'grid grid-cols-3 gap-4 phone:grid-cols-1' }, [s1, s2, s3]),
     report,
   );
