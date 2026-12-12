@@ -36,7 +36,7 @@
 
 ## Not verified
 
-- **The demo in a browser** (sign-in, every menu group at 1440 and 390 px in light and dark, browser errors, sideways scrolling, no ratings word on a screen) and the screenshots for `docs/reports/R1b-shots/`: Playwright is installed but its Chromium is not, and downloading it was not allowed in this environment. The script is ready; it needs a machine with Playwright's Chromium.
+- **The demo in a browser** (sign-in, every menu group at 1440 and 390 px in light and dark, browser errors, sideways scrolling, no ratings word on a screen) and the screenshots for `docs/reports/R1b-shots/`: Playwright is installed but its Chromium is not, and this environment turns browser downloads off (the download address is set to one that does not answer), so it could not be fetched even with the owner's yes. The script is ready; it needs a machine with Playwright's Chromium.
 - **`npm run printouts:render`**: needs the same browser. The sample PDFs in `docs/design/printouts/pdf/` are renamed but still show the old words until they are rendered again.
 - **The guide's pictures** still show the old screens (64 stale); they are retaken with the app, not here.
 
