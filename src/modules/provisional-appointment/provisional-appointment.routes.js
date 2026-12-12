@@ -28,6 +28,7 @@ const { requireAuth } = require('../../middleware/auth');
 const { requirePrivilege, requireAnyPrivilege } = require('../../middleware/access');
 const { parseValidatedExcel } = require('../../middleware/upload');
 const { asyncHandler } = require('../../shared/errors');
+const { fileSafe } = require('../../shared/file-name');
 
 const router = express.Router();
 router.use(requireAuth);
@@ -70,7 +71,7 @@ router.delete('/appointments/:id', requirePrivilege('appointment.provisional', '
 }));
 router.get('/appointments/:id/letter', requirePrivilege('appointment.provisional', 'view'), asyncHandler(async (req, res) => {
   const d = await service.letterData(id(req.params.id));
-  send(res, { buffer: await docs.letterPdf({ ...d, generatedBy: who(req) }), fileName: `Provisional Appointment Letter ${d.appointment.serviceNumber}.pdf`, mimeType: PDF });
+  send(res, { buffer: await docs.letterPdf({ ...d, generatedBy: who(req) }), fileName: `Provisional Appointment Letter ${fileSafe(d.appointment.serviceNumber)}.pdf`, mimeType: PDF });
 }));
 
 // ---- Provisional Appointment Report ----

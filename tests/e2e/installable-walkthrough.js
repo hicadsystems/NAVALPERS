@@ -143,7 +143,7 @@ async function layout(browser, viewport, theme) {
   check(Object.keys(caches_).length === 1, `${label}: one cache, named for the version`, Object.keys(caches_).join(','));
   const pdfPhoto = await page.evaluate(async () => {
     const out = [];
-    for (const u of ['/api/officers/B0539/photo', '/uploads/x.pdf', '/documents/x.pdf']) {
+    for (const u of ['/api/officers/NN%2F0005/photo', '/uploads/x.pdf', '/documents/x.pdf']) {
       await fetch(u, { credentials: 'include' }).catch(() => null);
       out.push(await caches.match(u) === undefined);
     }

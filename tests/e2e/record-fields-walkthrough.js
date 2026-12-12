@@ -30,10 +30,10 @@ const { chromium } = require('playwright');
 const BASE = process.env.BASE || 'http://localhost:3000';
 const SHOTS = process.env.SHOTS || '';
 const ADMIN = { username: 'HICO001', password: 'Admin@123' };
-const MEMBER = { username: 'B0539', password: 'Officer@123' };
+const MEMBER = { username: 'NN/0005', password: 'Officer@123' };
 const DESKTOP = { width: 1440, height: 900 };
 const PHONE = { width: 390, height: 844 };
-const SN = 'B0541'; // an officer with a posting, no next of kin, spouse or children of its own
+const SN = 'NN/0006'; // an officer with a posting, no next of kin, spouse or children of its own
 
 const STARTED = Date.now();
 const LIMIT_SECONDS = 300;
@@ -114,7 +114,7 @@ const dropdownLabels = async (page, name) => {
 };
 
 async function goRecord(page, tab, sn = SN) {
-  await page.goto(`${BASE}/app.html#officers/edit/${sn}`);
+  await page.goto(`${BASE}/app.html#officers/edit/${encodeURIComponent(sn)}`);
   await page.waitForSelector('#app-main [role="tablist"]', { timeout: 15000 });
   await page.locator('#app-main [role="tab"]', { hasText: new RegExp(`^${tab}`) }).first().click();
   await page.waitForTimeout(150);
@@ -134,7 +134,7 @@ async function apiRules(browser, db) {
   console.log('\nThe rules, through the API');
   const { context, page, errors } = await open(browser, { viewport: DESKTOP, theme: 'light' });
   await signIn(page, ADMIN);
-  const base = `/api/officers/${SN}/records`;
+  const base = `/api/officers/${encodeURIComponent(SN)}/records`;
   const [[rel]] = await db.query("SELECT id FROM ref_next_of_kin_type WHERE name = 'Father'");
   const [[enugu]] = await db.query("SELECT id FROM ref_state WHERE name = 'Enugu'");
   const [[lagosLga]] = await db.query("SELECT l.id FROM ref_local_government l JOIN ref_state s ON s.id = l.state_id WHERE s.name = 'Lagos' LIMIT 1");
@@ -217,7 +217,7 @@ async function apiRules(browser, db) {
 
   // the dossier printout
   const pdf = await page.evaluate(async (sn) => {
-    const res = await fetch(`/api/officers/${sn}/pdf`, { credentials: 'include' });
+    const res = await fetch(`/api/officers/${encodeURIComponent(sn)}/pdf`, { credentials: 'include' });
     const buf = new Uint8Array(await res.arrayBuffer());
     return { status: res.status, type: res.headers.get('content-type'), bytes: Array.from(buf) };
   }, SN);
@@ -270,7 +270,7 @@ async function screens(browser, db) {
   console.log('\nThe dialogs, through the screens (1440, light)');
   const { context, page, errors } = await open(browser, { viewport: DESKTOP, theme: 'light' });
   await signIn(page, ADMIN);
-  const sn = 'B0562';
+  const sn = 'NN/0008';
 
   // ---- Next of Kin
   await goRecord(page, 'Next of Kin', sn);
@@ -453,7 +453,7 @@ async function screens(browser, db) {
 async function layout(browser, viewport, theme, tag) {
   const { context, page, errors, phone } = await open(browser, { viewport, theme });
   await signIn(page, ADMIN);
-  const sn = 'B0539';
+  const sn = 'NN/0005';
   for (const [tab, add, nameText] of [['Next of Kin', 'Add Next of Kin', 'Adaeze'], ['Spouse', 'Add Spouse', 'Adaeze Chioma'], ['Children', 'Add Child', 'Kamsiyochukwu'], ['Appointment', 'Add Posting', 'NNS KADA']]) {
     await goRecord(page, tab, sn);
     check(await noSideScroll(page), `${tag}: ${tab} does not scroll sideways`);

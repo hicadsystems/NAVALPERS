@@ -266,7 +266,7 @@ marks:
 ```
 
 ```shot ratings-view-details
-open: #officers/edit/B0539
+open: #officers/edit/NN%2F0005
 as: admin
 do:
   - click: tab "Next of Kin 2"
@@ -278,7 +278,7 @@ marks:
   2: button "Edit" | Change the entry
 ```
 ```shot ratings-add-posting
-open: #officers/edit/B0539
+open: #officers/edit/NN%2F0005
 as: admin
 do:
   - click: tab "Drafting 3"
@@ -291,7 +291,7 @@ marks:
   2: button "Save" | Save the posting
 ```
 ```shot ratings-record
-open: #officers/edit/B0539
+open: #officers/edit/NN%2F0005
 as: admin
 crop: #app-main
 height: 480
@@ -302,7 +302,7 @@ marks:
 ```
 
 ```shot ratings-add-next-of-kin
-open: #officers/edit/B0539
+open: #officers/edit/NN%2F0005
 as: admin
 do:
   - click: tab "Next of Kin 2"

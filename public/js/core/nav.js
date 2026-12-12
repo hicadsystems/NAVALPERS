@@ -374,7 +374,7 @@ const resolve = (v, params) => (typeof v === 'function' ? v(params) : v);
 
 /**
  * Everything the shell needs to draw a page: its module, tabs, titles and back link.
- * `path` is the hash path ("officers/edit/B0539").
+ * `path` is the hash path ("officers/edit/NN/0005").
  */
 export function describe(path) {
   const hit = matchPage(path);

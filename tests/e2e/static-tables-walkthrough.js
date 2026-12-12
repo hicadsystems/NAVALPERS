@@ -30,7 +30,7 @@ const { chromium } = require('playwright');
 const BASE = process.env.BASE || 'http://localhost:3000';
 const SHOTS = process.env.SHOTS || '';
 const ADMIN = { username: 'HICO001', password: 'Admin@123' };
-const MEMBER = { username: 'B0539', password: 'Officer@123' };
+const MEMBER = { username: 'NN/0005', password: 'Officer@123' };
 const VIEWER = { username: 'WTVIEW', password: 'Viewer@123' };
 const KEEPER = { username: 'WTTABLES', password: 'Tables@123' };
 const PARTIAL = { username: 'WTPART', password: 'Partial@123' };
@@ -743,13 +743,13 @@ async function auditAndOfficers(browser, db) {
   check(after === refused, 'a refused delete leaves no audit row');
 
   console.log('\nThe officer forms still offer the dropdowns');
-  await page.goto(`${BASE}/app.html#officers/edit/B0539`);
+  await page.goto(`${BASE}/app.html#officers/edit/NN%2F0005`);
   await page.waitForSelector('text=Edit Details');
-  const heldId = (await db.query('SELECT branch_id FROM officers WHERE service_number = ?', ['B0539']))[0][0].branch_id;
-  check(!!heldId, 'B0539 holds a branch');
+  const heldId = (await db.query('SELECT branch_id FROM officers WHERE service_number = ?', ['NN/0005']))[0][0].branch_id;
+  check(!!heldId, 'NN/0005 holds a branch');
   const lookupsBefore = (await api(page, 'GET', '/api/lookups')).body.data;
   check(lookupsBefore.branches.length > 5 && lookupsBefore.ships.length > 5 && lookupsBefore.ranks.length > 5 && lookupsBefore.localGovernments.length > 5, 'GET /api/lookups still lists branches, ships, ranks and local governments');
-  // make that branch Inactive: it leaves the list, B0539 still shows it and still can keep it
+  // make that branch Inactive: it leaves the list, NN/0005 still shows it and still can keep it
   const row = (await api(page, 'GET', `/api/tables/branch/${heldId}`)).body.data;
   const off = await api(page, 'PUT', `/api/tables/branch/${heldId}`, { name: row.name, code: row.code, is_active: false });
   check(off.status === 200, 'Branch made Inactive while an officer holds it');
@@ -758,7 +758,7 @@ async function auditAndOfficers(browser, db) {
   // leave the record and come back WITHOUT a page reload: the record reads the lists afresh each time it opens
   await page.evaluate(() => { window.location.hash = '#officers/current'; });
   await page.waitForSelector('#app-main table tbody tr');
-  await page.evaluate(() => { window.location.hash = '#officers/edit/B0539'; });
+  await page.evaluate(() => { window.location.hash = '#officers/edit/NN%2F0005'; });
   await page.waitForSelector('text=Edit Details');
   await page.waitForSelector(`text=${row.name}`);
   check(await page.getByText(row.name).first().isVisible(), 'the record still shows the Inactive branch');
@@ -889,22 +889,22 @@ async function specification(browser) {
 
   // an officer's training entry links an institution and a course; the record shows the names
   const inst = lookups.institutions.find((x) => x.name === 'NNS Quorra');
-  const entry = await api(page, 'POST', '/api/officers/B0539/records/training', { institution_id: inst.id, training_course_id: gun.id, classification: 'WT', start_date: '2020-01-01' });
+  const entry = await api(page, 'POST', '/api/officers/NN%2F0005/records/training', { institution_id: inst.id, training_course_id: gun.id, classification: 'WT', start_date: '2020-01-01' });
   const row = entry.body && entry.body.data && entry.body.data.items.find((r) => r.training_course_id === gun.id);
   check(entry.status === 201 && row && row.institution === 'NNS Quorra' && row.qualification === 'Gunnery Course' && row.institution_id === inst.id, 'a training entry picks its course and institution; the record keeps their names', JSON.stringify(entry.body && entry.body.error));
-  const edu = await api(page, 'POST', '/api/officers/B0539/records/education', { institution_id: inst.id, qualification: 'WT Cert' });
+  const edu = await api(page, 'POST', '/api/officers/NN%2F0005/records/education', { institution_id: inst.id, qualification: 'WT Cert' });
   const eduRow = edu.body && edu.body.data && edu.body.data.items.find((r) => r.qualification === 'WT Cert');
   check(edu.status === 201 && eduRow && eduRow.institution === 'NNS Quorra' && eduRow.institution_id === inst.id, 'an education entry picks its institution');
-  const legacy = await api(page, 'POST', '/api/officers/B0539/records/education', { institution: 'Old Text School', qualification: 'WT Old' });
+  const legacy = await api(page, 'POST', '/api/officers/NN%2F0005/records/education', { institution: 'Old Text School', qualification: 'WT Old' });
   check(legacy.status === 201, 'an entry with only text (before the table) is still accepted');
-  const noInst = await api(page, 'POST', '/api/officers/B0539/records/training', { qualification: 'x' });
+  const noInst = await api(page, 'POST', '/api/officers/NN%2F0005/records/training', { qualification: 'x' });
   check(noInst.status === 422 && noInst.body.error.fields.institution_id, 'a training entry with no institution or course is refused');
   const refusedInst = await api(page, 'DELETE', `/api/tables/institution/${inst.id}`);
   check(refusedInst.status === 409 && /training record/.test(refusedInst.body.error.message) && /education record/.test(refusedInst.body.error.message), 'the in-use check reads declared foreign keys: the institution is held by training and education entries', refusedInst.body && refusedInst.body.error.message);
   const refusedCourse = await api(page, 'DELETE', `/api/tables/training/${gun.id}`);
   check(refusedCourse.status === 409 && /training record/.test(refusedCourse.body.error.message), 'a course an officer took cannot be deleted either');
   for (const [tabKey, list] of [['training', entry], ['education', legacy]]) {
-    for (const it of list.body.data.items.filter((r) => r.classification === 'WT' || /^WT /.test(`${r.qualification}`))) await api(page, 'DELETE', `/api/officers/B0539/records/${tabKey}/${it.id}`);
+    for (const it of list.body.data.items.filter((r) => r.classification === 'WT' || /^WT /.test(`${r.qualification}`))) await api(page, 'DELETE', `/api/officers/NN%2F0005/records/${tabKey}/${it.id}`);
   }
   for (const [slug, id] of made.reverse()) await api(page, 'DELETE', `/api/tables/${slug}/${id}`);
   check(ctx.errors.length === 0, 'specification: no browser errors', ctx.errors.join(' | '));
@@ -919,7 +919,7 @@ async function officerFormLinks(browser) {
   const ctx = await open(browser, { viewport: DESKTOP, theme: 'light' });
   const { page } = ctx;
   await signIn(page, ADMIN);
-  await page.goto(`${BASE}/app.html#officers/edit/B0539`);
+  await page.goto(`${BASE}/app.html#officers/edit/NN%2F0005`);
   await page.waitForSelector('text=Edit Details');
   await page.getByRole('button', { name: /Edit Contact/ }).first().click();
   let dlg = dialogOf(page);

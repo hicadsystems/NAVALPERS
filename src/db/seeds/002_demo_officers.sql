@@ -5,7 +5,7 @@
 -- 1. Demo Officers (10 Current + 4 Former = 14 total)
 -- ============================================================================
 
--- B0539: Lieutenant Commander Chukwuemeka Okonkwo (linked to demo user B0539 for "View My Details")
+-- NN/0005: Lieutenant Commander Chukwuemeka Okonkwo (linked to demo user NN/0005 for "View My Details")
 INSERT IGNORE INTO officers (
   service_number, status, rank_id, surname, first_name, middle_name, maiden_name,
   gender_id, date_of_birth, marital_status_id, married_to_military_personnel,
@@ -18,7 +18,7 @@ INSERT IGNORE INTO officers (
   branch_id, command_id, staff_branch_id, seniority_date, entry_mode_id,
   date_employed, specialisation_id, hobbies
 ) VALUES (
-  'B0539', 'current',
+  'NN/0005', 'current',
   (SELECT id FROM ref_rank WHERE name = 'Lieutenant Commander'),
   'OKONKWO', 'CHUKWUEMEKA', 'IFEANYI', NULL,
   (SELECT id FROM ref_gender WHERE name = 'Male'),
@@ -57,7 +57,7 @@ INSERT IGNORE INTO officers (
   'Swimming, Chess, Maritime History'
 );
 
--- B0541: Commander Abdullahi Musa
+-- NN/0006: Commander Abdullahi Musa
 INSERT IGNORE INTO officers (
   service_number, status, rank_id, surname, first_name, middle_name,
   gender_id, date_of_birth, marital_status_id,
@@ -70,7 +70,7 @@ INSERT IGNORE INTO officers (
   branch_id, command_id, staff_branch_id, seniority_date, entry_mode_id,
   date_employed, specialisation_id, hobbies
 ) VALUES (
-  'B0541', 'current',
+  'NN/0006', 'current',
   (SELECT id FROM ref_rank WHERE name = 'Commander'),
   'MUSA', 'ABDULLAHI', 'DANJUMA',
   (SELECT id FROM ref_gender WHERE name = 'Male'),
@@ -106,7 +106,7 @@ INSERT IGNORE INTO officers (
   'Football, Jogging'
 );
 
--- B0559F: Lieutenant Oluwafunmilayo Adeyemi
+-- NN/0007: Lieutenant Oluwafunmilayo Adeyemi
 INSERT IGNORE INTO officers (
   service_number, status, rank_id, surname, first_name, middle_name, maiden_name,
   gender_id, date_of_birth, marital_status_id,
@@ -119,7 +119,7 @@ INSERT IGNORE INTO officers (
   branch_id, command_id, staff_branch_id, seniority_date, entry_mode_id,
   date_employed, specialisation_id, hobbies
 ) VALUES (
-  'B0559F', 'current',
+  'NN/0007', 'current',
   (SELECT id FROM ref_rank WHERE name = 'Lieutenant'),
   'ADEYEMI', 'OLUWAFUNMILAYO', 'TEMITOPE', 'OGUNBIYI',
   (SELECT id FROM ref_gender WHERE name = 'Female'),
@@ -155,7 +155,7 @@ INSERT IGNORE INTO officers (
   'Reading, Badminton'
 );
 
--- B0562: Sub-Lieutenant Tamunoemi Briggs
+-- NN/0008: Sub-Lieutenant Tamunoemi Briggs
 INSERT IGNORE INTO officers (
   service_number, status, rank_id, surname, first_name, middle_name,
   gender_id, date_of_birth, marital_status_id,
@@ -166,7 +166,7 @@ INSERT IGNORE INTO officers (
   branch_id, command_id, staff_branch_id, seniority_date, entry_mode_id,
   date_employed, specialisation_id
 ) VALUES (
-  'B0562', 'current',
+  'NN/0008', 'current',
   (SELECT id FROM ref_rank WHERE name = 'Sub-Lieutenant'),
   'BRIGGS', 'TAMUNOEMI', 'SOTONYE',
   (SELECT id FROM ref_gender WHERE name = 'Male'),
@@ -196,7 +196,7 @@ INSERT IGNORE INTO officers (
   (SELECT id FROM ref_specialisation WHERE name = 'Gunnery')
 );
 
--- B0575: Captain Effiong Bassey
+-- NN/0009: Captain Effiong Bassey
 INSERT IGNORE INTO officers (
   service_number, status, rank_id, surname, first_name, middle_name,
   gender_id, date_of_birth, marital_status_id,
@@ -207,7 +207,7 @@ INSERT IGNORE INTO officers (
   branch_id, command_id, staff_branch_id, seniority_date, entry_mode_id,
   date_employed, specialisation_id
 ) VALUES (
-  'B0575', 'current',
+  'NN/0009', 'current',
   (SELECT id FROM ref_rank WHERE name = 'Captain'),
   'BASSEY', 'EFFIONG', 'ARCHIBONG',
   (SELECT id FROM ref_gender WHERE name = 'Male'),
@@ -237,7 +237,7 @@ INSERT IGNORE INTO officers (
   (SELECT id FROM ref_specialisation WHERE name = 'Electrical / Weapon Systems')
 );
 
--- B0588: Lieutenant Commander Terver Aondoakaa
+-- NN/0010: Lieutenant Commander Terver Aondoakaa
 INSERT IGNORE INTO officers (
   service_number, status, rank_id, surname, first_name, middle_name,
   gender_id, date_of_birth, marital_status_id,
@@ -248,7 +248,7 @@ INSERT IGNORE INTO officers (
   branch_id, command_id, staff_branch_id, seniority_date, entry_mode_id,
   date_employed, specialisation_id
 ) VALUES (
-  'B0588', 'current',
+  'NN/0010', 'current',
   (SELECT id FROM ref_rank WHERE name = 'Lieutenant Commander'),
   'AONDOAKAA', 'TERVER', 'MOSES',
   (SELECT id FROM ref_gender WHERE name = 'Male'),
@@ -278,7 +278,7 @@ INSERT IGNORE INTO officers (
   (SELECT id FROM ref_specialisation WHERE name = 'Regulating (Provost)')
 );
 
--- B0601F: Sub-Lieutenant Halima Suleiman
+-- NN/0011: Sub-Lieutenant Halima Suleiman
 INSERT IGNORE INTO officers (
   service_number, status, rank_id, surname, first_name, middle_name,
   gender_id, date_of_birth, marital_status_id,
@@ -289,7 +289,7 @@ INSERT IGNORE INTO officers (
   branch_id, command_id, staff_branch_id, seniority_date, entry_mode_id,
   date_employed, specialisation_id
 ) VALUES (
-  'B0601F', 'current',
+  'NN/0011', 'current',
   (SELECT id FROM ref_rank WHERE name = 'Sub-Lieutenant'),
   'SULEIMAN', 'HALIMA', 'ZAINAB',
   (SELECT id FROM ref_gender WHERE name = 'Female'),
@@ -319,7 +319,7 @@ INSERT IGNORE INTO officers (
   (SELECT id FROM ref_specialisation WHERE name = 'Medical Assistant')
 );
 
--- B0614: Lieutenant Osaze Omoregie
+-- NN/0012: Lieutenant Osaze Omoregie
 INSERT IGNORE INTO officers (
   service_number, status, rank_id, surname, first_name, middle_name,
   gender_id, date_of_birth, marital_status_id,
@@ -330,7 +330,7 @@ INSERT IGNORE INTO officers (
   branch_id, command_id, staff_branch_id, seniority_date, entry_mode_id,
   date_employed, specialisation_id
 ) VALUES (
-  'B0614', 'current',
+  'NN/0012', 'current',
   (SELECT id FROM ref_rank WHERE name = 'Lieutenant'),
   'OMOREGIE', 'OSAZE', 'NOSAKHARE',
   (SELECT id FROM ref_gender WHERE name = 'Male'),
@@ -360,7 +360,7 @@ INSERT IGNORE INTO officers (
   (SELECT id FROM ref_specialisation WHERE name = 'Stores & Supply')
 );
 
--- B0627: Midshipman Babagana Kyari
+-- NN/0013: Midshipman Babagana Kyari
 INSERT IGNORE INTO officers (
   service_number, status, rank_id, surname, first_name, middle_name,
   gender_id, date_of_birth, marital_status_id,
@@ -371,7 +371,7 @@ INSERT IGNORE INTO officers (
   branch_id, command_id, staff_branch_id, seniority_date, entry_mode_id,
   date_employed, specialisation_id
 ) VALUES (
-  'B0627', 'current',
+  'NN/0013', 'current',
   (SELECT id FROM ref_rank WHERE name = 'Midshipman'),
   'KYARI', 'BABAGANA', 'MODU',
   (SELECT id FROM ref_gender WHERE name = 'Male'),
@@ -401,7 +401,7 @@ INSERT IGNORE INTO officers (
   (SELECT id FROM ref_specialisation WHERE name = 'Communications')
 );
 
--- B0640: Commodore Kehinde Babatunde
+-- NN/0014: Commodore Kehinde Babatunde
 INSERT IGNORE INTO officers (
   service_number, status, rank_id, surname, first_name, middle_name,
   gender_id, date_of_birth, marital_status_id,
@@ -412,7 +412,7 @@ INSERT IGNORE INTO officers (
   branch_id, command_id, staff_branch_id, seniority_date, entry_mode_id,
   date_employed, specialisation_id
 ) VALUES (
-  'B0640', 'current',
+  'NN/0014', 'current',
   (SELECT id FROM ref_rank WHERE name = 'Commodore'),
   'BABATUNDE', 'KEHINDE', 'OLANREWAJU',
   (SELECT id FROM ref_gender WHERE name = 'Male'),
@@ -446,7 +446,7 @@ INSERT IGNORE INTO officers (
 -- Former Officers (status = 'former')
 -- ============================================================================
 
--- B0302: Former Rear Admiral Sunday Ekpoudom (DISCHARGED)
+-- NN/0001: Former Rear Admiral Sunday Ekpoudom (DISCHARGED)
 INSERT IGNORE INTO officers (
   service_number, status, rank_id, surname, first_name, middle_name,
   gender_id, date_of_birth, marital_status_id,
@@ -457,7 +457,7 @@ INSERT IGNORE INTO officers (
   branch_id, command_id, staff_branch_id, seniority_date, entry_mode_id,
   exit_type_id, exit_date, exit_reason, date_employed, specialisation_id
 ) VALUES (
-  'B0302', 'former',
+  'NN/0001', 'former',
   (SELECT id FROM ref_rank WHERE name = 'Rear Admiral'),
   'EKPOUDOM', 'SUNDAY', 'UDO',
   (SELECT id FROM ref_gender WHERE name = 'Male'),
@@ -489,7 +489,7 @@ INSERT IGNORE INTO officers (
   (SELECT id FROM ref_specialisation WHERE name = 'Navigation')
 );
 
--- B0324: Former Commodore Ibrahim Garba (RETIRED)
+-- NN/0002: Former Commodore Ibrahim Garba (RETIRED)
 INSERT IGNORE INTO officers (
   service_number, status, rank_id, surname, first_name, middle_name,
   gender_id, date_of_birth, marital_status_id,
@@ -500,7 +500,7 @@ INSERT IGNORE INTO officers (
   branch_id, command_id, staff_branch_id, seniority_date, entry_mode_id,
   exit_type_id, exit_date, exit_reason, date_employed, specialisation_id
 ) VALUES (
-  'B0324', 'former',
+  'NN/0002', 'former',
   (SELECT id FROM ref_rank WHERE name = 'Commodore'),
   'GARBA', 'IBRAHIM', 'SANI',
   (SELECT id FROM ref_gender WHERE name = 'Male'),
@@ -532,7 +532,7 @@ INSERT IGNORE INTO officers (
   (SELECT id FROM ref_specialisation WHERE name = 'Writer (Admin)')
 );
 
--- B0410: Former Commander Oghenekaro Dafe (VOLUNTARY DISCHARGE)
+-- NN/0003: Former Commander Oghenekaro Dafe (VOLUNTARY DISCHARGE)
 INSERT IGNORE INTO officers (
   service_number, status, rank_id, surname, first_name, middle_name,
   gender_id, date_of_birth, marital_status_id,
@@ -543,7 +543,7 @@ INSERT IGNORE INTO officers (
   branch_id, command_id, staff_branch_id, seniority_date, entry_mode_id,
   exit_type_id, exit_date, exit_reason, date_employed, specialisation_id
 ) VALUES (
-  'B0410', 'former',
+  'NN/0003', 'former',
   (SELECT id FROM ref_rank WHERE name = 'Commander'),
   'DAFE', 'OGHENEKARO', 'EFE',
   (SELECT id FROM ref_gender WHERE name = 'Male'),
@@ -575,7 +575,7 @@ INSERT IGNORE INTO officers (
   (SELECT id FROM ref_specialisation WHERE name = 'Hull Maintenance')
 );
 
--- B0455F: Former Lieutenant Commander Ngozi Nwosu (DISCHARGED)
+-- NN/0004: Former Lieutenant Commander Ngozi Nwosu (DISCHARGED)
 INSERT IGNORE INTO officers (
   service_number, status, rank_id, surname, first_name, middle_name,
   gender_id, date_of_birth, marital_status_id,
@@ -586,7 +586,7 @@ INSERT IGNORE INTO officers (
   branch_id, command_id, staff_branch_id, seniority_date, entry_mode_id,
   exit_type_id, exit_date, exit_reason, date_employed, specialisation_id
 ) VALUES (
-  'B0455F', 'former',
+  'NN/0004', 'former',
   (SELECT id FROM ref_rank WHERE name = 'Lieutenant Commander'),
   'NWOSU', 'NGOZI', 'CHIAMAKA',
   (SELECT id FROM ref_gender WHERE name = 'Female'),
@@ -622,240 +622,240 @@ INSERT IGNORE INTO officers (
 -- 2. Appointment History (Current Ship = open row where end_date IS NULL)
 -- ============================================================================
 INSERT INTO officer_appointment (service_number, ship_id, rank_id, start_date, end_date, remarks)
-SELECT 'B0539',
+SELECT 'NN/0005',
        (SELECT id FROM ref_ship WHERE name = 'NNS QUORRA'),
        (SELECT id FROM ref_rank WHERE name = 'Midshipman'),
        '2012-09-15', '2015-08-31', 'Initial seamanship & navigation posting'
 WHERE NOT EXISTS (
-  SELECT 1 FROM officer_appointment WHERE service_number = 'B0539' AND start_date = '2012-09-15'
+  SELECT 1 FROM officer_appointment WHERE service_number = 'NN/0005' AND start_date = '2012-09-15'
 );
 
 INSERT INTO officer_appointment (service_number, ship_id, rank_id, start_date, end_date, remarks)
-SELECT 'B0539',
+SELECT 'NN/0005',
        (SELECT id FROM ref_ship WHERE name = 'NNS THUNDER'),
        (SELECT id FROM ref_rank WHERE name = 'Lieutenant'),
        '2015-09-01', '2021-12-31', 'Bridge watchkeeping & coastal patrol duties'
 WHERE NOT EXISTS (
-  SELECT 1 FROM officer_appointment WHERE service_number = 'B0539' AND start_date = '2015-09-01'
+  SELECT 1 FROM officer_appointment WHERE service_number = 'NN/0005' AND start_date = '2015-09-01'
 );
 
 INSERT INTO officer_appointment (service_number, ship_id, rank_id, start_date, end_date, remarks)
-SELECT 'B0539',
+SELECT 'NN/0005',
        (SELECT id FROM ref_ship WHERE name = 'NNS KADA'),
        (SELECT id FROM ref_rank WHERE name = 'Lieutenant Commander'),
        '2022-01-01', NULL, 'Quartermaster & senior navigation petty officer'
 WHERE NOT EXISTS (
-  SELECT 1 FROM officer_appointment WHERE service_number = 'B0539' AND start_date = '2022-01-01'
+  SELECT 1 FROM officer_appointment WHERE service_number = 'NN/0005' AND start_date = '2022-01-01'
 );
 
 INSERT INTO officer_appointment (service_number, ship_id, rank_id, start_date, end_date, remarks)
-SELECT 'B0541',
+SELECT 'NN/0006',
        (SELECT id FROM ref_ship WHERE name = 'NNS ARADU'),
        (SELECT id FROM ref_rank WHERE name = 'Commander'),
        '2021-02-01', NULL, 'Senior Marine Engineering Artificer'
 WHERE NOT EXISTS (
-  SELECT 1 FROM officer_appointment WHERE service_number = 'B0541' AND start_date = '2021-02-01'
+  SELECT 1 FROM officer_appointment WHERE service_number = 'NN/0006' AND start_date = '2021-02-01'
 );
 
 INSERT INTO officer_appointment (service_number, ship_id, rank_id, start_date, end_date, remarks)
-SELECT 'B0559F',
+SELECT 'NN/0007',
        (SELECT id FROM ref_ship WHERE name = 'NHQ ABUJA'),
        (SELECT id FROM ref_rank WHERE name = 'Lieutenant'),
        '2023-06-01', NULL, 'NAVALPERS Records & Navpers Systems Desk'
 WHERE NOT EXISTS (
-  SELECT 1 FROM officer_appointment WHERE service_number = 'B0559F' AND start_date = '2023-06-01'
+  SELECT 1 FROM officer_appointment WHERE service_number = 'NN/0007' AND start_date = '2023-06-01'
 );
 
 INSERT INTO officer_appointment (service_number, ship_id, rank_id, start_date, end_date, remarks)
-SELECT 'B0562',
+SELECT 'NN/0008',
        (SELECT id FROM ref_ship WHERE name = 'NNS OKPABANA'),
        (SELECT id FROM ref_rank WHERE name = 'Sub-Lieutenant'),
        '2024-01-15', NULL, 'Forward gunnery division'
 WHERE NOT EXISTS (
-  SELECT 1 FROM officer_appointment WHERE service_number = 'B0562' AND start_date = '2024-01-15'
+  SELECT 1 FROM officer_appointment WHERE service_number = 'NN/0008' AND start_date = '2024-01-15'
 );
 
 INSERT INTO officer_appointment (service_number, ship_id, rank_id, start_date, end_date, remarks)
-SELECT 'B0575',
+SELECT 'NN/0009',
        (SELECT id FROM ref_ship WHERE name = 'NNS VICTORY'),
        (SELECT id FROM ref_rank WHERE name = 'Captain'),
        '2020-07-01', NULL, 'Base Weapon Electrical Officer Assistant'
 WHERE NOT EXISTS (
-  SELECT 1 FROM officer_appointment WHERE service_number = 'B0575' AND start_date = '2020-07-01'
+  SELECT 1 FROM officer_appointment WHERE service_number = 'NN/0009' AND start_date = '2020-07-01'
 );
 
 INSERT INTO officer_appointment (service_number, ship_id, rank_id, start_date, end_date, remarks)
-SELECT 'B0588',
+SELECT 'NN/0010',
        (SELECT id FROM ref_ship WHERE name = 'NNS DELTA'),
        (SELECT id FROM ref_rank WHERE name = 'Lieutenant Commander'),
        '2022-11-15', NULL, 'Regulating Lieutenant Commander'
 WHERE NOT EXISTS (
-  SELECT 1 FROM officer_appointment WHERE service_number = 'B0588' AND start_date = '2022-11-15'
+  SELECT 1 FROM officer_appointment WHERE service_number = 'NN/0010' AND start_date = '2022-11-15'
 );
 
 INSERT INTO officer_appointment (service_number, ship_id, rank_id, start_date, end_date, remarks)
-SELECT 'B0601F',
+SELECT 'NN/0011',
        (SELECT id FROM ref_ship WHERE name = 'NHQ ABUJA'),
        (SELECT id FROM ref_rank WHERE name = 'Sub-Lieutenant'),
        '2024-03-10', NULL, 'Medical Reception Station'
 WHERE NOT EXISTS (
-  SELECT 1 FROM officer_appointment WHERE service_number = 'B0601F' AND start_date = '2024-03-10'
+  SELECT 1 FROM officer_appointment WHERE service_number = 'NN/0011' AND start_date = '2024-03-10'
 );
 
 INSERT INTO officer_appointment (service_number, ship_id, rank_id, start_date, end_date, remarks)
-SELECT 'B0614',
+SELECT 'NN/0012',
        (SELECT id FROM ref_ship WHERE name = 'NNS PATHFINDER'),
        (SELECT id FROM ref_rank WHERE name = 'Lieutenant'),
        '2023-02-01', NULL, 'Victualling & Fleet Stores'
 WHERE NOT EXISTS (
-  SELECT 1 FROM officer_appointment WHERE service_number = 'B0614' AND start_date = '2023-02-01'
+  SELECT 1 FROM officer_appointment WHERE service_number = 'NN/0012' AND start_date = '2023-02-01'
 );
 
 INSERT INTO officer_appointment (service_number, ship_id, rank_id, start_date, end_date, remarks)
-SELECT 'B0627',
+SELECT 'NN/0013',
        (SELECT id FROM ref_ship WHERE name = 'NNS QUORRA'),
        (SELECT id FROM ref_rank WHERE name = 'Midshipman'),
        '2024-09-02', NULL, 'Basic Communications Wing'
 WHERE NOT EXISTS (
-  SELECT 1 FROM officer_appointment WHERE service_number = 'B0627' AND start_date = '2024-09-02'
+  SELECT 1 FROM officer_appointment WHERE service_number = 'NN/0013' AND start_date = '2024-09-02'
 );
 
 INSERT INTO officer_appointment (service_number, ship_id, rank_id, start_date, end_date, remarks)
-SELECT 'B0640',
+SELECT 'NN/0014',
        (SELECT id FROM ref_ship WHERE name = 'NNS CENTENARY'),
        (SELECT id FROM ref_rank WHERE name = 'Commodore'),
        '2019-08-01', NULL, 'Coxswain & Operations Commodore'
 WHERE NOT EXISTS (
-  SELECT 1 FROM officer_appointment WHERE service_number = 'B0640' AND start_date = '2019-08-01'
+  SELECT 1 FROM officer_appointment WHERE service_number = 'NN/0014' AND start_date = '2019-08-01'
 );
 
--- Closed appointment history for former officer B0302
+-- Closed appointment history for former officer NN/0001
 INSERT INTO officer_appointment (service_number, ship_id, rank_id, start_date, end_date, remarks)
-SELECT 'B0302',
+SELECT 'NN/0001',
        (SELECT id FROM ref_ship WHERE name = 'NNS JUBILEE'),
        (SELECT id FROM ref_rank WHERE name = 'Rear Admiral'),
        '2018-02-01', '2024-05-31', 'Final shore billet prior to statutory retirement'
 WHERE NOT EXISTS (
-  SELECT 1 FROM officer_appointment WHERE service_number = 'B0302' AND start_date = '2018-02-01'
+  SELECT 1 FROM officer_appointment WHERE service_number = 'NN/0001' AND start_date = '2018-02-01'
 );
 
 -- ============================================================================
--- 3. Rich Dossier Records for B0539 (and B0559F) across all remaining tabs
+-- 3. Rich Dossier Records for NN/0005 (and NN/0007) across all remaining tabs
 -- ============================================================================
 
 -- Next of Kin
 INSERT INTO officer_next_of_kin (service_number, first_name, last_name, mobile_number, next_of_kin_type_id)
-SELECT 'B0539', 'Adaeze', 'Okonkwo', '08036671290',
+SELECT 'NN/0005', 'Adaeze', 'Okonkwo', '08036671290',
        (SELECT id FROM ref_next_of_kin_type WHERE name = 'Primary')
 WHERE NOT EXISTS (
-  SELECT 1 FROM officer_next_of_kin WHERE service_number = 'B0539' AND first_name = 'Adaeze'
+  SELECT 1 FROM officer_next_of_kin WHERE service_number = 'NN/0005' AND first_name = 'Adaeze'
 );
 
 INSERT INTO officer_next_of_kin (service_number, first_name, last_name, mobile_number, next_of_kin_type_id)
-SELECT 'B0539', 'Nnamdi', 'Okonkwo', '08062289011',
+SELECT 'NN/0005', 'Nnamdi', 'Okonkwo', '08062289011',
        (SELECT id FROM ref_next_of_kin_type WHERE name = 'Secondary')
 WHERE NOT EXISTS (
-  SELECT 1 FROM officer_next_of_kin WHERE service_number = 'B0539' AND first_name = 'Nnamdi'
+  SELECT 1 FROM officer_next_of_kin WHERE service_number = 'NN/0005' AND first_name = 'Nnamdi'
 );
 
 INSERT INTO officer_next_of_kin (service_number, first_name, last_name, mobile_number, next_of_kin_type_id)
-SELECT 'B0559F', 'Babatunde', 'Adeyemi', '08024417890',
+SELECT 'NN/0007', 'Babatunde', 'Adeyemi', '08024417890',
        (SELECT id FROM ref_next_of_kin_type WHERE name = 'Primary')
 WHERE NOT EXISTS (
-  SELECT 1 FROM officer_next_of_kin WHERE service_number = 'B0559F' AND first_name = 'Babatunde'
+  SELECT 1 FROM officer_next_of_kin WHERE service_number = 'NN/0007' AND first_name = 'Babatunde'
 );
 
 -- Spouse
 INSERT INTO officer_spouse (service_number, name, phone_number, email_address)
-SELECT 'B0539', 'Adaeze Chioma Okonkwo', '08036671290', 'adaeze.okonkwo@example.com'
+SELECT 'NN/0005', 'Adaeze Chioma Okonkwo', '08036671290', 'adaeze.okonkwo@example.com'
 WHERE NOT EXISTS (
-  SELECT 1 FROM officer_spouse WHERE service_number = 'B0539' AND name = 'Adaeze Chioma Okonkwo'
+  SELECT 1 FROM officer_spouse WHERE service_number = 'NN/0005' AND name = 'Adaeze Chioma Okonkwo'
 );
 
 INSERT INTO officer_spouse (service_number, name, phone_number, email_address)
-SELECT 'B0559F', 'Babatunde Segun Adeyemi', '08024417890', 'b.adeyemi@example.com'
+SELECT 'NN/0007', 'Babatunde Segun Adeyemi', '08024417890', 'b.adeyemi@example.com'
 WHERE NOT EXISTS (
-  SELECT 1 FROM officer_spouse WHERE service_number = 'B0559F' AND name = 'Babatunde Segun Adeyemi'
+  SELECT 1 FROM officer_spouse WHERE service_number = 'NN/0007' AND name = 'Babatunde Segun Adeyemi'
 );
 
 -- Children
 INSERT INTO officer_children (service_number, name, phone_number, email_address)
-SELECT 'B0539', 'Kamsiyochukwu Okonkwo', '08036671290', NULL
+SELECT 'NN/0005', 'Kamsiyochukwu Okonkwo', '08036671290', NULL
 WHERE NOT EXISTS (
-  SELECT 1 FROM officer_children WHERE service_number = 'B0539' AND name = 'Kamsiyochukwu Okonkwo'
+  SELECT 1 FROM officer_children WHERE service_number = 'NN/0005' AND name = 'Kamsiyochukwu Okonkwo'
 );
 
 INSERT INTO officer_children (service_number, name, phone_number, email_address)
-SELECT 'B0539', 'Chizaram Okonkwo', '08036671290', NULL
+SELECT 'NN/0005', 'Chizaram Okonkwo', '08036671290', NULL
 WHERE NOT EXISTS (
-  SELECT 1 FROM officer_children WHERE service_number = 'B0539' AND name = 'Chizaram Okonkwo'
+  SELECT 1 FROM officer_children WHERE service_number = 'NN/0005' AND name = 'Chizaram Okonkwo'
 );
 
 -- Promotion
 INSERT INTO officer_promotion (service_number, start_date, end_date, rank_id, decoration, authority, gcbno)
-SELECT 'B0539', '2014-09-15', '2018-06-30',
+SELECT 'NN/0005', '2014-09-15', '2018-06-30',
        (SELECT id FROM ref_rank WHERE name = 'Sub-Lieutenant'),
        'Good Conduct Stripe I', 'NAVPERS/ADV/2014/118', 'GCB-14088'
 WHERE NOT EXISTS (
-  SELECT 1 FROM officer_promotion WHERE service_number = 'B0539' AND gcbno = 'GCB-14088'
+  SELECT 1 FROM officer_promotion WHERE service_number = 'NN/0005' AND gcbno = 'GCB-14088'
 );
 
 INSERT INTO officer_promotion (service_number, start_date, end_date, rank_id, decoration, authority, gcbno)
-SELECT 'B0539', '2018-07-01', '2022-06-30',
+SELECT 'NN/0005', '2018-07-01', '2022-06-30',
        (SELECT id FROM ref_rank WHERE name = 'Lieutenant'),
        'Good Conduct Badge II', 'NAVPERS/ADV/2018/204', 'GCB-18204'
 WHERE NOT EXISTS (
-  SELECT 1 FROM officer_promotion WHERE service_number = 'B0539' AND gcbno = 'GCB-18204'
+  SELECT 1 FROM officer_promotion WHERE service_number = 'NN/0005' AND gcbno = 'GCB-18204'
 );
 
 INSERT INTO officer_promotion (service_number, start_date, end_date, rank_id, decoration, authority, gcbno)
-SELECT 'B0539', '2022-07-01', NULL,
+SELECT 'NN/0005', '2022-07-01', NULL,
        (SELECT id FROM ref_rank WHERE name = 'Lieutenant Commander'),
        'General Service Medal', 'NHQ/CNS/ADV/2022/059', 'GCB-22059'
 WHERE NOT EXISTS (
-  SELECT 1 FROM officer_promotion WHERE service_number = 'B0539' AND gcbno = 'GCB-22059'
+  SELECT 1 FROM officer_promotion WHERE service_number = 'NN/0005' AND gcbno = 'GCB-22059'
 );
 
 -- Training
 INSERT INTO officer_training (service_number, institution, qualification, classification, start_date, end_date)
-SELECT 'B0539', 'Nigerian Navy Basic Training School (NNBTS) Onne', 'Basic Seamanship Certificate', 'Distinction', '2012-09-15', '2013-03-20'
+SELECT 'NN/0005', 'Nigerian Navy Basic Training School (NNBTS) Onne', 'Basic Seamanship Certificate', 'Distinction', '2012-09-15', '2013-03-20'
 WHERE NOT EXISTS (
-  SELECT 1 FROM officer_training WHERE service_number = 'B0539' AND qualification = 'Basic Seamanship Certificate'
+  SELECT 1 FROM officer_training WHERE service_number = 'NN/0005' AND qualification = 'Basic Seamanship Certificate'
 );
 
 INSERT INTO officer_training (service_number, institution, qualification, classification, start_date, end_date)
-SELECT 'B0539', 'NNS QUORRA Navigation & Direction School', 'Quartermaster Qualifying Course (QQC)', 'Upper Credit', '2019-02-04', '2019-08-16'
+SELECT 'NN/0005', 'NNS QUORRA Navigation & Direction School', 'Quartermaster Qualifying Course (QQC)', 'Upper Credit', '2019-02-04', '2019-08-16'
 WHERE NOT EXISTS (
-  SELECT 1 FROM officer_training WHERE service_number = 'B0539' AND qualification = 'Quartermaster Qualifying Course (QQC)'
+  SELECT 1 FROM officer_training WHERE service_number = 'NN/0005' AND qualification = 'Quartermaster Qualifying Course (QQC)'
 );
 
 -- Education
 INSERT INTO officer_education (service_number, start_date, end_date, institution, qualification, classification)
-SELECT 'B0539', '2003-09-10', '2009-06-30', 'Dennis Memorial Grammar School, Onitsha', 'WASSCE', '6 Credits'
+SELECT 'NN/0005', '2003-09-10', '2009-06-30', 'Dennis Memorial Grammar School, Onitsha', 'WASSCE', '6 Credits'
 WHERE NOT EXISTS (
-  SELECT 1 FROM officer_education WHERE service_number = 'B0539' AND institution = 'Dennis Memorial Grammar School, Onitsha'
+  SELECT 1 FROM officer_education WHERE service_number = 'NN/0005' AND institution = 'Dennis Memorial Grammar School, Onitsha'
 );
 
 INSERT INTO officer_education (service_number, start_date, end_date, institution, qualification, classification)
-SELECT 'B0539', '2015-10-01', '2017-09-30', 'Maritime Academy of Nigeria, Oron', 'National Diploma (Nautical Science)', 'Upper Credit'
+SELECT 'NN/0005', '2015-10-01', '2017-09-30', 'Maritime Academy of Nigeria, Oron', 'National Diploma (Nautical Science)', 'Upper Credit'
 WHERE NOT EXISTS (
-  SELECT 1 FROM officer_education WHERE service_number = 'B0539' AND institution = 'Maritime Academy of Nigeria, Oron'
+  SELECT 1 FROM officer_education WHERE service_number = 'NN/0005' AND institution = 'Maritime Academy of Nigeria, Oron'
 );
 
 -- Language (has UNIQUE(service_number, language_id))
 INSERT IGNORE INTO officer_language (service_number, language_id, can_read, can_write, can_speak)
 VALUES
-  ('B0539', (SELECT id FROM ref_language WHERE name = 'English'), 1, 1, 1),
-  ('B0539', (SELECT id FROM ref_language WHERE name = 'Igbo'), 1, 1, 1),
-  ('B0539', (SELECT id FROM ref_language WHERE name = 'Nigerian Pidgin'), 1, 0, 1),
-  ('B0559F', (SELECT id FROM ref_language WHERE name = 'English'), 1, 1, 1),
-  ('B0559F', (SELECT id FROM ref_language WHERE name = 'Yoruba'), 1, 1, 1);
+  ('NN/0005', (SELECT id FROM ref_language WHERE name = 'English'), 1, 1, 1),
+  ('NN/0005', (SELECT id FROM ref_language WHERE name = 'Igbo'), 1, 1, 1),
+  ('NN/0005', (SELECT id FROM ref_language WHERE name = 'Nigerian Pidgin'), 1, 0, 1),
+  ('NN/0007', (SELECT id FROM ref_language WHERE name = 'English'), 1, 1, 1),
+  ('NN/0007', (SELECT id FROM ref_language WHERE name = 'Yoruba'), 1, 1, 1);
 
 -- ============================================================================
 -- 4. System Login Accounts (`users` table — separate from `officers`)
 -- ============================================================================
 -- HICO001 / Admin@123  (Administrator; an officer too, service_number = HICO001)
--- B0539   / Officer@123 (Officer-linked account; demonstrates "View My Details")
+-- NN/0005   / Officer@123 (Officer-linked account; demonstrates "View My Details")
 -- HICO001: the Hicad administrator is an officer too (every account belongs to one; WP3)
 INSERT IGNORE INTO officers (
   service_number, status, rank_id, surname, first_name, gender_id, date_of_birth,
@@ -884,9 +884,9 @@ VALUES
     1
   ),
   (
-    'B0539',
+    'NN/0005',
     '$2a$10$ltXfL6j18xc24Vf3hY92vOX3uH9j04AYusGcHQE26gBly49pMGy8W',
     (SELECT id FROM roles WHERE name = 'Officer'),
-    'B0539',
+    'NN/0005',
     1
   );

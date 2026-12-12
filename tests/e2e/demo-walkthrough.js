@@ -30,8 +30,8 @@ const { chromium } = require('playwright');
 const BASE = process.env.BASE || 'http://localhost:3000';
 const SHOTS = process.env.SHOTS || '';
 const ADMIN = { username: 'HICO001', password: 'Admin@123' };
-const VIEWER = { username: 'B1201', password: 'Admin@123' }; // Career & Advancement: no officer changes, no discipline
-const OWN = { username: 'B0539', password: 'Officer@123' }; // Officer: its own record only, no dashboard
+const VIEWER = { username: 'NN/0096', password: 'Admin@123' }; // Career & Advancement: no officer changes, no discipline
+const OWN = { username: 'NN/0005', password: 'Officer@123' }; // Officer: its own record only, no dashboard
 const DESKTOP = { width: 1440, height: 900 };
 const PHONE = { width: 390, height: 844 };
 
@@ -140,17 +140,17 @@ async function rules(browser, db) {
   check(mismatch.length === 0, 'every user name is its officer’s service number', mismatch.map((r) => r.username).join(' '));
 
   // the user name follows the service number
-  const renamed = await api(page, 'PUT', '/api/officers/B1201', { service_number: 'B1201Z' });
+  const renamed = await api(page, 'PUT', '/api/officers/NN%2F0096', { service_number: 'NN/0999' });
   check(renamed.status === 200, 'an officer’s service number can change', JSON.stringify(renamed.body).slice(0, 120));
-  const [afterRename] = await db.query("SELECT username, service_number FROM users WHERE service_number = 'B1201Z'");
-  check(afterRename.length === 1 && afterRename[0].username === 'B1201Z', 'the account’s user name followed the new service number', JSON.stringify(afterRename));
-  const [auditRows] = await db.query("SELECT username FROM audit_trail WHERE table_name = 'users' AND record_id = 'B1201Z' AND action = 'UPDATE'");
+  const [afterRename] = await db.query("SELECT username, service_number FROM users WHERE service_number = 'NN/0999'");
+  check(afterRename.length === 1 && afterRename[0].username === 'NN/0999', 'the account’s user name followed the new service number', JSON.stringify(afterRename));
+  const [auditRows] = await db.query("SELECT username FROM audit_trail WHERE table_name = 'users' AND record_id = 'NN/0999' AND action = 'UPDATE'");
   check(auditRows.length === 1 && auditRows[0].username === 'HICO001', 'the change of user name is in the audit trail');
-  const taken = await api(page, 'PUT', '/api/officers/B1201Z', { service_number: 'B1202' });
+  const taken = await api(page, 'PUT', '/api/officers/NN%2F0999', { service_number: 'NN/0097' });
   check(taken.status === 409, 'a number another officer holds is refused (409)');
-  const back = await api(page, 'PUT', '/api/officers/B1201Z', { service_number: 'B1201' });
-  const [restored] = await db.query("SELECT username FROM users WHERE service_number = 'B1201'");
-  check(back.status === 200 && restored.length === 1 && restored[0].username === 'B1201', 'the number put back, the user name with it');
+  const back = await api(page, 'PUT', '/api/officers/NN%2F0999', { service_number: 'NN/0096' });
+  const [restored] = await db.query("SELECT username FROM users WHERE service_number = 'NN/0096'");
+  check(back.status === 200 && restored.length === 1 && restored[0].username === 'NN/0096', 'the number put back, the user name with it');
   const signed = await open(browser, { viewport: DESKTOP, theme: 'light' });
   await signIn(signed.page, VIEWER);
   check(true, 'the account signs in again with the restored user name');
@@ -163,7 +163,7 @@ async function rules(browser, db) {
   await bare.close();
   const viewer = await open(browser, { viewport: DESKTOP, theme: 'light' });
   await signIn(viewer.page, OWN);
-  check((await api(viewer.page, 'PUT', '/api/officers/B0539', { first_name: 'X' })).status === 403, 'a role without officers.edit may not change an officer (403)');
+  check((await api(viewer.page, 'PUT', '/api/officers/NN%2F0005', { first_name: 'X' })).status === 403, 'a role without officers.edit may not change an officer (403)');
   check((await api(viewer.page, 'GET', '/api/dashboard/summary')).status === 403, 'a role without the dashboard grant is refused its numbers (403)');
   await viewer.context.close();
   await context.close();
@@ -207,9 +207,9 @@ async function palette(browser) {
   await page.waitForFunction(() => document.querySelector('#app-main h1')?.textContent === 'Discharge Report');
 
   // officers by service number and by name
-  const byNumber = await optionsFor('B0539');
-  await page.waitForFunction(() => /B0539/.test(document.querySelector('#palette-results [role="group"][aria-label="Officers"]')?.textContent || ''), null, { timeout: 8000 });
-  check((await optionTexts()).some((t) => t.includes('B0539') && t.includes('OKONKWO')), 'an officer is found by service number');
+  const byNumber = await optionsFor('NN/0005');
+  await page.waitForFunction(() => /NN\/0005/.test(document.querySelector('#palette-results [role="group"][aria-label="Officers"]')?.textContent || ''), null, { timeout: 8000 });
+  check((await optionTexts()).some((t) => t.includes('NN/0005') && t.includes('OKONKWO')), 'an officer is found by service number');
   await byNumber.fill('okonkwo');
   await page.waitForFunction(() => /OKONKWO/.test(document.querySelector('#palette-results [role="group"][aria-label="Officers"]')?.textContent || ''), null, { timeout: 8000 });
   check(true, 'an officer is found by name');
@@ -236,7 +236,7 @@ async function palette(browser) {
 // ---- every page, in one layout ---------------------------------------------------------------------------
 const DIALOG_BUTTON = /^(New |Add |Create |Initiate |Appoint an )/;
 // pages that are forms or pickers: no list and no add button, so no dialog is expected
-const NO_DIALOG = new Set(['officers/upload', 'officers/documents', 'officers/my-details', 'promotion/upload', 'disciplinary/initiate', 'retirement/service', 'retirement/forms', 'retirement/upload', 'appointment/upload', 'admin/password', 'officers/edit/B0539', 'guide', 'admin/settings']);
+const NO_DIALOG = new Set(['officers/upload', 'officers/documents', 'officers/my-details', 'promotion/upload', 'disciplinary/initiate', 'retirement/service', 'retirement/forms', 'retirement/upload', 'appointment/upload', 'admin/password', 'officers/edit/NN%2F0005', 'guide', 'admin/settings']);
 
 const NEEDS_SHIP = new Set(['reports/ship-history', 'reports/nominal-roll']);
 
@@ -314,7 +314,7 @@ async function pagesIn(browser, viewport, theme, routes) {
 async function recordTabs(browser) {
   const { context, page, errors } = await open(browser, { viewport: DESKTOP, theme: 'light' });
   await signIn(page, ADMIN);
-  await go(page, 'officers/edit/B0539');
+  await go(page, 'officers/edit/NN%2F0005');
   const tabs = page.locator('#app-main [role="tablist"] [role="tab"]');
   const n = await tabs.count();
   check(n >= 10, `the record has its ${n} tabs`);
@@ -343,7 +343,7 @@ async function main_() {
     await probe.context.close();
     const [[batch]] = await db.query("SELECT id FROM batches WHERE flow='DOD' ORDER BY id LIMIT 1");
     const [[adv]] = await db.query("SELECT id FROM batches WHERE flow='DOA' ORDER BY id LIMIT 1");
-    const withIds = [...routes, 'officers/edit/B0539', `appointment/batches/${batch.id}`, `promotion/promoted/${adv.id}`];
+    const withIds = [...routes, 'officers/edit/NN%2F0005', `appointment/batches/${batch.id}`, `promotion/promoted/${adv.id}`];
     console.log(`\nEvery page (${withIds.length}), desktop light and phone dark side by side`);
     await Promise.all([pagesIn(browser, DESKTOP, 'light', withIds), pagesIn(browser, PHONE, 'dark', withIds), recordTabs(browser)]);
   } finally {

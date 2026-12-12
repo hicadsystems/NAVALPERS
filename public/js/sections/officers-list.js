@@ -14,6 +14,7 @@ import { can } from '../core/access.js';
 import { getLookups } from '../core/lookups.js';
 import { formatDisplayDate, yearsBetween, durationSince } from '../core/dates.js';
 import { previewBlobModal } from '../core/dom.js';
+import { fileSafe } from '../core/file-name.js';
 import { h, cx } from '../ui/html.js';
 import { button } from '../ui/button.js';
 import { pageHeader } from '../ui/page-header.js';
@@ -48,7 +49,7 @@ const COLUMNS = {
 async function printReport(sn) {
   try {
     const { blob, mimeType, fileName } = await api.fetchBlob(`/api/officers/${encodeURIComponent(sn)}/pdf`);
-    previewBlobModal({ title: `Report: ${sn}`, blob, mimeType, fileName: fileName || `NAVALPERS_Dossier_${sn}.pdf` });
+    previewBlobModal({ title: `Report: ${sn}`, blob, mimeType, fileName: fileName || `NAVALPERS_Dossier_${fileSafe(sn)}.pdf` });
   } catch (err) {
     toast(err.message || 'Could not make the report.', 'error');
   }

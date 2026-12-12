@@ -14,6 +14,7 @@ import { api } from '../core/api.js';
 import { icon } from '../core/icons.js';
 import { formatDisplayDate, durationSince, yearsBetween } from '../core/dates.js';
 import { previewBlobModal, populateSelect } from '../core/dom.js';
+import { fileSafe } from '../core/file-name.js';
 import { h, cx, fill } from '../ui/html.js';
 import { CARD, TH } from '../ui/classes.js';
 import { button } from '../ui/button.js';
@@ -274,7 +275,7 @@ export function childPanel({ serviceNumber, tab, rows = [], officer = {}, readOn
   async function printTab() {
     try {
       const { blob, mimeType, fileName } = await api.fetchBlob(`/api/officers/${encodeURIComponent(serviceNumber)}/tabs/${tab.key}/pdf`);
-      previewBlobModal({ title: `${tab.label}: ${serviceNumber}`, blob, mimeType, fileName: fileName || `${serviceNumber}_${tab.label}.pdf` });
+      previewBlobModal({ title: `${tab.label}: ${serviceNumber}`, blob, mimeType, fileName: fileName || `${fileSafe(serviceNumber)}_${tab.label}.pdf` });
     } catch (err) {
       toast(err.message || 'Could not make the report.', 'error');
     }

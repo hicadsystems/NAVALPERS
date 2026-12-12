@@ -31,26 +31,26 @@ const lib = require('./lib');
 /* The demo accounts a picture can be taken as: its `as:`. They are the ones in README.md's demo credentials. */
 const ACCOUNTS = {
   admin: ['HICO001', 'Admin@123'],          // Administrator: every privilege
-  officer: ['B0539', 'Officer@123'],          // Officer: View My Details only
-  records: ['HICO002', 'Officer@123'],      // Records Officer
-  navigation: ['HICO003', 'Officer@123'],   // Records Officer tied to the Navigation specialisation
-  clerk: ['B0541', 'Clerk@123'],            // Records Clerk
-  auditor: ['HICO004', 'Auditor@123'],      // Auditor
-  tables: ['HICO005', 'Tables@123'],        // Static Tables
-  discipline: ['B0575', 'Admin@123'],       // Disciplinary Actions
-  initiator: ['B0588', 'Admin@123'],        // Disciplinary Initiator
-  retirement: ['B1000', 'Admin@123'],        // Retirement
-  appointment: ['B0705', 'Admin@123'],         // Appointment
-  'appointment-marine': ['B0706', 'Admin@123'], // Appointment, Marine Propulsion department
-  approver: ['B0707', 'Admin@123'],         // Appointment Approver
-  promotion: ['B0801', 'Admin@123'],      // Promotion
-  'promotion-approver': ['B0802', 'Admin@123'],
-  'promotion-gunnery': ['B0803', 'Admin@123'], // Promotion, Gunnery department
-  special: ['B1101', 'Admin@123'],          // Provisional Appointment
-  'special-officer': ['B1102', 'Admin@123'],
-  appraisal: ['B1201', 'Admin@123'],        // Career & Advancement
-  'appraisal-officer': ['B1202', 'Admin@123'],
-  report: ['B1301', 'Admin@123'],           // Report
+  officer: ['NN/0005', 'Officer@123'],          // Officer: View My Details only
+  records: ['NN/0121', 'Officer@123'],      // Records Officer
+  navigation: ['NN/0122', 'Officer@123'],   // Records Officer tied to the Navigation specialisation
+  clerk: ['NN/0006', 'Clerk@123'],            // Records Clerk
+  auditor: ['NN/0123', 'Auditor@123'],      // Auditor
+  tables: ['NN/0124', 'Tables@123'],        // Static Tables
+  discipline: ['NN/0009', 'Admin@123'],       // Disciplinary Actions
+  initiator: ['NN/0010', 'Admin@123'],        // Disciplinary Initiator
+  retirement: ['NN/0061', 'Admin@123'],        // Retirement
+  appointment: ['NN/0019', 'Admin@123'],         // Appointment
+  'appointment-marine': ['NN/0020', 'Admin@123'], // Appointment, Marine Propulsion department
+  approver: ['NN/0021', 'Admin@123'],         // Appointment Approver
+  promotion: ['NN/0042', 'Admin@123'],      // Promotion
+  'promotion-approver': ['NN/0043', 'Admin@123'],
+  'promotion-gunnery': ['NN/0044', 'Admin@123'], // Promotion, Gunnery department
+  special: ['NN/0081', 'Admin@123'],          // Provisional Appointment
+  'special-officer': ['NN/0082', 'Admin@123'],
+  appraisal: ['NN/0096', 'Admin@123'],        // Career & Advancement
+  'appraisal-officer': ['NN/0097', 'Admin@123'],
+  report: ['NN/0112', 'Admin@123'],           // Report
 };
 
 const SIZES = { desktop: { width: 1440, height: 900 }, phone: { width: 390, height: 844 } };

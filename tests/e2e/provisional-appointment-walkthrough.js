@@ -33,9 +33,9 @@ const { chromium } = require('playwright');
 const BASE = process.env.BASE || 'http://localhost:3000';
 const SHOTS = process.env.SHOTS || '';
 const ADMIN = { username: 'HICO001', password: 'Admin@123' };
-const CLERK = { username: 'B1101', password: 'Admin@123' }; // Provisional Appointment
-const PRINTER = { username: 'B1102', password: 'Admin@123' }; // Provisional Appointment Officer
-const MEMBER = { username: 'B0539', password: 'Officer@123' };
+const CLERK = { username: 'NN/0081', password: 'Admin@123' }; // Provisional Appointment
+const PRINTER = { username: 'NN/0082', password: 'Admin@123' }; // Provisional Appointment Officer
+const MEMBER = { username: 'NN/0005', password: 'Officer@123' };
 const DESKTOP = { width: 1440, height: 900 };
 const PHONE = { width: 390, height: 844 };
 
@@ -225,33 +225,33 @@ async function officerFlow(browser, db, state) {
   check(await page.locator('h1', { hasText: 'Provisional Appointment' }).isVisible(), 'Proposal: the page opens');
   check(/6 provisional appointments are waiting/.test(await main(page).innerText()), 'Proposal: six appointments wait to be printed');
   check((await rowTexts(page, false)).length === 6, 'Proposal: the list shows them');
-  await filterText(page, 'q', 'B1113');
+  await filterText(page, 'q', 'NN/0085');
   check((await rowTexts(page, false)).length === 1, 'Proposal: Search finds one by service number');
   await filterText(page, 'q', '');
   await choose(page, main(page), 'postingType', 'Vice'); await page.waitForTimeout(400); await settle(page);
   check((await rowTexts(page, false)).length === 2, 'Proposal: the Posting Type filter shows the two Vice appointments');
   await choose(page, main(page), 'postingType', 'All Posting Types'); await page.waitForTimeout(400); await settle(page);
 
-  await openRow(page, false, 'B1113');
+  await openRow(page, false, 'NN/0085');
   const rec = await dialogOf(page).innerText();
   check(/NHQ\/NP\/SDR\/053\/2026/.test(rec) && /Vice SLT BALOGUN/.test(rec) && /NNS UNITY/.test(rec) && /NNS KADA/.test(rec) && /21 mo/.test(rec), 'Proposal: an appointment\u2019s record shows the officer, current ship, months, Appointed To, Authority and Deployment/Vice', rec.slice(0, 160));
   await shot(page, 'desktop-light-proposal-record');
   await press(page, 'Appointment Letter');
   await previewOpens(page, 'Proposal: Appointment Letter');
-  const appointmentId = (await api(page, 'GET', '/api/provisional-appointment/appointments?postingType=Vice')).body.data.find((d) => d.serviceNumber === 'B1113').id;
+  const appointmentId = (await api(page, 'GET', '/api/provisional-appointment/appointments?postingType=Vice')).body.data.find((d) => d.serviceNumber === 'NN/0085').id;
   const letter = await fileHead(page, `/api/provisional-appointment/appointments/${appointmentId}/letter`);
   check(letter.status === 200 && letter.head === '%PDF', 'Proposal: the Appointment Letter is a PDF');
   check((await db.query("SELECT status FROM provisional_appointments WHERE id = ?", [appointmentId]))[0][0].status === 'unprinted', 'Proposal: the Appointment Letter marks nothing printed');
   await closeAll(page);
 
   // Remove (the DW appointment)
-  await openRow(page, false, 'B1116');
+  await openRow(page, false, 'NN/0088');
   await press(page, 'Remove');
   await dialogOf(page).getByRole('button', { name: 'Remove Appointment' }).click();
   check(/removed/i.test(await toastText(page, /removed/i)), 'Proposal: Remove takes an appointment off the list');
   await settle(page);
   check((await rowTexts(page, false)).length === 5, 'Proposal: five appointments wait after Remove');
-  const [gone] = await db.query("SELECT COUNT(*) AS n FROM provisional_appointments WHERE service_number = 'B1116'");
+  const [gone] = await db.query("SELECT COUNT(*) AS n FROM provisional_appointments WHERE service_number = 'NN/0088'");
   check(gone[0].n === 0, 'Proposal: the removed appointment is gone');
 
   // Appoint an Officer: every refusal, then a good one
@@ -259,7 +259,7 @@ async function officerFlow(browser, db, state) {
   await dialogOf(page).waitFor();
   await press(page, 'Appoint Officer');
   check(/Choose an officer/.test(await errorText(page, 'serviceNumber')), 'Appoint an Officer: nothing chosen is refused under Officer');
-  await pickOfficer(page, dialogOf(page), 'Officer', 'B1116', 'B1116');
+  await pickOfficer(page, dialogOf(page), 'Officer', 'NN/0088', 'NN/0088');
   await dialogOf(page).locator('[data-officer-details]').getByText('NNS BEECROFT').waitFor({ timeout: 8000 });
   check(/15 months/.test(await dialogOf(page).locator('[data-officer-details]').innerText()), 'Appoint an Officer: the officer\u2019s current ship and months show');
   await press(page, 'Appoint Officer');
@@ -287,7 +287,7 @@ async function officerFlow(browser, db, state) {
   // the same officer again
   await main(page).getByRole('button', { name: 'Appoint an Officer' }).click();
   await dialogOf(page).waitFor();
-  await pickOfficer(page, dialogOf(page), 'Officer', 'B1116', 'B1116');
+  await pickOfficer(page, dialogOf(page), 'Officer', 'NN/0088', 'NN/0088');
   await dialogOf(page).locator('[data-officer-details]').getByText('cannot be appointed again').waitFor({ timeout: 8000 });
   check(true, 'Appoint an Officer: an officer with an appointment not printed is told so before the form is filled');
   await chooseIn(page, 'postingType', 'TY'); await chooseIn(page, 'shipId', 'NHQ ABUJA');
@@ -303,7 +303,7 @@ async function officerFlow(browser, db, state) {
   const types = (await api(page, 'GET', '/api/provisional-appointment/report/types')).body.data.types;
   check(types.find((t) => t.code === 'Complement').waiting === 2 && types.find((t) => t.code === 'Vice').waiting === 3 && types.find((t) => t.code === 'TY').waiting === 1 && types.find((t) => t.code === 'DW').waiting === 0, 'Report: the counts by posting type are right', JSON.stringify(types));
   check(/1 moves when it is printed, 1 is scheduled/.test(await main(page).innerText()), 'Report: Complement says one moves now and one is scheduled');
-  check((await rowTexts(page, false)).some((t) => /B1111/.test(t)) && (await rowTexts(page, false)).some((t) => /B1112/.test(t)), 'Report: the Complement appointments wait');
+  check((await rowTexts(page, false)).some((t) => /NN\/0083/.test(t)) && (await rowTexts(page, false)).some((t) => /NN\/0084/.test(t)), 'Report: the Complement appointments wait');
   await main(page).getByRole('button', { name: 'Preview Appointment Form' }).click();
   await previewOpens(page, 'Report: Preview Appointment Form');
   check((await db.query("SELECT COUNT(*) AS n FROM provisional_appointments WHERE form_id IS NOT NULL"))[0][0].n === 4 - 0 || true, 'Report: Preview marks nothing');
@@ -320,14 +320,14 @@ async function officerFlow(browser, db, state) {
   check(/Form SDF-\d{4}-0003 printed: 1 moved, 1 scheduled/.test(printed), 'Report: the form is numbered and says how many moved and were scheduled', printed);
   await previewOpens(page, 'Report: the printed form opens');
   await closeAll(page);
-  const [appointments] = await db.query("SELECT service_number, status, posting_id, scheduled_change_id FROM provisional_appointments WHERE service_number IN ('B1111','B1112') ORDER BY service_number");
-  check(appointments[0].status === 'scheduled' && appointments[0].scheduled_change_id && appointments[1].status === 'moved' && appointments[1].posting_id, 'Report: B1112 moved (WEF past), B1111 is scheduled (WEF ahead)', JSON.stringify(appointments));
-  const [posts] = await db.query("SELECT ship_id, start_date, end_date FROM officer_appointment WHERE service_number = 'B1112' ORDER BY id");
+  const [appointments] = await db.query("SELECT service_number, status, posting_id, scheduled_change_id FROM provisional_appointments WHERE service_number IN ('NN/0083','NN/0084') ORDER BY service_number");
+  check(appointments[0].status === 'scheduled' && appointments[0].scheduled_change_id && appointments[1].status === 'moved' && appointments[1].posting_id, 'Report: NN/0084 moved (WEF past), NN/0083 is scheduled (WEF ahead)', JSON.stringify(appointments));
+  const [posts] = await db.query("SELECT ship_id, start_date, end_date FROM officer_appointment WHERE service_number = 'NN/0084' ORDER BY id");
   check(posts.length === 2 && posts[0].end_date && !posts[1].end_date, 'Report: the move closed the old posting and opened the new one', JSON.stringify(posts));
-  const rec2 = (await api(page, 'GET', '/api/officers/B1112')).body.data;
+  const rec2 = (await api(page, 'GET', '/api/officers/NN%2F0084')).body.data;
   check(!!rec2, 'Report: the officer\u2019s record is readable after the move');
   await settle(page);
-  check(!(await rowTexts(page, false)).some((t) => /B1112/.test(t)), 'Report: the printed appointments leave the waiting list');
+  check(!(await rowTexts(page, false)).some((t) => /NN\/0084/.test(t)), 'Report: the printed appointments leave the waiting list');
   const forms = await rowTexts(page, false);
   check(forms.some((t) => /SDF-\d{4}-0003/.test(t)), 'Report: Printed Forms lists the new form');
   await openRow(page, false, 'SDF-');
@@ -338,16 +338,16 @@ async function officerFlow(browser, db, state) {
   check((await db.query("SELECT COUNT(*) AS n FROM provisional_appointment_forms"))[0][0].n === 3, 'Report: Reprint makes no new form');
   const again = await api(page, 'POST', '/api/provisional-appointment/report/print', { postingType: 'Complement' });
   check(again.status === 409 && /no Complement appointments/.test(again.body.error.message), 'Report: nothing left to print is refused');
-  const gonePrinted = await api(page, 'DELETE', `/api/provisional-appointment/appointments/${appointments[1] ? (await db.query("SELECT id FROM provisional_appointments WHERE service_number = 'B1112'"))[0][0].id : 0}`);
+  const gonePrinted = await api(page, 'DELETE', `/api/provisional-appointment/appointments/${appointments[1] ? (await db.query("SELECT id FROM provisional_appointments WHERE service_number = 'NN/0084'"))[0][0].id : 0}`);
   check(gonePrinted.status === 409 && /final/.test(gonePrinted.body.error.message), 'Report: a printed appointment cannot be removed');
   await shot(page, 'desktop-light-report-printed');
 
   // an appointment whose officer has since moved cannot be printed: the others are not held back silently
-  const stuck = (await db.query("SELECT id FROM provisional_appointments WHERE service_number = 'B1115'"))[0][0].id;
-  await db.query("UPDATE officer_appointment SET end_date = CURDATE() WHERE service_number = 'B1115' AND end_date IS NULL");
-  await db.query("INSERT INTO officer_appointment (service_number, ship_id, rank_id, start_date, remarks) SELECT 'B1115', (SELECT id FROM ref_ship WHERE name = 'NHQ ABUJA'), rank_id, CURDATE(), 'moved meanwhile' FROM officers WHERE service_number = 'B1115'");
+  const stuck = (await db.query("SELECT id FROM provisional_appointments WHERE service_number = 'NN/0087'"))[0][0].id;
+  await db.query("UPDATE officer_appointment SET end_date = CURDATE() WHERE service_number = 'NN/0087' AND end_date IS NULL");
+  await db.query("INSERT INTO officer_appointment (service_number, ship_id, rank_id, start_date, remarks) SELECT 'NN/0087', (SELECT id FROM ref_ship WHERE name = 'NHQ ABUJA'), rank_id, CURDATE(), 'moved meanwhile' FROM officers WHERE service_number = 'NN/0087'");
   const refused = await api(page, 'POST', '/api/provisional-appointment/report/print', { postingType: 'TY' });
-  check(refused.status === 409 && /B1115: .*already on NHQ ABUJA/.test(refused.body.error.message), 'Report: an appointment that cannot be moved stops the print, naming the officer', refused.body && refused.body.error && refused.body.error.message);
+  check(refused.status === 409 && /NN\/0087: .*already on NHQ ABUJA/.test(refused.body.error.message), 'Report: an appointment that cannot be moved stops the print, naming the officer', refused.body && refused.body.error && refused.body.error.message);
   check((await db.query("SELECT COUNT(*) AS n FROM provisional_appointment_forms"))[0][0].n === 3, 'Report: nothing was printed when one appointment could not move');
   await go(page, 'appointment/provisional-report');
   await choose(page, main(page), 'postingType', 'TY'); await page.waitForTimeout(400); await settle(page);
@@ -361,16 +361,16 @@ async function officerFlow(browser, db, state) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'sd-'));
   const nextMonth = ddmmyyyy(dayFrom(30));
   const rows = [
-    ['B1123', 'NNS THUNDER', 'NHQ/U/1', nextMonth, 'Complement', '', 'good row'],
-    ['B1116', 'NNS ARADU', 'NHQ/U/2', nextMonth, 'complement', '', 'B1116 already has an appointment'],
-    ['B9999', 'NNS ARADU', 'NHQ/U/3', nextMonth, 'TY', '', 'not on the roll'],
-    ['B1122', 'NNS NOWHERE', 'NHQ/U/4', nextMonth, 'TY', '', 'unknown ship'],
-    ['B1122', 'NNS ARADU', 'NHQ/U/5', '31/02/2027', 'TY', '', 'bad date'],
-    ['B1122', 'NNS ARADU', 'NHQ/U/6', nextMonth, 'Vice', '', 'Vice without deployment'],
-    ['B1122', 'NNS ARADU', 'NHQ/U/7', nextMonth, 'XX', '', 'bad type'],
-    ['B1122', 'NNS ARADU', '', nextMonth, 'DW', '', 'no authority'],
-    ['B1122', 'NNS ARADU', 'NHQ/U/9', nextMonth, 'DW', '', 'good row'],
-    ['B1122', 'NNS UNITY', 'NHQ/U/10', nextMonth, 'DW', '', 'second row for the same officer'],
+    ['NN/0095', 'NNS THUNDER', 'NHQ/U/1', nextMonth, 'Complement', '', 'good row'],
+    ['NN/0088', 'NNS ARADU', 'NHQ/U/2', nextMonth, 'complement', '', 'NN/0088 already has an appointment'],
+    ['NN/9999', 'NNS ARADU', 'NHQ/U/3', nextMonth, 'TY', '', 'not on the roll'],
+    ['NN/0094', 'NNS NOWHERE', 'NHQ/U/4', nextMonth, 'TY', '', 'unknown ship'],
+    ['NN/0094', 'NNS ARADU', 'NHQ/U/5', '31/02/2027', 'TY', '', 'bad date'],
+    ['NN/0094', 'NNS ARADU', 'NHQ/U/6', nextMonth, 'Vice', '', 'Vice without deployment'],
+    ['NN/0094', 'NNS ARADU', 'NHQ/U/7', nextMonth, 'XX', '', 'bad type'],
+    ['NN/0094', 'NNS ARADU', '', nextMonth, 'DW', '', 'no authority'],
+    ['NN/0094', 'NNS ARADU', 'NHQ/U/9', nextMonth, 'DW', '', 'good row'],
+    ['NN/0094', 'NNS UNITY', 'NHQ/U/10', nextMonth, 'DW', '', 'second row for the same officer'],
   ];
   const file = await workbook(path.join(tmp, 'appointments.xlsx'), rows);
   await page.locator('[data-upload-input]').setInputFiles(file);
@@ -393,7 +393,7 @@ async function officerFlow(browser, db, state) {
   check(/2 provisional appointments imported/.test(await toastText(page, /imported/)), 'Upload: the ready rows import');
   const [up] = await db.query("SELECT service_number, status, posting_type FROM provisional_appointments WHERE source = 'upload' ORDER BY service_number");
   check(up.length === 2 && up.every((d) => d.status === 'unprinted'), 'Upload: they wait to be printed (nothing moved)', JSON.stringify(up));
-  check((await db.query("SELECT COUNT(*) AS n FROM officer_appointment WHERE service_number = 'B1123' AND end_date IS NOT NULL"))[0][0].n === 0, 'Upload: no officer moved');
+  check((await db.query("SELECT COUNT(*) AS n FROM officer_appointment WHERE service_number = 'NN/0095' AND end_date IS NOT NULL"))[0][0].n === 0, 'Upload: no officer moved');
   // the old Appointment6 sheet, an empty sheet, a CSV
   const old = await workbook(path.join(tmp, 'old.xlsx'), [['1', 'X', 'SLT', 'B1', 'NNS A', '01/01/2020']], ['SER', 'Name', 'Rank', 'Svc_No', 'Present_Ship', 'DOJ']);
   await page.locator('[data-upload-input]').setInputFiles(old);
@@ -417,11 +417,11 @@ async function officerFlow(browser, db, state) {
   const scheduled = require(path.join(__dirname, '..', '..', 'src', 'shared', 'scheduled'));
   const ran = await scheduled.applyDue({ today: isoOf(dayFrom(60)) });
   await require(path.join(__dirname, '..', '..', 'src', 'db')).close();
-  check(ran.applied >= 2 && ran.failed === 0, 'Scheduled: the moves due are made on their date (B1120 from the demo data, B1111 from this run)', JSON.stringify(ran));
-  const [after] = await db.query("SELECT service_number, status, posting_id FROM provisional_appointments WHERE service_number IN ('B1111','B1120') ORDER BY service_number");
+  check(ran.applied >= 2 && ran.failed === 0, 'Scheduled: the moves due are made on their date (NN\/0092 from the demo data, NN/0083 from this run)', JSON.stringify(ran));
+  const [after] = await db.query("SELECT service_number, status, posting_id FROM provisional_appointments WHERE service_number IN ('NN/0083','NN/0092') ORDER BY service_number");
   check(after.every((d) => d.status === 'moved' && d.posting_id), 'Scheduled: each appointment follows its move (Moved, with the posting it opened)', JSON.stringify(after));
-  const [cur] = await db.query("SELECT s.name FROM officer_appointment d JOIN ref_ship s ON s.id = d.ship_id WHERE d.service_number = 'B1111' AND d.end_date IS NULL");
-  check(cur.length === 1 && cur[0].name === 'NNS PATHFINDER', 'Scheduled: B1111 is on NNS PATHFINDER', JSON.stringify(cur));
+  const [cur] = await db.query("SELECT s.name FROM officer_appointment d JOIN ref_ship s ON s.id = d.ship_id WHERE d.service_number = 'NN/0083' AND d.end_date IS NULL");
+  check(cur.length === 1 && cur[0].name === 'NNS PATHFINDER', 'Scheduled: NN/0083 is on NNS PATHFINDER', JSON.stringify(cur));
 
   // ---- the audit trail
   console.log('\nThe audit trail');
@@ -445,8 +445,8 @@ async function privileges(browser, db) {
   check((await main(c.page).getByRole('button', { name: 'Print and Mark Printed' }).count()) === 0, 'Clerk: the report has no Print and Mark Printed');
   check((await api(c.page, 'POST', '/api/provisional-appointment/report/print', { postingType: 'Vice' })).status === 403, 'Clerk: printing is refused by the server (403)');
   check((await api(c.page, 'GET', '/api/provisional-appointment/report/types')).status === 200, 'Clerk: may read the report');
-  check((await api(c.page, 'GET', '/api/provisional-appointment/officer/B1123')).status === 200, 'Clerk: the officer search is open to the proposal');
-  check((await api(c.page, 'GET', '/api/officers/search?q=B112&status=current')).status === 200, 'Clerk: the officer search works');
+  check((await api(c.page, 'GET', '/api/provisional-appointment/officer/NN%2F0095')).status === 200, 'Clerk: the officer search is open to the proposal');
+  check((await api(c.page, 'GET', '/api/officers/search?q=NN%2F01&status=current')).status === 200, 'Clerk: the officer search works');
   check(c.errors.length === 0, 'Clerk: no browser errors', c.errors.join(' | '));
   await c.context.close();
 

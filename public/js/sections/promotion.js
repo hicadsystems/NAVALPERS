@@ -649,7 +649,7 @@ export async function mountPromotedBatch(outlet, { params = {} } = {}) {
   }
   const bar = filterBar({
     fields: [
-      { name: 'sn', label: 'Service No', type: 'text', placeholder: 'e.g. B0539' },
+      { name: 'sn', label: 'Service No', type: 'text', placeholder: 'e.g. NN/0005' },
       { name: 'name', label: 'Name', type: 'text', placeholder: 'Surname or first name', span: 'col-span-2 phone:col-span-1' },
     ],
     onChange: () => lv.reload({ resetPage: true }),

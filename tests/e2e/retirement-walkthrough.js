@@ -35,10 +35,10 @@ const { chromium } = require('playwright');
 const BASE = process.env.BASE || 'http://localhost:3000';
 const SHOTS = process.env.SHOTS || '';
 const ADMIN = { username: 'HICO001', password: 'Admin@123' };
-const OFFICER = { username: 'B1000', password: 'Admin@123' }; // Retirement
-const READER = { username: 'B0812', password: 'Admin@123' }; // made here: may only read the Discharge Report
-const MAKER = { username: 'B1011', password: 'Admin@123' }; // made here: an officer with an account, retired below
-const MEMBER = { username: 'B0539', password: 'Officer@123' };
+const OFFICER = { username: 'NN/0061', password: 'Admin@123' }; // Retirement
+const READER = { username: 'NN/0046', password: 'Admin@123' }; // made here: may only read the Discharge Report
+const MAKER = { username: 'NN/0072', password: 'Admin@123' }; // made here: an officer with an account, retired below
+const MEMBER = { username: 'NN/0005', password: 'Officer@123' };
 const DESKTOP = { width: 1440, height: 900 };
 const PHONE = { width: 390, height: 844 };
 
@@ -233,7 +233,7 @@ async function adminFlow(browser, db, state) {
   const roleOfficer = (await one(db, "SELECT id FROM roles WHERE name = 'Officer'")).id;
   const hash = (await one(db, "SELECT password_hash AS h FROM users WHERE username = 'HICO001'")).h;
   await db.query('INSERT INTO users (username, password_hash, role_id, service_number, is_active) VALUES (?, ?, ?, ?, 1)', [MAKER.username, hash, roleOfficer, MAKER.username]);
-  await db.query("INSERT INTO officer_appointment (service_number, ship_id, rank_id, start_date, end_date) SELECT 'B1011', (SELECT id FROM ref_ship WHERE name = 'NNS ARADU'), rank_id, '2025-01-05', NULL FROM officers WHERE service_number = 'B1011'");
+  await db.query("INSERT INTO officer_appointment (service_number, ship_id, rank_id, start_date, end_date) SELECT 'NN/0072', (SELECT id FROM ref_ship WHERE name = 'NNS ARADU'), rank_id, '2025-01-05', NULL FROM officers WHERE service_number = 'NN/0072'");
   const makerSession = await open(browser, { viewport: DESKTOP, theme: 'light' });
   await signIn(makerSession.page, MAKER);
   check((await api(makerSession.page, 'GET', '/api/auth/me')).status === 200, 'the officer with an account is signed in');
@@ -261,14 +261,14 @@ async function adminFlow(browser, db, state) {
   const dueText = await main(page).innerText();
   check(/\d+ officers are due, 5 already in a proposal/.test(dueText), 'Due list: the count and how many are already in a proposal');
   const due = await rowTexts(page, false);
-  check(due.length === 25 && due.some((t) => /B1004/.test(t)), 'Due list: 25 a page from the server, the oldest first');
-  check(!due.some((t) => /B1021|B1041/.test(t)), 'Due list: a closed retirement and a running re-engagement are left out');
-  await findDue(page, 'B0640');
+  check(due.length === 25 && due.some((t) => /NN\/0065/.test(t)), 'Due list: 25 a page from the server, the oldest first');
+  check(!due.some((t) => /NN\/0074|NN\/0079/.test(t)), 'Due list: a closed retirement and a running re-engagement are left out');
+  await findDue(page, 'NN/0014');
   check(/Pending case/.test((await rowTexts(page, false))[0]), 'Due list: a pending disciplinary case shows as a pill');
-  await openRow(page, false, 'B0640');
+  await openRow(page, false, 'NN/0014');
   const dueDialog = await dialogOf(page).innerText();
   check(/pending disciplinary case/.test(dueDialog) && /Nothing blocks/.test(dueDialog), 'Due list: the dialog warns of the pending case, and says nothing blocks');
-  check(/Service No\s*B0640/.test(dueDialog) && /Entry Mode/.test(dueDialog), 'Due list: details read as label and value rows');
+  check(/Service No\s*NN\/0014/.test(dueDialog) && /Entry Mode/.test(dueDialog), 'Due list: details read as label and value rows');
   check(await dialogOf(page).getByRole('button', { name: /Create Proposal|Process|Remove|Re-engage/ }).count() === 0, 'Due list: the dialog writes nothing');
   await closeAll(page);
   const [[{ n: proposalsAfterRead }]] = await db.query('SELECT COUNT(*) AS n FROM retirement_proposals');
@@ -276,7 +276,7 @@ async function adminFlow(browser, db, state) {
   await shot(page, 'desktop-light-process-due');
 
   // ---- 2. Create Proposal: written only when confirmed
-  await findDue(page, 'B1006');
+  await findDue(page, 'NN/0067');
   await main(page).getByRole('button', { name: 'Create Proposal' }).click();
   await dialogOf(page).waitFor();
   const cp = await dialogOf(page).innerText();
@@ -291,15 +291,15 @@ async function adminFlow(browser, db, state) {
   check(/Proposal DIS-\d{4}-0003 created/.test(await toastText(page, /created/)), 'Create Proposal: made when confirmed');
   const p3 = await one(db, "SELECT id, proposal_number FROM retirement_proposals WHERE proposal_number LIKE '%-0003'");
   state.p3 = p3;
-  check(!!p3 && (await one(db, "SELECT COUNT(*) AS n FROM retirement_rows WHERE proposal_id = ? AND service_number = 'B1006' AND status = 'pending'", [p3.id])).n === 1, 'Create Proposal: the officer is in the proposal, pending');
-  check((await one(db, "SELECT status FROM officers WHERE service_number = 'B1006'")).status === 'current', 'Create Proposal: a proposal changes no officer');
+  check(!!p3 && (await one(db, "SELECT COUNT(*) AS n FROM retirement_rows WHERE proposal_id = ? AND service_number = 'NN/0067' AND status = 'pending'", [p3.id])).n === 1, 'Create Proposal: the officer is in the proposal, pending');
+  check((await one(db, "SELECT status FROM officers WHERE service_number = 'NN/0067'")).status === 'current', 'Create Proposal: a proposal changes no officer');
 
   // ---- 3. Process an officer: refusals, Pending, then Closed in the future (Scheduled)
   await page.waitForFunction(() => /have an exit type/.test(document.querySelector('#app-main').innerText));
   await settle(page);
   const proposalRows = await rowTexts(page, false);
-  check(proposalRows.length === 1 && /B1006/.test(proposalRows[0]), 'Proposals: the new proposal holds its one officer');
-  await openRow(page, false, 'B1006');
+  check(proposalRows.length === 1 && /NN\/0067/.test(proposalRows[0]), 'Proposals: the new proposal holds its one officer');
+  await openRow(page, false, 'NN/0067');
   check(/Proposal\s*DIS-\d{4}-0003/.test(await dialogOf(page).innerText()), 'Proposals: a row opens the officer with its proposal');
   for (const b of ['Process', 'Re-engage', 'Remove', 'Open Record']) {
     check(await dialogOf(page).getByRole('button', { name: b, exact: true }).count() === 1, `Proposals: the dialog has ${b}`);
@@ -319,9 +319,9 @@ async function adminFlow(browser, db, state) {
   await fillIn(page, 'exitDate', ddmmyyyy(dayFrom(10)));
   await press(page, 'Save');
   check(/saved as pending/i.test(await toastText(page, /pending/)), 'Process: saved as Pending');
-  check((await one(db, "SELECT status, exit_reason FROM retirement_rows WHERE service_number = 'B1006'")).status === 'pending', 'Process: a pending retirement changes nothing else');
+  check((await one(db, "SELECT status, exit_reason FROM retirement_rows WHERE service_number = 'NN/0067'")).status === 'pending', 'Process: a pending retirement changes nothing else');
   await settle(page);
-  await openRow(page, false, 'B1006');
+  await openRow(page, false, 'NN/0067');
   check(/RETIRED/.test(await dialogOf(page).innerText()), 'Proposals: the row now shows its exit type');
   await press(page, 'Process');
   await dialogOf(page).locator('[name="exitReason"]').waitFor();
@@ -331,19 +331,19 @@ async function adminFlow(browser, db, state) {
   await shot(page, 'desktop-light-close-confirm');
   await press(page, 'Close Retirement');
   check(/closed/i.test(await toastText(page, /closed/i)), 'Process: a future exit date closes as Scheduled');
-  const sched = await one(db, "SELECT s.id, s.status, s.effective_date, d.status AS row_status FROM scheduled_changes s JOIN retirement_rows d ON d.scheduled_change_id = s.id WHERE s.service_number = 'B1006' AND s.kind = 'retirement'");
+  const sched = await one(db, "SELECT s.id, s.status, s.effective_date, d.status AS row_status FROM scheduled_changes s JOIN retirement_rows d ON d.scheduled_change_id = s.id WHERE s.service_number = 'NN/0067' AND s.kind = 'retirement'");
   check(!!sched && sched.status === 'scheduled' && sched.row_status === 'scheduled' && sched.effective_date === isoOf(dayFrom(10)), 'Scheduled: through src/shared/scheduled, for the exit date', JSON.stringify(sched));
-  check((await one(db, "SELECT status FROM officers WHERE service_number = 'B1006'")).status === 'current', 'Scheduled: the officer stays current until the date');
+  check((await one(db, "SELECT status FROM officers WHERE service_number = 'NN/0067'")).status === 'current', 'Scheduled: the officer stays current until the date');
   await settle(page);
-  await go(page, 'officers/edit/B1006');
+  await go(page, 'officers/edit/NN%2F0067');
   await main(page).locator('[data-retirement-pills]').getByText(`Leaves ${ddmmyyyy(dayFrom(10))}`).waitFor();
   check(true, 'Record: a scheduled retirement shows Leaves dd/mm/yyyy in the header');
   await shot(page, 'desktop-light-record-leaves');
-  await go(page, 'officers/edit/B1041');
+  await go(page, 'officers/edit/NN%2F0079');
   await main(page).locator('[data-retirement-pills]').getByText(/^Re-engaged to \d\d\/\d\d\/\d{4}$/).waitFor();
   check(true, 'Record: a re-engaged officer shows Re-engaged to dd/mm/yyyy in the header');
   await shot(page, 'desktop-light-record-reengaged');
-  await go(page, 'officers/edit/B1021');
+  await go(page, 'officers/edit/NN%2F0074');
   check(await main(page).locator('[data-retirement-pills]').count() === 0, 'Record: a former officer shows neither');
 
   // ---- 4. Add Officer, then close today: Former, posting ended, account deactivated, session ended
@@ -352,28 +352,28 @@ async function adminFlow(browser, db, state) {
   await settle(page);
   await main(page).getByRole('button', { name: 'Add Officer' }).click();
   await dialogOf(page).waitFor();
-  await pickOfficer(page, dialogOf(page), 'Add Officer', 'B1005', 'B1005');
+  await pickOfficer(page, dialogOf(page), 'Add Officer', 'NN/0066', 'NN/0066');
   await dialogOf(page).getByText(/MUSA/).first().waitFor();
   await press(page, 'Cancel');
   await main(page).getByRole('button', { name: 'Add Officer' }).click();
   await dialogOf(page).waitFor();
-  await pickOfficer(page, dialogOf(page), 'Add Officer', 'B1011', 'B1011');
+  await pickOfficer(page, dialogOf(page), 'Add Officer', 'NN/0072', 'NN/0072');
   await dialogOf(page).getByText(/OGBU/).first().waitFor();
   await chooseIn(page, 'proposalId', 'DIS-');
   await press(page, 'Add Officer');
   check(/added/i.test(await toastText(page, /added/i)), 'Add Officer: a current officer is found with the officer search and added');
   await settle(page);
-  check((await one(db, "SELECT COUNT(*) AS n FROM retirement_rows WHERE service_number = 'B1011' AND status = 'pending'")).n === 1, 'Add Officer: the row is pending');
+  check((await one(db, "SELECT COUNT(*) AS n FROM retirement_rows WHERE service_number = 'NN/0072' AND status = 'pending'")).n === 1, 'Add Officer: the row is pending');
   await main(page).getByRole('button', { name: 'Add Officer' }).click();
   await dialogOf(page).waitFor();
-  await pickOfficer(page, dialogOf(page), 'Add Officer', 'B1011', 'B1011');
+  await pickOfficer(page, dialogOf(page), 'Add Officer', 'NN/0072', 'NN/0072');
   await page.waitForFunction(() => /already in proposal/.test(document.querySelector('#overlay-root [role="dialog"]:last-of-type')?.innerText || ''));
   check(/already in proposal/.test(await dialogOf(page).innerText()) && await dialogOf(page).getByRole('button', { name: 'Add Officer', exact: true }).isDisabled(), 'Add Officer: an officer already in a proposal is refused, with the proposal named');
   await closeAll(page);
   await main(page).locator('.custom-dropdown-wrapper[name="proposalId"] input:not(.custom-dropdown-hidden)').first().click();
   await page.locator('.custom-dropdown-list:visible .custom-dropdown-item', { hasText: /DIS-\d{4}-0002/ }).first().click();
   await settle(page);
-  await openRow(page, false, 'B1011');
+  await openRow(page, false, 'NN/0072');
   await press(page, 'Process');
   await dialogOf(page).locator('[name="exitReason"]').waitFor();
   await chooseIn(page, 'exitTypeId', 'DISCHARGED');
@@ -389,25 +389,25 @@ async function adminFlow(browser, db, state) {
   check(/moves to Former Officers now/.test(await dialogOf(page).innerText()), 'Process: Closed with today as the exit date says the officer becomes Former now');
   await press(page, 'Close Retirement');
   check(/closed/i.test(await toastText(page, /closed/i)), 'Process: closed');
-  const maker = await one(db, "SELECT r.status, r.exit_date, r.exit_reason, e.name AS exit_type, u.is_active FROM officers r JOIN ref_exit_type e ON e.id = r.exit_type_id JOIN users u ON u.service_number = r.service_number WHERE r.service_number = 'B1011'");
+  const maker = await one(db, "SELECT r.status, r.exit_date, r.exit_reason, e.name AS exit_type, u.is_active FROM officers r JOIN ref_exit_type e ON e.id = r.exit_type_id JOIN users u ON u.service_number = r.service_number WHERE r.service_number = 'NN/0072'");
   check(maker.status === 'former' && maker.exit_date === isoOf(today) && maker.exit_type === 'DISCHARGED' && maker.exit_reason === 'Retired on completion of engagement', 'Closing: the officer is Former with its exit type, date and reason', JSON.stringify(maker));
-  check((await one(db, "SELECT COUNT(*) AS n FROM officer_appointment WHERE service_number = 'B1011' AND end_date IS NULL")).n === 0, 'Closing: its open posting ended');
+  check((await one(db, "SELECT COUNT(*) AS n FROM officer_appointment WHERE service_number = 'NN/0072' AND end_date IS NULL")).n === 0, 'Closing: its open posting ended');
   check(Number(maker.is_active) === 0, 'Closing: its user account is deactivated');
-  check((await one(db, "SELECT COUNT(*) AS n FROM user_sessions s JOIN users u ON u.id = s.user_id WHERE u.username = 'B1011' AND s.ended_at IS NULL")).n === 0, 'Closing: its sessions ended');
+  check((await one(db, "SELECT COUNT(*) AS n FROM user_sessions s JOIN users u ON u.id = s.user_id WHERE u.username = 'NN/0072' AND s.ended_at IS NULL")).n === 0, 'Closing: its sessions ended');
   check((await api(makerSession.page, 'GET', '/api/auth/me')).status === 401, 'Closing: the signed-in officer is refused at its next request (401)');
   await makerSession.context.close();
-  const relogin = await page.evaluate(async () => (await fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: 'B1011', password: 'Admin@123' }) })).status);
+  const relogin = await page.evaluate(async () => (await fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: 'NN/0072', password: 'Admin@123' }) })).status);
   check(relogin === 403 || relogin === 401, 'Closing: and cannot sign in again', String(relogin));
-  const accountApi = await api(page, 'GET', '/api/users?q=B1011');
+  const accountApi = await api(page, 'GET', '/api/users?q=NN/0072');
   check(accountApi.status === 200 && /Inactive|"isActive":false/.test(JSON.stringify(accountApi.body)), 'Closing: Manage Users shows the account as inactive');
 
   // the officer is in Former Officers
   await go(page, 'officers/former');
-  await main(page).getByRole('searchbox').first().fill('B1011');
+  await main(page).getByRole('searchbox').first().fill('NN/0072');
   await page.waitForFunction(() => document.querySelectorAll('#app-main table tbody tr[tabindex]').length === 1);
-  check(/B1011/.test((await rowTexts(page, false))[0]), 'Former Officers: the retired officer is listed');
+  check(/NN\/0072/.test((await rowTexts(page, false))[0]), 'Former Officers: the retired officer is listed');
   await go(page, 'officers/current');
-  await main(page).getByRole('searchbox').first().fill('B1011');
+  await main(page).getByRole('searchbox').first().fill('NN/0072');
   await settle(page);
   await page.waitForTimeout(600);
   check((await rowsOf(page, false).count()) === 0, 'Current Officers: and no longer listed');
@@ -416,7 +416,7 @@ async function adminFlow(browser, db, state) {
   await go(page, 'retirement/process');
   await tab(page, 'proposals');
   await settle(page);
-  await openRow(page, false, 'B0640');
+  await openRow(page, false, 'NN/0014');
   check(/pending disciplinary case/.test(await dialogOf(page).innerText()), 'Process: a pending case warns in the officer\'s dialog');
   await press(page, 'Process');
   await dialogOf(page).locator('[name="exitReason"]').waitFor();
@@ -428,10 +428,10 @@ async function adminFlow(browser, db, state) {
   await press(page, 'Save');
   await press(page, 'Close Retirement');
   check(/closed/i.test(await toastText(page, /closed/i)), 'Process: the retirement closes (nothing blocks)');
-  check((await one(db, "SELECT status FROM officers WHERE service_number = 'B0640'")).status === 'former' && (await one(db, "SELECT COUNT(*) AS n FROM discipline_cases WHERE service_number = 'B0640' AND status = 'pending'")).n === 1, 'Process: the officer is Former and its case stays pending, as decided');
+  check((await one(db, "SELECT status FROM officers WHERE service_number = 'NN/0014'")).status === 'former' && (await one(db, "SELECT COUNT(*) AS n FROM discipline_cases WHERE service_number = 'NN/0014' AND status = 'pending'")).n === 1, 'Process: the officer is Former and its case stays pending, as decided');
 
   // ---- 6. Re-engage: the officer stays current, and it is not a retirement
-  await openRow(page, false, 'B1004');
+  await openRow(page, false, 'NN/0065');
   await press(page, 'Re-engage');
   await dialogOf(page).locator('[name="periodMonths"]').waitFor();
   await press(page, 'Re-engage');
@@ -441,44 +441,44 @@ async function adminFlow(browser, db, state) {
   await fillIn(page, 'approvedBy', 'Chief of Naval Staff');
   await press(page, 'Re-engage');
   check(/re-engaged for 24 months/.test(await toastText(page, /re-engaged/)), 'Re-engage: recorded');
-  const reeng = await one(db, "SELECT x.until_date, r.status, r.exit_type_id FROM retirement_reengagements x JOIN officers r ON r.service_number = x.service_number WHERE x.service_number = 'B1004'");
+  const reeng = await one(db, "SELECT x.until_date, r.status, r.exit_type_id FROM retirement_reengagements x JOIN officers r ON r.service_number = x.service_number WHERE x.service_number = 'NN/0065'");
   check(reeng.status === 'current' && reeng.exit_type_id === null, 'Re-engage: the officer stays current, with no exit type');
   check(reeng.until_date === isoOf(new Date(dayFrom(-3).getFullYear(), dayFrom(-3).getMonth() + 24, dayFrom(-3).getDate())), 'Re-engage: ends after the period', reeng.until_date);
-  check((await one(db, "SELECT COUNT(*) AS n FROM retirement_rows WHERE service_number = 'B1004'")).n === 0, 'Re-engage: not a retirement: the row leaves the proposal');
-  check((await api(page, 'GET', '/api/retirement/due?q=B1004')).body.data.items.length === 0, 'Re-engage: not due while it runs');
+  check((await one(db, "SELECT COUNT(*) AS n FROM retirement_rows WHERE service_number = 'NN/0065'")).n === 0, 'Re-engage: not a retirement: the row leaves the proposal');
+  check((await api(page, 'GET', '/api/retirement/due?q=NN/0065')).body.data.items.length === 0, 'Re-engage: not due while it runs');
 
   // ---- 7. Remove
-  await openRow(page, false, 'B1003');
+  await openRow(page, false, 'NN/0064');
   await press(page, 'Remove');
   check(/remain current/.test(await dialogOf(page).innerText()), 'Remove: asks first');
   await press(page, 'Remove Officer');
   check(/Removed/.test(await toastText(page, /Removed/)), 'Remove: the officer leaves the proposal');
-  check((await one(db, "SELECT COUNT(*) AS n FROM retirement_rows WHERE service_number = 'B1003'")).n === 0 && (await one(db, "SELECT status FROM officers WHERE service_number = 'B1003'")).status === 'current', 'Remove: and stays current');
+  check((await one(db, "SELECT COUNT(*) AS n FROM retirement_rows WHERE service_number = 'NN/0064'")).n === 0 && (await one(db, "SELECT status FROM officers WHERE service_number = 'NN/0064'")).status === 'current', 'Remove: and stays current');
 
   // ---- 8. a seeded retirement for a later date, taking effect on its date
-  await openRow(page, false, 'B1002');
+  await openRow(page, false, 'NN/0063');
   await press(page, 'Process');
   await dialogOf(page).locator('[name="exitReason"]').waitFor();
   await chooseIn(page, 'status', 'Closed');
   await press(page, 'Save');
   await press(page, 'Close Retirement');
   await toastText(page, /closed/i);
-  const s2 = await one(db, "SELECT effective_date FROM scheduled_changes WHERE service_number = 'B1002' AND kind = 'retirement' AND status = 'scheduled'");
+  const s2 = await one(db, "SELECT effective_date FROM scheduled_changes WHERE service_number = 'NN/0063' AND kind = 'retirement' AND status = 'scheduled'");
   check(!!s2, 'Scheduled: a seeded pending retirement is scheduled for its exit date');
-  const exitB1031 = (await one(db, "SELECT exit_date AS d FROM retirement_rows WHERE service_number = 'B1031'")).d;
-  await scheduleLater(db, 'B1031', 'posting', isoOf(dayFrom(5)));
-  await scheduleLater(db, 'B1031', 'promotion', isoOf(dayFrom(35)));
+  const exitB1031 = (await one(db, "SELECT exit_date AS d FROM retirement_rows WHERE service_number = 'NN/0078'")).d;
+  await scheduleLater(db, 'NN/0078', 'posting', isoOf(dayFrom(5)));
+  await scheduleLater(db, 'NN/0078', 'promotion', isoOf(dayFrom(35)));
   require('../../src/modules/retirement/retirement.service');
   const scheduledWorker = require('../../src/shared/scheduled');
   const before = await scheduledWorker.applyDue({ today: isoOf(dayFrom(1)) });
-  check(before.applied === 0 || (await one(db, "SELECT status FROM officers WHERE service_number = 'B1002'")).status === 'current', 'Scheduled: nothing takes effect before its date');
+  check(before.applied === 0 || (await one(db, "SELECT status FROM officers WHERE service_number = 'NN/0063'")).status === 'current', 'Scheduled: nothing takes effect before its date');
   const run = await scheduledWorker.applyDue({ today: isoOf(dayFrom(40)) });
   check(run.applied >= 3 && run.failed === 0, 'Scheduled: on their dates the scheduled retirements take effect', JSON.stringify(run));
-  const later = await all(db, "SELECT service_number, status FROM officers WHERE service_number IN ('B1002', 'B1006', 'B1031')");
+  const later = await all(db, "SELECT service_number, status FROM officers WHERE service_number IN ('NN/0063', 'NN/0067', 'NN/0078')");
   check(later.every((r) => r.status === 'former'), 'Scheduled: the officers are Former', JSON.stringify(later));
-  const lateRows = await all(db, "SELECT status FROM retirement_rows WHERE service_number IN ('B1002', 'B1006', 'B1031')");
+  const lateRows = await all(db, "SELECT status FROM retirement_rows WHERE service_number IN ('NN/0063', 'NN/0067', 'NN/0078')");
   check(lateRows.every((r) => r.status === 'closed'), 'Scheduled: and their retirement rows are closed');
-  check((await one(db, "SELECT COUNT(*) AS n FROM audit_trail WHERE username = 'SYSTEM' AND table_name = 'officers' AND record_id = 'B1002'")).n === 1, 'Scheduled: the exit is in the audit trail, by SYSTEM');
+  check((await one(db, "SELECT COUNT(*) AS n FROM audit_trail WHERE username = 'SYSTEM' AND table_name = 'officers' AND record_id = 'NN/0063'")).n === 1, 'Scheduled: the exit is in the audit trail, by SYSTEM');
   await go(page, 'retirement/service');
   await go(page, 'retirement/process');
   const afterText = await main(page).innerText();
@@ -486,7 +486,7 @@ async function adminFlow(browser, db, state) {
 
   // ---- 9. Print Service Details
   await go(page, 'retirement/service');
-  await pickOfficer(page, main(page), 'Service No or Name', 'B1021', 'B1021');
+  await pickOfficer(page, main(page), 'Service No or Name', 'NN/0074', 'NN/0074');
   await main(page).getByText('Former', { exact: true }).waitFor();
   const svc = await main(page).innerText();
   check(/AKINWALE/.test(svc) && /Date of Birth\s*26\/01\/1972/.test(svc) && /Left /.test(svc), 'Print Service Details: a former officer is found, with its details as label and value rows');
@@ -497,13 +497,13 @@ async function adminFlow(browser, db, state) {
   await closeAll(page);
   await main(page).getByRole('button', { name: 'Reset' }).click();
   check(/Find an Officer/.test(await main(page).innerText()), 'Print Service Details: Reset clears the search');
-  await pickOfficer(page, main(page), 'Service No or Name', 'B0539', 'B0539');
+  await pickOfficer(page, main(page), 'Service No or Name', 'NN/0005', 'NN/0005');
   await main(page).getByText('Current', { exact: true }).waitFor();
   check(true, 'Print Service Details: a current officer is found too');
 
   // ---- 10. Verification Forms: off with the reason when the source is missing
   await go(page, 'retirement/forms');
-  await pickOfficer(page, main(page), 'Service No or Name', 'B1041', 'B1041');
+  await pickOfficer(page, main(page), 'Service No or Name', 'NN/0079', 'NN/0079');
   await main(page).getByRole('button', { name: 'Preview' }).first().waitFor();
   const forms = main(page).locator('section', { has: page.locator('h3') });
   const formsText = await main(page).innerText();
@@ -517,7 +517,7 @@ async function adminFlow(browser, db, state) {
   await main(page).getByRole('button', { name: 'Preview' }).nth(2).click();
   await previewOpens(page, 'Engagement Form');
   await closeAll(page);
-  await pickOfficer(page, main(page), 'Service No or Name', 'B1021', 'B1021');
+  await pickOfficer(page, main(page), 'Service No or Name', 'NN/0074', 'NN/0074');
   await page.waitForFunction(() => /No re-engagement is recorded/.test(document.querySelector('#app-main').innerText));
   check(await main(page).getByRole('button', { name: 'Preview' }).nth(0).isDisabled(), 'Verification Forms: no re-engagement, no Re-engagement Verification');
   await main(page).getByRole('button', { name: 'Preview' }).nth(1).click();
@@ -542,25 +542,25 @@ async function adminFlow(browser, db, state) {
   await send('notes.xlsx', Buffer.from('this is not a workbook'));
   await main(page).locator('[data-upload-refused]').waitFor();
   check(/was not read/.test(await main(page).locator('[data-upload-refused]').innerText()), 'Upload: a file that is not a workbook is refused, with the reason');
-  await send('wrong.xlsx', await workbook([['B0711', 'RETIRED']], ['Service No', 'Exit Type']));
+  await send('wrong.xlsx', await workbook([['NN/0022', 'RETIRED']], ['Service No', 'Exit Type']));
   await page.waitForFunction(() => /Column .* was not found/.test(document.querySelector('[data-upload-refused]')?.innerText || ''));
   check(true, 'Upload: a workbook without the columns is refused');
   const rows = [];
   const dateOf = (n) => isoOf(dayFrom(n));
-  ['B0711', 'B0713', 'B0714', 'B0715', 'B0716', 'B0717', 'B0718', 'B0719', 'B0720', 'B0721', 'B0722', 'B0723', 'B0724', 'B0725', 'B0726', 'B0727', 'B0728', 'B0701', 'B0702', 'B0703', 'B0704'].forEach((sn, i) => {
+  ['NN/0022', 'NN/0024', 'NN/0025', 'NN/0026', 'NN/0027', 'NN/0028', 'NN/0029', 'NN/0030', 'NN/0031', 'NN/0032', 'NN/0033', 'NN/0034', 'NN/0035', 'NN/0036', 'NN/0037', 'NN/0038', 'NN/0039', 'NN/0015', 'NN/0016', 'NN/0017', 'NN/0018'].forEach((sn, i) => {
     rows.push([sn, i % 3 === 0 ? 'RETIRED' : i % 3 === 1 ? 'VOLUNTARY DISCHARGE' : 'DS', dateOf(-5 - i), 'NHQ/NP/DIS/001', 'Chief of Naval Staff', `Upload row ${i + 1}`]);
   });
-  rows.push(['B0729', 'RETIRED', dateOf(30), 'NHQ/NP/DIS/002', 'Chief of Naval Staff', 'A later date: scheduled']);
-  rows.push(['B0730', 'MEDICAL DISCHARGE', ddmmyyyy(dayFrom(45)), 'NHQ/NP/DIS/002', 'Chief of Naval Staff', 'dd/mm/yyyy is read too']);
-  rows.push(['B0729', 'RETIRED', dateOf(-2), '', '', 'The same officer twice']);
-  rows.push(['B1021', 'RETIRED', dateOf(-2), '', '', 'Already retired']);
-  rows.push(['B1009', 'RETIRED', dateOf(-2), '', '', 'Already in a proposal']);
-  rows.push(['B1002', 'RETIRED', dateOf(-2), '', '', 'Left the service already']);
-  rows.push(['B9999', 'RETIRED', dateOf(-2), '', '', 'Not on the roll']);
-  rows.push(['B0712', 'NO SUCH TYPE', dateOf(-2), '', '', 'Exit type not in the table']);
-  rows.push(['B0712', 'Serving (A)', dateOf(-2), '', '', 'Keeps the officer current']);
-  rows.push(['B0712', 'RETIRED', 'not a date', '', '', 'Bad date']);
-  rows.push(['B0712', 'RETIRED', '2000-01-01', '', '', 'Before the officer joined']);
+  rows.push(['NN/0040', 'RETIRED', dateOf(30), 'NHQ/NP/DIS/002', 'Chief of Naval Staff', 'A later date: scheduled']);
+  rows.push(['NN/0041', 'MEDICAL DISCHARGE', ddmmyyyy(dayFrom(45)), 'NHQ/NP/DIS/002', 'Chief of Naval Staff', 'dd/mm/yyyy is read too']);
+  rows.push(['NN/0040', 'RETIRED', dateOf(-2), '', '', 'The same officer twice']);
+  rows.push(['NN/0074', 'RETIRED', dateOf(-2), '', '', 'Already retired']);
+  rows.push(['NN/0070', 'RETIRED', dateOf(-2), '', '', 'Already in a proposal']);
+  rows.push(['NN/0063', 'RETIRED', dateOf(-2), '', '', 'Left the service already']);
+  rows.push(['NN/9999', 'RETIRED', dateOf(-2), '', '', 'Not on the roll']);
+  rows.push(['NN/0023', 'NO SUCH TYPE', dateOf(-2), '', '', 'Exit type not in the table']);
+  rows.push(['NN/0023', 'Serving (A)', dateOf(-2), '', '', 'Keeps the officer current']);
+  rows.push(['NN/0023', 'RETIRED', 'not a date', '', '', 'Bad date']);
+  rows.push(['NN/0023', 'RETIRED', '2000-01-01', '', '', 'Before the officer joined']);
   rows.push(['', '', '', '', '', 'No service number']);
   const good = await workbook(rows);
   await send('retirements.xlsx', good);
@@ -568,7 +568,7 @@ async function adminFlow(browser, db, state) {
   const counts = (await main(page).locator('[data-upload-counts]').innerText()).replace(/\s+/g, ' ');
   check(/23 Ready/.test(counts) && /4 Skipped/.test(counts) && /6 Errors/.test(counts), 'Upload: the whole file is read first: ready, skipped and errors', counts);
   const issues = await main(page).locator('[data-upload-issues]').innerText();
-  check(/Rows Not Ready/.test(issues) && /B9999/.test(issues) && /not on the roll/.test(issues) && /already in a proposal or has been retired/.test(issues) && /already left the service/.test(issues) && /more than once/.test(issues) && /not an exit type/.test(issues), 'Upload: every problem row is listed with its row number and reason');
+  check(/Rows Not Ready/.test(issues) && /NN\/9999/.test(issues) && /not on the roll/.test(issues) && /already in a proposal or has been retired/.test(issues) && /already left the service/.test(issues) && /more than once/.test(issues) && /not an exit type/.test(issues), 'Upload: every problem row is listed with its row number and reason');
   check((await one(db, "SELECT COUNT(*) AS n FROM retirement_uploads")).n === 0, 'Upload: reviewing changes nothing');
   await shot(page, 'desktop-light-upload-review');
   const issuesDl = page.waitForEvent('download');
@@ -579,8 +579,8 @@ async function adminFlow(browser, db, state) {
   await dialogOf(page).waitFor();
   check(/Problem/.test(await dialogOf(page).innerText()), 'Upload: a problem row opens in a dialog');
   await closeAll(page);
-  await scheduleLater(db, 'B0728', 'posting', dateOf(15));
-  await scheduleLater(db, 'B0728', 'promotion', dateOf(-60));
+  await scheduleLater(db, 'NN/0039', 'posting', dateOf(15));
+  await scheduleLater(db, 'NN/0039', 'promotion', dateOf(-60));
   await main(page).getByRole('button', { name: /Import 23 Retirements/ }).click();
   check(/final/.test(await dialogOf(page).innerText()) && /scheduled/.test(await dialogOf(page).innerText()), 'Upload: Import asks first and says closed is final');
   await shot(page, 'desktop-light-upload-confirm');
@@ -590,13 +590,13 @@ async function adminFlow(browser, db, state) {
   check(/in proposal DIS-\d{4}-0004/.test(done) && /21 closed and 2 scheduled/.test(done), 'Upload: the result names the one proposal and the closed and scheduled counts', done.replace(/\s+/g, ' '));
   const up = await one(db, "SELECT COUNT(DISTINCT proposal_id) AS proposals, COUNT(*) AS n FROM retirement_uploads");
   check(Number(up.proposals) === 1 && up.n === 23, 'Upload: all in one proposal, one upload row each', JSON.stringify(up));
-  const former = await all(db, "SELECT service_number, status FROM officers WHERE service_number IN ('B0711', 'B0728', 'B0729', 'B0730')");
+  const former = await all(db, "SELECT service_number, status FROM officers WHERE service_number IN ('NN/0022', 'NN/0039', 'NN/0040', 'NN/0041')");
   check(former.filter((r) => r.status === 'former').length === 2 && former.filter((r) => r.status === 'current').length === 2, 'Upload: a past date makes the officer Former, a later date leaves it current', JSON.stringify(former));
-  check((await one(db, "SELECT COUNT(*) AS n FROM scheduled_changes WHERE kind = 'retirement' AND service_number IN ('B0729', 'B0730') AND status = 'scheduled'")).n === 2, 'Upload: the later dates are scheduled');
-  const upLate = await stateOf(db, 'B0728', 'posting', dateOf(15));
-  const upEarly = await stateOf(db, 'B0728', 'promotion', dateOf(-60));
+  check((await one(db, "SELECT COUNT(*) AS n FROM scheduled_changes WHERE kind = 'retirement' AND service_number IN ('NN/0040', 'NN/0041') AND status = 'scheduled'")).n === 2, 'Upload: the later dates are scheduled');
+  const upLate = await stateOf(db, 'NN/0039', 'posting', dateOf(15));
+  const upEarly = await stateOf(db, 'NN/0039', 'promotion', dateOf(-60));
   check(upLate.status === 'cancelled' && upEarly.status === 'scheduled', 'Upload: a leaver\'s later scheduled change is cancelled, an earlier one stays', JSON.stringify({ upLate, upEarly }));
-  check((await one(db, "SELECT COUNT(*) AS n FROM retirement_rows WHERE service_number = 'B0712'")).n === 0, 'Upload: an officer with only problem rows is left alone');
+  check((await one(db, "SELECT COUNT(*) AS n FROM retirement_rows WHERE service_number = 'NN/0023'")).n === 0, 'Upload: an officer with only problem rows is left alone');
   await send('again.xlsx', good);
   await page.waitForFunction(() => /0\s*Ready/.test(document.querySelector('[data-upload-counts]')?.innerText || ''));
   check(await main(page).getByRole('button', { name: /Import 0/ }).isDisabled(), 'Upload: the same file again has nothing ready, and Import is off');
@@ -638,7 +638,7 @@ async function adminFlow(browser, db, state) {
   await page.waitForTimeout(500);
   await choose(page, main(page), 'exitTypeId', 'DECEASED');
   await page.waitForFunction(() => document.querySelectorAll('#app-main table tbody tr[tabindex]').length === 1);
-  await openRow(page, false, 'B1024');
+  await openRow(page, false, 'NN/0077');
   const rd = await dialogOf(page).innerText();
   check(/Death Certificate/.test(rd) && /Condolence Letter/.test(rd) && /Retirement Routine/.test(rd) && /Open Record/.test(rd), 'Report: a row opens the retirement with its death documents and its form');
   await shot(page, 'desktop-light-report-dialog');
@@ -693,9 +693,9 @@ async function rulesAndRules(browser, db) {
   const narrow = (await api(page, 'GET', '/api/retirement/due')).body.data.items.map((x) => x.serviceNumber);
   await db.query("UPDATE settings SET value = '50' WHERE setting_key = 'retirement.age_due'");
   await db.query("UPDATE settings SET value = '20' WHERE setting_key = 'retirement.service_due'");
-  check(narrow.length > 0 && narrow.length < 8 && narrow.includes('B1003'), 'Due rule: changing the settings changes who is due, with no code change', narrow.join(','));
+  check(narrow.length > 0 && narrow.length < 8 && narrow.includes('NN/0064'), 'Due rule: changing the settings changes who is due, with no code change', narrow.join(','));
   await db.query("UPDATE settings SET value = '10' WHERE setting_key = 'retirement.age_band_1'");
-  const banded = (await api(page, 'GET', '/api/retirement/due?q=B1007')).body.data.items[0];
+  const banded = (await api(page, 'GET', '/api/retirement/due?q=NN/0068')).body.data.items[0];
   await db.query("UPDATE settings SET value = '50' WHERE setting_key = 'retirement.age_band_1'");
   check(banded && banded.ageBand === 'success', 'Due rule: the pill bands come from the settings too');
 
@@ -703,68 +703,68 @@ async function rulesAndRules(browser, db) {
   const empty = await api(page, 'POST', '/api/retirement/proposals', { serviceNumbers: [] });
   check(empty.status === 422, 'Proposal: no officers is refused (422)');
   const [[{ n: pBefore }]] = await db.query('SELECT COUNT(*) AS n FROM retirement_proposals');
-  const gone = await api(page, 'POST', '/api/retirement/proposals', { serviceNumbers: ['B1021', 'B1011', 'B9999'] });
+  const gone = await api(page, 'POST', '/api/retirement/proposals', { serviceNumbers: ['NN/0074', 'NN/0072', 'NN/9999'] });
   const [[{ n: pAfter }]] = await db.query('SELECT COUNT(*) AS n FROM retirement_proposals');
   check(gone.status === 422 && pBefore === pAfter, 'Proposal: former, retired and unknown officers make no empty proposal (422)');
-  const made = await audited('Proposal', () => api(page, 'POST', '/api/retirement/proposals', { serviceNumbers: ['B1007', 'B1008'] }));
+  const made = await audited('Proposal', () => api(page, 'POST', '/api/retirement/proposals', { serviceNumbers: ['NN/0068', 'NN/0069'] }));
   const pid = made.body.data.id;
-  const rowUrl = (sn) => `/api/retirement/proposals/${pid}/officers/${sn}`;
-  const dup = await api(page, 'POST', `/api/retirement/proposals/${pid}/officers`, { serviceNumber: 'B1007' });
+  const rowUrl = (sn) => `/api/retirement/proposals/${pid}/officers/${encodeURIComponent(sn)}`;
+  const dup = await api(page, 'POST', `/api/retirement/proposals/${pid}/officers`, { serviceNumber: 'NN/0068' });
   check(dup.status === 409, 'Add Officer: an officer already in a proposal is refused (409)');
-  const former = await api(page, 'POST', `/api/retirement/proposals/${pid}/officers`, { serviceNumber: 'B1021' });
+  const former = await api(page, 'POST', `/api/retirement/proposals/${pid}/officers`, { serviceNumber: 'NN/0074' });
   check(former.status === 422, 'Add Officer: a former officer is refused (422)');
-  const bad = await api(page, 'PUT', rowUrl('B1007'), { exitTypeId: keeper.id, exitReason: 'Serving', status: 'pending' });
+  const bad = await api(page, 'PUT', rowUrl('NN/0068'), { exitTypeId: keeper.id, exitReason: 'Serving', status: 'pending' });
   check(bad.status === 422 && bad.body.error.fields.exitTypeId, 'Process: an exit type that keeps an officer current is refused (422)');
-  const nodate = await api(page, 'PUT', rowUrl('B1007'), { exitTypeId: retired, exitReason: 'Retired', status: 'closed' });
+  const nodate = await api(page, 'PUT', rowUrl('NN/0068'), { exitTypeId: retired, exitReason: 'Retired', status: 'closed' });
   check(nodate.status === 422 && nodate.body.error.fields.exitDate, 'Process: Closed needs the exit date (422)');
-  const long = await api(page, 'PUT', rowUrl('B1007'), { exitTypeId: retired, exitReason: 'x'.repeat(101), status: 'pending' });
+  const long = await api(page, 'PUT', rowUrl('NN/0068'), { exitTypeId: retired, exitReason: 'x'.repeat(101), status: 'pending' });
   check(long.status === 422 && long.body.error.fields.exitReason, 'Process: a reason over 100 characters is refused (422)');
-  const early = await api(page, 'PUT', rowUrl('B1007'), { exitTypeId: retired, exitReason: 'Retired', exitDate: '1980-01-01', status: 'pending' });
+  const early = await api(page, 'PUT', rowUrl('NN/0068'), { exitTypeId: retired, exitReason: 'Retired', exitDate: '1980-01-01', status: 'pending' });
   check(early.status === 422 && early.body.error.fields.exitDate, 'Process: an exit date before the date enlisted is refused (422)');
-  const status = await api(page, 'PUT', rowUrl('B1007'), { exitTypeId: retired, exitReason: 'Retired', exitDate: isoOf(dayFrom(-1)), status: 'maybe' });
+  const status = await api(page, 'PUT', rowUrl('NN/0068'), { exitTypeId: retired, exitReason: 'Retired', exitDate: isoOf(dayFrom(-1)), status: 'maybe' });
   check(status.status === 422 && status.body.error.fields.status, 'Process: a status other than Pending or Closed is refused (422)');
-  const notThere = await api(page, 'PUT', rowUrl('B0701'), { exitTypeId: retired, exitReason: 'Retired', status: 'pending' });
+  const notThere = await api(page, 'PUT', rowUrl('NN/0015'), { exitTypeId: retired, exitReason: 'Retired', status: 'pending' });
   check(notThere.status === 404, 'Process: an officer not in the proposal is 404');
-  await audited('Process (Pending, a non-death type)', () => api(page, 'PUT', rowUrl('B1007'), { exitTypeId: retired, exitReason: 'Retired', exitDate: isoOf(dayFrom(-1)), status: 'pending', deathCertificate: true, condolenceLetter: true }));
-  const docs = await one(db, "SELECT death_certificate AS a, condolence_letter AS b FROM retirement_rows WHERE service_number = 'B1007'");
+  await audited('Process (Pending, a non-death type)', () => api(page, 'PUT', rowUrl('NN/0068'), { exitTypeId: retired, exitReason: 'Retired', exitDate: isoOf(dayFrom(-1)), status: 'pending', deathCertificate: true, condolenceLetter: true }));
+  const docs = await one(db, "SELECT death_certificate AS a, condolence_letter AS b FROM retirement_rows WHERE service_number = 'NN/0068'");
   check(docs.a === 0 && docs.b === 0, 'Process: the death documents are recorded only for a Death exit type');
-  await audited('Process (Closed, a Death type, with documents)', () => api(page, 'PUT', rowUrl('B1007'), { exitTypeId: id('DECEASED'), exitReason: 'Died in service', exitDate: isoOf(dayFrom(-1)), status: 'closed', deathCertificate: true, sworn_affidavit: true, swornAffidavit: true }));
-  const death = await one(db, "SELECT death_certificate AS a, sworn_affidavit AS b, condolence_letter AS c FROM retirement_rows WHERE service_number = 'B1007'");
+  await audited('Process (Closed, a Death type, with documents)', () => api(page, 'PUT', rowUrl('NN/0068'), { exitTypeId: id('DECEASED'), exitReason: 'Died in service', exitDate: isoOf(dayFrom(-1)), status: 'closed', deathCertificate: true, sworn_affidavit: true, swornAffidavit: true }));
+  const death = await one(db, "SELECT death_certificate AS a, sworn_affidavit AS b, condolence_letter AS c FROM retirement_rows WHERE service_number = 'NN/0068'");
   check(death.a === 1 && death.b === 1 && death.c === 0, 'Process: a Death exit type records the documents that were ticked');
-  const again = await api(page, 'PUT', rowUrl('B1007'), { exitTypeId: retired, exitReason: 'Retired', exitDate: isoOf(dayFrom(-1)), status: 'closed' });
+  const again = await api(page, 'PUT', rowUrl('NN/0068'), { exitTypeId: retired, exitReason: 'Retired', exitDate: isoOf(dayFrom(-1)), status: 'closed' });
   check(again.status === 409, 'Process: a closed retirement is final (409)');
-  const rm = await api(page, 'DELETE', rowUrl('B1007'));
+  const rm = await api(page, 'DELETE', rowUrl('NN/0068'));
   check(rm.status === 409, 'Remove: a closed retirement cannot be removed (409)');
-  const reClosed = await api(page, 'POST', `${rowUrl('B1007')}/reengage`, { reengageDate: isoOf(dayFrom(-1)), periodMonths: 12, approvedBy: 'CNS' });
+  const reClosed = await api(page, 'POST', `${rowUrl('NN/0068')}/reengage`, { reengageDate: isoOf(dayFrom(-1)), periodMonths: 12, approvedBy: 'CNS' });
   check(reClosed.status === 409, 'Re-engage: only a pending retirement can be re-engaged (409)');
-  const badRe = await api(page, 'POST', `${rowUrl('B1008')}/reengage`, { reengageDate: '1980-01-01', periodMonths: 500, approvedBy: '' });
+  const badRe = await api(page, 'POST', `${rowUrl('NN/0069')}/reengage`, { reengageDate: '1980-01-01', periodMonths: 500, approvedBy: '' });
   check(badRe.status === 422 && badRe.body.error.fields.periodMonths && badRe.body.error.fields.approvedBy && badRe.body.error.fields.reengageDate, 'Re-engage: a date before enlisting, a period over 120 and no approver are refused (422)');
-  const months = await audited('Re-engage', () => api(page, 'POST', `${rowUrl('B1008')}/reengage`, { reengageDate: '2026-01-31', periodMonths: 1, approvedBy: 'CNS' }));
+  const months = await audited('Re-engage', () => api(page, 'POST', `${rowUrl('NN/0069')}/reengage`, { reengageDate: '2026-01-31', periodMonths: 1, approvedBy: 'CNS' }));
   check(months.body.data.untilDate === '2026-02-28', 'Re-engage: 31 January and one month ends on 28 February', months.body.data.untilDate);
-  check((await one(db, "SELECT status FROM officers WHERE service_number = 'B1008'")).status === 'current', 'Re-engage: the officer stays current');
+  check((await one(db, "SELECT status FROM officers WHERE service_number = 'NN/0069'")).status === 'current', 'Re-engage: the officer stays current');
 
   // a leaver's scheduled moves are cancelled, in the same transaction, from the exit date on
-  const leaver = await audited('Proposal for a leaver', () => api(page, 'POST', '/api/retirement/proposals', { serviceNumbers: ['B1012'] }));
+  const leaver = await audited('Proposal for a leaver', () => api(page, 'POST', '/api/retirement/proposals', { serviceNumbers: ['NN/0073'] }));
   const today = isoOf(new Date());
-  await scheduleLater(db, 'B1012', 'posting', isoOf(dayFrom(20)));
-  await scheduleLater(db, 'B1012', 'promotion', isoOf(dayFrom(30)));
-  await scheduleLater(db, 'B1012', 'posting', isoOf(dayFrom(-2)));
-  await scheduleLater(db, 'B1012', 'promotion', today);
-  await audited('Closing a leaver', () => api(page, 'PUT', `/api/retirement/proposals/${leaver.body.data.id}/officers/B1012`, { exitTypeId: retired, exitReason: 'Retired', exitDate: today, status: 'closed' }));
-  const cancelled = await all(db, "SELECT kind, effective_date, status, outcome FROM scheduled_changes WHERE service_number = 'B1012' ORDER BY effective_date");
+  await scheduleLater(db, 'NN/0073', 'posting', isoOf(dayFrom(20)));
+  await scheduleLater(db, 'NN/0073', 'promotion', isoOf(dayFrom(30)));
+  await scheduleLater(db, 'NN/0073', 'posting', isoOf(dayFrom(-2)));
+  await scheduleLater(db, 'NN/0073', 'promotion', today);
+  await audited('Closing a leaver', () => api(page, 'PUT', `/api/retirement/proposals/${leaver.body.data.id}/officers/NN%2F0073`, { exitTypeId: retired, exitReason: 'Retired', exitDate: today, status: 'closed' }));
+  const cancelled = await all(db, "SELECT kind, effective_date, status, outcome FROM scheduled_changes WHERE service_number = 'NN/0073' ORDER BY effective_date");
   check(cancelled.length === 4 && cancelled[0].status === 'scheduled' && cancelled.slice(1).every((c) => c.status === 'cancelled' && /left the service/.test(c.outcome)), 'Leaver: every scheduled change dated on or after the exit date is cancelled (postings and promotions); an earlier one still applies', JSON.stringify(cancelled));
-  check((await one(db, "SELECT COUNT(*) AS n FROM audit_trail WHERE table_name = 'scheduled_changes' AND action = 'UPDATE' AND record_id LIKE 'B1012:%'")).n === 3, 'Leaver: each cancellation is in the audit trail');
+  check((await one(db, "SELECT COUNT(*) AS n FROM audit_trail WHERE table_name = 'scheduled_changes' AND action = 'UPDATE' AND record_id LIKE 'NN/0073:%'")).n === 3, 'Leaver: each cancellation is in the audit trail');
 
   // the printouts and their sources
-  check((await api(page, 'GET', '/api/retirement/verification/B0701/reengagement/pdf')).status === 409, 'Verification: no re-engagement, no Re-engagement Verification (409)');
-  check((await api(page, 'GET', '/api/retirement/verification/B0705/retirement/pdf')).status === 409, 'Verification: no retirement, no Retirement Routine (409)');
-  check((await api(page, 'GET', '/api/retirement/verification/B0705/nonsense/pdf')).status === 404, 'Verification: an unknown form is 404');
-  check((await api(page, 'GET', '/api/retirement/verification/B9999')).status === 404 && (await api(page, 'GET', '/api/retirement/service-details/B9999')).status === 404, 'Verification and Service Details: an unknown officer is 404');
-  for (const [kind, sn] of [['reengagement', 'B1008'], ['retirement', 'B1007'], ['engagement', 'B0705']]) {
-    const f = await fileHead(page, `/api/retirement/verification/${sn}/${kind}/pdf`);
+  check((await api(page, 'GET', '/api/retirement/verification/NN%2F0015/reengagement/pdf')).status === 409, 'Verification: no re-engagement, no Re-engagement Verification (409)');
+  check((await api(page, 'GET', '/api/retirement/verification/NN%2F0019/retirement/pdf')).status === 409, 'Verification: no retirement, no Retirement Routine (409)');
+  check((await api(page, 'GET', '/api/retirement/verification/NN%2F0019/nonsense/pdf')).status === 404, 'Verification: an unknown form is 404');
+  check((await api(page, 'GET', '/api/retirement/verification/NN%2F9999')).status === 404 && (await api(page, 'GET', '/api/retirement/service-details/NN%2F9999')).status === 404, 'Verification and Service Details: an unknown officer is 404');
+  for (const [kind, sn] of [['reengagement', 'NN/0069'], ['retirement', 'NN/0068'], ['engagement', 'NN/0019']]) {
+    const f = await fileHead(page, `/api/retirement/verification/${encodeURIComponent(sn)}/${kind}/pdf`);
     check(f.status === 200 && f.head === '%PDF', `Printout: ${kind} form is a PDF`);
   }
-  check((await fileHead(page, '/api/retirement/service-details/B1007/pdf')).head === '%PDF', 'Printout: Personnel Details is a PDF');
+  check((await fileHead(page, '/api/retirement/service-details/NN%2F0068/pdf')).head === '%PDF', 'Printout: Personnel Details is a PDF');
   check((await fileHead(page, '/api/retirement/report/pdf?exitTypeId=reengagement')).head === '%PDF' && (await api(page, 'GET', '/api/retirement/report?from=2026-02-01&to=2026-01-01')).status === 422, 'Printout: the Discharge Report is a PDF; a From after To is 422');
 
   // the upload through the API
@@ -782,18 +782,18 @@ async function rulesAndRules(browser, db) {
   await signIn(reader.page, READER);
   const rr = async (m, u, d) => (await api(reader.page, m, u, d)).status;
   check((await rr('GET', '/api/retirement/report')) === 200 && (await rr('GET', '/api/retirement/options')) === 200, 'Reader: may read the report');
-  const noRoutes = [['GET', '/api/retirement/due'], ['GET', '/api/retirement/proposals'], ['GET', '/api/retirement/proposals/rows'], ['POST', '/api/retirement/proposals', { serviceNumbers: ['B0701'] }],
-    ['GET', '/api/retirement/service-details/B0701'], ['GET', '/api/retirement/verification/B0701'], ['GET', '/api/retirement/upload/template']];
+  const noRoutes = [['GET', '/api/retirement/due'], ['GET', '/api/retirement/proposals'], ['GET', '/api/retirement/proposals/rows'], ['POST', '/api/retirement/proposals', { serviceNumbers: ['NN/0015'] }],
+    ['GET', '/api/retirement/service-details/NN%2F0015'], ['GET', '/api/retirement/verification/NN%2F0015'], ['GET', '/api/retirement/upload/template']];
   for (const [m, u, d] of noRoutes) check((await rr(m, u, d)) === 403, `Reader: ${m} ${u} is 403`);
   await reader.context.close();
   const officer = await open(browser, { viewport: DESKTOP, theme: 'light' });
   await signIn(officer.page, OFFICER);
   const orr = async (m, u, d) => (await api(officer.page, m, u, d)).status;
   check((await orr('GET', '/api/retirement/due')) === 200 && (await orr('GET', '/api/retirement/report')) === 200 && (await orr('GET', '/api/retirement/upload/template')) === 200, 'Retirement officer: reads every page');
-  const own = await api(officer.page, 'POST', '/api/retirement/proposals', { serviceNumbers: ['B1010'] });
+  const own = await api(officer.page, 'POST', '/api/retirement/proposals', { serviceNumbers: ['NN/0071'] });
   check(own.status === 201, 'Retirement officer: may make a proposal (add)');
-  check((await orr('PUT', `/api/retirement/proposals/${own.body.data.id}/officers/B1010`, { exitTypeId: retired, exitReason: 'Retired', status: 'pending' })) === 200, 'Retirement officer: may process (edit)');
-  check((await orr('DELETE', `/api/retirement/proposals/${own.body.data.id}/officers/B1010`)) === 200, 'Retirement officer: may remove (delete)');
+  check((await orr('PUT', `/api/retirement/proposals/${own.body.data.id}/officers/NN%2F0071`, { exitTypeId: retired, exitReason: 'Retired', status: 'pending' })) === 200, 'Retirement officer: may process (edit)');
+  check((await orr('DELETE', `/api/retirement/proposals/${own.body.data.id}/officers/NN%2F0071`)) === 200, 'Retirement officer: may remove (delete)');
   const officerPage = await open(browser, { viewport: DESKTOP, theme: 'light' });
   await signIn(officerPage.page, OFFICER);
   await go(officerPage.page, 'retirement/process');
@@ -810,10 +810,10 @@ async function rulesAndRules(browser, db) {
 
   const officerSession = await open(browser, { viewport: DESKTOP, theme: 'light' });
   await signIn(officerSession.page, MEMBER);
-  const every = [['GET', '/api/retirement/options'], ['GET', '/api/retirement/due'], ['GET', '/api/retirement/officers/B0701/candidate'], ['GET', '/api/retirement/proposals'], ['GET', '/api/retirement/proposals/rows'],
-    ['POST', '/api/retirement/proposals', { serviceNumbers: ['B0701'] }], ['GET', `/api/retirement/proposals/${pid}`], ['POST', `/api/retirement/proposals/${pid}/officers`, { serviceNumber: 'B0701' }],
-    ['PUT', `/api/retirement/proposals/${pid}/officers/B0701`, {}], ['POST', `/api/retirement/proposals/${pid}/officers/B0701/reengage`, {}], ['DELETE', `/api/retirement/proposals/${pid}/officers/B0701`],
-    ['GET', '/api/retirement/service-details/B0701'], ['GET', '/api/retirement/service-details/B0701/pdf'], ['GET', '/api/retirement/verification/B0701'], ['GET', '/api/retirement/verification/B0701/engagement/pdf'],
+  const every = [['GET', '/api/retirement/options'], ['GET', '/api/retirement/due'], ['GET', '/api/retirement/officers/NN%2F0015/candidate'], ['GET', '/api/retirement/proposals'], ['GET', '/api/retirement/proposals/rows'],
+    ['POST', '/api/retirement/proposals', { serviceNumbers: ['NN/0015'] }], ['GET', `/api/retirement/proposals/${pid}`], ['POST', `/api/retirement/proposals/${pid}/officers`, { serviceNumber: 'NN/0015' }],
+    ['PUT', `/api/retirement/proposals/${pid}/officers/NN%2F0015`, {}], ['POST', `/api/retirement/proposals/${pid}/officers/NN%2F0015/reengage`, {}], ['DELETE', `/api/retirement/proposals/${pid}/officers/NN%2F0015`],
+    ['GET', '/api/retirement/service-details/NN%2F0015'], ['GET', '/api/retirement/service-details/NN%2F0015/pdf'], ['GET', '/api/retirement/verification/NN%2F0015'], ['GET', '/api/retirement/verification/NN%2F0015/engagement/pdf'],
     ['GET', '/api/retirement/report'], ['GET', '/api/retirement/report/pdf'], ['GET', '/api/retirement/report/excel'], ['GET', '/api/retirement/upload/template']];
   let refused = 0;
   for (const [m, u, d] of every) if ((await api(officerSession.page, m, u, d)).status === 403) refused += 1;
@@ -830,14 +830,14 @@ async function rulesAndRules(browser, db) {
   for (const t of ['retirement_proposals', 'retirement_rows', 'retirement_reengagements', 'retirement_uploads', 'scheduled_changes', 'officers', 'users', 'officer_appointment']) {
     check(tables.includes(t), `Audit trail: ${t} is recorded`);
   }
-  const exit = await one(db, "SELECT username, action, changes FROM audit_trail WHERE table_name = 'officers' AND record_id = 'B1011' ORDER BY id DESC LIMIT 1");
+  const exit = await one(db, "SELECT username, action, changes FROM audit_trail WHERE table_name = 'officers' AND record_id = 'NN/0072' ORDER BY id DESC LIMIT 1");
   check(exit && exit.username === 'HICO001' && /former/.test(JSON.stringify(exit.changes)) && /exit_date/.test(JSON.stringify(exit.changes)), 'Audit trail: the exit shows who closed it and what changed (status, exit type, date, reason)');
-  const acct = await one(db, "SELECT changes FROM audit_trail WHERE table_name = 'users' AND record_id = 'B1011' AND action = 'UPDATE' ORDER BY id DESC LIMIT 1");
+  const acct = await one(db, "SELECT changes FROM audit_trail WHERE table_name = 'users' AND record_id = 'NN/0072' AND action = 'UPDATE' ORDER BY id DESC LIMIT 1");
   check(acct && /is_active/.test(JSON.stringify(acct.changes)), 'Audit trail: the deactivated account is recorded');
   const trail = await api(page, 'GET', '/api/audit?table=retirement_rows');
   check(trail.status === 200, 'Audit trail: the Retirement rows are on the Audit Trail screen\'s API');
   const closedAudit = await all(db, "SELECT DISTINCT username FROM audit_trail WHERE table_name = 'retirement_rows'");
-  check(closedAudit.some((r) => r.username === 'HICO001') && closedAudit.some((r) => r.username === 'B1000'), 'Audit trail: each writer is named');
+  check(closedAudit.some((r) => r.username === 'HICO001') && closedAudit.some((r) => r.username === 'NN/0061'), 'Audit trail: each writer is named');
 
   check(errors.length === 0, 'no browser errors', errors.join(' | '));
   await context.close();
@@ -852,10 +852,10 @@ async function layoutPass(browser, viewport, theme, upload) {
   const { context, page, errors, phone } = await open(browser, { viewport, theme });
   await signIn(page, ADMIN);
   const plan = [
-    ['retirement/process', async () => { await openRow(page, phone, 'B1005'); }],
-    ['retirement/process#proposals', async () => { await tab(page, 'proposals'); await settle(page); await openRow(page, phone, 'B1009'); await press(page, 'Process'); await dialogOf(page).locator('[name="exitReason"]').waitFor(); }],
-    ['retirement/service', async () => { await pickOfficer(page, main(page), 'Service No or Name', 'B1021', 'B1021'); await main(page).getByRole('button', { name: 'Print Service Details' }).click(); await previewOpens(page, `${label} Personnel Details`); }],
-    ['retirement/forms', async () => { await pickOfficer(page, main(page), 'Service No or Name', 'B1041', 'B1041'); await main(page).getByRole('button', { name: 'Preview' }).first().click(); await previewOpens(page, `${label} Re-engagement Verification`); }],
+    ['retirement/process', async () => { await openRow(page, phone, 'NN/0066'); }],
+    ['retirement/process#proposals', async () => { await tab(page, 'proposals'); await settle(page); await openRow(page, phone, 'NN/0070'); await press(page, 'Process'); await dialogOf(page).locator('[name="exitReason"]').waitFor(); }],
+    ['retirement/service', async () => { await pickOfficer(page, main(page), 'Service No or Name', 'NN/0074', 'NN/0074'); await main(page).getByRole('button', { name: 'Print Service Details' }).click(); await previewOpens(page, `${label} Personnel Details`); }],
+    ['retirement/forms', async () => { await pickOfficer(page, main(page), 'Service No or Name', 'NN/0079', 'NN/0079'); await main(page).getByRole('button', { name: 'Preview' }).first().click(); await previewOpens(page, `${label} Re-engagement Verification`); }],
     ['retirement/report', async () => { await rowsOf(page, phone).first().click(); }],
     ['retirement/upload', async () => {
       await main(page).locator('input[type="file"]').setInputFiles({ name: 'layout.xlsx', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', buffer: upload });
@@ -879,8 +879,8 @@ async function layoutPass(browser, viewport, theme, upload) {
     await shot(page, `${viewport.width}-${theme}-${route.replace(/[/#]/g, '-')}-dialog`);
     await closeAll(page);
   }
-  for (const [sn, pillText] of [['B0729', /^Leaves \d\d\/\d\d\/\d{4}$/], ['B1041', /^Re-engaged to \d\d\/\d\d\/\d{4}$/]]) {
-    await go(page, `officers/edit/${sn}`);
+  for (const [sn, pillText] of [['NN/0040', /^Leaves \d\d\/\d\d\/\d{4}$/], ['NN/0079', /^Re-engaged to \d\d\/\d\d\/\d{4}$/]]) {
+    await go(page, `officers/edit/${encodeURIComponent(sn)}`);
     await main(page).locator('[data-retirement-pills]').getByText(pillText).waitFor();
     await noOverflow(page, `${label} record ${sn}`);
     await shot(page, `${viewport.width}-${theme}-record-${sn}`);
@@ -906,7 +906,7 @@ async function main_() {
   try {
     await adminFlow(browser, db, state);
     await rulesAndRules(browser, db);
-    const layoutFile = await workbook([['B0801', 'RETIRED', isoOf(dayFrom(-1)), '', '', 'Layout']]);
+    const layoutFile = await workbook([['NN/0042', 'RETIRED', isoOf(dayFrom(-1)), '', '', 'Layout']]);
     for (const vp of [DESKTOP, PHONE]) for (const theme of ['light', 'dark']) await layoutPass(browser, vp, theme, layoutFile);
   } finally {
     await browser.close();

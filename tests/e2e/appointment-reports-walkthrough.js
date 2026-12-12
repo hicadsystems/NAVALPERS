@@ -32,10 +32,10 @@ const { chromium } = require('playwright');
 const BASE = process.env.BASE || 'http://localhost:3000';
 const SHOTS = process.env.SHOTS || '';
 const ADMIN = { username: 'HICO001', password: 'Admin@123' };
-const OFFICER = { username: 'B0705', password: 'Admin@123' }; // Appointment
-const DEPT_OFFICER = { username: 'B0706', password: 'Admin@123' }; // Appointment, Marine Propulsion only
-const APPROVER = { username: 'B0707', password: 'Admin@123' }; // Appointment Approver
-const MEMBER = { username: 'B0539', password: 'Officer@123' };
+const OFFICER = { username: 'NN/0019', password: 'Admin@123' }; // Appointment
+const DEPT_OFFICER = { username: 'NN/0020', password: 'Admin@123' }; // Appointment, Marine Propulsion only
+const APPROVER = { username: 'NN/0021', password: 'Admin@123' }; // Appointment Approver
+const MEMBER = { username: 'NN/0005', password: 'Officer@123' };
 const DESKTOP = { width: 1440, height: 900 };
 const PHONE = { width: 390, height: 844 };
 
@@ -242,7 +242,7 @@ async function adminFlow(browser, db) {
   if (doa) check((await api(page, 'GET', `${A}/batches/${doa.id}`)).status === 404, 'Batch: a promotion batch is not an appointment batch (404)');
 
   // ---- Appointment History: the quick checks here; the long ones are in historyFlow
-  check((await api(page, 'GET', `${A}/history?serviceNumber=ZZ9999`)).status === 404, 'History: an unknown number is a 404');
+  check((await api(page, 'GET', `${A}/history?serviceNumber=NN%2F9998`)).status === 404, 'History: an unknown number is a 404');
   const [[hist]] = await db.query("SELECT d.service_number AS sn FROM appointment_rows d JOIN batches b ON b.id = d.batch_id WHERE b.flow = 'DOD' GROUP BY d.service_number ORDER BY COUNT(*) DESC, sn LIMIT 1");
 
   // ---- Appointment Report
@@ -498,7 +498,7 @@ async function historyFlow(page, db, A) {
     check(await main(page).getByRole('combobox', { name: 'Officer' }).isVisible(), 'History: the officer search select stays above the list');
     check(await main(page).getByRole('button', { name: 'Print PDF' }).isEnabled() && await main(page).getByRole('button', { name: 'Export Excel' }).isEnabled(), 'History: Print PDF and Export Excel are in the page header');
     const firstPage = await rowTexts(page, false);
-    check(firstPage.every((t) => !/\bnull\b/.test(t)) && firstPage.every((t) => /^[A-Z0-9]{3,}\s/.test(t)), 'History: each row shows its service number and no "null"', firstPage[0]);
+    check(firstPage.every((t) => !/\bnull\b/.test(t)) && firstPage.every((t) => /^[A-Z0-9/]{3,}\s/.test(t)), 'History: each row shows its service number and no "null"', firstPage[0]);
     await page.getByRole('button', { name: 'Next Page' }).click();
     await settle(page);
     check(/Page 2 of/.test(await main(page).innerText()) && (await rowTexts(page, false))[0] !== firstPage[0], 'History: paging asks the server for the next 25');

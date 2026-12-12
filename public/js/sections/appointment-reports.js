@@ -14,6 +14,7 @@
  * from the server with about four key columns; a row opens its full record in a dialog (a sheet on a phone).
  */
 import { downloadFile } from '../core/api.js';
+import { fileSafe } from '../core/file-name.js';
 import { pageHeader } from '../ui/page-header.js';
 import { emptyState } from '../ui/empty-state.js';
 import { filterBar } from './disciplinary-parts.js';
@@ -184,7 +185,7 @@ export async function mountHistory(outlet, { info, query = {} } = {}) {
   let total = 0;
 
   const query1 = () => (picker.value ? { serviceNumber: picker.value } : {});
-  const name = () => (picker.value ? `Appointment History ${picker.value}` : 'Appointment History');
+  const name = () => (picker.value ? `Appointment History ${fileSafe(picker.value)}` : 'Appointment History');
   const canPrint = can('appointment.history', 'view');
   const sync = () => { if (printBtn) printBtn.disabled = total === 0; if (excelBtn) excelBtn.disabled = total === 0; };
   const tooMany = () => !picker.value && total > PDF_MAX;

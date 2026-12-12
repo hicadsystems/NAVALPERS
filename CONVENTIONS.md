@@ -132,7 +132,7 @@ what the code said before it was renamed; it is listed only so an old name can b
 |---|---|---|
 | `ratings`, `rating_*` tables (`rating_drafting`, `rating_advancement`, ...) | `officers`, `officer_*` (`officer_appointment`, `officer_promotion`, `officer_next_of_kin`, `officer_spouse`, `officer_children`, `officer_training`, `officer_education`, `officer_language`, `officer_documents`) | Officer, Officers |
 | `ref_rate` and `ref_title` (two lists) | `ref_rank` (one list: `name`, `code`, `sort_order`); `rank_id`, `new_rank_id`, `old_rank_id`; `ref_training_rank` | Rank (Static Tables, `tables.rank`) |
-| official number | `service_number` (unchanged) | Service Number, Service No (2 to 10 characters) |
+| official number | `service_number` (unchanged) | Service Number, Service No (`NN/` and four digits for a new officer, see *Service Numbers*; the column and lookups take 2 to 10 characters) |
 | module `ratings`, `/api/ratings`, `#ratings/...`, screens `ratings.*` | `officers`, `/api/officers`, `#officers/...`, `officers.*` | Personal Records |
 | module `drafting`, `draft_rows`, screens `drafting.*`, settings `drafting.*` | `appointment`, `appointment_rows`, `appointment.*` | Appointment |
 | module `special-drafting`, `special_drafts`, `special_draft_forms`, screens `special-drafting.proposal`, `.report`, `.upload` | module `provisional-appointment` (`/api/provisional-appointment`), `provisional_appointments`, `provisional_appointment_forms`, screens `appointment.provisional`, `appointment.provisional-report`, `appointment.upload`, routes `#appointment/provisional`, `provisional-report`, `upload` | Provisional Appointment, Provisional Appointment Report, Excel Upload (under Appointment) |
@@ -148,6 +148,63 @@ Kept as they were (not ratings words, or changed later by the design and build p
 `DOD` (appointment) and `DOA` (promotion) until the `APPT-` codes come; `batches`, `batch_approvals`,
 `manning_requirements`, `scheduled_changes`, `settings`; the exit types' own names (`DISCHARGED`, `MEDICAL DISCHARGE`,
 ...); "Discharge Report", the live Navpers menu's word.
+
+### Service Numbers
+
+Owner, 12/12/2026: an officer's Service Number is **`NN/` and four digits**, as `NN/1234`. `HICO001`, the system
+administrator, keeps its number.
+
+- **Numbers.** `NN/0001` to `NN/0999` are the seeded officers (R1c); `NN/1000` up belongs to the later packages' ranges.
+  The table below is the mapping: the old numbers sorted as text and numbered from `NN/0001` (the old `B` numbers first,
+  then `HICO002` to `HICO005`), so the order stays stable. Every account's user name is its officer's number, so the
+  accounts follow.
+- **Who is checked.** A new officer (New Officers form, Batch Upload) and a Service Number that is changed on a record
+  must match `^NN/[0-9]{4}$` (lower case is capitalised first); anything else is refused with "Service Number must be
+  NN/ followed by four digits, for example NN/1234." (a Batch Upload row says the same, with its row number). Everything
+  that only looks an officer up or is keyed by a number already on file (searches, the Promotion, Provisional
+  Appointment and Retirement uploads, the pickers) takes any number of 2 to 10 characters, so old records can still be
+  imported and flagged. The column stays `VARCHAR(20)`.
+- **The "/" travels encoded.** In a hash route (`#officers/edit/NN%2F0005`), an API path (`/api/officers/NN%2F0005`)
+  and a path parameter, a Service Number goes through `encodeURIComponent` (Express hands the route its decoded value);
+  in a query string `URLSearchParams` does it (`?q=NN%2F0005`). In a **file name** (printouts, exports) the "/" becomes
+  "-" (`NAVALPERS_Dossier_NN-0005.pdf`): `fileSafe()` in `src/shared/file-name.js` and `public/js/core/file-name.js`.
+  A record id in the audit trail stays as written (`NN/0005`, `NN/0005:12` for a child row).
+
+#### Old to new (R1c)
+
+| Was | Now | Was | Now | Was | Now | Was | Now |
+|---|---|---|---|---|---|---|---|
+| `B0302` | `NN/0001` | `B0324` | `NN/0002` | `B0410` | `NN/0003` | `B0455F` | `NN/0004` |
+| `B0539` | `NN/0005` | `B0541` | `NN/0006` | `B0559F` | `NN/0007` | `B0562` | `NN/0008` |
+| `B0575` | `NN/0009` | `B0588` | `NN/0010` | `B0601F` | `NN/0011` | `B0614` | `NN/0012` |
+| `B0627` | `NN/0013` | `B0640` | `NN/0014` | `B0701` | `NN/0015` | `B0702` | `NN/0016` |
+| `B0703` | `NN/0017` | `B0704` | `NN/0018` | `B0705` | `NN/0019` | `B0706` | `NN/0020` |
+| `B0707` | `NN/0021` | `B0711` | `NN/0022` | `B0712` | `NN/0023` | `B0713` | `NN/0024` |
+| `B0714` | `NN/0025` | `B0715` | `NN/0026` | `B0716` | `NN/0027` | `B0717` | `NN/0028` |
+| `B0718` | `NN/0029` | `B0719` | `NN/0030` | `B0720` | `NN/0031` | `B0721` | `NN/0032` |
+| `B0722` | `NN/0033` | `B0723` | `NN/0034` | `B0724` | `NN/0035` | `B0725` | `NN/0036` |
+| `B0726` | `NN/0037` | `B0727` | `NN/0038` | `B0728` | `NN/0039` | `B0729` | `NN/0040` |
+| `B0730` | `NN/0041` | `B0801` | `NN/0042` | `B0802` | `NN/0043` | `B0803` | `NN/0044` |
+| `B0811` | `NN/0045` | `B0812` | `NN/0046` | `B0813` | `NN/0047` | `B0814` | `NN/0048` |
+| `B0815` | `NN/0049` | `B0816` | `NN/0050` | `B0817` | `NN/0051` | `B0818` | `NN/0052` |
+| `B0819` | `NN/0053` | `B0820` | `NN/0054` | `B0821` | `NN/0055` | `B0822` | `NN/0056` |
+| `B0823` | `NN/0057` | `B0824` | `NN/0058` | `B0825` | `NN/0059` | `B0826` | `NN/0060` |
+| `B1000` | `NN/0061` | `B1001` | `NN/0062` | `B1002` | `NN/0063` | `B1003` | `NN/0064` |
+| `B1004` | `NN/0065` | `B1005` | `NN/0066` | `B1006` | `NN/0067` | `B1007` | `NN/0068` |
+| `B1008` | `NN/0069` | `B1009` | `NN/0070` | `B1010` | `NN/0071` | `B1011` | `NN/0072` |
+| `B1012` | `NN/0073` | `B1021` | `NN/0074` | `B1022` | `NN/0075` | `B1023` | `NN/0076` |
+| `B1024` | `NN/0077` | `B1031` | `NN/0078` | `B1041` | `NN/0079` | `B1042` | `NN/0080` |
+| `B1101` | `NN/0081` | `B1102` | `NN/0082` | `B1111` | `NN/0083` | `B1112` | `NN/0084` |
+| `B1113` | `NN/0085` | `B1114` | `NN/0086` | `B1115` | `NN/0087` | `B1116` | `NN/0088` |
+| `B1117` | `NN/0089` | `B1118` | `NN/0090` | `B1119` | `NN/0091` | `B1120` | `NN/0092` |
+| `B1121` | `NN/0093` | `B1122` | `NN/0094` | `B1123` | `NN/0095` | `B1201` | `NN/0096` |
+| `B1202` | `NN/0097` | `B1211` | `NN/0098` | `B1212` | `NN/0099` | `B1213` | `NN/0100` |
+| `B1214` | `NN/0101` | `B1215` | `NN/0102` | `B1216` | `NN/0103` | `B1217` | `NN/0104` |
+| `B1218` | `NN/0105` | `B1219` | `NN/0106` | `B1220` | `NN/0107` | `B1221` | `NN/0108` |
+| `B1222` | `NN/0109` | `B1223` | `NN/0110` | `B1224` | `NN/0111` | `B1301` | `NN/0112` |
+| `B1302` | `NN/0113` | `B1303` | `NN/0114` | `B1304` | `NN/0115` | `B1305` | `NN/0116` |
+| `B1306` | `NN/0117` | `B1307` | `NN/0118` | `B1308` | `NN/0119` | `B1309` | `NN/0120` |
+| `HICO002` | `NN/0121` | `HICO003` | `NN/0122` | `HICO004` | `NN/0123` | `HICO005` | `NN/0124` |
 
 ## Database
 
@@ -264,7 +321,7 @@ Each work package numbers its migrations in its own block, `20261120_WW####_name
   - small DOM helpers in `js/core/dom.js` (`el`, `clear`, `populateSelect`, `previewBlobModal`, `formatBytes`)
 - **An officer is always picked with the officer search select** (`officerSearch`, `js/ui/officer-search.js`), never a
   typed service number or a hand-made list: from 2 characters it suggests officers by service number or any name,
-  10 at a time from `GET /api/officers/search` (the next 10 on scroll), each as `B0539 — PO OKONKWO CHUKWUEMEKA
+  10 at a time from `GET /api/officers/search` (the next 10 on scroll), each as `NN/0005 — PO OKONKWO CHUKWUEMEKA
   IFEANYI`. Options `status` (`current`, `former`) and `account` (`with`, `without`); read `.value`, `.officer` or a
   `change` event. A general list search box that matches many fields stays a plain search input.
 - **Colours are tokens.** `public/css/input.css` (`:root`) is the only place a colour value lives;
@@ -422,7 +479,7 @@ module.exports = {
   with `after`, `UPDATE` with `before` and `after`, `DELETE` with `before` (the raw rows; what changed is worked
   out, secrets and bookkeeping columns are never kept, an UPDATE that changed nothing is not recorded). Routes
   pass `req.actor` to the service; services never read `req`. Sign in, sign out, lock and unlock are recorded
-  by the auth service. The record id is the record's key: a service number, `B0539:12` for a child row.
+  by the auth service. The record id is the record's key: a service number, `NN/0005:12` for a child row.
 - **Reading the trail.** `GET /api/audit?from=&to=&user=&userId=&action=&table=&record=&page=` (25 a page,
   newest first, dates `YYYY-MM-DD`), `GET /api/audit/:id` (with its changes), `GET /api/audit/filters`;
   `GET /api/access/privileges` and `GET /api/access/roles` for Manage Roles. Screen ids `admin.audit` (view)
@@ -534,7 +591,7 @@ module.exports = {
   (`retirement_reengagements`) and never changes the officer. Exit types offered are the ones with `keeps_current = 0`;
   the death documents are kept only for `is_death`. The due rule and its pill bands are settings
   (`retirement.age_due`, `retirement.service_due`, `retirement.age_band_1` to `3`, `retirement.service_band_1` to `3`).
-  Demo officers and the Retirement account (`B1000`) are in `009_retirement.sql` (service numbers `B1000` to `B1042`):
+  Demo officers and the Retirement account (`NN/0061`) are in `009_retirement.sql` (service numbers `NN/0061` to `NN/0080`):
   a seed takes service numbers no other seed uses, because `INSERT IGNORE` would otherwise quietly keep the earlier
   seed's officer and account.
 
@@ -624,5 +681,5 @@ Report is built (WP9: 6 tabs, `reports/ship-history`, `all-personnel`, `disposit
 ## Open items
 
 - Real dropdown values (religion denomination, tribe, state/LGA, ship, ...) — realistic placeholders seeded until official lists are supplied. The other open questions (the due rules, the posting types TY and DW, the verification forms) are in `docs/OPEN-QUESTIONS.md`.
-- Demo data: generated synthetic officers shaped like the real records (`HICO001` the administrator, itself an officer, and `B0539`; every login account is an officer). Every name is in capitals, in the seeds as in the app (the app writes an officer's surname, first name and middle name in capitals), and a user name is its officer's service number: changing an officer's number changes its account's user name in the same transaction.
+- Demo data: generated synthetic officers shaped like the real records (`HICO001` the administrator, itself an officer, and `NN/0005`; every login account is an officer). Every name is in capitals, in the seeds as in the app (the app writes an officer's surname, first name and middle name in capitals), and a user name is its officer's service number: changing an officer's number changes its account's user name in the same transaction.
 - MySQL vs Postgres — final call pending (all SQL isolated in `src/modules/*/*.repo.js`).

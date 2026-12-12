@@ -143,7 +143,7 @@ export async function mountProcess(outlet) {
 
   const dueBar = filterBar({
     fields: [
-      { name: 'q', label: 'Service No or Name', type: 'text', placeholder: 'e.g. B0539 or Okafor', span: 'col-span-2 phone:col-span-1' },
+      { name: 'q', label: 'Service No or Name', type: 'text', placeholder: 'e.g. NN/0005 or Okafor', span: 'col-span-2 phone:col-span-1' },
       { name: 'branchId', label: 'Branch', type: 'select', options: lookupOptions(o.branches), placeholder: 'All Branches' },
       { name: 'rankId', label: 'Rank', type: 'select', options: lookupOptions(o.ranks), placeholder: 'All Ranks' },
       { name: 'entryModeId', label: 'Entry Mode', type: 'select', options: lookupOptions(o.entryModes), placeholder: 'All Entry Modes' },

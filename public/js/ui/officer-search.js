@@ -36,7 +36,7 @@ const DEBOUNCE_MS = 250;
 
 let seq = 0;
 
-/** "B0539 — LCDR OKONKWO CHUKWUEMEKA IFEANYI": service number, dash, title (or rank), names. */
+/** "NN/0005 — LCDR OKONKWO CHUKWUEMEKA IFEANYI": service number, dash, title (or rank), names. */
 export function officerLabel(r) {
   return `${r.serviceNumber} — ${[r.title, r.names].filter(Boolean).join(' ')}`;
 }

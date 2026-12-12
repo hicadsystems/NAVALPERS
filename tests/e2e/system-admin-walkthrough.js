@@ -245,7 +245,7 @@ async function setup(db) {
 
 async function cleanup(db) {
   // the accounts this run made (the seeded ones stay), then its roles and officers
-  const seeded = ['HICO001', 'HICO002', 'HICO003', 'HICO004', 'HICO005', 'B0539', 'B0541', 'B0562'];
+  const seeded = ['HICO001', 'NN/0121', 'NN/0122', 'NN/0123', 'NN/0124', 'NN/0005', 'NN/0006', 'NN/0008'];
   await db.query(`DELETE FROM users WHERE username NOT IN (${seeded.map(() => '?').join(',')})`, seeded);
   await db.query("DELETE FROM roles WHERE name LIKE 'WT %'");
   await db.query("DELETE FROM officers WHERE service_number LIKE 'WT%'");
@@ -276,7 +276,7 @@ async function adminSuite(browser, viewport, theme, idx) {
   const { page } = ctx;
   await signIn(page, ADMIN);
   const tag = `${TAG}${idx}`;
-  const linked = 'B0588';
+  const linked = 'NN/0010';
   const newUser = linked; // an account's user name is its officer's service number
   const roleName = `WT Role ${tag}`;
 
@@ -320,7 +320,7 @@ async function adminSuite(browser, viewport, theme, idx) {
   }
   await search(page, 'OKAFOR');
   check((await rowsOf(page, phone).count()) === 1, 'search finds an account by name');
-  await search(page, 'B0562');
+  await search(page, 'NN/0008');
   check((await rowsOf(page, phone).count()) === 1, 'search finds an account by service number');
   await search(page, '');
   await filterBy(page, phone, 'active', 'Inactive');
@@ -361,11 +361,11 @@ async function adminSuite(browser, viewport, theme, idx) {
   await dlg.getByRole('combobox', { name: 'Officer' }).fill('NOSUCH99');
   await page.locator('[role="listbox"]').getByText('No officers found').waitFor();
   check(true, 'Add Account: a service number no officer has finds nothing');
-  await dlg.getByRole('combobox', { name: 'Officer' }).fill('B0541');
+  await dlg.getByRole('combobox', { name: 'Officer' }).fill('NN/0006');
   await page.locator('[role="listbox"]').getByText('No officers found').waitFor();
   check(await page.locator('[role="listbox"] [data-officer]').count() === 0, 'Add Account: an officer that already has an account is not offered');
-  await pickOfficer(page, dlg, 'Officer', linked.slice(0, 4), linked);
-  check(/B0588|B0601F|B0614|B0627/.test(await dlg.getByRole('combobox', { name: 'Officer' }).inputValue()), 'Add Account: picking an officer shows it');
+  await pickOfficer(page, dlg, 'Officer', linked, linked);
+  check(/NN\/0010|NN\/0011|NN\/0012|NN\/0013/.test(await dlg.getByRole('combobox', { name: 'Officer' }).inputValue()), 'Add Account: picking an officer shows it');
   check((await dlg.locator('input[name="fullName"]').count()) === 0, 'Add Account: there is no separate full-name field');
   await choose(page, 'roleId', 'Records Clerk');
   await dlg.locator('input[name="email"]').fill('not-an-email');
@@ -599,7 +599,7 @@ async function adminSuite(browser, viewport, theme, idx) {
   await dlg.waitFor({ state: 'detached' });
 
   // a person on the role: the role's change applies at their next request, without signing them out
-  const holder = 'B0601F';
+  const holder = 'NN/0011';
   const hashPw = bcrypt.hashSync('Holder1pw', 8);
   secrets.add('Holder1pw');
   const createdHolder = await api(page, 'POST', '/api/users', { serviceNumber: holder, fullName: `WT Holder ${tag}`, roleId: roleRow.id });
@@ -795,7 +795,7 @@ async function glance(browser, viewport, theme) {
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Add Account' }).first().click();
   dlg = dialogOf(page);
-  await dlg.getByRole('combobox', { name: 'Officer' }).fill('B05');
+  await dlg.getByRole('combobox', { name: 'Officer' }).fill('NN/00');
   await page.locator('[role="listbox"] [data-officer]').first().waitFor();
   check(await dialogFits(dlg), 'Add Account: the dialog fits, with the officer results');
   await shot(page, `users-add-${kind}-${theme}`);
@@ -813,7 +813,7 @@ async function glance(browser, viewport, theme) {
 
   await go(page, 'admin/password');
   check(await noSideScroll(page), 'Manage Password: no sideways scroll');
-  await pickOfficer(page, page.locator('#app-main'), 'Service Number or Name', 'B0541', 'B0541');
+  await pickOfficer(page, page.locator('#app-main'), 'Service Number or Name', 'NN/0006', 'NN/0006');
   await page.locator('[data-result]').getByText('Records Clerk').first().waitFor();
   await shot(page, `password-found-${kind}-${theme}`);
 
@@ -848,7 +848,7 @@ async function dossierPreview(browser, viewport, theme) {
   const ctx = await open(browser, { viewport, theme });
   const { page } = ctx;
   await signIn(page, ADMIN);
-  await page.goto(`${BASE}/app.html#officers/edit/B0539`);
+  await page.goto(`${BASE}/app.html#officers/edit/NN%2F0005`);
   await page.getByRole('button', { name: /Print Dossier/ }).first().waitFor();
   await page.getByRole('button', { name: /Print Dossier/ }).first().click();
   const dlg = dialogOf(page);
@@ -918,7 +918,7 @@ async function guards(browser) {
   const lastMove = await api(mctx.page, 'PUT', `/api/users/${me.id}`, { fullName: me.fullName, roleId: roleId('Auditor') });
   check(lastMove.status === 409 && lastMove.body.error.code === 'LAST_ADMIN', 'the last active administrator cannot be moved to another role');
   // with a second administrator, the first can be moved
-  const second = await api(page, 'POST', '/api/users', { serviceNumber: 'B0614', fullName: 'WT Second Admin', roleId: adminRole });
+  const second = await api(page, 'POST', '/api/users', { serviceNumber: 'NN/0012', fullName: 'WT Second Admin', roleId: adminRole });
   check(second.status === 201, 'a second administrator is added');
   const moved = await api(mctx.page, 'PUT', `/api/users/${second.body.data.user.id}`, { fullName: 'WT Second Admin', roleId: roleId('Auditor') });
   check(moved.status === 200, 'with another administrator active, one may be moved');
@@ -932,18 +932,18 @@ async function guards(browser) {
   check(noOfficer.status === 422 && noOfficer.body.error.fields.serviceNumber, 'an account cannot be made without an officer');
   const unknownOfficer = await api(page, 'POST', '/api/users', { serviceNumber: 'NOSUCH99', fullName: 'Nobody', roleId: roleId('Officer') });
   check(unknownOfficer.status === 422 && /No officer/.test(unknownOfficer.body.error.fields.serviceNumber), 'nor for an officer that does not exist');
-  const secondAccount = await api(page, 'POST', '/api/users', { serviceNumber: 'B0541', fullName: 'Second', roleId: roleId('Officer') });
+  const secondAccount = await api(page, 'POST', '/api/users', { serviceNumber: 'NN/0006', fullName: 'Second', roleId: roleId('Officer') });
   check(secondAccount.status === 409 && secondAccount.body.error.code === 'OFFICER_HAS_ACCOUNT', 'an officer cannot get a second account');
   const hicoOfficer = (await api(page, 'GET', '/api/officers/HICO001')).body;
   check(hicoOfficer && hicoOfficer.data, 'the administrator is an officer too (HICO001)');
   const myDetails = await api(page, 'GET', '/api/officers/HICO001');
   check(myDetails.status === 200, 'My Details works for the administrator');
-  const delRated = await api(page, 'DELETE', '/api/officers/B0541');
+  const delRated = await api(page, 'DELETE', '/api/officers/NN%2F0006');
   check(delRated.status === 409 && delRated.body.error.code === 'HAS_ACCOUNT', 'an officer that has an account cannot be deleted');
   const dbRefuses = await dbExec("INSERT INTO users (username, password_hash, full_name, role_id, service_number) VALUES ('WTNULL', 'x', 'x', 1, NULL)").then(() => false, () => true);
   check(dbRefuses, 'the database refuses an account with no officer');
   // an inactive Specialisation cannot be newly picked
-  const noSpec = await api(page, 'POST', '/api/users', { serviceNumber: 'B0627', fullName: 'WT Spec', roleId: roleId('Officer'), specialisationId: 99999 });
+  const noSpec = await api(page, 'POST', '/api/users', { serviceNumber: 'NN/0013', fullName: 'WT Spec', roleId: roleId('Officer'), specialisationId: 99999 });
   check(noSpec.status === 422 && noSpec.body.error.fields.specialisationId, 'a Specialisation that does not exist is refused');
   check(ctx.errors.length === 0, 'guards: no browser errors', ctx.errors.join(' | '));
   await ctx.context.close();
@@ -979,7 +979,7 @@ async function withoutGrants(browser, viewport, theme) {
     check(r.status === 403 && r.body.error.code === 'FORBIDDEN', `GET ${url}: 403`, `${r.status}`);
   }
   const writes = [
-    ['POST', '/api/users', { serviceNumber: 'B0627', fullName: 'x', roleId: 1 }],
+    ['POST', '/api/users', { serviceNumber: 'NN/0013', fullName: 'x', roleId: 1 }],
     ['PUT', '/api/users/2', { fullName: 'x', roleId: 1 }],
     ['POST', '/api/users/2/deactivate'],
     ['POST', '/api/users/2/reactivate'],
@@ -1028,13 +1028,13 @@ async function viewOnly(browser, viewport, theme) {
   check(await dlg.locator('[data-screen] button:not([disabled])').count() === 0, 'the role grid cannot be toggled');
   await dlg.getByRole('button', { name: 'Close' }).first().click();
   await go(page, 'admin/password');
-  await pickOfficer(page, page.locator('#app-main'), 'Service Number or Name', 'B0541', 'B0541');
+  await pickOfficer(page, page.locator('#app-main'), 'Service Number or Name', 'NN/0006', 'NN/0006');
   await page.locator('[data-result]').getByText('Records Clerk').first().waitFor();
   check(await page.getByRole('button', { name: 'Reset Password' }).isDisabled(), 'Manage Password: Reset Password is off without the edit grant');
   await go(page, 'admin/audit');
   check((await rowsOf(page, phone).count()) > 0, 'the Audit Trail opens with the view grant');
   for (const [m, url, body] of [
-    ['POST', '/api/users', { serviceNumber: 'B0627', fullName: 'x', roleId: 1 }],
+    ['POST', '/api/users', { serviceNumber: 'NN/0013', fullName: 'x', roleId: 1 }],
     ['PUT', '/api/users/2', { fullName: 'x', roleId: 1 }],
     ['POST', '/api/users/2/deactivate'],
     ['POST', '/api/users/2/reset-password'],
@@ -1063,15 +1063,15 @@ async function auditHoldsEverything(browser) {
     if (p >= r.meta.totalPages) break;
   }
   const has = (action, table, pred = () => true) => rows.some((r) => r.action === action && r.table === table && pred(r));
-  check(has('INSERT', 'users', (r) => r.recordId === 'B0588'), 'an account added is in the trail (INSERT users)');
-  check(has('UPDATE', 'users', (r) => r.recordId === 'B0588'), 'an account edited, deactivated, reactivated or reset is in the trail (UPDATE users)');
+  check(has('INSERT', 'users', (r) => r.recordId === 'NN/0010'), 'an account added is in the trail (INSERT users)');
+  check(has('UPDATE', 'users', (r) => r.recordId === 'NN/0010'), 'an account edited, deactivated, reactivated or reset is in the trail (UPDATE users)');
   check(has('INSERT', 'roles', (r) => /^WT Role/.test(r.recordId)), 'a role added is in the trail (INSERT roles)');
   check(has('UPDATE', 'roles', (r) => /^WT Role/.test(r.recordId)), 'a role edited is in the trail (UPDATE roles)');
   check(has('DELETE', 'roles', (r) => /^WT Role/.test(r.recordId)), 'a role deleted is in the trail (DELETE roles)');
   check(rows.every((r) => r.username && r.ip), 'every row names who and where from');
   // what each entry says; and none of it a password
   const details = [];
-  for (const r of rows.filter((x) => (x.table === 'users' || x.table === 'roles') && /WT|^B0(588|601F)$/.test(x.recordId || '')).slice(0, 80)) details.push((await api(page, 'GET', `/api/audit/${r.id}`)).body.data);
+  for (const r of rows.filter((x) => (x.table === 'users' || x.table === 'roles') && /WT|^NN\/00(10|11)$/.test(x.recordId || '')).slice(0, 80)) details.push((await api(page, 'GET', `/api/audit/${r.id}`)).body.data);
   const text = JSON.stringify(details) + JSON.stringify(rows);
   const leaked = [...secrets].filter((s) => text.includes(s));
   check(leaked.length === 0, 'no password or one-time password is in the audit trail', leaked.join(','));
