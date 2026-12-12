@@ -158,6 +158,20 @@ router.get(
   })
 );
 
+// the Nigerian Navy Officers Profile (SB2)
+router.get(
+  '/:serviceNumber/profile/pdf',
+  requirePrivilege('officers.edit', 'view', { own: ownRecord }),
+  asyncHandler(async (req, res) => {
+    const out = await officersService.exportOfficerProfilePdf(req.params.serviceNumber, req.user.fullName || req.user.username);
+    const disp = req.query.download === '1' ? 'attachment' : 'inline';
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `${disp}; filename="${out.fileName}"`);
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.send(out.buffer);
+  })
+);
+
 router.get(
   '/:serviceNumber/tabs/:tabKey/pdf',
   requirePrivilege('officers.edit', 'view', { own: ownRecord }),

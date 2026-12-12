@@ -164,6 +164,7 @@ async function listOfficers({
     LEFT JOIN ref_branch branch ON branch.id = r.branch_id
     LEFT JOIN ref_command cmd ON cmd.id = r.command_id
     LEFT JOIN ref_state st ON st.id = r.state_id
+    LEFT JOIN ref_commission_type ctype ON ctype.id = r.commission_type_id
     ${CURRENT_SHIP_JOIN}
   `;
 
@@ -194,7 +195,9 @@ async function listOfficers({
       st.name AS state_name,
       r.phone,
       r.email_address,
-      r.date_employed
+      r.date_employed,
+      ctype.name AS commission_type_name,
+      r.nationality
       ${exportAll ? '' : ', r.passport_photo_path'}
   `;
 
@@ -230,6 +233,13 @@ async function listOfficers({
   };
 }
 
+// The columns kept for the Navpers import only (SB2, wave 2s decision 3): never in an answer, a printout or a list
+const IMPORT_ONLY = Object.freeze([
+  'nickname', 'per_number', 'passport_number', 'passport_expiry_date', 'bvn', 'fingerprint', 'country_id',
+  'commission_id', 'pre_appt', 'appt_date', 'v_driver_license_number', 'v_driver_license_expiry_date',
+  'v_identity_number', 'v_passport_number', 'v_passport_expiry_date', 'v_bvn',
+]);
+
 async function findByServiceNumber(serviceNumber, conn = null) {
   const rows = await db.query(
     `
@@ -260,6 +270,7 @@ async function findByServiceNumber(serviceNumber, conn = null) {
       emode.name AS entry_mode_name,
       exit_t.name AS exit_type_name,
       spec.name AS specialisation_name,
+      ctype.name AS commission_type_name,
       cur_appointment.ship_id AS current_ship_id,
       cur_ship.name AS current_ship_name
     FROM officers r
@@ -286,6 +297,7 @@ async function findByServiceNumber(serviceNumber, conn = null) {
     LEFT JOIN ref_entry_mode emode ON emode.id = r.entry_mode_id
     LEFT JOIN ref_exit_type exit_t ON exit_t.id = r.exit_type_id
     LEFT JOIN ref_specialisation spec ON spec.id = r.specialisation_id
+    LEFT JOIN ref_commission_type ctype ON ctype.id = r.commission_type_id
     ${CURRENT_SHIP_JOIN}
     WHERE r.service_number = ?
     LIMIT 1
@@ -293,7 +305,9 @@ async function findByServiceNumber(serviceNumber, conn = null) {
     [serviceNumber],
     conn
   );
-  return rows[0] || null;
+  const row = rows[0] || null;
+  if (row) for (const col of IMPORT_ONLY) delete row[col];
+  return row;
 }
 
 async function existsByServiceNumber(serviceNumber, conn = null) {
@@ -350,7 +364,8 @@ async function findRawOfficer(serviceNumber, conn = null) {
 
 async function listNextOfKin(serviceNumber) {
   return db.query(
-    `SELECT nok.*, nokt.name AS next_of_kin_type_name
+    `SELECT nok.*, nokt.name AS next_of_kin_type_name,
+            TIMESTAMPDIFF(YEAR, nok.date_of_birth, CURDATE()) AS age
        FROM officer_next_of_kin nok
        LEFT JOIN ref_next_of_kin_type nokt ON nokt.id = nok.next_of_kin_type_id
       WHERE nok.service_number = ?
@@ -391,7 +406,7 @@ async function activeExitTypeId(conn = null) {
 
 async function listPromotion(serviceNumber) {
   return db.query(
-    `SELECT adv.*, rk.name AS rank_name,
+    `SELECT adv.*, rk.name AS rank_name, rk.code AS rank_code,
             CONCAT_WS(' ', r.surname, r.first_name, r.middle_name) AS officer_name
        FROM officer_promotion adv
        INNER JOIN officers r ON r.service_number = adv.service_number
@@ -406,6 +421,8 @@ async function listAppointment(serviceNumber) {
   return db.query(
     `SELECT dr.*, ship.name AS ship_name, rk.name AS rank_name,
             br.name AS branch_name, cmd.name AS command_name, ex.name AS status_name,
+            rk.code AS rank_code, appt.name AS appointment_name, sbr.name AS staff_branch_name, st.name AS state_name,
+            ROW_NUMBER() OVER (ORDER BY COALESCE(dr.start_date, '9999-12-31') ASC, dr.id ASC) AS entry_no,
             CONCAT_WS(' ', r.surname, r.first_name, r.middle_name) AS officer_name
        FROM officer_appointment dr
        INNER JOIN officers r ON r.service_number = dr.service_number
@@ -414,6 +431,9 @@ async function listAppointment(serviceNumber) {
        LEFT JOIN ref_branch br ON br.id = dr.branch_id
        LEFT JOIN ref_command cmd ON cmd.id = dr.command_id
        LEFT JOIN ref_exit_type ex ON ex.id = dr.exit_type_id
+       LEFT JOIN ref_appointment appt ON appt.id = dr.appointment_id
+       LEFT JOIN ref_staff_branch sbr ON sbr.id = dr.staff_branch_id
+       LEFT JOIN ref_state st ON st.id = dr.state_id
       WHERE dr.service_number = ?
       ORDER BY (dr.end_date IS NULL) DESC, COALESCE(dr.start_date, '9999-12-31') DESC, dr.id DESC`,
     [serviceNumber]
@@ -422,9 +442,13 @@ async function listAppointment(serviceNumber) {
 
 async function listTraining(serviceNumber) {
   return db.query(
-    `SELECT tr.*, CONCAT_WS(' ', r.surname, r.first_name, r.middle_name) AS officer_name
+    `SELECT tr.*, CONCAT_WS(' ', r.surname, r.first_name, r.middle_name) AS officer_name,
+            crs.name AS course_name, ctry.name AS country_name, q.name AS qualification_name
        FROM officer_training tr
        INNER JOIN officers r ON r.service_number = tr.service_number
+       LEFT JOIN ref_training crs ON crs.id = tr.training_course_id
+       LEFT JOIN ref_country ctry ON ctry.id = tr.country_id
+       LEFT JOIN ref_qualification q ON q.id = tr.qualification_id
       WHERE tr.service_number = ?
       ORDER BY COALESCE(tr.start_date, '9999-12-31') DESC, tr.id DESC`,
     [serviceNumber]
@@ -433,9 +457,12 @@ async function listTraining(serviceNumber) {
 
 async function listEducation(serviceNumber) {
   return db.query(
-    `SELECT ed.*, CONCAT_WS(' ', r.surname, r.first_name, r.middle_name) AS officer_name
+    `SELECT ed.*, CONCAT_WS(' ', r.surname, r.first_name, r.middle_name) AS officer_name,
+            ctry.name AS country_name, q.name AS qualification_name
        FROM officer_education ed
        INNER JOIN officers r ON r.service_number = ed.service_number
+       LEFT JOIN ref_country ctry ON ctry.id = ed.country_id
+       LEFT JOIN ref_qualification q ON q.id = ed.qualification_id
       WHERE ed.service_number = ?
       ORDER BY COALESCE(ed.start_date, '9999-12-31') DESC, ed.id DESC`,
     [serviceNumber]
@@ -603,6 +630,7 @@ async function findAccountUsername(serviceNumber, conn = null) {
 }
 
 module.exports = {
+  IMPORT_ONLY,
   findAccountUsername,
   followServiceNumber,
   usernameTaken,

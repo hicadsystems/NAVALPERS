@@ -31,6 +31,8 @@ const SIMPLE_TABLES = Object.freeze({
   appointments: 'ref_appointment',
   countries: 'ref_country',
   qualifications: 'ref_qualification',
+  // SB2: the officer's Commission Type
+  commissionTypes: 'ref_commission_type',
 });
 
 // The codes, flags and links each table carries beyond its name, for the forms and the later
@@ -49,6 +51,7 @@ const EXTRAS = Object.freeze({
   appointments: [['code', 'code']],
   countries: [['code', 'code']],
   qualifications: [['code', 'code'], ['type', 'type']],
+  commissionTypes: [['code', 'code']],
 });
 
 // Every row of a table in dropdown order, flagged active or not: the active ones fill the

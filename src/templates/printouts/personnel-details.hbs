@@ -5,8 +5,20 @@
 </head>
 <body>
 {{> header}}
-{{> facts items=facts cols=2}}
-{{> datatable table}}
+<div class="idblock">
+  {{#if photo}}<img class="photo" src="{{photo}}" alt="">{{else}}<div class="photo"></div>{{/if}}
+  {{> facts items=identity cols=2}}
+</div>
+<h2 class="sec"><span class="n">1</span>Service Details</h2>
+{{> facts items=service cols=2}}
+<h2 class="sec"><span class="n">2</span>Personal Details</h2>
+{{> facts items=personal cols=2}}
+{{> datatable children}}
+{{> datatable nextOfKin}}
+{{> datatable education}}
+{{> datatable appointment}}
+{{> datatable promotion}}
+{{> datatable training}}
 {{#if note}}<p class="note">{{note}}</p>{{/if}}
 {{> signatures items=signatures}}
 </body>

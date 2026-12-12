@@ -66,6 +66,37 @@ function parseNullableDecimal(val, { fieldName, label, min, max }, errors) {
   return num;
 }
 
+/** A text field with a limit: longer than `max` is refused with its count, not cut (SB2). */
+function cleanLimited(val, label, max, fieldName, errors) {
+  if (val === undefined) return undefined;
+  const s = val === null ? '' : String(val).trim();
+  if (s.length > max) {
+    errors[fieldName] = `${label} can have at most ${max} characters (${s.length} now).`;
+    return undefined;
+  }
+  return s || null;
+}
+
+const dmyOf = (iso) => (iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}` : '');
+
+/**
+ * The record's date rules (wave 2s decisions 1 and 4): the date of birth and the commission date are not in the
+ * future, and the commission date is not before the date of birth (`dob`: the one saved, when the payload has none).
+ */
+function checkOfficerDates(record, errors, dob = null) {
+  const today = todayIsoDate();
+  if (record.date_of_birth && !errors.date_of_birth && record.date_of_birth > today) {
+    errors.date_of_birth = 'Date of Birth cannot be in the future.';
+  }
+  const born = record.date_of_birth !== undefined ? record.date_of_birth : dob;
+  if (record.commission_date && !errors.commission_date) {
+    if (record.commission_date > today) errors.commission_date = 'Commission Date cannot be in the future.';
+    else if (born && record.commission_date < born) {
+      errors.commission_date = `Commission Date cannot be before the date of birth (${dmyOf(born)}).`;
+    }
+  }
+}
+
 function parseCheckedDate(val, fieldName, errors) {
   if (val === undefined) return undefined;
   const res = parseIsoDate(val);
@@ -145,6 +176,7 @@ function sanitiseOfficerPayload(payload = {}, { isCreate = false, renumberFrom =
     'entry_mode_id',
     'exit_type_id',
     'specialisation_id',
+    'commission_type_id',
   ];
 
   for (const fk of fkFields) {
@@ -153,6 +185,10 @@ function sanitiseOfficerPayload(payload = {}, { isCreate = false, renumberFrom =
       record[fk] = parsed;
     }
   }
+  // Rank and Date of Birth are required (wave 2s decision 4): the promotion and retirement rules read them
+  if ((isCreate || payload.rank_id !== undefined) && !errors.rank_id && !record.rank_id) {
+    errors.rank_id = 'Rank is required.';
+  }
 
   const dateFields = [
     'date_of_birth',
@@ -160,6 +196,7 @@ function sanitiseOfficerPayload(payload = {}, { isCreate = false, renumberFrom =
     'seniority_date',
     'exit_date',
     'date_employed',
+    'commission_date',
   ];
   for (const df of dateFields) {
     const parsed = parseCheckedDate(payload[df], df, errors);
@@ -167,6 +204,17 @@ function sanitiseOfficerPayload(payload = {}, { isCreate = false, renumberFrom =
       record[df] = parsed;
     }
   }
+  if ((isCreate || payload.date_of_birth !== undefined) && !errors.date_of_birth && !record.date_of_birth) {
+    errors.date_of_birth = 'Date of Birth is required.';
+  }
+  checkOfficerDates(record, errors);
+
+  // Awards, Office Address and Nationality (wave 2s decisions 2 and 3); Nationality is Nigerian when left out on Add
+  for (const [col, label, max] of [['awards', 'Awards', 100], ['office_address', 'Office Address', 100], ['nationality', 'Nationality', 30]]) {
+    const v = cleanLimited(payload[col], label, max, col, errors);
+    if (v !== undefined) record[col] = v;
+  }
+  if (isCreate && !record.nationality && !errors.nationality) record.nationality = 'Nigerian';
 
   const textSpecs = [
     ['married_to_military_personnel', 100],
@@ -393,6 +441,11 @@ async function updateOfficer(serviceNumberRaw, payload, actor) {
   }
 
   const fields = sanitiseOfficerPayload(payload, { isCreate: false, renumberFrom: currentSn });
+  if (fields.commission_date && fields.date_of_birth === undefined) {
+    const errors = {};
+    checkOfficerDates({ commission_date: fields.commission_date }, errors, existing.date_of_birth || null);
+    if (Object.keys(errors).length) throw validationError('Please correct the highlighted fields before saving.', errors);
+  }
   if (fields.service_number && fields.service_number !== currentSn) {
     const targetTaken = await officersRepo.existsByServiceNumber(fields.service_number);
     if (targetTaken) {
@@ -554,6 +607,27 @@ function cleanEmail(val, errors, key, { required = false } = {}) {
   return email;
 }
 
+/**
+ * An entry's From and To (SB2, as the design words them): From is required where `required`, and To is not before
+ * From. Returns { from, to } (a date that failed its check is left out).
+ */
+function entryPeriod(body, errors, { required = false } = {}) {
+  const from = parseCheckedDate(body.start_date ?? null, 'start_date', errors);
+  const to = parseCheckedDate(body.end_date ?? null, 'end_date', errors);
+  if (required && !from && !errors.start_date) errors.start_date = 'From is required.';
+  if (from && to && to < from) errors.end_date = `To cannot be before the From date (${dmyOf(from)}).`;
+  return { from: from ?? null, to: to ?? null };
+}
+
+/** A date that cannot be in the future, and (with `born`) not before the date of birth. */
+function pastDate(val, key, label, errors, born = null) {
+  const d = parseCheckedDate(val ?? null, key, errors);
+  if (!d) return d ?? null;
+  if (d > todayIsoDate()) errors[key] = `${label} cannot be in the future.`;
+  else if (born && d < born) errors[key] = `${label} cannot be before the date of birth (${dmyOf(born)}).`;
+  return d;
+}
+
 /** The address a spouse and a child carry: street, town, state, local government and P.O. box. */
 function cleanAddress(body, errors) {
   const stateId = parseNullableId(body.state_id ?? null, 'state_id', errors);
@@ -588,6 +662,7 @@ const CHILD_TAB_CONFIG = Object.freeze({
       const email = cleanEmail(body.email_address, errors, 'email_address', { required: true });
       const kind = cleanNullableString(body.kin_type ?? null, 10);
       if (kind && !KIN_TYPES.includes(kind)) errors.kin_type = 'Pick Main or Alternate.';
+      const dob = pastDate(body.date_of_birth, 'date_of_birth', 'Date of Birth', errors);
       if (Object.keys(errors).length) throw validationError('Please check Next of Kin details.', errors);
       return {
         first_name: firstName,
@@ -599,6 +674,7 @@ const CHILD_TAB_CONFIG = Object.freeze({
         email_address: email,
         place_of_work: cleanNullableString(body.place_of_work ?? null, 200),
         next_of_kin_type_id: nokTypeId,
+        date_of_birth: dob,
       };
     },
   },
@@ -613,8 +689,13 @@ const CHILD_TAB_CONFIG = Object.freeze({
       if (!name) errors.name = 'Spouse Name is required.';
       const email = cleanEmail(body.email_address, errors, 'email_address');
       const address = cleanAddress(body, errors);
+      const dob = pastDate(body.date_of_birth, 'date_of_birth', 'Date of Birth', errors);
+      const married = pastDate(body.date_of_marriage, 'date_of_marriage', 'Date of Marriage', errors, errors.date_of_birth ? null : dob);
       if (Object.keys(errors).length) throw validationError('Please check Spouse details.', errors);
-      return { name, phone_number: cleanNullableString(body.phone_number ?? null, 30), email_address: email, ...address };
+      return {
+        name, phone_number: cleanNullableString(body.phone_number ?? null, 30), email_address: email, ...address,
+        date_of_birth: dob, date_of_marriage: married,
+      };
     },
   },
 
@@ -673,7 +754,10 @@ const CHILD_TAB_CONFIG = Object.freeze({
   appointment: {
     table: 'officer_appointment',
     listFn: officersRepo.listAppointment,
-    refs: { branch_id: ['ref_branch', 'Branch'], command_id: ['ref_command', 'Command'], exit_type_id: ['ref_exit_type', 'Status'] },
+    refs: {
+      branch_id: ['ref_branch', 'Branch'], command_id: ['ref_command', 'Command'], exit_type_id: ['ref_exit_type', 'Status'],
+      appointment_id: ['ref_appointment', 'Appointed As'], staff_branch_id: ['ref_staff_branch', 'Staff Branch'], state_id: ['ref_state', 'State'],
+    },
     // a new posting the form leaves unsaid takes the ship's Command and the Active status
     defaults: true,
     sanitise(body) {
@@ -681,11 +765,11 @@ const CHILD_TAB_CONFIG = Object.freeze({
       const shipId = parseNullableId(body.ship_id, 'ship_id', errors);
       if (!shipId) errors.ship_id = 'Ship / Unit is required.';
       const rankId = parseNullableId(body.rank_id ?? null, 'rank_id', errors);
-      const startDate = parseCheckedDate(body.start_date ?? null, 'start_date', errors);
-      const endDate = parseCheckedDate(body.end_date ?? null, 'end_date', errors);
-      if (startDate && endDate && endDate < startDate) {
-        errors.end_date = 'End Date cannot be earlier than Start Date.';
-      }
+      // From is required and To is not before it (wave 2s decision 7)
+      const { from: startDate, to: endDate } = entryPeriod(body, errors, { required: true });
+      const appointmentId = parseNullableId(body.appointment_id ?? null, 'appointment_id', errors);
+      const staffBranchId = parseNullableId(body.staff_branch_id ?? null, 'staff_branch_id', errors);
+      const stateId = parseNullableId(body.state_id ?? null, 'state_id', errors);
       const branchId = parseNullableId(body.branch_id, 'branch_id', errors);
       const commandId = parseNullableId(body.command_id, 'command_id', errors);
       const exitTypeId = parseNullableId(body.exit_type_id, 'exit_type_id', errors);
@@ -701,6 +785,9 @@ const CHILD_TAB_CONFIG = Object.freeze({
         decoration: cleanNullableString(body.decoration ?? null, 150),
         exit_type_id: exitTypeId,
         remarks: cleanNullableString(body.remarks ?? null, 500),
+        appointment_id: appointmentId ?? null,
+        staff_branch_id: staffBranchId ?? null,
+        state_id: stateId ?? null,
       };
     },
   },
@@ -708,18 +795,19 @@ const CHILD_TAB_CONFIG = Object.freeze({
   training: {
     table: 'officer_training',
     listFn: officersRepo.listTraining,
+    refs: { country_id: ['ref_country', 'Country'], qualification_id: ['ref_qualification', 'Qualification'] },
     sanitise(body) {
       const errors = {};
-      // the institution and the course are picked from the Static Tables; the name is kept as text too
-      const institution = cleanNullableString(body.institution, 200);
+      // the course and the institution are picked from the Static Tables; their names are kept as text too. The
+      // Course and From are required; Country, Qualification and Decoration/Award are new (wave 2s decisions 5 to 8)
+      const institution = cleanNullableString(body.institution ?? null, 200);
       const institutionId = parseNullableId(body.institution_id ?? null, 'institution_id', errors);
       const courseId = parseNullableId(body.training_course_id ?? null, 'training_course_id', errors);
-      if (!institution && !institutionId && !courseId) errors.institution_id = 'Institution is required.';
-      const startDate = parseCheckedDate(body.start_date ?? null, 'start_date', errors);
-      const endDate = parseCheckedDate(body.end_date ?? null, 'end_date', errors);
-      if (startDate && endDate && endDate < startDate) {
-        errors.end_date = 'End Date cannot be earlier than Start Date.';
-      }
+      if (!courseId && !errors.training_course_id) errors.training_course_id = 'Course is required.';
+      const { from: startDate, to: endDate } = entryPeriod(body, errors, { required: true });
+      const countryId = parseNullableId(body.country_id ?? null, 'country_id', errors);
+      const qualificationId = parseNullableId(body.qualification_id ?? null, 'qualification_id', errors);
+      const decoration = cleanLimited(body.decoration ?? null, 'Decoration/Award', 50, 'decoration', errors);
       if (Object.keys(errors).length) throw validationError('Please check Training details.', errors);
       return {
         institution,
@@ -727,33 +815,53 @@ const CHILD_TAB_CONFIG = Object.freeze({
         training_course_id: courseId ?? null,
         qualification: cleanNullableString(body.qualification ?? null, 200),
         classification: cleanNullableString(body.classification ?? null, 100),
-        start_date: startDate ?? null,
-        end_date: endDate ?? null,
+        start_date: startDate,
+        end_date: endDate,
+        country_id: countryId ?? null,
+        qualification_id: qualificationId ?? null,
+        decoration: decoration ?? null,
       };
+    },
+    // the same course with the same start date twice for one officer is refused (wave 2s decision 8)
+    async verify(fields, serviceNumber, rowId = null) {
+      const [dup] = await db.query(
+        `SELECT t.id, c.name FROM officer_training t LEFT JOIN ref_training c ON c.id = t.training_course_id
+          WHERE t.service_number = ? AND t.training_course_id = ? AND t.start_date = ? AND t.id <> ? LIMIT 1`,
+        [serviceNumber, fields.training_course_id, fields.start_date, rowId || 0]
+      );
+      if (dup) {
+        throw validationError('Please check Training details.', {
+          training_course_id: `This officer already has ${dup.name} starting ${dmyOf(fields.start_date)}.`,
+        });
+      }
     },
   },
 
   education: {
     table: 'officer_education',
     listFn: officersRepo.listEducation,
+    refs: { country_id: ['ref_country', 'Country'], qualification_id: ['ref_qualification', 'Qualification'] },
     sanitise(body) {
       const errors = {};
-      const institution = cleanNullableString(body.institution, 200);
+      // the Qualification is a pick (wave 2s decision 5); the old text is kept for imported entries, read-only
+      // ("Qualification (as recorded)"), and an entry with that text needs no pick. Country is new (decision 6)
+      const institution = cleanNullableString(body.institution ?? null, 200);
       const institutionId = parseNullableId(body.institution_id ?? null, 'institution_id', errors);
-      if (!institution && !institutionId) errors.institution_id = 'Institution is required.';
-      const startDate = parseCheckedDate(body.start_date ?? null, 'start_date', errors);
-      const endDate = parseCheckedDate(body.end_date ?? null, 'end_date', errors);
-      if (startDate && endDate && endDate < startDate) {
-        errors.end_date = 'End Date cannot be earlier than Start Date.';
-      }
+      const qualificationId = parseNullableId(body.qualification_id ?? null, 'qualification_id', errors);
+      const recorded = cleanNullableString(body.qualification ?? null, 200);
+      if (!qualificationId && !recorded && !errors.qualification_id) errors.qualification_id = 'Qualification is required.';
+      const { from: startDate, to: endDate } = entryPeriod(body, errors);
+      const countryId = parseNullableId(body.country_id ?? null, 'country_id', errors);
       if (Object.keys(errors).length) throw validationError('Please check Education details.', errors);
       return {
         institution,
         institution_id: institutionId ?? null,
-        qualification: cleanNullableString(body.qualification ?? null, 200),
+        qualification: recorded,
         classification: cleanNullableString(body.classification ?? null, 100),
-        start_date: startDate ?? null,
-        end_date: endDate ?? null,
+        start_date: startDate,
+        end_date: endDate,
+        country_id: countryId ?? null,
+        qualification_id: qualificationId ?? null,
       };
     },
   },
@@ -801,7 +909,6 @@ async function resolveLinks(fields) {
     if (!inst) errors.institution_id = 'Pick an institution from the list.';
     else out.institution = inst.name;
   }
-  if ('institution' in out && !out.institution) errors.institution_id = 'Institution is required.';
   if (Object.keys(errors).length) throw validationError('Please check the details.', errors);
   return out;
 }
@@ -865,6 +972,7 @@ async function createChildRecord(serviceNumberRaw, tabKey, body, actor) {
   const cfg = getChildConfig(tabKey);
   const officer = await ensureOfficerExists(serviceNumberRaw);
   const fields = await prepareFields(cfg, await resolveLinks(cfg.sanitise(body || {})), { isCreate: true, officer });
+  if (cfg.verify) await cfg.verify(fields, officer.service_number);
 
   try {
     await db.transaction(async (tx) => {
@@ -906,6 +1014,7 @@ async function updateChildRecord(serviceNumberRaw, tabKey, rowIdRaw, body, actor
   }
 
   const fields = await prepareFields(cfg, await resolveLinks(cfg.sanitise(body || {})), { isCreate: false, officer });
+  if (cfg.verify) await cfg.verify(fields, officer.service_number, rowId);
   try {
     await db.transaction(async (tx) => {
       const before = await officersRepo.findChildRow(cfg.table, rowId, officer.service_number, tx.connection);
@@ -1162,6 +1271,16 @@ async function exportOfficerDossierPdf(serviceNumberRaw, generatedBy = '') {
   };
 }
 
+/** The Nigerian Navy Officers Profile of one officer (wave 2s decision 11). */
+async function exportOfficerProfilePdf(serviceNumberRaw, generatedBy = '') {
+  const { officer, children } = await getFullDossier(serviceNumberRaw);
+  const buffer = await printouts.profilePdf({ officer, children, generatedBy });
+  return {
+    buffer,
+    fileName: `NAVPERS_Officers_Profile_${fileSafe(officer.service_number)}.pdf`,
+  };
+}
+
 // the columns of each tab's printout (label, key, kind and width as the officer-report template reads them)
 const TAB_PDF_SPECS = Object.freeze({
   promotion: {
@@ -1180,7 +1299,7 @@ const TAB_PDF_SPECS = Object.freeze({
   appointment: {
     title: 'Appointment',
     listFn: officersRepo.listAppointment,
-    columns: [{ label: 'S/N', kind: 'index', w: '5%' }, ...printouts.APPOINTMENT_COLUMNS],
+    columns: printouts.APPOINTMENT_COLUMNS,
     // an appointment with no end date is the present one
     shape: (r) => ({ ...r, end_date: r.end_date || 'Present' }),
   },
@@ -1188,26 +1307,31 @@ const TAB_PDF_SPECS = Object.freeze({
     title: 'Training',
     listFn: officersRepo.listTraining,
     columns: [
-      { label: 'S/N', kind: 'index', w: '6%' },
-      { label: 'Name', key: 'officer_name', w: '16%' },
-      { label: 'Institution', key: 'institution', w: '22%' },
-      { label: 'Qualification', key: 'qualification', w: '20%' },
-      { label: 'Class', key: 'classification', w: '10%' },
-      { label: 'Start Date', key: 'start_date', kind: 'date', w: '12%' },
-      { label: 'End Date', key: 'end_date', kind: 'date' },
+      { label: 'S/N', kind: 'index', w: '5%' },
+      { label: 'Course', key: 'course', w: '16%' },
+      { label: 'Institution', key: 'institution', w: '16%' },
+      { label: 'Country', key: 'country_name', w: '9%' },
+      { label: 'Qualification', key: 'qualification_name', w: '14%' },
+      { label: 'Result or Class', key: 'classification', w: '9%' },
+      { label: 'From', key: 'start_date', kind: 'date', w: '9%' },
+      { label: 'To', key: 'end_date', kind: 'date', w: '9%' },
+      { label: 'Decoration/Award', key: 'decoration' },
     ],
+    shape: (r) => ({ ...r, course: r.course_name || r.qualification }),
   },
   education: {
     title: 'Education',
     listFn: officersRepo.listEducation,
     columns: [
       { label: 'S/N', kind: 'index', w: '6%' },
-      { label: 'Institution', key: 'institution', w: '28%' },
-      { label: 'Qualification', key: 'qualification', w: '24%' },
-      { label: 'Class', key: 'classification', w: '12%' },
-      { label: 'Start Date', key: 'start_date', kind: 'date', w: '13%' },
-      { label: 'End Date', key: 'end_date', kind: 'date' },
+      { label: 'Qualification', key: 'what', w: '24%' },
+      { label: 'Institution', key: 'institution', w: '24%' },
+      { label: 'Country', key: 'country_name', w: '11%' },
+      { label: 'Class or Grade', key: 'classification', w: '12%' },
+      { label: 'From', key: 'start_date', kind: 'date', w: '11%' },
+      { label: 'To', key: 'end_date', kind: 'date' },
     ],
+    shape: (r) => ({ ...r, what: r.qualification_name || r.qualification }),
   },
 });
 
@@ -1291,6 +1415,7 @@ async function processBatchUpload(buffer, actor) {
   const resolveShip = buildLookupResolver(lookups.ships);
   const resolveEntryMode = buildLookupResolver(lookups.entryModes);
   const resolveSpec = buildLookupResolver(lookups.specialisations);
+  const resolveCommissionType = buildLookupResolver(lookups.commissionTypes);
 
   const lgaByStateAndName = new Map();
   const lgaByNameFallback = new Map();
@@ -1339,9 +1464,9 @@ async function processBatchUpload(buffer, actor) {
     if (rankRes.empty) issues.push('Rank is compulsory.');
     else if (!rankRes.id) issues.push(`Unknown Rank "${rankRes.raw}".`);
 
+    // Gender is optional; Rank and Date of Birth are compulsory (wave 2s decision 4)
     const genderRes = resolveGender(data.gender);
-    if (genderRes.empty) issues.push('Gender is compulsory.');
-    else if (!genderRes.id) issues.push(`Unknown Gender "${genderRes.raw}".`);
+    if (!genderRes.empty && !genderRes.id) issues.push(`Unknown Gender "${genderRes.raw}".`);
 
     const checkOptLookup = (res, label) => {
       if (!res.empty && !res.id) {
@@ -1361,6 +1486,7 @@ async function processBatchUpload(buffer, actor) {
     const shipId = checkOptLookup(resolveShip(data.current_ship), 'Current Ship');
     const entryModeId = checkOptLookup(resolveEntryMode(data.entry_mode), 'Entry Mode');
     const specId = checkOptLookup(resolveSpec(data.specialisation), 'Specialisation');
+    const commissionTypeId = checkOptLookup(resolveCommissionType(data.commission_type), 'Commission Type');
 
     let lgaId = null;
     const rawLga = cleanNullableString(data.local_government, 150);
@@ -1381,6 +1507,22 @@ async function processBatchUpload(buffer, actor) {
 
     const dobRes = parseIsoDate(data.date_of_birth);
     if (!dobRes.valid) issues.push(`Date of Birth: ${dobRes.error}`);
+    else if (!dobRes.value) issues.push('Date of Birth is compulsory.');
+
+    // the new columns (SB2): Nationality, Office Address, Commission Type and Date, Awards
+    const commissionRes = parseIsoDate(data.commission_date);
+    if (!commissionRes.valid) issues.push(`Commission Date: ${commissionRes.error}`);
+    const dateErrors = {};
+    checkOfficerDates({
+      date_of_birth: dobRes.valid ? dobRes.value : null,
+      commission_date: commissionRes.valid ? commissionRes.value : null,
+    }, dateErrors);
+    issues.push(...Object.values(dateErrors));
+    const lenErrors = {};
+    const nationality = cleanLimited(data.nationality ?? null, 'Nationality', 30, 'nationality', lenErrors);
+    const officeAddress = cleanLimited(data.office_address ?? null, 'Office Address', 100, 'office_address', lenErrors);
+    const awards = cleanLimited(data.awards ?? null, 'Awards', 100, 'awards', lenErrors);
+    issues.push(...Object.values(lenErrors));
 
     const employedRes = parseIsoDate(data.date_employed);
     if (!employedRes.valid) issues.push(`Date Employed: ${employedRes.error}`);
@@ -1433,6 +1575,11 @@ async function processBatchUpload(buffer, actor) {
         date_employed: employedRes.value,
         seniority_date: seniorityRes.value,
         specialisation_id: specId,
+        nationality: nationality || 'Nigerian',
+        office_address: officeAddress ?? null,
+        commission_type_id: commissionTypeId,
+        commission_date: commissionRes.value,
+        awards: awards ?? null,
         created_by: userId || null,
       },
     });
@@ -1516,6 +1663,7 @@ module.exports = {
   deleteOfficerDocument,
   exportOfficersList,
   exportOfficerDossierPdf,
+  exportOfficerProfilePdf,
   exportOfficerTabPdf,
   generateBatchTemplate,
   processBatchUpload,
