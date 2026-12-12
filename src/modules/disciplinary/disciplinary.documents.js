@@ -26,7 +26,7 @@ async function pendingListPdf({ rows, offence, search, generatedBy }) {
       columns: [
         { label: 'Case', key: 'caseNumber', kind: 'code', w: '9%' }, { label: 'Service No', key: 'serviceNumber', kind: 'code', w: '7%' },
         { label: 'Name', key: 'who', kind: 'name', w: '15%' }, { label: 'Ship', key: 'ship', w: '10%' }, { label: 'Offence', key: 'offence', w: '13%' },
-        { label: 'Incident', key: 'incidentDate', kind: 'date', w: '8%' }, { label: 'What Happened', key: 'what', w: '24%' }, { label: 'Reported By', key: 'reportedBy' },
+        { label: 'Incident', key: 'incidentDate', kind: 'date', w: '8%' }, { label: 'What Happened', key: 'what', w: '24%', pre: true }, { label: 'Reported By', key: 'reportedBy' },
       ],
       rows: rows.map((c) => ({ ...c, who: nameOf(c) })),
       empty: 'No cases.',
@@ -47,7 +47,7 @@ async function reportPdf({ rows, labels, generatedBy }) {
         { label: 'Case', key: 'caseNumber', kind: 'code', w: '8%' }, { label: 'Service No', key: 'serviceNumber', kind: 'code', w: '7%' },
         { label: 'Name', key: 'who', kind: 'name', w: '13%' }, { label: 'Ship', key: 'ship', w: '8%' }, { label: 'Offence', key: 'offence', w: '11%' },
         { label: 'Incident', key: 'incidentDate', kind: 'date', w: '7%' }, { label: 'Decided', key: 'decisionDate', kind: 'date', w: '7%' },
-        { label: 'Sanction', key: 'sanction', w: '10%' }, { label: 'Decision', key: 'decision', w: '15%' }, { label: 'Authority', key: 'authority' },
+        { label: 'Sanction', key: 'sanction', w: '10%' }, { label: 'Decision', key: 'decision', w: '15%', pre: true }, { label: 'Authority', key: 'authority' },
       ],
       rows: rows.map((c) => ({ ...c, who: nameOf(c) })),
       empty: 'No cases.',
@@ -56,15 +56,18 @@ async function reportPdf({ rows, labels, generatedBy }) {
   });
 }
 
+// a long text may run across pages on the Case Sheet, its label above it (printout.css, .fact.long)
+const longFact = (label, value) => ({ ...f(label, value), long: /\n/.test(value || '') || String(value || '').length > 300 });
+
 async function caseSheetPdf({ c, generatedBy }) {
   const status = STATUS[c.status] || c.status;
   const particulars = [
     f('Case Number', c.caseNumber, 'code'), f('Status', status), f('Offence', c.offence), f('Incident date', c.incidentDate, 'date'),
-    f('What happened', c.what), f('Reported by', c.reportedBy), f('Opened', `${d(c.openedAt)}${c.openedBy ? ` by ${c.openedBy}` : ''}`),
+    longFact('What happened', c.what), f('Reported by', c.reportedBy), f('Opened', `${d(c.openedAt)}${c.openedBy ? ` by ${c.openedBy}` : ''}`),
   ];
   let decision = null;
   if (c.status === 'concluded') {
-    decision = [f('Decision date', c.decisionDate, 'date'), f('Sanction', c.sanction), f('Decision', c.decision), f('Authority', c.authority)];
+    decision = [f('Decision date', c.decisionDate, 'date'), f('Sanction', c.sanction), longFact('Decision', c.decision), f('Authority', c.authority)];
   } else if (c.status === 'cancelled') {
     decision = [f('Cancelled', `${d(c.cancelledAt)}${c.cancelledBy ? ` by ${c.cancelledBy}` : ''}`), f('Reason', c.cancelReason)];
   } else {

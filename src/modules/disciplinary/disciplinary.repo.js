@@ -165,7 +165,7 @@ async function findOfficers({ q, status = 'current', page = 1, pageSize = 25 }, 
   const nameSql = "(r.service_number LIKE ? OR CONCAT_WS(' ', r.surname, r.first_name, r.middle_name) LIKE ? OR CONCAT_WS(' ', r.first_name, r.middle_name, r.surname) LIKE ?)";
   const [{ total }] = await db.query(`SELECT COUNT(*) AS total FROM officers r WHERE r.status = ? AND ${nameSql}`, [status, l, l, l], conn);
   const items = await db.query(
-    `SELECT r.service_number, r.surname, r.first_name, r.middle_name, r.date_employed,
+    `SELECT r.service_number, r.surname, r.first_name, r.middle_name, r.date_employed, r.commission_date,
             rt.name AS rank_name, b.name AS branch_name, cmd.name AS command_name,
             (SELECT sh.name FROM officer_appointment d JOIN ref_ship sh ON sh.id = d.ship_id
               WHERE d.service_number = r.service_number AND d.end_date IS NULL ORDER BY d.id DESC LIMIT 1) AS current_ship_name,

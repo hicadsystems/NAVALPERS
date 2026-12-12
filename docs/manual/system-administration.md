@@ -102,16 +102,18 @@ A one-time password is made and kept nowhere. The person's sessions end now. At 
 
 The Audit Trail records every action and every saved change: who, when, what, which table and record, and what changed field by field. It also records every sign in, sign out, lock and unlock. It lists the newest first, 25 to a page.
 
+The **Officer** column shows the officer a change belongs to: a change to the officer's record, documents, postings, promotions, appraisals, cases or retirement. A sign in, a change to an account, a static table or a setting has no officer and shows **-**. Entries made before the column was added show **-** too.
+
 ![The Audit Trail](shot:admin-audit-page)
 
 ### Search the Audit Trail {#admin-search-audit needs="admin.audit view"}
 
 1. Open [Audit Trail](#admin/audit).
 2. Choose an **Action** or a **Table**.
-3. Type a user name in **Performed By**, or find a **Service No**.
+3. Find an officer in **Officer** to see only the changes that belong to that officer. Type a user name in **Performed By**, or a part of a record's key in **Record Key**.
 4. Type dates in **From** and **To**, as dd/mm/yyyy.
 5. Press **Search**. Press **Reset** to clear the filters.
-6. Press a row to see the entry: who, the time, the table and record, the address, and **What Changed** with the **Before** and **After** of each field.
+6. Press a row to see the entry: who, the time, the table and record, the officer, the address, and **What Changed** with the **Before** and **After** of each field.
 
 ## Settings {#admin-settings screen=admin.settings}
 

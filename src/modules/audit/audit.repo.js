@@ -5,7 +5,7 @@ const { NAME_COLUMNS, NAME_JOINS } = require('../../shared/officer-name');
 
 const escapeLike = (s) => String(s).replace(/[\\%_]/g, (c) => `\\${c}`);
 
-function whereClause({ from, to, userId, user, action, table, record }) {
+function whereClause({ from, to, userId, user, action, table, record, officer }) {
   const where = [];
   const params = [];
   if (from) { where.push('a.created_at >= ?'); params.push(`${from} 00:00:00`); }
@@ -15,6 +15,8 @@ function whereClause({ from, to, userId, user, action, table, record }) {
   if (action) { where.push('a.action = ?'); params.push(action); }
   if (table) { where.push('a.table_name = ?'); params.push(table); }
   if (record) { where.push("a.record_id LIKE CONCAT('%', ?, '%')"); params.push(escapeLike(record)); }
+  // the officer a change belongs to (SB5): older rows have none and are never found by it
+  if (officer) { where.push('a.service_number = ?'); params.push(officer); }
   return { sql: where.length ? `WHERE ${where.join(' AND ')}` : '', params };
 }
 
@@ -23,7 +25,7 @@ async function listEntries(filters, { page, pageSize }) {
   const [countRow] = await db.query(`SELECT COUNT(*) AS total FROM audit_trail a ${sql}`, params);
   const items = await db.query(
     `SELECT a.id, a.created_at, a.user_id, a.username, ${NAME_COLUMNS}, a.action, a.table_name, a.record_id,
-            a.ip_address, JSON_LENGTH(a.changes) AS change_count
+            a.service_number, a.ip_address, JSON_LENGTH(a.changes) AS change_count
        FROM audit_trail a
        LEFT JOIN users u ON u.id = a.user_id
        ${NAME_JOINS}

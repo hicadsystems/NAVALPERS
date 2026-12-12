@@ -149,7 +149,8 @@ async function apiRules(browser, db) {
   const [[priv]] = await db.query("SELECT GROUP_CONCAT(action ORDER BY action) AS actions FROM privileges WHERE screen = 'officers.confidential'");
   check(priv && String(priv.actions).split(',').sort().join(',') === 'add,delete,view', 'the catalogue: View Confidential Doc has view, add and delete', priv && priv.actions);
   const [holders] = await db.query("SELECT DISTINCT r.name FROM roles r JOIN role_privileges rp ON rp.role_id = r.id JOIN privileges p ON p.id = rp.privilege_id WHERE p.screen = 'officers.confidential' ORDER BY r.name");
-  check(holders.map((x) => x.name).join(',') === 'Administrator,Confidential Records', 'the seed grants View Confidential Doc to the Administrator and the demo role only', holders.map((x) => x.name).join(', '));
+  // seed 054 (SB5) adds the demo role for the old role name ViewConfidentialDocument, which holds it too
+  check(holders.map((x) => x.name).join(',') === 'Administrator,Confidential Records,Navpers ViewConfidentialDocument', 'the seed grants View Confidential Doc to the Administrator and the demo roles only', holders.map((x) => x.name).join(', '));
 
   // without: NN/0121
   const w = await open(browser, { viewport: DESKTOP, theme: 'light' });

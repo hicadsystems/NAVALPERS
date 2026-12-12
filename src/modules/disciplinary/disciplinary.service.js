@@ -14,9 +14,15 @@ const { validationError, conflict, notFound, badRequest } = require('../../share
 const repo = require('./disciplinary.repo');
 const docs = require('./disciplinary.documents');
 
-const LIMITS = { what: 250, reportedBy: 150, decision: 250, authority: 150, reason: 200 };
+// What Happened and Decision take up to 4,000 characters with their line breaks (SB5, wave 2s decision 8)
+const LIMITS = { what: 4000, reportedBy: 150, decision: 4000, authority: 150, reason: 200 };
 
 const text = (v) => (v === undefined || v === null ? '' : String(v).trim());
+// a long text keeps its line breaks, each as one \n
+const longText = (v) => text(v).replace(/\r\n?/g, '\n');
+// characters as the database counts them (one per code point), and the limit as it is said
+const chars = (s) => [...s].length;
+const most = (max) => `Use at most ${max.toLocaleString('en-GB')} characters.`;
 const intOrNull = (v) => {
   const n = Number.parseInt(v, 10);
   return Number.isFinite(n) && n > 0 ? n : null;
@@ -116,6 +122,7 @@ async function findOfficers(q = {}) {
       command: r.command_name || '',
       ship: r.current_ship_name || '',
       dateEmployed: r.date_employed,
+      commissionDate: r.commission_date,
       pendingCases: r.pending_cases,
       cases: r.cases,
     })),
@@ -175,14 +182,14 @@ async function openCase(body, actor) {
   const errors = {};
   const sn = text(body.serviceNumber);
   const offenceId = intOrNull(body.offence_id);
-  const what = text(body.what_happened);
+  const what = longText(body.what_happened);
   const by = text(body.reported_by);
   const inc = dateField(body.incident_date, 'incident date');
   if (!sn) errors.serviceNumber = 'Choose the officer.';
   if (inc.error) errors.incident_date = inc.error;
   if (!offenceId) errors.offence_id = 'Choose the offence.';
   if (!what) errors.what_happened = 'Describe what happened.';
-  else if (what.length > LIMITS.what) errors.what_happened = `Use at most ${LIMITS.what} characters.`;
+  else if (chars(what) > LIMITS.what) errors.what_happened = most(LIMITS.what);
   if (!by) errors.reported_by = 'Say who reported it.';
   else if (by.length > LIMITS.reportedBy) errors.reported_by = `Use at most ${LIMITS.reportedBy} characters.`;
   if (!errors.incident_date && inc.value > todayIso()) errors.incident_date = 'The incident cannot be in the future.';
@@ -224,13 +231,13 @@ async function lockCase(id, conn) {
 async function conclude(id, body, actor) {
   const errors = {};
   const sanctionId = intOrNull(body.sanction_id);
-  const decision = text(body.decision);
+  const decision = longText(body.decision);
   const authority = text(body.authority);
   const dd = dateField(body.decision_date, 'decision date');
   if (dd.error) errors.decision_date = dd.error;
   if (!sanctionId) errors.sanction_id = 'Choose the sanction.';
   if (!decision) errors.decision = 'Record the decision.';
-  else if (decision.length > LIMITS.decision) errors.decision = `Use at most ${LIMITS.decision} characters.`;
+  else if (chars(decision) > LIMITS.decision) errors.decision = most(LIMITS.decision);
   if (!authority) errors.authority = 'Name the authority.';
   else if (authority.length > LIMITS.authority) errors.authority = `Use at most ${LIMITS.authority} characters.`;
   if (!errors.decision_date && dd.value > todayIso()) errors.decision_date = 'The decision cannot be in the future.';
@@ -279,9 +286,9 @@ async function correct(id, body, actor) {
   const errors = {};
   const offenceId = intOrNull(body.offence_id);
   const sanctionId = intOrNull(body.sanction_id);
-  const what = text(body.what_happened);
+  const what = longText(body.what_happened);
   const by = text(body.reported_by);
-  const decision = text(body.decision);
+  const decision = longText(body.decision);
   const authority = text(body.authority);
   const reason = text(body.reason);
   const inc = dateField(body.incident_date, 'incident date');
@@ -295,7 +302,7 @@ async function correct(id, body, actor) {
     ['decision', decision, 'The decision', LIMITS.decision], ['authority', authority, 'The authority', LIMITS.authority],
   ]) {
     if (!value) errors[key] = `${name} cannot be empty.`;
-    else if (value.length > max) errors[key] = `Use at most ${max} characters.`;
+    else if (chars(value) > max) errors[key] = most(max);
   }
   if (!reason) errors.reason = 'Give the reason for the correction.';
   else if (reason.length > LIMITS.reason) errors.reason = `Use at most ${LIMITS.reason} characters.`;
@@ -342,7 +349,7 @@ async function correct(id, body, actor) {
     const korId = await repo.insertCorrection(id, { userId: actor.userId, reason, changes }, conn);
     const after = await repo.findRaw(id, conn);
     await audit.record(tx, actor, { action: 'UPDATE', table: 'discipline_cases', recordId: before.case_number, before, after });
-    await audit.record(tx, actor, { action: 'INSERT', table: 'discipline_case_corrections', recordId: `${before.case_number}:${korId}`, after: await repo.correctionRaw(korId, conn) });
+    await audit.record(tx, actor, { action: 'INSERT', table: 'discipline_case_corrections', recordId: `${before.case_number}:${korId}`, officer: before.service_number, after: await repo.correctionRaw(korId, conn) });
     return { ...fresh, corrections: (await repo.corrections(id, conn)).map(shapeCorrection) };
   });
 }

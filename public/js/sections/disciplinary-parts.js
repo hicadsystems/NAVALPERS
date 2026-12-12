@@ -41,6 +41,16 @@ export const statusPill = (c) => pill(
   c.status === 'pending' ? 'warning' : c.status === 'concluded' ? 'success' : 'neutral',
 );
 
+// What Happened and Decision: up to 4,000 characters, line breaks kept (SB5, wave 2s decision 8)
+export const LONG_MAX = 4000;
+/** A long text's first line for a list: up to the first line break, cut at 96 characters with "...". */
+export const firstLine = (t) => {
+  const l = String(t || '').split('\n').map((x) => x.trim()).filter(Boolean)[0] || '';
+  return l.length > 96 ? `${l.slice(0, 93).trimEnd()}...` : l;
+};
+/** A long text whole, its line breaks and paragraphs shown. */
+export const longText = (t) => (t ? h('span', { className: 'block whitespace-pre-line', text: t }) : t);
+
 const textarea = (name, value = '', { rows = 3, max = 250, placeholder = '' } = {}) => {
   const t = h('textarea', { name, rows: String(rows), maxlength: String(max), placeholder, className: INPUT.replace('phone:h-tap', '') });
   t.value = value || '';
@@ -199,9 +209,9 @@ export function caseRows(c) {
     ['Rank at the Time', c.rank], ['Ship at the Time', c.ship],
     ['Offence', c.offence], ['Incident Date', fmt(c.incidentDate)],
     ['Reported By', c.reportedBy], ['Opened', `${fmt(c.openedAt)}${c.openedBy ? ` by ${c.openedBy}` : ''}`],
-    ['What Happened', c.what],
+    ['What Happened', longText(c.what)],
   ];
-  if (c.status === 'concluded') rows.push(['Decision Date', fmt(c.decisionDate)], ['Sanction', c.sanction], ['Authority', c.authority], ['Concluded', `${fmt(c.concludedAt)}${c.concludedBy ? ` by ${c.concludedBy}` : ''}`], ['Decision', c.decision]);
+  if (c.status === 'concluded') rows.push(['Decision Date', fmt(c.decisionDate)], ['Sanction', c.sanction], ['Authority', c.authority], ['Concluded', `${fmt(c.concludedAt)}${c.concludedBy ? ` by ${c.concludedBy}` : ''}`], ['Decision', longText(c.decision)]);
   if (c.status === 'cancelled') rows.push(['Cancelled', `${fmt(c.cancelledAt)}${c.cancelledBy ? ` by ${c.cancelledBy}` : ''}`], ['Reason', c.cancelReason]);
   return rows;
 }
@@ -292,7 +302,7 @@ export async function openCaseForm(r, { onDone = () => {} } = {}) {
         h('div', { className: 'min-w-0 flex-1' }, [h('b', { className: 'block truncate text-sm', text: r.name }), h('span', { className: 'block truncate text-xs text-muted-foreground', text: [r.serviceNumber, r.rank, r.ship].filter(Boolean).join(' · ') })]), pend])),
       field({ label: 'Incident Date', control: dateInput('incident_date') }),
       field({ label: 'Offence', control: selectInput({ name: 'offence_id', options: choices(o.offences), placeholder: '-- Select Offence --' }) }),
-      wide('What Happened', textarea('what_happened', '', { placeholder: 'Describe the incident: where, when and what was done' }), 'Up to 250 characters.'),
+      wide('What Happened', textarea('what_happened', '', { max: LONG_MAX, placeholder: 'Describe the incident: where, when and what was done' }), 'Up to 4,000 characters. Line breaks are kept.'),
       wide('Reported By', textInput({ name: 'reported_by', placeholder: 'e.g. Lt Cdr A. Eze (Divisional Officer)', maxlength: '150' })),
       h('div', { className: span }, notice('info', 'info', ['The case opens as ', h('b', { text: 'Pending' }), '. Concluding it, with the sanction, is a separate step on Pending Cases.'])),
     ],
@@ -307,10 +317,10 @@ async function concludeDialog(c, finished) {
     title: 'Conclude Case', submitLabel: 'Conclude Case', submitIcon: 'gavel',
     children: [
       h('div', { className: span }, strip(c)),
-      h('div', { className: cx(span, 'rounded-card border border-border bg-subtle/60 p-3 text-sm') }, [h('b', { text: c.offence }), ` · incident ${fmt(c.incidentDate)}`, h('span', { className: 'mt-1 block break-words text-muted-foreground', text: c.what })]),
+      h('div', { className: cx(span, 'rounded-card border border-border bg-subtle/60 p-3 text-sm') }, [h('b', { text: c.offence }), ` · incident ${fmt(c.incidentDate)}`, h('span', { className: 'mt-1 block max-h-40 overflow-y-auto whitespace-pre-line break-words text-muted-foreground', text: c.what })]),
       field({ label: 'Decision Date', control: dateInput('decision_date') }),
       field({ label: 'Sanction', control: selectInput({ name: 'sanction_id', options: choices(o.sanctions), placeholder: '-- Select Sanction --' }) }),
-      wide('Decision', textarea('decision', '', { placeholder: 'The finding and what was awarded' }), 'Up to 250 characters.'),
+      wide('Decision', textarea('decision', '', { max: LONG_MAX, placeholder: 'The finding and what was awarded' }), 'Up to 4,000 characters. Line breaks are kept.'),
       wide('Authority', textInput({ name: 'authority', placeholder: 'e.g. Commanding Officer', maxlength: '150' })),
       h('div', { className: span }, notice('warning', 'triangle-alert', ['Concluding is final. A later change is made with ', h('b', { text: 'Correct' }), ' on Concluded Cases, which needs a reason and is recorded in the audit trail.'])),
     ],
@@ -341,11 +351,11 @@ async function correctDialog(c, finished) {
       h('div', { className: span }, strip(c)),
       field({ label: 'Offence', control: selectInput({ name: 'offence_id', options: choices(o.offences, c.offenceId), value: c.offenceId, placeholder: '-- Select Offence --' }) }),
       field({ label: 'Incident Date', control: dateInput('incident_date', c.incidentDate) }),
-      wide('What Happened', textarea('what_happened', c.what)),
+      wide('What Happened', textarea('what_happened', c.what, { max: LONG_MAX }), 'Up to 4,000 characters.'),
       wide('Reported By', textInput({ name: 'reported_by', value: c.reportedBy, maxlength: '150' })),
       field({ label: 'Decision Date', control: dateInput('decision_date', c.decisionDate) }),
       field({ label: 'Sanction', control: selectInput({ name: 'sanction_id', options: choices(o.sanctions, c.sanctionId), value: c.sanctionId, placeholder: '-- Select Sanction --' }) }),
-      wide('Decision', textarea('decision', c.decision)),
+      wide('Decision', textarea('decision', c.decision, { max: LONG_MAX }), 'Up to 4,000 characters.'),
       wide('Authority', textInput({ name: 'authority', value: c.authority, maxlength: '150' })),
       wide('Reason for the Correction', textarea('reason', '', { max: 200, placeholder: 'What was wrong and what the record should say' }), 'Required. It is kept with the case and in the audit trail.'),
     ],

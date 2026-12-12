@@ -1,8 +1,9 @@
 /*
- * admin-audit (admin.audit): the Audit Trail. Filters (dates, who did it, action, table, official
- * number), a list of 25 a page from the server, newest first; a row opens the entry in a dialog (a
+ * admin-audit (admin.audit): the Audit Trail. Filters (dates, who did it, action, table, the officer a
+ * change belongs to, record key), a list of 25 a page from the server, newest first; a row opens the entry in a dialog (a
  * bottom sheet on a phone) with what changed, before and after. Read only: nothing here edits or
- * deletes an audit row, and no password or one-time password is ever in one.
+ * deletes an audit row, and no password or one-time password is ever in one. The Officer column (SB5) is the
+ * officer a change belongs to; sign-ins, static tables and rows older than it show "-".
  *
  *   mountAdminAudit(outlet, { info })      (the page's `view` in core/nav.js)
  */
@@ -24,18 +25,21 @@ import { rowTooltip, stamp } from './admin-common.js';
 
 const TONE = { INSERT: 'success', UPDATE: 'info', DELETE: 'error', 'SIGN IN': 'neutral', 'SIGN OUT': 'neutral', LOCK: 'warning', UNLOCK: 'warning', DOWNLOAD: 'info' };
 const actionPill = (a) => pill(a, TONE[a] || 'neutral');
+// the officer a change belongs to; "-" for sign-ins, static tables and older rows
+const officerCell = (e) => (e.officer ? e.officer : h('span', { className: 'text-muted-foreground', text: '-' }));
 
 export async function mountAdminAudit(outlet, { info } = {}) {
   const options = (await api.get('/api/audit/filters')).data;
   let applied = {};
 
-  const recordPick = officerSearch({ name: 'record', placeholder: 'Service number or name', ariaLabel: 'Service No' });
+  const officerPick = officerSearch({ name: 'officer', placeholder: 'Service number or name', ariaLabel: 'Officer' });
   const date = (name, label) => field({ label, control: wireDateField(textInput({ name, placeholder: 'dd/mm/yyyy', maxlength: 10, inputmode: 'numeric', autocomplete: 'off' })) });
-  const filters = h('form', { id: 'audit-filters', className: 'grid grid-cols-6 gap-3 phone:grid-cols-2 [&>*]:min-w-0', novalidate: true, autocomplete: 'off' }, [
+  const filters = h('form', { id: 'audit-filters', className: 'grid grid-cols-4 gap-3 phone:grid-cols-2 [&>*]:min-w-0', novalidate: true, autocomplete: 'off' }, [
     field({ label: 'Action', control: selectInput({ name: 'action', options: options.actions, placeholder: 'All Actions' }) }),
     field({ label: 'Table', control: selectInput({ name: 'table', options: options.tables, placeholder: 'All Tables' }) }),
+    field({ label: 'Officer', control: officerPick, className: 'col-span-2' }),
     field({ label: 'Performed By', control: textInput({ name: 'user', placeholder: 'User name', maxlength: 50 }) }),
-    field({ label: 'Service No', control: recordPick }),
+    field({ label: 'Record Key', control: textInput({ name: 'record', placeholder: 'e.g. NN/0005', maxlength: 100 }) }),
     date('from', 'From'),
     date('to', 'To'),
   ]);
@@ -57,6 +61,7 @@ export async function mountAdminAudit(outlet, { info } = {}) {
       { key: 'action', label: 'Action', render: (e) => actionPill(e.action) },
       { key: 'table', label: 'Table', render: (e) => (e.table ? h('span', { className: 'font-mono text-xs', text: e.table }) : '-') },
       { key: 'recordId', label: 'Record', render: (e) => e.recordId || '-', className: 'font-semibold text-foreground' },
+      { key: 'officer', label: 'Officer', render: officerCell, className: 'whitespace-nowrap' },
       { key: 'username', label: 'By' },
     ],
     load: ({ page }) => {
@@ -66,7 +71,7 @@ export async function mountAdminAudit(outlet, { info } = {}) {
     onPick: (e) => openEntry(e),
     card: {
       title: (e) => `${e.recordId || e.table || e.action}${e.table ? ` · ${e.table}` : ''}`,
-      subtitle: (e) => `${stamp(e.time)} · ${e.username}`,
+      subtitle: (e) => `${stamp(e.time)} · ${e.username}${e.officer ? ` · Officer ${e.officer}` : ''}`,
       aside: (e) => actionPill(e.action),
     },
     empty: { icon: 'history', title: 'No Records Match', text: 'Change the filters.' },
@@ -92,6 +97,7 @@ export async function mountAdminAudit(outlet, { info } = {}) {
     if (val('action')) applied.action = val('action');
     if (val('table')) applied.table = val('table');
     if (val('user').trim()) applied.user = val('user').trim();
+    if (officerPick.value) applied.officer = officerPick.value;
     if (val('record').trim()) applied.record = val('record').trim();
     if (from) applied.from = from;
     if (to) applied.to = to;
@@ -101,7 +107,7 @@ export async function mountAdminAudit(outlet, { info } = {}) {
   function reset() {
     clearFieldErrors(filters);
     filters.querySelectorAll('input').forEach((i) => { i.value = ''; });
-    recordPick.clear();
+    officerPick.clear();
     filters.querySelectorAll('select').forEach((s) => { s.value = ''; });
     applied = {};
     lv.reload({ resetPage: true });
@@ -134,6 +140,7 @@ export async function mountAdminAudit(outlet, { info } = {}) {
         ['Performed By', entry.fullName ? `${entry.username} · ${entry.fullName}` : entry.username],
         ['Table', entry.table],
         ['Record', entry.recordId],
+        ['Officer', entry.officer || '-'],
         ['IP Address', entry.ip],
         ['Browser', h('span', { className: cx('break-words text-xs'), text: entry.userAgent || 'N/A' })],
       ]),

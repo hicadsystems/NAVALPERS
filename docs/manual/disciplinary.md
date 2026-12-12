@@ -29,11 +29,11 @@ A case can be opened only for a current officer. A former officer is refused wit
 
 1. Open [Initiate Incident](#disciplinary/initiate).
 2. Type two characters of the Service Number or name in **Service No or Name**.
-3. Press the officer in the list. A dialog shows the officer's rank, branch, ship and **Cases on File**. If the officer has a pending case, the dialog says so. A new incident then opens a separate case.
+3. Press the officer in the list. A dialog shows the officer's rank, branch, ship, **Commission Date** and **Cases on File**. If the officer has a pending case, the dialog says so. A new incident then opens a separate case.
 4. Press **Open Case**. The form opens.
 5. Choose the **Incident Date**. It cannot be in the future or before the officer joined.
 6. Choose the **Offence** from the list.
-7. Type **What Happened**.
+7. Type **What Happened**, up to 4,000 characters. Press Enter to start a new line or paragraph; the line breaks are kept.
 8. Type **Reported By**.
 9. Press **Open Case** again.
 10. A message gives the case number.
@@ -46,7 +46,7 @@ The same officer, offence and incident date cannot be opened twice. The page ref
 
 ## Pending Cases {#disciplinary-pending screen=disciplinary.pending}
 
-The page lists the cases that wait for a decision. Press **Print List** for them as a PDF.
+The page lists the cases that wait for a decision. Under each offence is the first line of **What Happened**; the case shows the whole text. Press **Print List** for them as a PDF.
 
 ![The pending cases](shot:disciplinary-pending-list)
 
@@ -65,7 +65,7 @@ The page lists the cases that wait for a decision. Press **Print List** for them
 3. Press **Conclude**.
 4. Choose the **Decision Date**. It cannot be before the incident or in the future.
 5. Choose the **Sanction**.
-6. Type the **Decision**, up to 250 characters.
+6. Type the **Decision**, up to 4,000 characters. The line breaks are kept.
 7. Type the **Authority** that decided.
 8. Press **Conclude Case**.
 
@@ -86,7 +86,7 @@ If the page says **Only a pending case can be cancelled. A concluded case is cha
 
 ## Concluded Cases {#disciplinary-concluded screen=disciplinary.concluded}
 
-The page lists decided cases. You can narrow it by name, offence, sanction and the dates it was decided.
+The page lists decided cases, each with its sanction and the first line of the **Decision**. You can narrow it by name, offence, sanction and the dates it was decided.
 
 ![The concluded cases](shot:disciplinary-concluded-list)
 

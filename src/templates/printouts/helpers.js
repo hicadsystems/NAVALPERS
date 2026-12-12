@@ -62,7 +62,7 @@ module.exports = function register(Handlebars) {
     return new SafeString(v === '' ? '<dd class="empty">N/A</dd>' : `<dd${f.kind === 'code' ? ' style="font-family:var(--font-mono)"' : ''}>${esc(v)}</dd>`);
   });
 
-  /* one table row's cells; columns: { key, label, kind: text|code|name|num|date|ctr|yesno|flag|index|check|fill, w, nowrap } */
+  /* one table row's cells; columns: { key, label, kind: text|code|name|num|date|ctr|yesno|flag|index|check|fill, w, nowrap, pre } */
   Handlebars.registerHelper('rowCells', (row, columns, index) => {
     const cells = columns.map((c) => {
       const kind = c.kind || 'text';
@@ -73,7 +73,7 @@ module.exports = function register(Handlebars) {
       else v = formatValue(row[c.key], kind);
       const cls = [kind === 'num' || kind === 'money' ? 'num' : '', kind === 'ctr' || kind === 'yesno' || kind === 'index' ? 'ctr' : '',
         kind === 'code' ? 'code' : '', kind === 'name' ? 'name' : '', kind === 'date' ? 'date' : '', kind === 'flag' ? 'flag' : '',
-        c.nowrap ? 'nowrap' : '', v === '' ? 'empty' : ''].filter(Boolean).join(' ');
+        c.nowrap ? 'nowrap' : '', c.pre ? 'pre' : '', v === '' ? 'empty' : ''].filter(Boolean).join(' ');
       return `<td class="${cls}">${v === '' ? '-' : esc(v)}</td>`;
     });
     return new SafeString(cells.join(''));

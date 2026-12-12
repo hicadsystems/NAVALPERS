@@ -384,7 +384,7 @@ async function updateAppraisal(id, body, actor) {
     const changes = changesOf(before, x, grades);
     if (!changes.length) throw validationError('Nothing was changed.', { characterGradeId: 'Nothing was changed.' });
     await repo.updateAppraisal(id, x, conn);
-    await audit.record(tx, actor, { action: 'UPDATE', table: 'appraisals', recordId: `${before.service_number}:${id}`, changes });
+    await audit.record(tx, actor, { action: 'UPDATE', table: 'appraisals', recordId: `${before.service_number}:${id}`, officer: before.service_number, changes });
     return shapeAppraisal(await repo.findAppraisal(id, conn));
   });
 }
@@ -402,7 +402,7 @@ async function cancelAppraisal(id, body, actor) {
     if (reason.length > MAX.reason) throw validationError(`The reason is longer than ${MAX.reason} characters.`, { reason: `The reason is longer than ${MAX.reason} characters.` });
     await repo.cancelAppraisal(id, { reason, userId: actor.userId }, conn);
     await audit.record(tx, actor, {
-      action: 'UPDATE', table: 'appraisals', recordId: `${before.service_number}:${id}`,
+      action: 'UPDATE', table: 'appraisals', recordId: `${before.service_number}:${id}`, officer: before.service_number,
       changes: [{ field: 'Status', from: 'active', to: 'cancelled' }, { field: 'Reason', from: null, to: reason }],
     });
     return shapeAppraisal(await repo.findAppraisal(id, conn));

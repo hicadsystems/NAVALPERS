@@ -77,9 +77,13 @@ dl.facts .fact { display: grid; grid-template-columns: 34mm 1fr; column-gap: 2mm
 dl.facts.cols-1 { --cols: 1; } dl.facts.cols-2 { --cols: 2; } dl.facts.cols-3 { --cols: 3; } dl.facts.cols-4 { --cols: 4; }
 dl.facts.cols-3 .fact, dl.facts.cols-4 .fact { grid-template-columns: 26mm 1fr; }
 dl.facts dt { margin: 0; color: var(--muted); font-size: 8pt; }
-dl.facts dd { margin: 0; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+dl.facts dd { margin: 0; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; white-space: pre-line; }
 dl.facts dd.empty { font-weight: 400; color: var(--muted); }
 dl.facts.stacked .fact { grid-template-columns: 1fr; padding: 1mm 0; }
+/* a long text (What Happened, Decision: up to 4,000 characters) runs on to the next page, its label above it */
+dl.facts:has(.fact.long) { display: block; break-inside: auto; }
+dl.facts .fact.long { display: block; break-inside: auto; }
+dl.facts .fact.long dt { margin-bottom: 0.6mm; }
 
 /* a strip of totals under the header (NAVY-PAYROLL's summary box) */
 .summary { display: flex; border-top: 1pt solid var(--navy); border-bottom: 1pt solid var(--navy); margin: 0 0 4mm; padding: 2mm 0; }
@@ -115,6 +119,7 @@ table.data td.name { font-weight: 600; }
 table.data td.date { white-space: nowrap; }
 table.data td.nowrap { white-space: nowrap; }
 table.data td.empty { color: var(--muted); }
+table.data td.pre { white-space: pre-line; }              /* long text keeps its line breaks */
 table.data tr.total td { background: #e6f0f6; border-top: 1.2pt solid var(--navy); border-bottom: 1.2pt solid var(--navy); font-weight: 700; }
 table.data tr.group td { background: #e6f0f6; color: var(--navy); font-weight: 700; font-size: 8pt; border-bottom: 0.5pt solid var(--navy); }
 table.data tr.struck td { color: var(--muted); text-decoration: line-through; }

@@ -27,7 +27,7 @@ import { emptyState } from '../ui/empty-state.js';
 import { icon } from '../core/icons.js';
 import { toast } from '../ui/toast.js';
 import {
-  fmt, choices, filterBar, queryString, caseDialog, openCaseForm, previewPdf, rowTips, loadOptions,
+  fmt, choices, filterBar, queryString, caseDialog, openCaseForm, previewPdf, rowTips, loadOptions, firstLine,
 } from './disciplinary-parts.js';
 
 const BASE = '/api/disciplinary';
@@ -88,7 +88,7 @@ export async function mountInitiate(outlet, { info } = {}) {
       title: r.name, size: 'md',
       body: h('div', {}, [
         r.pendingCases ? h('div', { className: 'mb-4 flex gap-2 rounded-ctl bg-warning-soft px-3 py-2 text-sm text-warning' }, [icon('triangle-alert', 'icon mt-0.5 flex-none'), `${r.name} already has ${r.pendingCases === 1 ? 'a pending case' : `${r.pendingCases} pending cases`}. A new incident opens a separate case.`]) : null,
-        facts([['Service No', r.serviceNumber], ['Rank', r.rank], ['Branch', r.branch], ['Current Ship', r.ship], ['Command', r.command], ['Date Enlisted', fmt(r.dateEmployed)], ['Cases on File', String(r.cases)]]),
+        facts([['Service No', r.serviceNumber], ['Rank', r.rank], ['Branch', r.branch], ['Current Ship', r.ship], ['Command', r.command], ['Commission Date', fmt(r.commissionDate) || 'N/A'], ['Cases on File', String(r.cases)]]),
       ]),
     });
     const acts = [button({ label: 'Close', variant: 'outline', onClick: () => dlg.close() })];
@@ -127,10 +127,10 @@ export async function mountPending(outlet, { info } = {}) {
     columns: [
       { key: 'serviceNumber', label: 'Service No' },
       { key: 'name', label: 'Name', render: nameCell },
-      { key: 'offence', label: 'Offence', className: 'whitespace-normal' },
+      { key: 'offence', label: 'Offence', className: 'whitespace-normal', render: (c) => two(c.offence, firstLine(c.what)) },
       { key: 'incidentDate', label: 'Incident', render: (c) => fmt(c.incidentDate) },
     ],
-    card: { title: (c) => c.name, subtitle: (c) => `${c.serviceNumber} · ${c.caseNumber}`, aside: () => pill('Pending', 'warning') },
+    card: { title: (c) => c.name, subtitle: (c) => `${c.serviceNumber} · ${c.caseNumber}`, aside: () => pill('Pending', 'warning'), body: (c) => two(`${c.offence} · incident ${fmt(c.incidentDate)}`, firstLine(c.what)) },
     empty: { icon: 'gavel', title: 'No Pending Cases', text: 'Every case has a decision, or none matches these filters.' },
     onPick: (c) => caseDialog(c, { onChange: () => list.reload() }),
     bar: { count: (n) => `${n.toLocaleString()} ${n === 1 ? 'case is' : 'cases are'} waiting for a decision`, onTotal: (n) => { print.disabled = !n; } },
@@ -142,10 +142,10 @@ export async function mountPending(outlet, { info } = {}) {
 const decidedColumns = [
   { key: 'serviceNumber', label: 'Service No' },
   { key: 'name', label: 'Name', render: nameCell },
-  { key: 'offence', label: 'Offence', className: 'whitespace-normal', render: (c) => two(c.offence, c.sanction) },
+  { key: 'offence', label: 'Offence', className: 'whitespace-normal', render: (c) => two(c.offence, `${c.sanction}: ${firstLine(c.decision)}`) },
   { key: 'decisionDate', label: 'Decided', render: (c) => fmt(c.decisionDate) },
 ];
-const decidedCard = { title: (c) => c.name, subtitle: (c) => `${c.serviceNumber} · ${c.caseNumber}`, aside: (c) => pill(fmt(c.decisionDate), 'success') };
+const decidedCard = { title: (c) => c.name, subtitle: (c) => `${c.serviceNumber} · ${c.caseNumber}`, aside: (c) => pill(fmt(c.decisionDate), 'success'), body: (c) => two(`${c.offence} · ${c.sanction}`, firstLine(c.decision)) };
 const dateFields = [
   { name: 'from', label: 'Decided From', type: 'date' },
   { name: 'to', label: 'Decided To', type: 'date' },

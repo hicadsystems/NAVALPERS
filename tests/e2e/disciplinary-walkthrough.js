@@ -19,6 +19,9 @@
  * on the API), the Static Tables in-use refusal, and the audit trail. Then each layout (1440 and
  * 390 px, light and dark) draws every page and dialog with nothing overflowing; the role that may
  * initiate and view but not conclude (NN\/0010), an officer and a report-only role are checked.
+ * SB5: What Happened and Decision at 4,000 characters in paragraphs are saved, listed by their first line, shown
+ * whole and printed whole on the Case Sheet (its text is read back from the PDF and, with SHOTS, saved as
+ * case-sheet-4000.txt); 4,001 are refused on opening, concluding and correcting. Seed 054's cases count in the lists.
  */
 const fs = require('fs');
 const os = require('os');
@@ -129,6 +132,33 @@ const toastText = async (page, re) => {
 const pad = (n) => String(n).padStart(2, '0');
 const ddmmyyyy = (d) => `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
 const tomorrow = () => { const d = new Date(); d.setDate(d.getDate() + 1); return ddmmyyyy(d); };
+
+// SB5: What Happened and Decision take 4,000 characters in paragraphs. A text of exactly `total` characters (line
+// breaks counted) that starts with `lead` and ends with `tag`, a word found nowhere else.
+function longText(lead, tag, total = 4000) {
+  const sentence = 'The statements, the logs and the officer\'s own account were read in full before this was written. ';
+  let s = `${lead}\n\n`;
+  for (let i = 2; s.length < total - 600; i += 1) s += `Paragraph ${i}. ${sentence.repeat(3).trim()}\n\n`;
+  const end = `Last paragraph. ${tag}`;
+  const fill = 'Nothing further was found. '.repeat(40).slice(0, total - s.length - end.length - 1).trimEnd();
+  s += `${fill}`.padEnd(total - s.length - end.length - 1, '.') + ` ${end}`;
+  return s;
+}
+const LONG_WHAT = longText('Walk-through incident.', 'WHATENDS4000');
+const LONG_DECISION = longText('Found guilty. Reprimanded.', 'DECISIONENDS4000');
+const codePoints = (t) => [...String(t || '')].length;
+
+/** A PDF's text, line by line as the page lays it out. */
+async function pdfText(buffer) {
+  const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
+  const doc = await pdfjs.getDocument({ data: new Uint8Array(buffer), useSystemFonts: true, isEvalSupported: false }).promise;
+  const pages = [];
+  for (let i = 1; i <= doc.numPages; i += 1) {
+    const content = await (await doc.getPage(i)).getTextContent();
+    pages.push(content.items.map((x) => x.str + (x.hasEOL ? '\n' : '')).join(''));
+  }
+  return { pages: doc.numPages, text: pages.join('\n\f\n') };
+}
 
 /** Searchable dropdown: on the page (scope = main) or in the open dialog. */
 async function choose(page, scope, name, label) {
@@ -249,14 +279,21 @@ async function adminFlow(browser, state) {
   await offered.first().click();
   await dialogOf(page).waitFor();
   check(/already has a pending case/.test(await dialogOf(page).innerText()), 'the officer dialog warns of the pending case (nothing blocks)');
+  check(/Commission Date/.test(await dialogOf(page).innerText()), 'the officer dialog shows the Commission Date (SB5)');
   await dialogOf(page).getByRole('button', { name: 'Open Case' }).click();
   await dialogOf(page).locator('form').waitFor();
   check(/Initiate Incident/.test(await dialogOf(page).innerText()), 'Open Case shows the case form');
   await shot(page, 'desktop-light-initiate-form');
   const save = () => dialogOf(page).getByRole('button', { name: /Open Case|Conclude Case|Save Correction|Cancel Case/ }).last().click();
 
+  check(await dialogOf(page).locator('[name="what_happened"]').getAttribute('maxlength') === '4000', 'What Happened takes up to 4,000 characters (SB5)');
+  await dialogOf(page).locator('[name="what_happened"]').fill(`${LONG_WHAT}x`);
+  const typed = codePoints(await dialogOf(page).locator('[name="what_happened"]').inputValue());
   await save();
   check(await errorText(page, 'incident_date') === 'Enter the incident date.', 'rule: the incident date is required', await errorText(page, 'incident_date'));
+  check(typed <= 4000 || await errorText(page, 'what_happened') === 'Use at most 4,000 characters.', 'rule: 4,001 characters of What Happened are refused (or the box stops at 4,000)', `${typed}: ${await errorText(page, 'what_happened')}`);
+  await dialogOf(page).locator('[name="what_happened"]').fill('');
+  await save();
   check(await errorText(page, 'offence_id') === 'Choose the offence.', 'rule: the offence is required');
   check(await errorText(page, 'what_happened') === 'Describe what happened.' && await errorText(page, 'reported_by') === 'Say who reported it.', 'rule: what happened and reported by are required');
   await dialogOf(page).locator('[name="incident_date"]').fill(tomorrow());
@@ -277,6 +314,8 @@ async function adminFlow(browser, state) {
   check(/already open as DC-2026-0007/.test(await errorText(page, 'offence_id')), 'rule: the same officer, offence and incident date twice is refused', await errorText(page, 'offence_id'));
   await dialogOf(page).locator('[name="incident_date"]').fill('10/11/2026');
   await chooseIn(page, 'offence_id', 'Insubordination');
+  await dialogOf(page).locator('[name="what_happened"]').fill(LONG_WHAT);
+  check(codePoints(await dialogOf(page).locator('[name="what_happened"]').inputValue()) === 4000, 'the box takes 4,000 characters in paragraphs');
   await save();
   const opened = await toastText(page, /opened for/);
   const newNo = (/DC-\d{4}-\d{4}/.exec(opened) || [])[0];
@@ -296,6 +335,8 @@ async function adminFlow(browser, state) {
   check(r.status === 422 && r.body.error.fields.incident_date, 'API: a future incident date is refused');
   r = await api(page, 'POST', '/api/disciplinary/cases', { serviceNumber: 'NN/0005', incident_date: '2026-11-02', offence_id: 4, what_happened: 'x', reported_by: 'y' });
   check(r.status === 422 && /already open as/.test(r.body.error.fields.offence_id), 'API: a duplicate is refused');
+  r = await api(page, 'POST', '/api/disciplinary/cases', { serviceNumber: 'NN/0005', incident_date: '2026-11-03', offence_id: 1, what_happened: `${LONG_WHAT}x`, reported_by: 'y' });
+  check(r.status === 422 && r.body.error.fields.what_happened === 'Use at most 4,000 characters.', 'API: 4,001 characters of What Happened are refused', JSON.stringify(r.body.error && r.body.error.fields));
 
   // ---- Pending Cases
   await go(page, 'disciplinary/pending'); await waitRows(page);
@@ -306,6 +347,7 @@ async function adminFlow(browser, state) {
   await filterSelect(page, 'offenceId', 'Insubordination'); await waitRows(page);
   texts = await rowTexts(page, false);
   check(texts.length === 1 && texts[0].includes(newNo), 'Pending: the offence filter', texts.join('|'));
+  check(texts[0].includes('Walk-through incident.') && !texts[0].includes('Paragraph 2') && !texts[0].includes('WHATENDS4000'), 'Pending: the list shows the first line of What Happened only', texts[0].replace(/\s+/g, ' '));
   await pickFilter(page, false, 'briggs', 'NN/0008');
   check(/No Pending Cases/.test(await main(page).innerText()), 'Pending: nothing matching shows the empty state');
   await clearOfficerFilter(page, false);
@@ -334,10 +376,13 @@ async function adminFlow(browser, state) {
   await dialogOf(page).waitFor();
   const dlgText = await dialogOf(page).innerText();
   check(dlgText.includes(newNo) && /Rank at the Time/i.test(dlgText) && /Ship at the Time/i.test(dlgText) && /Walk-through incident/.test(dlgText), 'the case dialog shows the case, with the rank and ship at the time');
+  check(/Walk-through incident\.\n+Paragraph 2\./.test(dlgText) && dlgText.includes('WHATENDS4000'), 'the case dialog shows the whole What Happened, paragraphs kept');
   for (const b of ['Conclude', 'Cancel Case', 'Print Case', 'Open Record']) check(await dialogOf(page).getByRole('button', { name: b }).count() === 1, `the case dialog offers ${b}`);
   await shot(page, 'desktop-light-case-dialog');
   const mine = (await api(page, 'GET', '/api/disciplinary/cases/pending?serviceNumber=NN%2F0005')).body.data.find((c) => c.caseNumber === newNo);
   state.id = mine.id;
+  const kept = (await api(page, 'GET', `/api/disciplinary/cases/${mine.id}`)).body.data;
+  check(kept.what === LONG_WHAT, 'What Happened is saved whole: 4,000 characters, line breaks kept', `${codePoints(kept.what)}`);
   const sheet = await fileHead(page, `/api/disciplinary/cases/${mine.id}/pdf`);
   check(sheet.head === '%PDF' && sheet.status === 200, 'Case Sheet is a PDF');
   await dialogOf(page).getByRole('button', { name: 'Print Case' }).click();
@@ -353,7 +398,7 @@ async function adminFlow(browser, state) {
   check(await errorText(page, 'decision_date') === 'Enter the decision date.' && await errorText(page, 'sanction_id') === 'Choose the sanction.' && await errorText(page, 'decision') === 'Record the decision.' && await errorText(page, 'authority') === 'Name the authority.', 'Conclude: every field is required');
   await dialogOf(page).locator('[name="decision_date"]').fill('01/11/2026');
   await chooseIn(page, 'sanction_id', 'Reprimand');
-  await dialogOf(page).locator('[name="decision"]').fill('Found guilty. Reprimanded.');
+  await dialogOf(page).locator('[name="decision"]').fill(LONG_DECISION);
   await dialogOf(page).locator('[name="authority"]').fill('Commanding Officer');
   await save();
   check(/before the incident \(10\/11\/2026\)/.test(await errorText(page, 'decision_date')), 'rule: a decision before the incident is refused', await errorText(page, 'decision_date'));
@@ -363,6 +408,25 @@ async function adminFlow(browser, state) {
   await dialogOf(page).locator('[name="decision_date"]').fill('15/11/2026');
   await save();
   check(/concluded: Reprimand/.test(await toastText(page, /concluded/)), 'Conclude: the case is concluded with its sanction');
+  const concludedCase = (await api(page, 'GET', `/api/disciplinary/cases/${state.id}`)).body.data;
+  check(concludedCase.decision === LONG_DECISION, 'Decision is saved whole: 4,000 characters, line breaks kept', `${codePoints(concludedCase.decision)}`);
+  // the Case Sheet with both texts at 4,000 characters: its text, read back from the PDF
+  const sheetRes = await page.request.get(`${BASE}/api/disciplinary/cases/${state.id}/pdf`);
+  const sheetPdf = await pdfText(await sheetRes.body());
+  const flat = sheetPdf.text.replace(/\s+/g, ' ');
+  check(sheetRes.status() === 200 && flat.includes('Walk-through incident.') && flat.includes('WHATENDS4000') && flat.includes('Found guilty. Reprimanded.') && flat.includes('DECISIONENDS4000'), 'Case Sheet: both 4,000-character texts are printed whole', `${sheetPdf.pages} pages`);
+  check(/Walk-through incident\.\s*\n/.test(sheetPdf.text), 'Case Sheet: the paragraphs are kept');
+  const thin = sheetPdf.text.split('\n\f\n').slice(0, -1).map((t) => t.split('\n').filter((l) => l.trim()).length).filter((n) => n < 12);
+  check(sheetPdf.pages <= 4 && thin.length === 0, 'Case Sheet: the long texts run on from page to page, no page left nearly empty', `${sheetPdf.pages} pages; lines on the short ones: ${thin.join(', ')}`);
+  // the Pending Cases list with seed 054's case of nearly 4,000 characters (DC-2025-0101), for the report
+  const pendRes = await page.request.get(`${BASE}/api/disciplinary/cases/pending/pdf`);
+  const pendPdf = await pdfText(await pendRes.body());
+  check(pendRes.status() === 200 && pendPdf.text.replace(/\s+/g, ' ').includes('DC-2025-0101'), 'Pending Cases printout: prints the long case', `${pendPdf.pages} pages`);
+  if (SHOTS) {
+    fs.mkdirSync(SHOTS, { recursive: true });
+    fs.writeFileSync(path.join(SHOTS, 'pending-cases.txt'), `Pending Cases printout, with DC-2025-0101 (What Happened of 3,778 characters): the PDF's text (${pendPdf.pages} pages)\n\n${pendPdf.text}\n`);
+    fs.writeFileSync(path.join(SHOTS, 'case-sheet-4000.txt'), `Case Sheet of ${newNo}, What Happened and Decision at 4,000 characters each: the PDF's text (${sheetPdf.pages} pages)\n\n${sheetPdf.text}\n`);
+  }
   await waitRows(page);
   check(!(await rowTexts(page, false)).some((t) => t.includes(newNo)), 'the concluded case leaves Pending Cases');
   r = await api(page, 'POST', `/api/disciplinary/cases/${state.id}/conclude`, { decision_date: '2026-11-16', sanction_id: 1, decision: 'x', authority: 'y' });
@@ -376,6 +440,8 @@ async function adminFlow(browser, state) {
   r = await api(page, 'POST', '/api/disciplinary/cases', { serviceNumber: 'NN/0008', incident_date: '2026-11-16', offence_id: 7, what_happened: 'Opened to be cancelled.', reported_by: 'Walk-through Officer' });
   check(r.status === 201, 'API: a case opens');
   const cancelNo = r.body.data.caseNumber; const cancelId = r.body.data.id;
+  r = await api(page, 'POST', `/api/disciplinary/cases/${cancelId}/conclude`, { decision_date: '2026-11-17', sanction_id: 1, decision: `${LONG_DECISION}x`, authority: 'y' });
+  check(r.status === 422 && r.body.error.fields.decision === 'Use at most 4,000 characters.', 'API: 4,001 characters of Decision are refused', JSON.stringify(r.body.error && r.body.error.fields));
   await go(page, 'disciplinary/pending'); await waitRows(page);
   await pickFilter(page, false, 'briggs', 'NN/0008');
   await rowsOf(page, false).first().click();
@@ -397,7 +463,8 @@ async function adminFlow(browser, state) {
   // ---- Concluded Cases
   await go(page, 'disciplinary/concluded'); await waitRows(page);
   texts = await rowTexts(page, false);
-  check(texts.length === 8 && texts[0].includes(newNo), 'Concluded: the new case is first (8 cases)', `${texts.length}`);
+  check(texts.length === 13 && texts[0].includes(newNo), 'Concluded: the new case is first (13 cases: 7 of the demo, 5 of seed 054 and this one)', `${texts.length}`);
+  check(texts[0].includes('Reprimand: Found guilty. Reprimanded.') && !texts[0].includes('Paragraph 2'), 'Concluded: the list shows the sanction and the first line of the Decision', texts[0].replace(/\s+/g, ' '));
   check(!texts.some((t) => t.includes(cancelNo)), 'Concluded: a cancelled case is not listed');
   await pickFilter(page, false, 'musa', 'NN/0006');
   check((await rowTexts(page, false)).length === 1, 'Concluded: the officer filter');
@@ -406,7 +473,7 @@ async function adminFlow(browser, state) {
   check((await rowTexts(page, false)).length === 1, 'Concluded: the offence filter');
   await filterSelect(page, 'offenceId', 'All Offences');
   await filterSelect(page, 'sanctionId', 'Fine'); await waitRows(page);
-  check((await rowTexts(page, false)).length === 2, 'Concluded: the sanction filter');
+  check((await rowTexts(page, false)).length === 3, 'Concluded: the sanction filter (two of the demo, one of seed 054)');
   await filterSelect(page, 'sanctionId', 'All Sanctions'); await waitRows(page);
   await setFilter(page, false, 'from', '01/01/2026'); await setFilter(page, false, 'to', '30/06/2026');
   texts = await rowTexts(page, false);
@@ -456,20 +523,22 @@ async function adminFlow(browser, state) {
   check(officer.status === 200 && afterOfficer.serviceNumber === 'NN/0005', 'Correct changes every field but the officer (an officer in the body is ignored)');
   r = await api(page, 'POST', `/api/disciplinary/cases/${cancelId}/correct`, { offence_id: 1, incident_date: '2026-11-10', what_happened: 'a', reported_by: 'b', decision_date: '2026-11-16', sanction_id: 1, decision: 'c', authority: 'd', reason: 'r' });
   check(r.status === 409 && r.body.error.code === 'CASE_NOT_CONCLUDED', 'API: only a concluded case can be corrected');
+  r = await api(page, 'POST', `/api/disciplinary/cases/${state.id}/correct`, { offence_id: 1, incident_date: '2026-11-10', what_happened: `${LONG_WHAT}x`, reported_by: 'b', decision_date: '2026-11-16', sanction_id: 1, decision: `${LONG_DECISION}x`, authority: 'd', reason: 'r' });
+  check(r.status === 422 && r.body.error.fields.what_happened === 'Use at most 4,000 characters.' && r.body.error.fields.decision === 'Use at most 4,000 characters.', 'API: a correction refuses 4,001 characters too', JSON.stringify(r.body.error && r.body.error.fields));
   r = await api(page, 'POST', `/api/disciplinary/cases/${state.id}/correct`, { offence_id: 4, incident_date: '2026-11-02', what_happened: 'a', reported_by: 'b', decision_date: '2026-11-16', sanction_id: 1, decision: 'c', authority: 'd', reason: 'r' });
   check(r.status === 422 && /already on file as DC-2026-0007/.test(r.body.error.fields.offence_id), 'API: a correction cannot duplicate another case');
 
   // ---- Disciplinary Report
   await go(page, 'disciplinary/report'); await waitRows(page);
   const figures = await page.locator('#app-main [data-figures]').innerText();
-  check(/CASES\s*8/i.test(figures), 'Report: the Cases figure', figures.replace(/\s+/g, ' '));
+  check(/CASES\s*13/i.test(figures), 'Report: the Cases figure (seed 054 adds five)', figures.replace(/\s+/g, ' '));
   check(/MOST COMMON OFFENCE/i.test(figures) && /MOST COMMON SANCTION/i.test(figures), 'Report: the common offence and sanction figures');
   await openFilters(page, false);
   await filterSelect(page, 'sanctionId', 'Fine'); await waitRows(page);
-  check((await rowTexts(page, false)).length === 2 && /CASES\s*2/i.test(await page.locator('#app-main [data-figures]').innerText()), 'Report: the sanction filter, and the figures follow it');
+  check((await rowTexts(page, false)).length === 3 && /CASES\s*3/i.test(await page.locator('#app-main [data-figures]').innerText()), 'Report: the sanction filter, and the figures follow it');
   await filterSelect(page, 'sanctionId', 'All Sanctions'); await waitRows(page);
   await setFilter(page, false, 'from', '01/01/2025'); await setFilter(page, false, 'to', '31/12/2025');
-  check((await rowTexts(page, false)).length === 3, 'Report: Decided From and To');
+  check((await rowTexts(page, false)).length === 8, 'Report: Decided From and To (three of the demo, five of seed 054)');
   await filterSelect(page, 'shipId', 'NNS CENTENARY'); await waitRows(page);
   check((await rowTexts(page, false)).length === 1, 'Report: the ship filter');
   await filterSelect(page, 'shipId', 'All Ships');
@@ -544,7 +613,10 @@ async function adminFlow(browser, state) {
   const detail = (await api(page, 'GET', `/api/audit/${forCancel.find((a) => a.action === 'UPDATE').id}`)).body.data;
   check(JSON.stringify(detail).includes('opened by mistake'), 'Audit: the cancellation keeps its reason');
   const corr = await audit('discipline_case_corrections');
-  check(corr.length >= 1 && JSON.stringify((await api(page, 'GET', `/api/audit/${corr[0].id}`)).body.data).includes('extra duties'), 'Audit: a correction keeps its reason and what changed');
+  // the screen's correction (the API's came after it); an audit value is kept to its first 500 characters, so with a
+  // 4,000-character Decision in the change list the reason and the sanction are what the entry is checked by
+  const corrDetails = await Promise.all(corr.slice(0, 3).map(async (c) => JSON.stringify((await api(page, 'GET', `/api/audit/${c.id}`)).body.data)));
+  check(corrDetails.some((d) => d.includes('awarded extra duties') && d.includes('Extra duties')), 'Audit: a correction keeps its reason and what changed');
 
   // ---- the lists and the dialogs draw in this layout too
   await noOverflow(page, 'desktop light');
