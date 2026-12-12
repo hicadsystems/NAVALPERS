@@ -21,7 +21,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 
 const INTRO = { path: 'docs/README.md', title: 'Introduction' };
 const PARTS = [
-  { key: 'guide', title: 'Technical Guide', dir: 'docs/development', blurb: 'How NAVALPERS is built, how to run it on your own machine, and how to add to it: architecture, modules, the browser side, the database and testing.' },
+  { key: 'guide', title: 'Technical Guide', dir: 'docs/development', blurb: 'How NAVPERS is built, how to run it on your own machine, and how to add to it: architecture, modules, the browser side, the database and testing.' },
   { key: 'runbooks', title: 'Runbooks', dir: 'docs/runbooks', blurb: 'What to do when you look after a running system: deployment, migrations, recovery, uploads and storage, and what to check when something breaks.' },
   { key: 'example', title: 'Worked Example', dir: 'docs/examples/officers-flow', blurb: 'A copy-and-paste check of the Officers module from the API to the browser, with its two scripts printed in full.' },
 ];

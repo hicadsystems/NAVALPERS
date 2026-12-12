@@ -371,7 +371,7 @@ async function createOfficer(payload, actor) {
   const exists = await officersRepo.existsByServiceNumber(fields.service_number);
   if (exists) {
     throw conflict(
-      `Service Number "${fields.service_number}" already exists in NAVALPERS.`,
+      `Service Number "${fields.service_number}" already exists in NAVPERS.`,
       'DUPLICATE_SERVICE_NUMBER',
       { service_number: `Service Number "${fields.service_number}" is already registered.` }
     );
@@ -1122,7 +1122,7 @@ async function exportOfficersList(queryParams = {}, generatedBy = '') {
     .join(' / ');
 
   const dateTag = new Date().toISOString().slice(0, 10);
-  const baseName = `NAVALPERS_${status}_officers_${dateTag}`;
+  const baseName = `NAVPERS_${status}_officers_${dateTag}`;
 
   if (format === 'csv') {
     const csv = buildOfficersCsvString(status, items);
@@ -1158,7 +1158,7 @@ async function exportOfficerDossierPdf(serviceNumberRaw, generatedBy = '') {
   const buffer = await printouts.dossierPdf({ officer, children, generatedBy });
   return {
     buffer,
-    fileName: `NAVALPERS_Dossier_${fileSafe(officer.service_number)}.pdf`,
+    fileName: `NAVPERS_Dossier_${fileSafe(officer.service_number)}.pdf`,
   };
 }
 
@@ -1228,7 +1228,7 @@ async function exportOfficerTabPdf(serviceNumberRaw, tabKey, generatedBy = '') {
 
   return {
     buffer,
-    fileName: `NAVALPERS_${fileSafe(officer.service_number)}_${spec.title}.pdf`,
+    fileName: `NAVPERS_${fileSafe(officer.service_number)}_${spec.title}.pdf`,
   };
 }
 
@@ -1241,7 +1241,7 @@ async function generateBatchTemplate() {
   const buffer = await buildBatchTemplateWorkbook(lookups);
   return {
     buffer,
-    fileName: 'NAVALPERS_Officers_Batch_Upload_Template.xlsx',
+    fileName: 'NAVPERS_Officers_Batch_Upload_Template.xlsx',
   };
 }
 
@@ -1317,7 +1317,7 @@ async function processBatchUpload(buffer, actor) {
       skippedDuplicates.push({
         rowNumber,
         serviceNumber: sn,
-        reason: 'Service Number already exists in NAVALPERS database.',
+        reason: 'Service Number already exists in NAVPERS database.',
       });
       continue;
     } else if (seenInFile.has(sn)) {

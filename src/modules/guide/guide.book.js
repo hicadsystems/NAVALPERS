@@ -3,7 +3,7 @@
 /*
  * The PDF book: the person's own cut of the guide, made by renderPdf from the user-guide-book template, in the
  * house printout style (crest, watermark, fonts, header, and the footer with RESTRICTED and Page X of Y).
- *   - a cover: the crest, NAVALPERS, User Guide, the date and who it was made for (their name and role);
+ *   - a cover: the crest, NAVPERS, User Guide, the date and who it was made for (their name and role);
  *   - a table of contents with the real page of every chapter and section: the book is made once, the page each
  *     heading landed on is read from the PDF's own links (pdfjs-dist), and it is made again with those numbers;
  *   - each chapter starts a new page; pictures are those of the set the reader chose (device and theme; a picture

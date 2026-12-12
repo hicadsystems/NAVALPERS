@@ -5,7 +5,7 @@ order: 120
 module: admin
 ---
 
-System Administration is for the people who look after who may use NAVALPERS and what they may do. It has five pages: **Manage Users**, **Manage Roles**, **Manage Password**, **Audit Trail** and **Settings**.
+System Administration is for the people who look after who may use NAVPERS and what they may do. It has five pages: **Manage Users**, **Manage Roles**, **Manage Password**, **Audit Trail** and **Settings**.
 
 Every person has one **account**. The account belongs to an officer, and its user name is the officer's Service Number. Every account has one **role**. A role is a set of **privileges**. A privilege is one action (**View**, **Add**, **Edit**, **Delete** or **Approve**) on one screen. The server checks the privileges on every request, and the screens hide what a person may not use.
 

@@ -198,7 +198,7 @@ async function reportPdf(r, filters, generatedBy) {
 
 async function reportExcel(r, generatedBy) {
   const wb = new ExcelJS.Workbook();
-  wb.creator = generatedBy || 'NAVALPERS';
+  wb.creator = generatedBy || 'NAVPERS';
   const ws = wb.addWorksheet('Discharge Report');
   ws.addRow(['Discharge Report']).font = { bold: true, size: 14 };
   ws.addRow([`Retirements: ${r.summary.retirements}`, `Scheduled: ${r.summary.scheduled}`, `Re-engagements: ${r.summary.reengagements}`]);

@@ -1,4 +1,4 @@
--- Demo officers, child records, and login accounts for the NAVALPERS migration demo.
+-- Demo officers, child records, and login accounts for the NAVPERS migration demo.
 -- Safe to rerun: uses INSERT IGNORE on keyed tables and WHERE NOT EXISTS on history tables.
 
 -- ============================================================================
@@ -661,7 +661,7 @@ INSERT INTO officer_appointment (service_number, ship_id, rank_id, start_date, e
 SELECT 'NN/0007',
        (SELECT id FROM ref_ship WHERE name = 'NHQ ABUJA'),
        (SELECT id FROM ref_rank WHERE name = 'Lieutenant'),
-       '2023-06-01', NULL, 'NAVALPERS Records & Navpers Systems Desk'
+       '2023-06-01', NULL, 'NAVPERS Records & Systems Desk'
 WHERE NOT EXISTS (
   SELECT 1 FROM officer_appointment WHERE service_number = 'NN/0007' AND start_date = '2023-06-01'
 );

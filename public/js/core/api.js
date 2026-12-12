@@ -39,7 +39,7 @@ function buildAuthHeaders(extra = {}) {
 }
 
 /** What a person reads when the network or the server cannot be reached (a fetch TypeError, not an HTTP error). */
-export const UNREACHABLE_MESSAGE = 'NAVALPERS cannot reach the server. Check your connection and try again.';
+export const UNREACHABLE_MESSAGE = 'NAVPERS cannot reach the server. Check your connection and try again.';
 
 /** fetch(), with an unreachable server given a plain message and code NETWORK instead of the browser's "Failed to fetch". */
 async function send(url, options) {

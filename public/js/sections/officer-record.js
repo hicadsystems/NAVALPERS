@@ -86,7 +86,7 @@ function recordView(outlet, { data, readOnly, lookups, initialTab = 'details', d
     const r = state.officer;
     const name = officerName(r);
     setPhoneTitle(name);
-    document.title = `${name} · NAVALPERS`;
+    document.title = `${name} · NAVPERS`;
     const where = r.status === 'former' ? (r.exit_date ? `Left ${formatDisplayDate(r.exit_date)}` : 'Former') : r.current_ship_name || 'No current posting';
     const actions = [
       may.edit ? button({ label: 'Edit Details', icon: 'pencil', variant: 'primary', onClick: () => editSection('basic') }) : null,
@@ -214,7 +214,7 @@ function recordView(outlet, { data, readOnly, lookups, initialTab = 'details', d
   async function printDossier() {
     try {
       const { blob, mimeType, fileName } = await api.fetchBlob(`/api/officers/${encodeURIComponent(sn())}/pdf`);
-      previewBlobModal({ title: `Dossier: ${sn()}`, blob, mimeType, fileName: fileName || `NAVALPERS_Dossier_${fileSafe(sn())}.pdf` });
+      previewBlobModal({ title: `Dossier: ${sn()}`, blob, mimeType, fileName: fileName || `NAVPERS_Dossier_${fileSafe(sn())}.pdf` });
     } catch (err) {
       toast(err.message || 'Could not make the dossier.', 'error');
     }

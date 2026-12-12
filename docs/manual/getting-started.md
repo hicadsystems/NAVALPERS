@@ -4,7 +4,7 @@ summary: Sign in, find your way around, search, lock your screen, print, and use
 order: 0
 ---
 
-NAVALPERS is the Nigerian Navy's officers records system. This chapter is for anyone who has never used it.
+NAVPERS is the Nigerian Navy's officers records system. This chapter is for anyone who has never used it.
 It shows you how to sign in, find your way around and use this guide.
 
 You see only the screens your role may use. Your screen may show fewer items than the pictures here.
@@ -17,7 +17,7 @@ Your user name is your Service Number. An administrator gives you a password the
 
 ### Sign in {#getting-started-sign-in}
 
-1. Open NAVALPERS in your browser. The sign-in page opens.
+1. Open NAVPERS in your browser. The sign-in page opens.
 2. Type your Service Number in **Username or Service Number**.
 3. Type your password in **Password**. Press the eye at the right of the box to see what you typed.
 4. Press **Sign In**.
@@ -31,12 +31,12 @@ If the page says the user name or password is wrong, check both and try again. A
 
 ### Forgot your password {#getting-started-forgot-password}
 
-If you cannot remember your password, NAVALPERS can e-mail you a code. The code works for 10 minutes and only once.
+If you cannot remember your password, NAVPERS can e-mail you a code. The code works for 10 minutes and only once.
 
 1. On the sign-in page, press **Forgot password?** above the password box.
 2. Type your Service Number in **Service Number**.
 3. Press **Send Code**.
-4. Read the message on the page. It says the same for every Service Number, so it does not tell you whether the e-mail was sent. Open your e-mail and find the message from NAVALPERS.
+4. Read the message on the page. It says the same for every Service Number, so it does not tell you whether the e-mail was sent. Open your e-mail and find the message from NAVPERS.
 5. Type the 6 digits of the code in **Code**.
 6. Type your new password in **New Password** and again in **Confirm New Password**. The box shows each rule as you type.
 7. Press **Reset Password**.
@@ -122,7 +122,7 @@ Press the account button to open the menu. It holds everything that belongs to y
 | **Lock Screen** | Hides your work until you type your password. |
 | **Dark Mode** | Changes the colours for dim light. The item then reads **Light Mode**. |
 | **User Guide** | Opens this guide. |
-| **Download App** | Installs NAVALPERS on this device. It shows only when your browser offers it, and not once NAVALPERS is installed. See [Installing NAVALPERS](#getting-started-installing). |
+| **Download App** | Installs NAVPERS on this device. It shows only when your browser offers it, and not once NAVPERS is installed. See [Installing NAVPERS](#getting-started-installing). |
 | **Sign Out** | Ends your session. |
 
 ### Change your password {#getting-started-change-password}
@@ -141,53 +141,53 @@ If the box says **The passwords do not match.**, type the new password again in 
 2. Press **Dark Mode**. The screen changes at once.
 3. To go back, open the account menu and press **Light Mode**.
 
-On a desktop, the moon button at the top right does the same. NAVALPERS remembers your choice on this device.
+On a desktop, the moon button at the top right does the same. NAVPERS remembers your choice on this device.
 
-## Installing NAVALPERS {#getting-started-installing}
+## Installing NAVPERS {#getting-started-installing}
 
-You can install NAVALPERS on your computer or phone. It then opens in its own window, with the crest as its icon, from the Start menu, the desktop or the home screen. Installing needs no app store and no installer file. NAVALPERS still works through the server, so you need a network connection, and nothing about any officer is kept on your device. You sign in as you always do.
+You can install NAVPERS on your computer or phone. It then opens in its own window, with the crest as its icon, from the Start menu, the desktop or the home screen. Installing needs no app store and no installer file. NAVPERS still works through the server, so you need a network connection, and nothing about any officer is kept on your device. You sign in as you always do.
 
-> **Note:** Installing works only when the address of NAVALPERS starts with `https://`. Your administrator sets this up. If your browser never offers to install, ask your administrator.
+> **Note:** Installing works only when the address of NAVPERS starts with `https://`. Your administrator sets this up. If your browser never offers to install, ask your administrator.
 
 ### Install on a computer {#getting-started-install-computer}
 
-1. Open NAVALPERS in Chrome or Edge and sign in.
+1. Open NAVPERS in Chrome or Edge and sign in.
 2. Press the install icon at the right end of the address bar. Or open the account menu and press **Download App**.
 3. Press **Install** in the box the browser shows.
-4. NAVALPERS opens in its own window. Next time, open it from the Start menu or the desktop.
+4. NAVPERS opens in its own window. Next time, open it from the Start menu or the desktop.
 
 ### Install on an Android phone {#getting-started-install-android}
 
-1. Open NAVALPERS in Chrome and sign in.
+1. Open NAVPERS in Chrome and sign in.
 2. Open the account menu at the top right and press **Download App**. Or open the browser menu and press **Install app**.
 3. Press **Install**.
-4. NAVALPERS appears on your home screen with the crest. Press it to open.
+4. NAVPERS appears on your home screen with the crest. Press it to open.
 
 ### Install on an iPhone or iPad {#getting-started-install-iphone}
 
-An iPhone or iPad does not offer **Download App**, so you add NAVALPERS yourself. Use Safari.
+An iPhone or iPad does not offer **Download App**, so you add NAVPERS yourself. Use Safari.
 
-1. Open NAVALPERS in Safari and sign in.
+1. Open NAVPERS in Safari and sign in.
 2. Press **Share**, the square with an arrow.
 3. Scroll down and press **Add to Home Screen**.
 4. Press **Add**.
-5. NAVALPERS appears on your home screen with the crest. Press it to open.
+5. NAVPERS appears on your home screen with the crest. Press it to open.
 
 ### When a new version is ready {#getting-started-install-update}
 
-NAVALPERS updates itself with the server. When a new version is ready, a message at the bottom of the screen says **A new version of NAVALPERS is ready.**
+NAVPERS updates itself with the server. When a new version is ready, a message at the bottom of the screen says **A new version of NAVPERS is ready.**
 
 1. Finish what you are typing, and save it.
 2. Press **Reload**.
-3. NAVALPERS reloads and opens the new version.
+3. NAVPERS reloads and opens the new version.
 
-NAVALPERS never reloads by itself, so you never lose what you are typing. If you ignore the message, you carry on with the old version until you press **Reload** or close and open NAVALPERS again.
+NAVPERS never reloads by itself, so you never lose what you are typing. If you ignore the message, you carry on with the old version until you press **Reload** or close and open NAVPERS again.
 
-> **Tip:** If your network is down, NAVALPERS shows **You Are Offline**. Check your network and press **Try Again**.
+> **Tip:** If your network is down, NAVPERS shows **You Are Offline**. Check your network and press **Try Again**.
 
 ## The Lock Screen {#getting-started-lock-screen}
 
-NAVALPERS locks your screen after 15 minutes without use, so nobody reads your work while you are away.
+NAVPERS locks your screen after 15 minutes without use, so nobody reads your work while you are away.
 The administrator can set a different time. The work you had open is still there when you unlock.
 
 ![The lock screen](shot:getting-started-lock-screen)
@@ -206,7 +206,7 @@ The administrator can set a different time. The work you had open is still there
 
 ## Previewing and Printing {#getting-started-pdf-preview}
 
-Lists and reports open as a PDF in a preview, on the same screen. You never leave NAVALPERS to read them.
+Lists and reports open as a PDF in a preview, on the same screen. You never leave NAVPERS to read them.
 
 ![A PDF in the preview](shot:getting-started-pdf-preview)
 

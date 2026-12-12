@@ -65,7 +65,7 @@ const config = Object.freeze({
     smtpSecure: /^(1|true|yes)$/i.test((process.env.SMTP_SECURE || '').trim()),
     smtpUser: (process.env.SMTP_USER || '').trim(),
     smtpPassword: process.env.SMTP_PASSWORD || '',
-    from: (process.env.MAIL_FROM || '').trim() || 'NAVALPERS <no-reply@navalpers.example>',
+    from: (process.env.MAIL_FROM || '').trim() || 'NAVPERS <no-reply@navpers.example>',
     dir: process.env.MAIL_DIR ? path.resolve(ROOT_DIR, process.env.MAIL_DIR) : path.join(ROOT_DIR, 'storage', 'mail'),
   }),
 

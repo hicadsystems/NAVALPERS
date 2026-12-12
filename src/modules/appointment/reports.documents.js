@@ -72,7 +72,7 @@ async function summaryPdf({ items, summary, filtered, generatedBy }) {
 
 async function summaryWorkbook({ items, generatedBy }) {
   const wb = new ExcelJS.Workbook();
-  wb.creator = generatedBy || 'NAVALPERS';
+  wb.creator = generatedBy || 'NAVPERS';
   const ws = sheet(wb, 'Batches', 'Appointment Batch Summary', [`Batches: ${items.length}`, `Printed: ${dmy(todayIso())}`],
     ['Signal Code', 'Batch Number', 'Branch', 'Specialisation', 'Rank', 'Status', 'Total', 'Reported', 'Not Reported', 'Not Recommended', 'Initiated By', 'Date Initiated', 'Closed By', 'Date Closed'],
     [26, 26, 18, 22, 8, 12, 8, 10, 12, 16, 26, 14, 26, 14]);
@@ -117,7 +117,7 @@ async function batchPdf({ b, rows, generatedBy }) {
 
 async function batchWorkbook({ b, rows, generatedBy }) {
   const wb = new ExcelJS.Workbook();
-  wb.creator = generatedBy || 'NAVALPERS';
+  wb.creator = generatedBy || 'NAVPERS';
   const ws = sheet(wb, 'Batch', `Appointment Report ${b.batchNumber}`,
     [`Authority: ${b.authority || 'none yet'}`, `Branch: ${b.branch}`, `Status: ${STATUS_TEXT[b.status] || b.status}`, `Printed: ${dmy(todayIso())}`],
     ['Service Number', 'Name', 'Rank', 'Sex', 'Present Ship', 'DOJ', 'Authority', 'Appointed To', 'WEF', 'Deployment/Vice', 'Remark', 'Status', 'Not Recommended Because'],
@@ -167,7 +167,7 @@ async function historyPdf({ officer, items, total, generatedBy }) {
 
 async function historyWorkbook({ officer, items, generatedBy }) {
   const wb = new ExcelJS.Workbook();
-  wb.creator = generatedBy || 'NAVALPERS';
+  wb.creator = generatedBy || 'NAVPERS';
   const ws = sheet(wb, 'Appointment History', 'Appointment History',
     [officer ? `Officer: ${officer.serviceNumber} ${officer.name}` : 'All officers', `Printed: ${dmy(todayIso())}`],
     ['Service Number', 'Name', 'Rank', 'Old Ship', 'New Ship', 'Date Reported', 'Status', 'Batch Number', 'Authority', 'Deployment/Vice', 'Not Recommended Because'],
@@ -204,7 +204,7 @@ async function postingsPdf({ items, filters, total, generatedBy }) {
 
 async function postingsWorkbook({ items, filters, generatedBy }) {
   const wb = new ExcelJS.Workbook();
-  wb.creator = generatedBy || 'NAVALPERS';
+  wb.creator = generatedBy || 'NAVPERS';
   const ws = sheet(wb, 'Appointment Report', 'Appointment Report',
     [`Specialisation: ${filters.specialisation}`, `Authority: ${filters.authority}`, `Period: ${filters.period}`, `Printed: ${dmy(todayIso())}`],
     ['Batch Number', 'Service Number', 'Name', 'Rank', 'Sex', 'Specialisation', 'Present Ship', 'DOJ', 'Authority', 'Proposed Ship', 'Deployment/Vice', 'WEF'],

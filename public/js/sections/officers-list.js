@@ -49,7 +49,7 @@ const COLUMNS = {
 async function printReport(sn) {
   try {
     const { blob, mimeType, fileName } = await api.fetchBlob(`/api/officers/${encodeURIComponent(sn)}/pdf`);
-    previewBlobModal({ title: `Report: ${sn}`, blob, mimeType, fileName: fileName || `NAVALPERS_Dossier_${fileSafe(sn)}.pdf` });
+    previewBlobModal({ title: `Report: ${sn}`, blob, mimeType, fileName: fileName || `NAVPERS_Dossier_${fileSafe(sn)}.pdf` });
   } catch (err) {
     toast(err.message || 'Could not make the report.', 'error');
   }

@@ -47,7 +47,7 @@ export function mountOfficersUpload(outlet) {
 
   async function template() {
     try {
-      await api.downloadFile('/api/officers/batch-template', 'NAVALPERS_Officers_Batch_Upload_Template.xlsx');
+      await api.downloadFile('/api/officers/batch-template', 'NAVPERS_Officers_Batch_Upload_Template.xlsx');
       if (stage < 1) stage = 1;
       toast('Template downloaded.');
       draw();

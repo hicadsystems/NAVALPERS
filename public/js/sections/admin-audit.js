@@ -137,7 +137,7 @@ export async function mountAdminAudit(outlet, { info } = {}) {
         ['IP Address', entry.ip],
         ['Browser', h('span', { className: cx('break-words text-xs'), text: entry.userAgent || 'N/A' })],
       ]),
-      h('h3', { className: 'text-2xs font-semibold uppercase tracking-widest text-muted-foreground', text: 'What Changed' }),
+      h('div', { className: 'flex min-h-9 items-center border-b border-border pb-1' }, h('h3', { className: 'text-sm font-semibold text-brand', text: 'What Changed' })),
       list,
     ]);
     const dlg = openDialog({ title: 'Audit Entry', size: 'lg', body });

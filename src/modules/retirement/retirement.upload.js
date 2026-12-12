@@ -33,7 +33,7 @@ const cellText = (v) => {
 
 async function template() {
   const wb = new ExcelJS.Workbook();
-  wb.creator = 'NAVALPERS';
+  wb.creator = 'NAVPERS';
   const ws = wb.addWorksheet('Excel Upload');
   ws.columns = COLUMNS.map((c) => ({ header: c.header, key: c.key, width: c.key === 'comment' ? 36 : 24 }));
   ws.getRow(1).eachCell((c) => { c.font = { bold: true, color: { argb: 'FFFFFFFF' } }; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0074A8' } }; });

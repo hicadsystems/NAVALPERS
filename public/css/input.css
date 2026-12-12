@@ -3,12 +3,14 @@
 @tailwind utilities;
 
 /*
- * NAVALPERS design tokens: the only place a colour is defined. tailwind.config.js
+ * NAVPERS design tokens: the only place a colour is defined. tailwind.config.js
  * turns each one into classes by its role (bg-background, text-muted-foreground,
  * border-input, bg-sidebar, bg-primary hover:bg-primary-hover ...).
  *
- * Values are the house palette, pixel-sampled from the old system's screens.
- * Values marked "derived" are new and say where they come from. Every text
+ * Values are the house palette, pixel-sampled from the old system's screens;
+ * the sidebar, the main action and the brand accent are the live Navpers
+ * system's teal (the NAVPERS look, approved in the demo by package DX,
+ * 12/12/2026). Values marked "derived" are new and say where they come from. Every text
  * pair carries its WCAG 2 contrast ratio, computed, not estimated: AA is 4.5:1
  * for body text and 3:1 for large or bold text. Pairs under AA are the legacy
  * look kept as it was, and are marked "under AA".
@@ -38,13 +40,13 @@
     --subtle: 237 243 248;                /* #edf3f8: hover rows, quiet bands (sampled row) */
     --border: 211 215 219;                /* #d3d7db: dividers and card edges */
     --input: 211 215 219;                 /* #d3d7db: field borders */
-    --ring: 66 139 202;                   /* #428bca: focus ring */
+    --ring: 0 140 132;                    /* #008c84: focus ring and focused field border. 3.91:1 on background */
     --on-fill: 250 249 240;               /* #faf9f0: text and icons on a coloured fill, in place of white */
 
     /* ---- Actions ---- */
-    --primary: 28 175 154;                /* #1caf9a: the main action (Save, Process) */
-    --primary-hover: 23 153 134;          /* #179986 */
-    --primary-foreground: var(--on-fill); /* 2.60:1 on primary, 3.35:1 on primary-hover (under AA) */
+    --primary: 0 168 158;                 /* #00a89e: the main action (Save, Process), the live sidebar's teal */
+    --primary-hover: 0 140 132;           /* #008c84 */
+    --primary-foreground: var(--on-fill); /* 2.80:1 on primary, 3.91:1 on primary-hover (under AA; was 2.60 and 3.35) */
     --secondary: 66 139 202;              /* #428bca: a second action (Print), links on background (3.44:1, under AA) */
     --secondary-hover: 53 126 189;        /* #357ebd */
     --secondary-foreground: var(--on-fill); /* 3.44:1 on secondary, 4.08:1 on secondary-hover (under AA) */
@@ -62,14 +64,14 @@
     --error: 169 68 66;                   /* #a94442: 4.53:1 on error-soft */
     --error-soft: 242 222 222;            /* #f2dede */
 
-    /* ---- Sidebar ---- */
-    --sidebar: 0 116 168;                 /* #0074a8 */
-    --sidebar-deep: 0 93 135;             /* #005d87: the legacy darker sidebar, where its gradient ends. sidebar-foreground 6.82:1, sidebar-muted 4.26:1 */
-    --sidebar-foreground: var(--on-fill); /* 4.89:1 on sidebar, 6.82:1 on sidebar-deep */
-    --sidebar-muted: 149 207 236;         /* #95cfec, derived: sky-200 at 80% on sidebar, the group label as drawn today. 3.06:1 (under AA) */
-    --sidebar-accent: var(--background); /* the open module */
-    --sidebar-accent-foreground: 29 41 57; /* #1d2939: 13.91:1 on sidebar-accent */
-    --sidebar-primary: 2 169 244;         /* #02a9f4: the current screen's pill */
+    /* ---- Sidebar: the live Navpers system's teal (the owner's screenshot, 12/12/2026) ---- */
+    --sidebar: 0 168 158;                 /* #00a89e: the live system's sidebar. sidebar-foreground 2.80:1 (under AA, the owner's colour) */
+    --sidebar-deep: 0 140 132;            /* #008c84: where the sidebar's gradient ends (and the phone header's). sidebar-foreground 3.91:1 */
+    --sidebar-foreground: var(--on-fill); /* the white (ivory) menu text: 2.80:1 on sidebar, 3.91:1 on sidebar-deep (under AA) */
+    --sidebar-muted: 225 241 232;         /* #e1f1e8: the group labels, on-fill at 90% on sidebar. 2.53:1 on sidebar, 3.53:1 on sidebar-deep (under AA). Not the live rose #d19196 (1.16:1) */
+    --sidebar-accent: 2 169 244;          /* #02a9f4: the current item's pill, as in the live system (the rail draws it with sidebar-accent). 1.13:1 against the sidebar: told apart by its hue and shadow */
+    --sidebar-accent-foreground: var(--on-fill); /* the white (ivory) menu text: 2.49:1 on the pill (under AA, the owner's colour) */
+    --sidebar-primary: 2 169 244;         /* #02a9f4: the same pill */
     --sidebar-primary-foreground: var(--on-fill); /* 2.49:1 on sidebar-primary (under AA) */
     --sidebar-hover: rgb(var(--on-fill) / 0.10);
     --sidebar-border: rgb(var(--on-fill) / 0.15);
@@ -96,16 +98,17 @@
 
     /* ---- Overlays ---- */
     --scrim: rgb(0 0 0 / 0.5);            /* behind a modal */
-    --scrollbar: rgb(var(--sidebar));     /* thin scrollbar thumb: the theme blue */
+    --scrollbar: rgb(var(--sidebar));     /* thin scrollbar thumb: the theme teal */
     --scrollbar-hover: rgb(var(--sidebar-deep));
-    --scrollbar-on-sidebar: rgb(var(--on-fill) / 0.35); /* on the blue sidebar itself, where blue would vanish */
+    --scrollbar-on-sidebar: rgb(var(--on-fill) / 0.35); /* on the teal sidebar itself, where teal would vanish */
 
-    /* ---- Brand accent: the selected tab, chip and bottom-bar item, links, avatars and icon badges.
-       The sidebar blue in light mode; a lighter blue in dark mode, where the sidebar is too dark to show. ---- */
-    --brand: 0 116 168;                   /* #0074a8: accent text and selected fills. 4.89:1 on background */
-    --brand-foreground: var(--on-fill);   /* text on a brand fill: 4.89:1 */
-    --brand-fill: 0 116 168;              /* #0074a8: avatar and icon-badge gradients, light end */
-    --brand-deep: 0 93 135;               /* #005d87: their dark end */
+    /* ---- Brand accent: the selected tab, chip and bottom-bar item, links, panel headings, avatars and icon badges.
+       A deeper teal than the sidebar in light mode (the sidebar's own teal is too faint for text); a lighter
+       teal in dark mode, where the sidebar is too dark to show. ---- */
+    --brand: 0 117 110;                   /* #00756e: accent text, links, panel headings, selected tab and chip. 5.27:1 on background, 4.60:1 on muted, 4.62:1 on canvas-to */
+    --brand-foreground: var(--on-fill);   /* text on a brand fill: 5.27:1 */
+    --brand-fill: 0 140 132;              /* #008c84: avatar and icon-badge gradients, light end. on-fill initials 3.91:1 */
+    --brand-deep: 0 99 93;                /* #00635d: their dark end. on-fill 6.75:1 */
 
     /* ---- Shadows: tinted with the text colour in light mode, plain black in dark mode ---- */
     --shadow-card: 0 1px 2px 0 rgb(var(--foreground) / 0.04), 0 1px 3px 0 rgb(var(--foreground) / 0.06);
@@ -122,40 +125,41 @@
   }
 
   /*
-   * Dark mode, "Navy Night": deep navy surfaces (never black), ivory text (never white),
+   * Dark mode, "Teal Night": deep teal surfaces (never black), pale text (never white),
    * depth by lighter surfaces, and dark text on the bright buttons and pills. Set by
    * data-theme="dark" on <html> (js/core/theme-boot.js sets it before the page draws).
    * Every text pair is AA: ratios against the surface it sits on.
    */
   :root[data-theme="dark"] {
-    --background: 20 29 48;               /* #141d30: cards, bars, fields */
-    --foreground: 236 233 221;            /* #ece9dd: dimmed ivory. 13.83:1 on background, 12.59:1 on popover, 11.67:1 on muted */
-    --card: 20 29 48;                     /* #141d30 */
+    --background: 17 33 31;               /* #11211f: cards, bars, fields */
+    --foreground: 230 242 240;            /* #e6f2f0: text. 14.53:1 on background, 13.14:1 on popover, 12.01:1 on muted, 16.08:1 on canvas-via */
+    --card: 17 33 31;                     /* #11211f */
     --paper: 250 249 240;                 /* a printout stays paper-coloured in dark mode */
-    --card-foreground: 236 233 221;       /* 13.83:1 */
-    --popover: 26 37 59;                  /* #1a253b: menus, dropdown lists, dialogs, one step up */
-    --popover-foreground: 236 233 221;    /* 12.59:1 */
-    --canvas-from: 10 16 32;              /* #0a1020: page gradient, top left */
-    --canvas-via: 14 23 41;               /* #0e1729 */
-    --canvas-to: 16 40 74;                /* #10284a: bottom right */
-    --muted: 30 43 66;                    /* #1e2b42: tracks, chips, table heads */
-    --muted-foreground: 154 169 190;      /* #9aa9be: 7.04:1 on background, 5.94:1 on muted, 6.41:1 on popover */
-    --subtle: 24 35 56;                   /* #18233a: hover rows */
-    --border: 43 59 87;                   /* #2b3b57 */
-    --input: 52 71 106;                   /* #34476a */
-    --ring: 90 169 230;                   /* #5aa9e6 */
-    --on-fill: 236 233 221;               /* #ece9dd */
+    --card-foreground: 230 242 240;       /* 14.53:1 */
+    --popover: 22 42 39;                  /* #162a27: menus, dropdown lists, dialogs, one step up */
+    --popover-foreground: 230 242 240;    /* 13.14:1 */
+    --canvas-from: 7 15 14;               /* #070f0e: page gradient, top left */
+    --canvas-via: 11 22 21;               /* #0b1615 */
+    --canvas-to: 15 45 42;                /* #0f2d2a: bottom right, a teal glow */
+    --muted: 27 49 46;                    /* #1b312e: tracks, chips, table heads */
+    --muted-foreground: 147 179 174;      /* #93b3ae: 7.37:1 on background, 6.10:1 on muted, 6.67:1 on popover, 6.51:1 on canvas-to */
+    --subtle: 20 39 36;                   /* #142724: hover rows */
+    --border: 36 64 60;                   /* #24403c */
+    --input: 46 82 77;                    /* #2e524d */
+    --ring: 60 198 186;                   /* #3cc6ba: 7.91:1 on background */
+    --on-fill: 230 242 240;               /* #e6f2f0 */
 
-    --primary: 28 175 154;                /* #1caf9a: the same teal */
-    --primary-hover: 34 196 173;          /* #22c4ad */
-    --primary-foreground: 10 16 32;       /* #0a1020: dark text, 6.90:1 on primary, 8.64:1 on hover */
-    --secondary: 77 155 224;              /* #4d9be0: links 5.67:1 on background */
+    --primary: 31 181 168;                /* #1fb5a8: the teal, lifted for the dark page */
+    --primary-hover: 44 199 185;          /* #2cc7b9 */
+    --primary-foreground: 4 32 29;        /* #04201d: dark text, 6.70:1 on primary, 8.11:1 on hover */
+    --secondary: 77 155 224;              /* #4d9be0: links 5.61:1 on background */
     --secondary-hover: 106 174 232;       /* #6aaee8 */
-    --secondary-foreground: 10 16 32;     /* 6.39:1 on secondary, 7.97:1 on hover */
-    --destructive: 224 98 93;             /* #e0625d: 4.87:1 as text on background */
+    --secondary-foreground: 4 32 29;      /* #04201d: 5.76:1 on secondary */
+    --destructive: 224 98 93;             /* #e0625d: 4.82:1 as text on background */
     --destructive-hover: 234 123 118;     /* #ea7b76 */
-    --destructive-foreground: 10 16 32;   /* 5.48:1 on destructive, 6.85:1 on hover */
+    --destructive-foreground: 4 32 29;    /* #04201d: 4.94:1 on destructive */
 
+    /* success, warning, info and error: 9.12, 10.22, 8.69 and 6.93:1 as text on background, as before on their soft fills */
     --success: 111 211 160;               /* #6fd3a0: 7.60:1 on success-soft */
     --success-soft: 17 50 42;             /* #11322a */
     --warning: 242 196 109;               /* #f2c46d: 8.16:1 on warning-soft */
@@ -165,28 +169,28 @@
     --error: 240 139 134;                 /* #f08b86: 6.41:1 on error-soft */
     --error-soft: 61 26 29;               /* #3d1a1d */
 
-    --sidebar: 11 26 48;                  /* #0b1a30 */
-    --sidebar-deep: 8 19 36;              /* #081324 */
-    --sidebar-foreground: 236 233 221;    /* 14.33:1 on sidebar */
-    --sidebar-muted: 143 179 217;         /* #8fb3d9: 7.98:1 */
-    --sidebar-accent: 22 54 94;           /* #16365e: the open module */
-    --sidebar-accent-foreground: 236 233 221; /* 10.02:1 */
-    --sidebar-primary: 42 169 240;        /* #2aa9f0 */
-    --sidebar-primary-foreground: 10 16 32; /* 7.25:1 */
-    --sidebar-hover: rgb(236 233 221 / 0.07);
-    --sidebar-border: rgb(236 233 221 / 0.10);
+    --sidebar: 11 61 58;                  /* #0b3d3a */
+    --sidebar-deep: 7 43 41;              /* #072b29 */
+    --sidebar-foreground: 230 242 240;    /* 10.51:1 on sidebar, 13.21:1 on sidebar-deep */
+    --sidebar-muted: 143 207 201;         /* #8fcfc9: 6.85:1 on sidebar */
+    --sidebar-accent: 2 169 244;          /* #02a9f4: the same pill as in light. 4.58:1 against the sidebar */
+    --sidebar-accent-foreground: 4 32 29; /* #04201d: dark text, 6.49:1 on the pill */
+    --sidebar-primary: 2 169 244;         /* #02a9f4: the same pill as in light */
+    --sidebar-primary-foreground: 4 32 29; /* 6.49:1 */
+    --sidebar-hover: rgb(230 242 240 / 0.07);
+    --sidebar-border: rgb(230 242 240 / 0.10);
 
-    --brand: 90 169 230;                  /* #5aa9e6: 6.61:1 on background, 5.58:1 on muted */
-    --brand-foreground: 10 16 32;         /* 7.45:1 on brand */
-    --brand-fill: 42 111 174;             /* #2a6fae: ivory initials 4.33:1 here, 6.95:1 at the deep end */
-    --brand-deep: 26 79 130;              /* #1a4f82 */
+    --brand: 60 198 186;                  /* #3cc6ba: 7.91:1 on background, 6.54:1 on muted, 8.75:1 on canvas-via */
+    --brand-foreground: 4 32 29;          /* #04201d: 8.12:1 on brand */
+    --brand-fill: 23 117 110;             /* #17756e: on-fill initials 4.81:1 here, 7.53:1 at the deep end */
+    --brand-deep: 14 85 80;               /* #0e5550 */
 
     --shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.35), 0 1px 3px 0 rgb(0 0 0 / 0.40);
     --shadow-card-hover: 0 2px 4px -1px rgb(0 0 0 / 0.40), 0 8px 20px -6px rgb(0 0 0 / 0.55);
     --shadow-pop: 0 12px 32px -8px rgb(0 0 0 / 0.65), 0 4px 12px -4px rgb(0 0 0 / 0.45);
     --shadow-btn: inset 0 1px 0 0 rgb(var(--on-fill) / 0.12), 0 1px 2px 0 rgb(0 0 0 / 0.45);
 
-    /* the night sea: a black sky over navy, the waves darker the nearer they are */
+    /* the night sea (the sign-in page keeps its sky and sea): a black sky over navy, the waves darker the nearer they are */
     --login-from: 0 0 0;                  /* #000000: the sky, top */
     --login-via: 17 24 39;                /* #111827: the sky, middle */
     --login-to: 20 44 102;                /* #142c66: the sky at the sea */
@@ -202,8 +206,8 @@
     --login-link: 96 165 250;             /* #60a5fa: the footer link. 6.88:1 on the nearest wave */
 
     --scrim: rgb(0 0 0 / 0.6);
-    --scrollbar: rgb(77 155 224);         /* the theme blue, lifted for the dark page */
-    --scrollbar-hover: rgb(106 174 232);
+    --scrollbar: rgb(42 157 147);         /* #2a9d93: the teal, lifted for the dark page */
+    --scrollbar-hover: rgb(60 198 186);
     --scrollbar-on-sidebar: rgb(var(--on-fill) / 0.25);
 
     color-scheme: dark;
@@ -300,7 +304,7 @@
 }
 
 /*
- * Searchable dropdowns (js/core/choices.js) in the NAVALPERS look: the field
+ * Searchable dropdowns (js/core/choices.js) in the NAVPERS look: the field
  * matches the kit's text fields (INPUT in js/ui/classes.js), the list is a rounded floating panel with a tick on
  * the chosen item, and the chevron is a 16 px muted icon like the rest of the
  * set. The script draws its own colours (classes on its parts and a <style> it

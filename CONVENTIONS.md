@@ -16,7 +16,7 @@ Node/Express + vanilla JS SPA. NAVY-PAYROLL is the reference for patterns; NAVAL
 | Database | MySQL 8+ (compatible with MariaDB 11; Postgres under discussion). All SQL stays in `*.repo.js` so a DB switch stays cheap. No stored procedures, functions, triggers or views: logic is code in `*.service.js` with plain parameterised SQL in `*.repo.js`, and the old system's procedures are rewritten that way |
 | Data | Own database. No data shared with payroll |
 | Organisation | Module-first: one folder per sidebar menu |
-| Look & feel | NAVALPERS colours (`#0074a8` sidebar, `#02a9f4` active pill, `#1caf9a` teal, `#d9534f` red, `#428bca` blue, `#1d2939` dark navy, `#e4e7ea` canvas), held as tokens in `public/css/input.css` and named by role (see Frontend). No white anywhere: ivory surfaces on an ivory-to-pale-blue page gradient. Light and dark mode (dark is "Navy Night"), following the device until the person chooses. Rounded corners, soft shadows, blue scrollbars. Nigerian Navy crest, sidebar, stat cards, Lucide icons. The approved look and layout is `docs/design/demo.html`. Payroll-style SPA behaviour |
+| Look & feel | The NAVPERS look (owner, 12/12/2026; package DX, then T1): the live Navpers system's teal (`#00a89e` sidebar, `#02a9f4` current item's pill, `#00756e` brand accent, `#00a89e` main action, `#d9534f` red, `#428bca` blue, `#1d2939` dark text), held as tokens in `public/css/input.css` and named by role (see Frontend). No white anywhere: ivory surfaces on an ivory-to-pale-blue page gradient. Light and dark mode (dark is "Teal Night"), following the device until the person chooses. Rounded corners, soft shadows, teal scrollbars. Nigerian Navy crest, sidebar, stat cards, Lucide icons. The approved look and layout is `docs/design/demo.html`. Payroll-style SPA behaviour |
 | Auth | Payroll-style JWT login against `users` table (separate from `officers`), in an HttpOnly cookie naming a `user_sessions` row (so a session can be signed out, locked and refused). Every account belongs to an officer (owner's rule, 19/11/2026): `users.service_number` is required, unique, and is the account's user name, the Hicad administrator `HICO001` included (an officer of that service number is in the demo data); it also decides *View My Details*, which so works for every account. **An account's name is its officer's** (`src/shared/officer-name.js`: rank abbreviation, surname, first name, as the rest of the app writes an officer's name); `users.full_name` is not read. Each user has one role (`users.role_id`); a role holds privileges, each one action (view, add, edit, delete, approve) on one screen id, checked on every route and used to hide what a person may not do (see *Access, audit and modules*) |
 | Out of scope (for now) | CI pipelines. Importing the real records from the old database (later, once the tables are settled) |
 | Current focus | Phase 1 is built: every module of the old menu works end to end on demo data (`docs/PLAN.md`) |
@@ -149,6 +149,12 @@ Kept as they were (not ratings words, or changed later by the design and build p
 `manning_requirements`, `scheduled_changes`, `settings`; the exit types' own names (`DISCHARGED`, `MEDICAL DISCHARGE`,
 ...); "Discharge Report", the live Navpers menu's word.
 
+**The name people see is NAVPERS** (owner, 12/12/2026): page titles, the sidebar and phone header, sign-in, the account
+menu, the installed app's name and its install, update and offline messages, e-mails, printouts' header and footer,
+downloaded file names (`NAVPERS_...`), the User Guide and the handbook's covers. NAVALPERS stays only as the
+repository's name and in identifiers nobody sees (`navalpers_session`, `navalpers-theme`, `.navalpers-scroll`, the
+package name, the database name, the server's log tag).
+
 ### Service Numbers
 
 Owner, 12/12/2026: an officer's Service Number is **`NN/` and four digits**, as `NN/1234`. `HICO001`, the system
@@ -167,7 +173,7 @@ administrator, keeps its number.
 - **The "/" travels encoded.** In a hash route (`#officers/edit/NN%2F0005`), an API path (`/api/officers/NN%2F0005`)
   and a path parameter, a Service Number goes through `encodeURIComponent` (Express hands the route its decoded value);
   in a query string `URLSearchParams` does it (`?q=NN%2F0005`). In a **file name** (printouts, exports) the "/" becomes
-  "-" (`NAVALPERS_Dossier_NN-0005.pdf`): `fileSafe()` in `src/shared/file-name.js` and `public/js/core/file-name.js`.
+  "-" (`NAVPERS_Dossier_NN-0005.pdf`): `fileSafe()` in `src/shared/file-name.js` and `public/js/core/file-name.js`.
   A record id in the audit trail stays as written (`NN/0005`, `NN/0005:12` for a child row).
 
 #### Old to new (R1c)
@@ -303,7 +309,7 @@ Each work package numbers its migrations in its own block, `20261120_WW####_name
   (`js/core/pwa.js`) offers **Reload**; never reload by itself. New static files are picked up by the list on their own. The CSP
   allows `manifest-src 'self'` and `worker-src 'self'`. The manifest's two colours mirror `--sidebar` and `--background`: the only hex
   allowed in the app, and they change with the tokens. Icons are made from the crest by `npm run icons:pwa`.
-- **Offline.** A request that cannot reach the server throws `ApiClientError` (status 0, code `NETWORK`) reading "NAVALPERS cannot
+- **Offline.** A request that cannot reach the server throws `ApiClientError` (status 0, code `NETWORK`) reading "NAVPERS cannot
   reach the server. Check your connection and try again."; a list that failed to load shows that as its error state, never "No ... Found"
   (`ui/list-view.js`, so every list does the same); `js/core/pwa.js` shows the offline banner while the browser is offline.
 - All requests go through one api client in `js/core/api.js` (adds token, handles JSON/FormData/blob downloads and errors).
@@ -358,7 +364,7 @@ Each work package numbers its migrations in its own block, `20261120_WW####_name
   `shadow-pop` (menus, dialogs) and `shadow-btn`, each a token (`--shadow-*`: tinted with the text colour
   in light mode, plain black in dark); actions are gentle gradients (`bg-gradient-to-b
   from-primary to-primary-hover`). Focus is a soft glow: `focus:ring-4 focus:ring-ring/15`.
-- **Scrollbars** are thin and the theme blue everywhere (`--scrollbar`); on the blue sidebar the thumb is
+- **Scrollbars** are thin and the theme teal everywhere (`--scrollbar`); on the teal sidebar the thumb is
   translucent ivory (`.navalpers-scroll`). Rows of tabs and chips show no scrollbar: they scroll sideways by
   swipe, trackpad or mouse wheel (`scrollRow` from `js/ui/scroll-row.js`, class `scrollbar-none`). Tables
   keep their vertical scrollbar and never scroll sideways (Wide tables, below).

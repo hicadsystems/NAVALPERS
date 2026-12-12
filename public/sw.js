@@ -1,5 +1,5 @@
 /*
- * NAVALPERS service worker. The server serves this file with the version and the file list filled in (src/pwa.js):
+ * NAVPERS service worker. The server serves this file with the version and the file list filled in (src/pwa.js):
  * the version changes when any file of the app changes, which makes the browser see a new worker.
  *
  * Cached: only the app's own static files (the scripts, the stylesheet, the icon sprite, the images, the icons,
