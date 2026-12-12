@@ -383,5 +383,5 @@ The audit trail
   ok    POST /api/audit: no such route
   ok    no browser errors
 
-350 passed, 0 failed, 80 s
-RESULT system-admin-walkthrough: passed in 80 s
+350 passed, 0 failed, 100 s
+RESULT system-admin-walkthrough: passed in 101 s

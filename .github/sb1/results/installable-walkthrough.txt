@@ -129,7 +129,7 @@ The worker, the cache, offline and updates at 390px light
   ok    390px light: Download App asks the browser to install
   ok    390px light: a new version shows the update banner with Reload
   ok    390px light: the page did not reload by itself
-  FAIL  390px light: Reload activates the new worker and reloads
+  ok    390px light: Reload activates the new worker and reloads
   ok    390px light: the old version's cache was replaced
   ok    390px light: no offline banner while online
   ok    390px light: going offline shows the offline banner
@@ -145,5 +145,5 @@ The worker, the cache, offline and updates at 390px light
   ok    390px light: Try Again opens the app once the network is back
   ok    390px light: no browser errors
 
-1 FAILED in 48 s
-RESULT installable-walkthrough: FAILED (exit 1) in 48 s
+PASSED in 30 s
+RESULT installable-walkthrough: passed in 30 s
