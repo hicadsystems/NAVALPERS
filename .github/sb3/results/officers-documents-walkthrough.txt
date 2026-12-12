@@ -1,0 +1,11 @@
+
+The API, with and without View Confidential Doc
+  ok    the seed: NN/1601 has ordinary and confidential documents, and the Confidential category exists
+  FAIL  the walk-through stopped: Error: Unknown column 'label' in 'order clause'
+    at apiRules (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/officers-documents-walkthrough.js:149:29)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async main (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/officers-documents-walkthrough.js:420:5)
+  ok    the walk-through ran within five minutes (2 s)
+
+2 passed, 1 failed
+RESULT officers-documents-walkthrough: FAILED (exit 1) in 3 s
