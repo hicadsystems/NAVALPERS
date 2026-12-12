@@ -2,47 +2,47 @@
   "title": "RETIREMENT ROUTINE",
   "generatedBy": "LCDR OKONKWO Chukwuemeka",
   "generatedAt": "2026-11-19T10:42:00",
-  "ref": "NN/0005",
+  "ref": "NN/0419",
   "subtitle": "Layout indicative: the owner supplies the real form",
   "facts": [
     {
       "label": "Service No",
-      "value": "NN/0005",
+      "value": "NN/0419",
       "kind": "code"
     },
     {
       "label": "Name",
-      "value": "OKONKWO Chukwuemeka Ifeanyi"
+      "value": "OKAFOR Uduak Kelechi"
     },
     {
       "label": "Rank",
-      "value": "Lieutenant Commander"
+      "value": "Lieutenant (LT)"
     },
     {
-      "label": "Date Employed",
-      "value": "2008-03-12",
+      "label": "Date of Commission",
+      "value": "1998-09-18",
       "kind": "date"
     },
     {
-      "label": "Length of Service",
-      "value": "18 years"
+      "label": "Years of Service",
+      "value": "28 years"
     },
     {
       "label": "Age",
-      "value": "38 years"
+      "value": "52 years"
     },
     {
       "label": "Exit Type",
-      "value": "Retirement"
+      "value": "Retired"
     },
     {
       "label": "Exit Date",
-      "value": "2027-03-31",
+      "value": "2026-12-31",
       "kind": "date"
     },
     {
       "label": "Proposal",
-      "value": "Age limit"
+      "value": "DIS-2026-0001"
     }
   ],
   "table": {
@@ -86,7 +86,7 @@
       }
     ]
   },
-  "note": "Reason: reached the age limit for the rank.",
+  "note": "Reason: Reached the retiring age.",
   "signatures": [
     {
       "role": "Officer"

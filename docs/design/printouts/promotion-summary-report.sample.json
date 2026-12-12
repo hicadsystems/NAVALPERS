@@ -10,11 +10,11 @@
     },
     {
       "label": "Officers",
-      "value": "19"
+      "value": "16"
     },
     {
       "label": "Promoted",
-      "value": "8"
+      "value": "4"
     }
   ],
   "table": {
@@ -58,189 +58,172 @@
     ],
     "rows": [
       {
-        "group": "APPTP-ALL-ALL-LT-000001 \u00b7 Open: no Signal Code yet \u00b7 0 of 5 promoted"
+        "group": "APPTP-ALL-ALL-LT-000001 · Open: no Signal Code yet · 0 of 4 promoted"
       },
       {
         "sn": "NN/0419",
-        "name": "EFFIONG Amaka Peter",
-        "dept": "Navigation",
+        "name": "OKAFOR Uduak Kelechi",
+        "dept": "Catering",
         "from": "LT",
         "to": "LCDR",
         "date": "Pending",
         "remark": "Outstanding performance"
       },
       {
-        "sn": "NN/0428",
-        "name": "NDUKWE Ngozi Segun",
-        "dept": "Catering",
+        "sn": "NN/0446",
+        "name": "IBRAHIM Ese Yemi",
+        "dept": "Medical Assistant",
         "from": "LT",
         "to": "LCDR",
+        "date": "Pending",
+        "remark": ""
+      },
+      {
+        "sn": "NN/0554",
+        "name": "EFFIONG Ebere Bashir",
+        "dept": "Navigation",
+        "from": "LT",
+        "to": "LCDR",
+        "date": "Pending",
+        "remark": ""
+      },
+      {
+        "sn": "NN/0599",
+        "name": "NDUKWE Kemi Kelechi",
+        "dept": "Regulating (Provost)",
+        "from": "LT",
+        "to": "LCDR",
+        "date": "Pending",
+        "remark": ""
+      },
+      {
+        "group": "APPTP-ALL-ALL-SLT-000001 · Open: no Signal Code yet · 0 of 5 promoted"
+      },
+      {
+        "sn": "NN/0410",
+        "name": "ADEBAYO Chinedu Segun",
+        "dept": "Gunnery",
+        "from": "SLT",
+        "to": "LT",
+        "date": "Pending",
+        "remark": "Outstanding performance"
+      },
+      {
+        "sn": "NN/0500",
+        "name": "DANJUMA Funmilayo Segun",
+        "dept": "Writer (Admin)",
+        "from": "SLT",
+        "to": "LT",
+        "date": "Pending",
+        "remark": ""
+      },
+      {
+        "sn": "NN/0536",
+        "name": "OBI Kelechi Yemi",
+        "dept": "Electrical / Weapon Systems",
+        "from": "SLT",
+        "to": "LT",
+        "date": "Pending",
+        "remark": ""
+      },
+      {
+        "sn": "NN/0563",
+        "name": "MUSA Nkechi Danladi",
+        "dept": "Stores & Supply",
+        "from": "SLT",
+        "to": "LT",
         "date": "Pending",
         "remark": ""
       },
       {
         "sn": "NN/0437",
-        "name": "ADEBAYO Ebere Kelechi",
-        "dept": "Medical Assistant",
-        "from": "LT",
-        "to": "LCDR",
-        "date": "Pending",
-        "remark": ""
-      },
-      {
-        "sn": "NN/0446",
-        "name": "BELLO Danladi Ebere",
-        "dept": "Regulating",
-        "from": "LT",
-        "to": "LCDR",
-        "date": "Pending",
-        "remark": ""
-      },
-      {
-        "sn": "NN/0455",
-        "name": "OGUNLEYE Ifeanyi Grace",
-        "dept": "Marine Propulsion",
-        "from": "LT",
-        "to": "LCDR",
-        "date": "Pending",
-        "remark": ""
-      },
-      {
-        "group": "APPTP-ALL-ALL-SLT-000001 \u00b7 Open: no Signal Code yet \u00b7 0 of 3 promoted"
-      },
-      {
-        "sn": "NN/0464",
-        "name": "ETIM Peter Samson",
+        "name": "EZE Femi Bola",
         "dept": "Hull Maintenance",
         "from": "SLT",
         "to": "LT",
+        "date": "Pending",
+        "remark": "Commended by the Fleet Commander after the fleet exercise"
+      },
+      {
+        "sn": "NN/0590",
+        "name": "GARBA Amina Segun",
+        "dept": "Medical Assistant",
+        "from": "SLT",
+        "to": "",
+        "date": "",
+        "remark": "Not recommended: Disciplinary action pending",
+        "struck": true
+      },
+      {
+        "group": "APPTP-ALL-ALL-LCDR-000001 · Signal Code NHQ/NP/PROM/052/2026, closed 05/11/2026 · 0 of 3 promoted"
+      },
+      {
+        "sn": "NN/0428",
+        "name": "BELLO Bola Obinna",
+        "dept": "Writer (Admin)",
+        "from": "LCDR",
+        "to": "CDR",
+        "date": "Pending",
+        "remark": ""
+      },
+      {
+        "sn": "NN/0005",
+        "name": "OKONKWO Chukwuemeka Ifeanyi",
+        "dept": "Communications",
+        "from": "LCDR",
+        "to": "CDR",
         "date": "Pending",
         "remark": ""
       },
       {
         "sn": "NN/0473",
-        "name": "OLATUNJI Chinedu Bola",
-        "dept": "Communications",
-        "from": "SLT",
-        "to": "LT",
-        "date": "Pending",
-        "remark": ""
-      },
-      {
-        "sn": "NN/0482",
-        "name": "DANJUMA Grace Ifeanyi",
-        "dept": "Supply",
-        "from": "SLT",
-        "to": "LT",
-        "date": "Pending",
-        "remark": ""
-      },
-      {
-        "group": "APPTP-ALL-ALL-LCDR-000001 \u00b7 Signal Code NHQ/NP/PROM/052/2026, closed 05/11/2026 \u00b7 0 of 3 promoted"
-      },
-      {
-        "sn": "NN/0491",
-        "name": "EZE Bashir Ese",
-        "dept": "Navigation",
+        "name": "ABUBAKAR Blessing Danladi",
+        "dept": "ICT / Cyber",
         "from": "LCDR",
         "to": "CDR",
         "date": "Pending",
         "remark": ""
       },
       {
-        "sn": "NN/0500",
-        "name": "LAWAL Ese Tosin",
-        "dept": "Catering",
-        "from": "LCDR",
-        "to": "CDR",
-        "date": "Pending",
-        "remark": ""
+        "group": "APPTP-ALL-ALL-MID-000001 · Signal Code NHQ/NP/PROM/041/2026, closed 15/09/2026 · 2 of 2 promoted"
       },
       {
-        "sn": "NN/0509",
-        "name": "BASSEY Segun Ngozi",
-        "dept": "Medical Assistant",
-        "from": "LCDR",
-        "to": "CDR",
-        "date": "Pending",
-        "remark": ""
-      },
-      {
-        "group": "APPTP-ALL-ALL-MID-000001 \u00b7 Signal Code NHQ/NP/PROM/041/2026, closed 15/09/2026 \u00b7 2 of 2 promoted"
-      },
-      {
-        "sn": "NN/0518",
-        "name": "NWACHUKWU Yemi Chinedu",
-        "dept": "Regulating",
+        "sn": "NN/0464",
+        "name": "NWOSU Halima Bashir",
+        "dept": "Electrical / Weapon Systems",
         "from": "MID",
         "to": "SLT",
         "date": "01/10/2026",
         "remark": ""
       },
       {
-        "sn": "NN/0527",
-        "name": "ABUBAKAR Samson Yemi",
-        "dept": "Marine Propulsion",
+        "sn": "NN/0617",
+        "name": "YUSUF Obinna Bola",
+        "dept": "ICT / Cyber",
         "from": "MID",
         "to": "SLT",
         "date": "01/10/2026",
         "remark": ""
       },
       {
-        "group": "APPTP-ALL-ALL-ALL-000018 \u00b7 Signal Code NHQ/NP/PROM/30/2026, closed 02/03/2026 \u00b7 6 of 6 promoted"
-      },
-      {
-        "sn": "NN/0536",
-        "name": "ADEWALE Kemi Uduak",
-        "dept": "Hull Maintenance",
-        "from": "SLT",
-        "to": "LT",
-        "date": "23/03/2026",
-        "remark": ""
+        "group": "APPTP-ALL-ALL-ALL-000014 · Signal Code NHQ/NP/PROM/26/2024, closed 28/03/2024 · 2 of 2 promoted"
       },
       {
         "sn": "NN/0545",
-        "name": "OKEKE Tosin Danladi",
-        "dept": "Communications",
+        "name": "LAWAL Nnamdi Amina",
+        "dept": "ICT / Cyber",
         "from": "LT",
         "to": "LCDR",
-        "date": "23/03/2026",
+        "date": "18/04/2024",
         "remark": ""
       },
       {
-        "sn": "NN/0554",
-        "name": "MUSA Kelechi Bashir",
-        "dept": "Supply",
-        "from": "LCDR",
-        "to": "CDR",
-        "date": "30/03/2026",
-        "remark": ""
-      },
-      {
-        "sn": "NN/0563",
-        "name": "OKAFOR Uduak Kemi",
-        "dept": "Navigation",
-        "from": "CDR",
-        "to": "CAPT",
-        "date": "06/04/2026",
-        "remark": ""
-      },
-      {
-        "sn": "NN/0572",
-        "name": "IBRAHIM Bola Amaka",
-        "dept": "Catering",
-        "from": "LT",
-        "to": "LCDR",
-        "date": "06/04/2026",
-        "remark": ""
-      },
-      {
-        "sn": "NN/0581",
-        "name": "EFFIONG Amaka Peter",
-        "dept": "Medical Assistant",
-        "from": "SLT",
-        "to": "LT",
-        "date": "13/04/2026",
+        "sn": "NN/0689",
+        "name": "UZOR Uduak Kelechi",
+        "dept": "ICT / Cyber",
+        "from": "MID",
+        "to": "SLT",
+        "date": "13/06/2024",
         "remark": ""
       }
     ]

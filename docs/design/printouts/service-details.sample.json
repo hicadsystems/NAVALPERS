@@ -1,0 +1,124 @@
+{
+  "title": "SERVICE DETAILS",
+  "generatedBy": "LCDR OKONKWO Chukwuemeka",
+  "generatedAt": "2026-11-19T10:42:00",
+  "ref": "NN/1500",
+  "subtitle": "Rank History, from the Date of Commission",
+  "facts": [
+    {
+      "label": "Service No",
+      "value": "NN/1500",
+      "kind": "code"
+    },
+    {
+      "label": "Name",
+      "value": "BASSEY Ekaette Ifiok"
+    },
+    {
+      "label": "Rank",
+      "value": "Commander (CDR)"
+    },
+    {
+      "label": "Date of Birth",
+      "value": "1979-03-04",
+      "kind": "date"
+    },
+    {
+      "label": "Telephone",
+      "value": "0805 150 4100"
+    },
+    {
+      "label": "Date of Commission",
+      "value": "2005-09-16",
+      "kind": "date"
+    },
+    {
+      "label": "Years of Service",
+      "value": "21 years"
+    },
+    {
+      "label": "Status",
+      "value": "Current"
+    }
+  ],
+  "table": {
+    "columns": [
+      {
+        "label": "Rank",
+        "key": "rank",
+        "w": "12%"
+      },
+      {
+        "label": "From",
+        "key": "from",
+        "kind": "date",
+        "w": "15%"
+      },
+      {
+        "label": "To",
+        "key": "to",
+        "kind": "date",
+        "w": "15%"
+      },
+      {
+        "label": "Years",
+        "key": "yrs",
+        "kind": "num",
+        "w": "9%"
+      },
+      {
+        "label": "Signal Code",
+        "key": "sig",
+        "kind": "code",
+        "w": "24%"
+      },
+      {
+        "label": "Remark",
+        "key": "remark"
+      }
+    ],
+    "rows": [
+      {
+        "rank": "SLT",
+        "from": "2005-09-16",
+        "to": "2007-12-31",
+        "yrs": "2",
+        "sig": "",
+        "remark": "Commissioned"
+      },
+      {
+        "rank": "LT",
+        "from": "2008-01-01",
+        "to": "2012-12-31",
+        "yrs": "4",
+        "sig": "",
+        "remark": ""
+      },
+      {
+        "rank": "LCDR",
+        "from": "2013-01-01",
+        "to": "2019-06-30",
+        "yrs": "6",
+        "sig": "",
+        "remark": ""
+      },
+      {
+        "rank": "CDR",
+        "from": "2019-07-01",
+        "to": "To date",
+        "yrs": "7",
+        "sig": "",
+        "remark": ""
+      }
+    ]
+  },
+  "note": "Rank History from the record's Promotion tab, from the Date of Commission.",
+  "signatures": [
+    {
+      "role": "Records Officer"
+    },
+    {
+      "role": "Director of Personnel (Navy)"
+    }
+  ]
+}

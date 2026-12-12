@@ -2,47 +2,47 @@
   "title": "RE-ENGAGEMENT VERIFICATION",
   "generatedBy": "LCDR OKONKWO Chukwuemeka",
   "generatedAt": "2026-11-19T10:42:00",
-  "ref": "NN/0005",
+  "ref": "NN/0491",
   "subtitle": "Layout indicative: the owner supplies the real form",
   "facts": [
     {
       "label": "Service No",
-      "value": "NN/0005",
+      "value": "NN/0491",
       "kind": "code"
     },
     {
       "label": "Name",
-      "value": "OKONKWO Chukwuemeka Ifeanyi"
+      "value": "OKORO Emeka Abdullahi"
     },
     {
       "label": "Rank",
-      "value": "Lieutenant Commander"
+      "value": "Captain (CAPT)"
     },
     {
-      "label": "Date Employed",
-      "value": "2008-03-12",
+      "label": "Date of Commission",
+      "value": "1996-01-18",
       "kind": "date"
     },
     {
-      "label": "Length of Service",
-      "value": "18 years"
+      "label": "Years of Service",
+      "value": "30 years"
     },
     {
       "label": "Age",
-      "value": "38 years"
+      "value": "55 years"
     },
     {
       "label": "Re-engagement Date",
-      "value": "2026-12-01",
+      "value": "2026-07-01",
       "kind": "date"
     },
     {
       "label": "Period",
-      "value": "60 months"
+      "value": "12 months"
     },
     {
       "label": "Ends",
-      "value": "2031-11-30",
+      "value": "2027-07-01",
       "kind": "date"
     }
   ],
@@ -66,28 +66,28 @@
     ],
     "rows": [
       {
-        "i": "Service Number and name",
-        "p": "NN/0005 OKONKWO Chukwuemeka Ifeanyi"
+        "i": "Service number and name",
+        "p": "NN/0491 OKORO Emeka Abdullahi"
       },
       {
-        "i": "Date employed",
-        "p": "12/03/2008"
+        "i": "Date of Commission",
+        "p": "18/01/1996"
       },
       {
-        "i": "Length of service at re-engagement",
-        "p": "18 years"
+        "i": "Years of service at re-engagement",
+        "p": "30 years"
       },
       {
         "i": "Re-engagement date and period",
-        "p": "01/12/2026 for 60 months"
+        "p": "01/07/2026 for 12 months"
       },
       {
         "i": "Approved by",
-        "p": "CNS"
+        "p": "Chief of Naval Staff"
       },
       {
         "i": "Earlier re-engagements",
-        "p": "01/12/2016 (60 months)"
+        "p": "None"
       }
     ]
   },

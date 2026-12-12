@@ -880,6 +880,124 @@ and lands in the card's own **Changes** log. The Exit / Retirement card stays as
 - The user manual (`docs/manual/advancement.md`, `assessment.md`, `static-tables.md`) still opens `#promotion/close` and describes the
   score ranges and the Director; it is updated with the build.
 
+## Exit / Retirement (package LD3)
+
+Exit / Retirement after PLAN section 9a, decisions 1, 2 and 21 to 24 (`docs/waves/wave-2-lead-design.md`, LD3), built into the
+same demo: new code between `==== LD3 BEGIN` and `==== LD3 END` markers (after LD2's block), D2's, LD1's and SD1's lines changed
+line by line (listed below). Open the sidebar item **Exit / Retirement** (it now opens List Of Officers Due) and **System
+Administration > Settings** for the age and years of service per rank. Words follow decision 21: the menu is Exit / Retirement, the
+process is a **Retirement**, the record's outcome is its **exit type**; **Date of Commission** and **Years of Service** replace D2's
+*Date Employed* and *Length of Service*; the report is the **Retirement Report** (was Discharge Report). No new demo officers were
+needed (NN/1100 to NN/1149 stay free).
+
+**Behaviour of the demo.** As before, nothing saves and a reload brings the data back. *List Of Officers Due* reads only; **Create
+Proposal** makes a proposal of the due officers (filtered or all) and goes to *Data Processing*, where each officer in a proposal is
+processed (exit type, date, reason; the four death documents for *Deceased*), re-engaged, or removed, and **Add Officer** adds any
+current officer to a proposal. Every processed officer is on the *Retirement List*; a closed retirement with a later exit date shows as
+scheduled. *Excel Upload* closes many retirements at once, under a new proposal. A pending disciplinary case warns on the due list, the
+proposal, Process and Add Officer; nothing blocks (decision 24).
+
+### Exit / Retirement (7 pages; was 5)
+
+| Page (tab) | What it shows | Changed from D2 |
+|---|---|---|
+| **List Of Officers Due** | a legend (due values, the colours of age and years of service, a link to Settings), D2's filters, the due officers with age and years of service as pills (*From enlistment* where the record has no Date of Commission), **Create Proposal**; a row opens the officer: Due By (age, years of service, or both, against the rank's values), the pending case, the proposal and the last re-engagement | D2's *Due for Retirement* view, now its own page; who is due by the rank's own pair of settings (decision 22) |
+| **Data Processing** | D2's *Proposals* view: the open proposals, progress, the officers; **Process**, **Re-engage**, **Remove**, Open Record; **Add Officer** | Its own page. Add Officer uses the **officer search select** (decision 4) over every current officer not in a proposal or retired, with the officer's strip, a notice when not due (a medical discharge or a death is not tied to the due list), the pending case and a running re-engagement |
+| **Retirement List** (new; Navpers's *Discharge list*) | filters (Service No or Name, Proposal, Status, Exit Type, Rank), three figures (Waiting to Close, Retired and Scheduled, Re-engaged), every processed officer: **Processed** (exit type set, not closed), **Scheduled**, **Closed**, **Re-engaged**; a row opens the officer with Open Record, **Process** (when waiting) and its form (Retirement Routine or Re-engagement Verification); **Export Excel** | new (decision 21) |
+| **Retirement Report** | D2's Discharge Report under its new name: filters, three figures, the list, **Print PDF**, **Export Excel**; the dialog and the PDF give the Date of Commission and the years of service at the exit date | name and words |
+| **Excel Upload** | Download Template (**Template Columns** lists NAVALPERS's six columns, each with Navpers's header as its alias, and Navpers's seven other headers and what is done with them), Choose File (five demo files: NAVALPERS's template, Navpers's sheet, an empty sheet, an older sheet with unknown headers, a CSV), Review (ready, warnings, skipped, errors; the problems, in row order) and **Import** | Navpers's 13 headers read as aliases (decision 23): `svcno`, `exittype`, `WEF`, `authority`, `approvedby`, `comment` stand for the template's columns; `name`, `title`, `sex`, `presentship`, `DOJ` and `entrymode` are checked against the record and only warn; `dischargeid` labels the row in the problems. An exit date before the Date of Commission is an error. The import makes a new proposal and closes each ready row in it (a later exit date is scheduled) |
+| **Print Service Details** | the officer search select (current and former officers), the officer's strip and facts, then two printouts: **Service Details** (new, with the **Rank History**, decision 24) and the **Nigerian Navy Officers Profile** (SD1's) | D2's partial-match search gave way to the officer search select |
+| **Verification Forms** | the officer search select, then Re-engagement Verification, Retirement Routine and Engagement Form, each a preview, with the state of each | as D2, with the officer search select; the forms give the Date of Commission and Years of Service |
+
+**Who is due** (decisions 1 and 22). A current officer is due on reaching the rank's **age** or the rank's **years of service**, counted
+from the Date of Commission, whichever comes first, unless a re-engagement is still running or a retirement is closed. All ranks are at
+50 and 20, D2's placeholders, until Hicad sends the real values (H1). A record without a Date of Commission (five demo officers) counts from
+the Date Enlisted, with a *From enlistment* pill, so that nobody silently drops off the list.
+
+**The colours.** Below the rank's own value the figure has no colour; from it, green; amber and red from the settings (age 55 and 60,
+service 30 and 35, D2's). The legend over the due list explains them, as D2 noted was missing.
+
+### System Administration > Settings
+
+The muted Exit / Retirement card on LD1's Settings tab is now filled (LD1's and LD2's cards are unchanged): **Age or years of service at
+which an officer is due**, one pair per rank, all ten ranks (an Admiral too: retirement does not depend on a next rank), with **Edit**
+(age 18 to 80, years 1 to 60), and the **bands** of age and years of service with **Edit** (red must start after amber). Each save asks
+first, shows each change (old value struck, new value bold) and lands in the card's own **Changes** log; the due list follows at once.
+
+### Printouts
+
+| Template | Opens from | What it shows |
+|---|---|---|
+| `service-details.hbs` (new) | Print Service Details, *Print Service Details* | portrait: service no, name, rank, date of birth, telephone, Date of Commission, years of service, status; the **Rank History** (rank, from, to, years, Signal Code, remark) from the record's Promotion tab, from the Date of Commission; two signatures |
+| `personnel-details.hbs` | Print Service Details, *Print Profile* | SD1's profile; its rank lines are now headed **Rank History** (was Promotion History, decision 24) |
+| `retirement-report.hbs` | Retirement Report, *Print PDF* | titled Retirement Report; **Date of Commission** in place of Date Employed; service counted from it |
+| `re-engagement-verification.hbs`, `retirement-routine.hbs`, `engagement-form.hbs` | Verification Forms, the Retirement List's and the Retirement Report's dialogs | Date of Commission and Years of Service in place of Date Employed and Length of Service; the engagement history starts at the commission. Layouts stay indicative until the owner supplies the real forms |
+
+The samples now come from the demo: `retirement-report` lists the demo's twelve closed retirements and re-engagements;
+`re-engagement-verification` and `engagement-form` are NN/0491 (re-engaged 01/07/2026), `retirement-routine` NN/0419 (in proposal
+DIS-2026-0001). Two fixes from the administrator: `promotion-board-list` shows batch APPTP-ALL-ALL-LT-000001's four officers (NN/0419,
+NN/0446, NN/0554, NN/0599) and `promotion-summary-report` the demo's first five batches (16 officers, 4 promoted); NN/1500's first
+appointment (NNS QUORRA) and its Basic Seamanship course now start at its commission on 16/09/2005, and it was commissioned as a
+Sub-Lieutenant, so its rank history has no line before then (the demo, and the `personnel-details`, `personnel-dossier` and
+`ten-appointments-report` samples; Years in Service 21).
+
+### Choices LD3 made where nothing was decided (the owner can change any)
+
+- **Either value makes an officer due**, as D2's rule did; the dialog says which (*Due By*).
+- **No Date of Commission**: counted from the Date Enlisted and marked, rather than left off the list.
+- **Below the rank's value, no colour**; green from it. The amber and red values are shared by every rank.
+- The **Retirement List** shows every processed officer: waiting to be closed, scheduled, closed, and re-engaged (a re-engagement
+  is the other outcome of processing).
+- **Excel Upload** makes a new proposal for its rows, so that every retirement belongs to one, and the Retirement List can be
+  filtered by it. The *Authority* column is kept, as Navpers's sheet has it.
+- **Add Officer** lists every current officer not already in a proposal or retired, with a notice when not due, rather than only
+  the due ones.
+- **Print Service Details** prints a new, short **Service Details** with the Rank History as well as SD1's profile; both read
+  the same record.
+- **Retirement Forecast** stays under Reports (decision 24), in the app only, as before.
+- D2's demo data is kept as it was, odd lines included (for example NN/0446, a Lieutenant aged 61).
+
+### Privileges the build maps
+
+- `retirement.due` (view; **add** makes a proposal), `retirement.process` (view; **add** adds an officer; **edit** processes and
+  re-engages; **delete** removes), `retirement.list` (view), `retirement.report`, `retirement.service` and `retirement.forms` (view),
+  `retirement.upload` (view; **add** imports). The new screens are `retirement.due` and `retirement.list`.
+- Settings (age and years of service per rank, the bands) = System Administration, as LD1's and LD2's.
+
+### Shared lines LD3 touched (all in `demo-src.html` unless named; nothing outside `docs/design/`)
+
+- **Core**: the sidebar's Exit / Retirement link (`retirement/due`).
+- **D2 shared**: `losOf` (from the Date of Commission), `dueBase` (the rank's settings), the bands comment, `agePill` and `losPill`
+  (the settings), `propNo` (counts proposal numbers once each: the seed made DIS-2026-0001 twice, so the next was 0004).
+- **D2 Exit / Retirement**: the marker comment, `RET_TABS` (seven tabs), `dis-view` and `dis-to-prop` (go to the pages), `viewDue`
+  (columns, dialog, card), `prop-create` (words; goes to Data Processing), `viewProposals`' empty state, `propDialog` (Date of
+  Commission, Years of Service), `dis-process` (title *Process Retirement*; the exit date checked against the Date of Commission),
+  `dis-reeng` (the same check; the re-engagement keeps its proposal; the notice), `prop-add` (now Add Officer, LD3's) and `dis-find`
+  (removed), `formState`'s words, `formPdf` (Date of Commission, Years of Service; the engagement history starts at the commission),
+  the Retirement Report (comment, title, dialog rows, PDF), `D2.view` (seven pages).
+- **D2, left in place, now unused**: `viewProcess`, `finder`, `findRows`, `findCols`, `findCard`, `servicePanel`, `formsPanel`,
+  `findPage`, `viewService`, `viewForms`, `viewDisUpload`, `UP.retirement`, `pickD`, `rankHistory` and `D2S.view`.
+- **LD1**: one line in `ld1Settings`, the Exit / Retirement card in place of the muted *later* card, and the `later` helper it no
+  longer needs.
+- **SD1**: `profilePdf` (Years in Service from the Date of Commission; the note says Rank History) and the object SD1 returns,
+  which now gives `profilePdf` (D2's *Print Profile* called it and failed with a browser error since SD1); NN/1500's seed (the first
+  appointment and the Basic Seamanship course from 16/09/2005; no Midshipman line).
+- **Printouts**: `service-details.hbs` and its sample (new); the samples named above.
+
+### For LB3 (the build)
+
+- The settings of decision 22 are rows in a settings table, **one pair per rank** (age, years of service) and the bands (age amber and
+  red, service amber and red), read by the due list and the pills; a change is audited. The app's global `retirement.age_due` and
+  `retirement.service_due` (`src/modules/settings/settings.groups.js`) and its three bands each become these; the Retirement Forecast
+  reads the same rule.
+- Years of service count from the Date of Commission (decision 1), the Date Enlisted when there is none.
+- New screens `retirement.due` and `retirement.list`; the Retirement Report replaces the Discharge Report's words.
+- Excel Upload reads NAVALPERS's six columns or Navpers's 13 headers by header name (aliases), keyed by Service No / `svcno`.
+- The Service Details printout is new; the app's own templates (`src/templates/printouts`) still hold D2's verification forms and
+  retirement report with Date Employed: LB3 takes them from here.
+- The user manual (`docs/manual/discharge.md`) still opens `#retirement/process` as List Of Officers Due and names the Discharge
+  Report; it is updated with the build.
+
 ## Printouts (package D4)
 
 Every printout is a Handlebars template in `docs/design/printouts/`, turned into a PDF by Chromium. `npm run printouts:render`
@@ -919,7 +1037,7 @@ Data shape for the table-style printouts: `title`, `ref`, `subtitle`, `generated
 `facts: [{label, value, kind}]`, `table: { columns: [{label, key, kind, w}], rows, totals, dense, heading }`, `note`, `signatures: [{role, name}]`. A column `kind` is one of
 `text`, `code`, `name`, `num`, `date`, `ctr`, `yesno`, `flag`, `index`, `check`, `fill`. A row with `group` is a group heading; `struck: true` strikes the row.
 
-### The printouts (25 since LD2)
+### The printouts (26 since LD3)
 
 | Template (`docs/design/printouts/`) | Opens from | Page | Sections and fields | Wired by |
 |---|---|---|---|---|
@@ -938,11 +1056,12 @@ Data shape for the table-style printouts: `title`, `ref`, `subtitle`, `generated
 | `appointment-history.hbs` | Appointment History, *Print PDF* | portrait | officer; batch (or Provisional), signal code, old ship, New Ship, Appointed As, date reported | WP7b |
 | `promotion-board-list.hbs` | Update of List, *Print Board List* | landscape | batch facts; service no, name, specialisation, current rank, Seniority Date, months, new rank, reason, remarks; not-recommended lines struck; signatures (LD2, was `promotion-form`) | WP8 |
 | `promotion-summary-report.hbs` | Update New Promotions, *Print Summary Report*, and a batch's *Print Summary Report* | portrait | batches, officers, promoted; each batch a group heading (APPTP- code, Signal Code, promoted count) over its officers: service no, name, specialisation, old rank, new rank, date promoted, remarks; signatures (LD2, replaces `promotion-batch-summary` and `promotion-report`) | WP8 |
-| `personnel-details.hbs` | Print Service Details; the officer card's *Print Profile* | portrait | the Nigerian Navy Officers Profile (SD1): identity; service and personal details; children, next of kin, education, appointment history, promotion history, training; signatures | WP5 |
-| `re-engagement-verification.hbs` | Verification Forms (and the Discharge Report's dialog) | portrait | particulars, a verified tick per line; three signatures. D2's content until the owner supplies the real form | WP5 |
+| `personnel-details.hbs` | Print Service Details, *Print Profile*; the officer card's *Print Profile* | portrait | the Nigerian Navy Officers Profile (SD1): identity; service and personal details; children, next of kin, education, appointment history, Rank History (LD3), training; signatures | WP5 |
+| `service-details.hbs` | Print Service Details, *Print Service Details* | portrait | the officer's facts with the Date of Commission and years of service; the Rank History (rank, from, to, years, Signal Code, remark); signatures (LD3, new) | LB3 |
+| `re-engagement-verification.hbs` | Verification Forms (and the Retirement List's and Retirement Report's dialogs) | portrait | particulars, a verified tick per line; three signatures. D2's content until the owner supplies the real form | WP5 |
 | `retirement-routine.hbs` | Verification Forms | portrait | particulars, clearance table (section, tick, cleared by, date); three signatures. D2's content until the real form | WP5 |
 | `engagement-form.hbs` | Verification Forms | portrait | particulars, engagement history; three signatures. D2's content until the real form | WP5 |
-| `retirement-report.hbs` | Discharge Report, *Print PDF* | landscape | filters; service no ... approved by; signatures | WP5 |
+| `retirement-report.hbs` | Retirement Report, *Print PDF* | landscape | filters; service no, name, rank, Date of Commission, service ... approved by; signatures (LD3: was Discharge Report) | WP5 |
 | `officers-report-all.hbs` | Reports, All Personnel, *Print PDF* | landscape | count, the nine filters; service no ... course, state, date of birth (SD2); signatures | WP9 |
 | `disposition-report.hbs` | Reports, Disposition Report, *Print PDF* | landscape | command, area office, specialisation, as at; ships as groups; service no ... specialisation, ship/establishment, area office, date joined (SD2); signatures | WP9 |
 | `ten-appointments-report.hbs` | Reports, Ten Appointments Report, *Print PDF* | landscape | branch, command, rank; a band per branch; each officer's facts on one line and the latest ten appointments numbered beneath (SD2); signatures | SB4 |
