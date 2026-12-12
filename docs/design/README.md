@@ -863,7 +863,9 @@ and lands in the card's own **Changes** log. The Exit / Retirement card stays as
   `ap-find` (removed), `apCancel`'s line, `countBy`, `viewAppReport` and `ar-pdf`, `recordAppraisals`, `D3.view`.
 - **SD1**: `entryForm` and the delete action call a tab's `after` hook; the object it returns also gives `TABDEF`, `rf`, `dt` and
   `dateErr`.
-- **Printouts**: `report-on-appraisal.hbs` (two headings).
+- **Printouts**: `report-on-appraisal.hbs` (two headings); the Promotion History of the `personnel-details` and
+  `personnel-dossier` samples (Decoration/Award, Signal Code and Remark, the record's Promotion tab, in place of Authority
+  and GCB No.).
 
 ### For LB2 (the build)
 
