@@ -2,7 +2,8 @@
 /*
  * Builds docs/design/demo.html, the approved layout demo, from demo-src.html.
  * The CSS is compiled with the project's own Tailwind config and tokens
- * (public/css/input.css), and the icon sprite, both crests and js/core/choices.js are
+ * (public/css/input.css), followed by the demo's own colour tokens (navpers-tokens.css,
+ * the NAVPERS look), and the icon sprite, both crests and js/core/choices.js are
  * inlined, so the one file opens offline in any browser.
  *
  *   npm run demo:build
@@ -23,7 +24,7 @@ execFileSync(at('node_modules', '.bin', 'tailwindcss'), [
   '-i', at('public', 'css', 'input.css'),
   '-o', cssOut, '--minify',
 ], { cwd: ROOT, stdio: 'pipe' });
-const css = fs.readFileSync(cssOut, 'utf8');
+const css = `${fs.readFileSync(cssOut, 'utf8')}\n${fs.readFileSync(path.join(HERE, 'navpers-tokens.css'), 'utf8')}`;
 
 // The project's sprite, plus the phone icon only the demo's Phone Preview uses; ids get an i- prefix.
 const symbol = (name) => {

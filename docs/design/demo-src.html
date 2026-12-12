@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>NAVALPERS Layout Demo</title>
+<title>NAVPERS Layout Demo</title>
 <link rel="icon" type="image/png" href="__CREST__" />
 <script>
 /* Light or dark before the page draws: the person's choice, else the device's (as js/core/theme-boot.js in the app) */
@@ -135,7 +135,7 @@
             <svg class="icon h-6 w-6" aria-hidden="true"><use href="#i-circle-user"></use></svg>
           </span>
           <h1 class="text-3xl font-bold tracking-tight">Welcome Back</h1>
-          <p class="mt-2 text-sm text-login-ink/70">Sign in to NAVALPERS, the Nigerian Navy officers' records.</p>
+          <p class="mt-2 text-sm text-login-ink/70">Sign in to NAVPERS, the Nigerian Navy officers' records.</p>
         </div>
         <div class="rounded-dialog border border-login-ink/10 bg-login-glass shadow-pop backdrop-blur-md">
           <form id="login-form" class="space-y-4 p-6" novalidate>
@@ -507,7 +507,17 @@
   const field = (label, control, optional) => `<label class="block"><span class="${LABEL}">${esc(label)}${optional ? ' <span class="font-normal">(Optional)</span>' : ''}</span>${control}</label>`;
   const options = (list, chosen = '', placeholder = '-- Select --') =>
     `<option value="">${esc(placeholder)}</option>${list.map((v) => `<option value="${esc(v)}"${v === chosen ? ' selected' : ''}>${esc(v)}</option>`).join('')}`;
-  const dl = (rows) => `<dl class="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">${rows.map(([k, v]) => `<div class="min-w-0"><dt class="text-2xs font-semibold uppercase tracking-wider text-muted-foreground">${esc(k)}</dt><dd class="mt-0.5 break-words">${esc(v)}</dd></div>`).join('')}</dl>`;
+  // details as the app draws them (js/ui/facts.js): one row per field, the label on the left in normal case, the value on the
+  // right, a divider under every row, "N/A" when empty; a label wraps at its spaces and after a slash, never inside a word.
+  // facts() takes values as HTML; dl() takes plain text. factPanels(): panels side by side with brand-coloured headings, stacked on a phone.
+  const factLabel = (k) => esc(k).split(/(?<=\/)/).join('<wbr>');
+  const facts = (rows, cls = '') => `<dl class="text-sm ${cls}">${rows.map(([k, v]) => `<div class="grid grid-cols-[minmax(min-content,2fr)_3fr] gap-x-3 border-b border-border py-2"><dt class="min-w-0 font-medium text-foreground">${factLabel(k)}</dt><dd class="min-w-0 break-words">${v === '' || v == null || v === '-' ? 'N/A' : v}</dd></div>`).join('')}</dl>`;
+  const factPanels = (panels, cls = '') => `<div class="grid gap-x-8 gap-y-6 phone:grid-cols-1 ${panels.length > 1 ? 'grid-cols-2' : 'grid-cols-1'} ${cls}">${panels.map((p) => `<section class="min-w-0"><div class="flex min-h-9 items-center justify-between gap-2 border-b border-border pb-1"><h3 class="text-sm font-semibold text-brand">${esc(p.title)}</h3>${p.actions ? `<div class="flex items-center gap-1">${p.actions}</div>` : ''}</div>${facts(p.rows)}</section>`).join('')}</div>`;
+  const dl = (rows) => facts(rows.map(([k, v]) => [k, v === '' || v == null ? '' : esc(v)]));
+  // rows split in two titled panels at row `at`
+  const splitPanels = (rows, at, titles) => [{ title: titles[0], rows: rows.slice(0, at) }, { title: titles[1], rows: rows.slice(at) }];
+  // a printout's file name as the app names a download: NAVPERS_ and the name, spaces as underscores
+  const navpersFile = (file) => `NAVPERS_${String(file).replace(/\s+/g, '_')}`;
   const empty = (iconName, title, action = '') => `<div class="flex flex-col items-center gap-3 px-4 py-10 text-center">
       <div class="flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-muted to-subtle text-muted-foreground ring-8 ring-subtle">${ic(iconName, 'icon h-6 w-6')}</div>
       <p class="text-sm font-medium">${esc(title)}</p>${action}</div>`;
@@ -569,9 +579,9 @@
     const kept = before ? before.scrollTop : 0;
     rail.className = `flex flex-none flex-col bg-gradient-to-b from-sidebar to-sidebar-deep text-sidebar-foreground transition-all phone:hidden ${c ? 'w-rail-collapsed' : 'w-rail'}`;
     rail.innerHTML = `
-      <a href="#dashboard" class="flex flex-none items-center gap-2.5 px-3.5 pb-3 pt-4 ${c ? 'justify-center px-0' : ''}" aria-label="NAVALPERS Home">
+      <a href="#dashboard" class="flex flex-none items-center gap-2.5 px-3.5 pb-3 pt-4 ${c ? 'justify-center px-0' : ''}" aria-label="NAVPERS Home">
         <span class="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-background p-0.5 shadow-md ring-2 ring-sidebar-foreground/30"><img src="__CREST__" alt="" class="h-10 w-10 object-contain" /></span>
-        <span class="min-w-0 leading-tight ${c ? 'hidden' : ''}"><b class="block text-base font-bold tracking-wide">NAVALPERS</b><span class="block text-2xs text-sidebar-muted">Nigerian Navy Officers</span></span>
+        <span class="min-w-0 leading-tight ${c ? 'hidden' : ''}"><b class="block text-base font-bold tracking-wide">NAVPERS</b><span class="block text-2xs text-sidebar-muted">Nigerian Navy Officers</span></span>
       </a>
       <div data-rail-scroll class="navalpers-scroll flex min-h-0 flex-1 flex-col gap-px overflow-y-auto px-2.5 pb-3">
         ${AREAS.map((area) => `
@@ -648,7 +658,7 @@
     if (route.startsWith('reports/')) return 'Reports';
     if (route.startsWith('admin/')) return 'Administration';
     const m = MODULES.find((x) => x.key === moduleOf(route));
-    return m ? m.label : 'NAVALPERS';
+    return m ? m.label : 'NAVPERS';
   }
   function renderPhoneHeader(route) {
     const rec = route.startsWith('officers/edit/') ? officerFromRoute(route) : null;
@@ -995,7 +1005,7 @@
 
   function viewDocuments() {
     const r = bySn(state.docSn);
-    return pageHeader('Documents', 'Navpers files by service number', SD1.privSwitch()) + `
+    return pageHeader('Documents', 'NAVPERS files by service number', SD1.privSwitch()) + `
       <div class="mb-4 flex flex-wrap items-end gap-3">
         <div class="w-80 phone:w-full"><span class="${LABEL}">Officer</span><select name="doc-officer" aria-label="Officer">${`<option value="">-- Select Officer --</option>${officers.map((x) => `<option value="${x.sn}"${x.sn === state.docSn ? ' selected' : ''}>${esc(`${x.sn} · ${fullName(x)}`)}</option>`).join('')}`}</select></div>
         ${r ? `<a href="#officers/edit/${encodeURIComponent(r.sn)}" class="${btn.outline}">${ic('id-card')}Open Record</a>` : ''}
@@ -1463,7 +1473,7 @@
   const fe = (name, msg) => { const m = document.querySelector(`#dialog [data-err="${name}"]`); if (m) { m.textContent = msg; m.classList.remove('hidden'); } };
   const feClear = () => document.querySelectorAll('#dialog [data-err]').forEach((m) => { m.textContent = ''; m.classList.add('hidden'); });
   const stat3 = (items) => `<div class="mb-4 grid grid-cols-${items.length} gap-4 phone:gap-2">${items.map(([l, v, t]) => stat(l, v, t)).join('')}</div>`;
-  const factStrip = (rows) => `<section class="${CARD} mb-4 p-4"><dl class="grid grid-cols-4 gap-x-4 gap-y-3 text-sm phone:grid-cols-2">${rows.map(([k, v]) => `<div class="min-w-0"><dt class="text-2xs font-semibold uppercase tracking-wider text-muted-foreground">${esc(k)}</dt><dd class="mt-0.5 break-words">${v}</dd></div>`).join('')}</dl></section>`;
+  const factStrip = (rows, titles = ['Batch', 'Progress']) => `<section class="${CARD} mb-4 p-4">${factPanels(titles.map((title, i) => ({ title, rows: rows.slice(i * Math.ceil(rows.length / 2), (i + 1) * Math.ceil(rows.length / 2)) })))}</section>`;
   const backLink = (href, label) => `<a href="#${href}" class="mb-3 inline-flex items-center gap-1 text-sm text-secondary hover:underline">${ic('chevron-left')}${esc(label)}</a>`;
   const tbtn = (act, id, label, iconName, tone = '') => `<button type="button" data-d1="${act}" data-id="${esc(id)}" class="${btn.ghost} ${tone}">${ic(iconName)}${esc(label)}</button>`;
   const sbtn = (act, id, label, iconName, tone = 'outline', extra = '') => `<button type="button" data-d1="${act}" data-id="${esc(id)}" class="${btn[tone]} ${extra}">${ic(iconName)}${esc(label)}</button>`;
@@ -1494,7 +1504,7 @@
     tip.classList.add('hidden');
     if (t.o.open) { t.o.open(r); return; }
     openDialog({ title: t.o.title(r), size: t.o.size || 'md',
-      body: `<dl class="grid grid-cols-2 gap-x-4 gap-y-3 text-sm phone:grid-cols-1">${t.o.all(r).map(([k, v]) => `<div class="min-w-0"><dt class="text-2xs font-semibold uppercase tracking-wider text-muted-foreground">${esc(k)}</dt><dd class="mt-0.5 break-words">${v === '' || v == null ? '-' : v}</dd></div>`).join('')}</dl>`,
+      body: facts(t.o.all(r)),
       foot: `<button type="button" data-act="close" class="${btn.outline}">Close</button>${t.o.acts ? t.o.acts(r) : ''}` });
   };
   // the "View Details" tooltip: just below the pointer, on a list row, on desktop only
@@ -1551,9 +1561,9 @@
         <tbody>${chunk.map((r) => (r.group ? `<tr><td colspan="${cols.length}" class="border border-border bg-subtle px-1.5 py-1 font-semibold">${esc(r.group)}</td></tr>` : `<tr class="${r.struck ? 'text-muted-foreground line-through' : ''}">${r.map((c) => `<td class="whitespace-pre-line border border-border px-1.5 py-1">${esc(c)}</td>`).join('')}</tr>`)).join('') || `<tr><td colspan="${cols.length}" class="border border-border px-1.5 py-3 text-center text-muted-foreground">No rows</td></tr>`}</tbody></table>
         ${n === chunks.length && note ? `<p class="mt-3 text-muted-foreground">${esc(note)}</p>` : ''}
         ${n === chunks.length && sign.length ? `<div class="mt-8 grid grid-cols-${sign.length} gap-6">${sign.map((s) => `<div class="border-t border-foreground/60 pt-1">${esc(s)}</div>`).join('')}</div>` : ''}
-        <div class="mt-5 flex justify-between border-t border-border pt-2 text-muted-foreground"><span>${esc(file)}</span><span>NAVALPERS · HICO001</span></div></div></div>`;
+        <div class="mt-5 flex justify-between border-t border-border pt-2 text-muted-foreground"><span>${esc(navpersFile(file))}</span><span>NAVPERS · HICO001</span></div></div></div>`;
     openDialog({ title: `${title} (PDF)`, size: '2xl', body: `<div class="-mx-5 -my-4 bg-muted p-4 phone:p-2">${chunks.map((c, i) => paper(c, i + 1)).join('')}</div>`,
-      foot: `<span class="mr-auto self-center text-xs text-muted-foreground phone:hidden">${esc(file)} · ${chunks.length} ${chunks.length === 1 ? 'page' : 'pages'}</span><button type="button" data-act="close" class="${btn.outline}">Close</button><button type="button" data-d1="print-pdf" class="${btn.outline}">${ic('printer')}Print</button><button type="button" data-d1="download-pdf" class="${btn.blue}">${ic('download')}Download PDF</button>` });
+      foot: `<span class="mr-auto self-center text-xs text-muted-foreground phone:hidden">${esc(navpersFile(file))} · ${chunks.length} ${chunks.length === 1 ? 'page' : 'pages'}</span><button type="button" data-act="close" class="${btn.outline}">Close</button><button type="button" data-d1="print-pdf" class="${btn.outline}">${ic('printer')}Print</button><button type="button" data-d1="download-pdf" class="${btn.blue}">${ic('download')}Download PDF</button>` });
   }
   D1ACT['download-pdf'] = () => toast('Demo only: the server makes the PDF.');
   D1ACT['print-pdf'] = () => toast('Demo only: the server makes the PDF.');
@@ -1664,7 +1674,7 @@
     }
     const labels = [['Batch Number', `<b>${esc(no)}</b>`], ['Branch', esc(f.branch || 'All branches')], ['Specialisation', esc(f.spec || 'All specialisations')], [flow === 'DOD' ? 'Rank' : 'Current Rank', esc(f.rank || 'All ranks')], ['Officers to Add', `<b>${fresh.length}</b>`], ['Initiated By', 'HICO001']];
     d1Form({ title: `${existing ? 'Add to' : 'Create'} ${noun === 'appointment' ? 'Appointment' : 'Promotion'} Batch`, size: 'md',
-      body: `<dl class="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">${labels.map(([k, v]) => `<div><dt class="text-2xs font-semibold uppercase tracking-wider text-muted-foreground">${k}</dt><dd class="mt-0.5">${v}</dd></div>`).join('')}</dl>`
+      body: facts(labels)
         + (existing ? notice('info', 'info', `An open batch for these filters already exists. The ${fresh.length} ${fresh.length === 1 ? 'officer' : 'officers'} not yet in it ${fresh.length === 1 ? 'is' : 'are'} added to it.`) : '')
         + (due.length - fresh.length ? notice('warning', 'circle-alert', `${due.length - fresh.length} already in another open batch ${due.length - fresh.length === 1 ? 'is' : 'are'} left out.`) : ''),
       submit: existing ? 'Add to Batch' : 'Create Batch', icon: 'plus',
@@ -1770,7 +1780,7 @@
     const rows = d.rows.map((x) => (adv ? [x.sn, fullName(x.r), `${rankMo(x.r)} mo`, x.to || 'Not set', x.batch.no] : [x.sn, fullName(x.r), x.r.ship, ld1RowSet(flow, x) ? `${x.to} as ${x.as}` : 'Not set', x.batch.no]));
     const missing = d.rows.filter((x) => !ld1RowSet(flow, x)).length;
     openDialog({ title: `${adv ? 'Promotion' : 'Appointment'} for ${d.spec}`, size: 'xl',
-      body: `<dl class="mb-3 grid grid-cols-4 gap-x-4 gap-y-3 text-sm phone:grid-cols-2"><div><dt class="text-2xs font-semibold uppercase tracking-wider text-muted-foreground">Total</dt><dd class="mt-0.5">${d.rows.length}</dd></div>${RANK_COLS.filter((c) => d.counts[c]).map((c) => `<div><dt class="text-2xs font-semibold uppercase tracking-wider text-muted-foreground">${adv ? 'New ' : ''}${c}</dt><dd class="mt-0.5">${d.counts[c]}</dd></div>`).join('')}</dl>`
+      body: factPanels([{ title: 'Department', rows: [['Department', esc(d.spec)], ['Total', `<b>${d.rows.length}</b>`]] }, { title: adv ? 'New Ranks' : 'Ranks', rows: RANK_COLS.filter((c) => d.counts[c]).map((c) => [`${adv ? 'New ' : ''}${c}`, String(d.counts[c])]) }], 'mb-3')
         + (d.appr ? notice('success', 'circle-check', `Approved by <b>${esc(d.appr.rank)} ${esc(d.appr.name)}</b>, ${esc(d.appr.appt)}, on ${fmt(d.appr.date)}.`) + '<div class="h-3"></div>' : '')
         + (missing ? notice('warning', 'circle-alert', `${missing} ${missing === 1 ? 'officer has' : 'officers have'} no ${adv ? 'new rank' : 'New Ship and Appointed As'}. Finish the review before approving.`) + '<div class="h-3"></div>' : '')
         + `<div class="overflow-hidden rounded-card border border-border/70 phone:hidden"><table class="w-full text-sm"><thead class="text-left"><tr>${['Service No', 'Name', adv ? 'In Rank' : 'Current Ship', adv ? 'New Rank' : 'New Ship', 'Batch'].map((h) => `<th class="${TH}">${h}</th>`).join('')}</tr></thead>
@@ -1810,7 +1820,7 @@
     const noTo = b.rows.filter((x) => !x.rejected && !ld1RowSet(flow, x)).length; const waiting = specsOf(b).filter((s) => !apprOf(flow, s));
     const problems = [liveN(b) ? '' : 'The batch has no officers.', noTo ? `${noTo} ${noTo === 1 ? 'officer has' : 'officers have'} no ${adv ? 'new rank' : 'New Ship and Appointed As'}.` : '', waiting.length ? `Not yet approved: ${waiting.join(', ')}.` : ''].filter(Boolean);
     d1Form({ title: `Close ${b.no}`, size: 'md', submit: 'Close Batch', icon: 'lock', disabled: problems.length > 0,
-      body: `<dl class="grid grid-cols-3 gap-x-4 gap-y-3 text-sm phone:grid-cols-2"><div><dt class="text-2xs font-semibold uppercase tracking-wider text-muted-foreground">Officers</dt><dd class="mt-0.5">${liveN(b)}</dd></div><div><dt class="text-2xs font-semibold uppercase tracking-wider text-muted-foreground">Departments</dt><dd class="mt-0.5">${specsOf(b).length}</dd></div><div><dt class="text-2xs font-semibold uppercase tracking-wider text-muted-foreground">Initiated</dt><dd class="mt-0.5">${fmt(b.init)}</dd></div></dl>`
+      body: facts([['Officers', String(liveN(b))], ['Departments', String(specsOf(b).length)], ['Initiated', fmt(b.init)]])
         + (problems.length ? notice('error', 'circle-alert', `<b>This batch cannot be closed yet.</b><ul class="mt-1 list-disc pl-4">${problems.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>`) : '')
         + fld('Signal Code', inp('signal', '', `e.g. NHQ/NP/${adv ? 'PROM' : 'APPT'}/135/2026`), 'signal', { hint: 'The signal that authorises the batch. Each Signal Code is used once.' }) + fld('Close Date', inp('date', fmt(TODAY), 'dd/mm/yyyy'), 'date')
         + notice('warning', 'triangle-alert', 'A closed batch is final and is never reopened. A correction is made on the officer\'s record, and the audit trail records it.'),
@@ -2267,9 +2277,9 @@
   const caseFlag = (sn) => (pendingOf(sn).length ? `<span class="${pill.warning}">${ic('triangle-alert', 'icon h-3 w-3')}Pending case</span>` : '');
   const caseWarn = (sn) => { const p = pendingOf(sn); return p.length ? `<div class="mb-4">${notice('warning', 'triangle-alert', `<b>${p.length === 1 ? 'A disciplinary case is pending.' : `${p.length} disciplinary cases are pending.`}</b> ${p.map((c) => `${esc(c.no)}: ${esc(c.offence)}, incident ${fmt(c.incident)}`).join('; ')}. Nothing blocks the retirement and the case stays open. <a href="#disciplinary/pending" class="font-semibold underline">Open Pending Cases</a>`)}</div>` : ''; };
   const nameSub = (r, extra = '') => nameB(r) + subl(`${esc(short(r.rank))}${extra ? ` · ${extra}` : ''}`);
-  // a read-only record dialog: facts in a grid (a third item makes a fact full width), an optional notice above and more below
-  function d2Dialog({ title, size = 'md', alert = '', rows, acts = '', after = '' }) {
-    openDialog({ title, size, body: `${alert}<dl class="grid grid-cols-2 gap-x-4 gap-y-3 text-sm phone:grid-cols-1">${rows.map(([k, v, w]) => `<div class="min-w-0 ${w ? 'col-span-2 phone:col-span-1' : ''}"><dt class="text-2xs font-semibold uppercase tracking-wider text-muted-foreground">${esc(k)}</dt><dd class="mt-0.5 break-words">${v === '' || v == null ? '-' : v}</dd></div>`).join('')}</dl>${after}`,
+  // a read-only record dialog: its facts as label and value rows (or, on a wide dialog, panels), an optional notice above and more below
+  function d2Dialog({ title, size = 'md', alert = '', rows = [], panels = null, acts = '', after = '' }) {
+    openDialog({ title, size, body: `${alert}${panels ? factPanels(panels) : facts(rows)}${after}`,
       foot: `<button type="button" data-act="close" class="${btn.outline}">Close</button>${acts}` });
   }
   // a dialog with a form: the main button runs onSubmit() (D1's submit), the other button closes
@@ -2278,7 +2288,7 @@
     openDialog({ title, size, body: `<div class="grid grid-cols-1 gap-4">${body}</div>`,
       foot: `${foot}<button type="button" data-act="close" class="${btn.outline}">${esc(back)}</button><button type="button" data-d1="submit" class="${btn[tone]}">${ic(icon)}${esc(submit)}</button>` });
   }
-  const corrHtml = (c) => (c.corrections.length ? `<div class="mt-4 border-t border-border pt-3"><div class="mb-2 text-2xs font-semibold uppercase tracking-wider text-muted-foreground">Corrections</div><ol class="space-y-2">${c.corrections.map((k) => `<li class="rounded-card border border-border bg-subtle/60 p-3 text-sm"><div class="flex flex-wrap items-center gap-2"><b>${fmt(k.on)}</b><span class="text-xs text-muted-foreground">by ${esc(k.by)}</span></div><p class="mt-1">${esc(k.reason)}</p><ul class="mt-1.5 space-y-0.5 text-xs text-muted-foreground">${k.changes.map(([f, a, b]) => `<li>${esc(f)}: <s>${esc(a || '-')}</s> to <b class="text-foreground">${esc(b || '-')}</b></li>`).join('')}</ul></li>`).join('')}</ol></div>` : '');
+  const corrHtml = (c) => (c.corrections.length ? `<div class="mt-6"><div class="mb-2 flex min-h-9 items-center border-b border-border pb-1"><h3 class="text-sm font-semibold text-brand">Corrections</h3></div><ol class="space-y-2">${c.corrections.map((k) => `<li class="rounded-card border border-border bg-subtle/60 p-3 text-sm"><div class="flex flex-wrap items-center gap-2"><b>${fmt(k.on)}</b><span class="text-xs text-muted-foreground">by ${esc(k.by)}</span></div><p class="mt-1">${esc(k.reason)}</p><ul class="mt-1.5 space-y-0.5 text-xs text-muted-foreground">${k.changes.map(([f, a, b]) => `<li>${esc(f)}: <s>${esc(a || '-')}</s> to <b class="text-foreground">${esc(b || '-')}</b></li>`).join('')}</ul></li>`).join('')}</ol></div>` : '');
   const personName = (sn) => { const r = bySn(sn); return r ? `${short(r.rank)} ${upperName(r)}` : sn; };
   // ==== D2 END: shared parts ====
 
@@ -2301,7 +2311,7 @@
       + (mode === 'pending' ? d2b('case-cancel', c.no, 'Cancel Case', 'x', 'outline', 'text-destructive') + d2b('case-conclude', c.no, 'Conclude', 'gavel', 'primary') : '')
       + (mode === 'concluded' ? d2b('case-correct', c.no, 'Correct', 'pencil', 'primary') : '')
       + (mode === 'view' ? lbtn(`disciplinary/${c.status === 'pending' ? 'pending' : 'concluded'}`, c.status === 'pending' ? 'Pending Cases' : 'Concluded Cases', 'list') : '');
-    d2Dialog({ title: `${c.no} · ${r.sn}`, size: 'lg', rows: caseRows(c), acts, after: corrHtml(c),
+    d2Dialog({ title: `${c.no} · ${r.sn}`, size: 'lg', panels: [{ title: 'Case', rows: caseRows(c).slice(0, 6) }, { title: 'Offence', rows: caseRows(c).slice(6, 11) }].concat(c.status === 'concluded' ? [{ title: 'Decision', rows: caseRows(c).slice(11) }] : []), acts, after: corrHtml(c),
       alert: c.status === 'concluded' ? `<div class="mb-4">${notice('info', 'info', 'A concluded case is final. A mistake is changed with <b>Correct</b>, which needs a reason and is recorded in the audit trail.')}</div>` : '' });
   }
   const caseOf = (no) => CASES.find((c) => c.no === no);
@@ -2528,7 +2538,7 @@
     const no = propNo(TODAY.getFullYear()); const flagged = fresh.filter((r) => pendingOf(r.sn).length);
     const labels = [['Proposal Number', `<b>${esc(no)}</b>`], ['Branch', esc(f.branch || 'All branches')], ['Rank', esc(f.rank || 'All ranks')], ['Entry Mode', esc(f.entry || 'All entry modes')], ['Officers to Add', `<b>${fresh.length}</b>`], ['Proposed By', 'HICO001']];
     d2Form({ title: 'Create Proposal', size: 'md', submit: 'Create Proposal', icon: 'plus',
-      body: `<dl class="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">${labels.map(([k, v]) => `<div><dt class="text-2xs font-semibold uppercase tracking-wider text-muted-foreground">${k}</dt><dd class="mt-0.5">${v}</dd></div>`).join('')}</dl>`
+      body: facts(labels)
         + (due.length - fresh.length ? notice('warning', 'circle-alert', `${due.length - fresh.length} already in a proposal ${due.length - fresh.length === 1 ? 'is' : 'are'} left out.`) : '')
         + (flagged.length ? notice('warning', 'triangle-alert', `${flagged.length} of these ${flagged.length === 1 ? 'has' : 'have'} a pending disciplinary case. Nothing blocks the proposal.`) : '')
         + notice('info', 'info', 'Every officer on the list goes into the proposal. Take out anyone who is not to be retired with Remove, on Data Processing.'),
@@ -2551,8 +2561,8 @@
   function propDialog(x, r) {
     const re = reengOf(r.sn)[0];
     d2Dialog({ title: fullName(r), size: 'lg', alert: caseWarn(r.sn),
-      rows: [['Proposal', esc(x.prop)], ['Proposed By', esc(x.by)], ['Service No', r.sn], ['Rank', esc(r.rank)], ['Age', agePill(ageOf(r), r)], ['Years of Service', losPill(losOf(r), r)], ['Date of Commission', `${fmt(ld3From(r))}${ld3Mark(r)}`], ['Current Ship', esc(r.ship)],
-        ['Exit Type', typeFor(x.type)], ['Exit Date', x.date ? `${fmt(x.date)}${x.date > TODAY ? ' (in the future)' : ''}` : '-'], ['Exit Reason', esc(x.reason || '-'), true], ['Last Re-engagement', re ? `${fmt(re.date)} for ${re.months} months (ended ${fmt(re.until)})` : 'None']],
+      panels: [{ title: 'Officer', rows: [['Service No', r.sn], ['Rank', esc(r.rank)], ['Age', agePill(ageOf(r), r)], ['Years of Service', losPill(losOf(r), r)], ['Date of Commission', `${fmt(ld3From(r))}${ld3Mark(r)}`], ['Current Ship', esc(r.ship)]] },
+        { title: 'Proposal', rows: [['Proposal', esc(x.prop)], ['Proposed By', esc(x.by)], ['Exit Type', typeFor(x.type)], ['Exit Date', x.date ? `${fmt(x.date)}${x.date > TODAY ? ' (in the future)' : ''}` : '-'], ['Exit Reason', esc(x.reason || '-'), true], ['Last Re-engagement', re ? `${fmt(re.date)} for ${re.months} months (ended ${fmt(re.until)})` : 'None']] }],
       acts: lbtn(`officers/edit/${encodeURIComponent(r.sn)}`, 'Open Record', 'id-card') + d2b('dis-remove', x.sn, 'Remove', 'trash-2', 'outline', 'text-destructive') + d2b('dis-reengage', x.sn, 'Re-engage', 'refresh-cw', 'blue') + d2b('dis-process', x.sn, 'Process', 'pencil', 'primary') });
   }
   // Process: exit type, exit date, reason, the death documents for a death; status Pending or Closed (final)
@@ -2842,12 +2852,12 @@
     return [['Service No', a.sn], ['Name', esc(fullName(r))], ['Rank at the Time', esc(a.rank)], ['Appointed As at the Time', esc(ld2ApAs(a) || 'N/A')], ['Ship at the Time', esc(a.ship)], ['Period', `${esc(p.name)} ${periodPill(p)}`], ['Appraisal No', esc(a.no)],
       ['Character', gradePill(a.char)], ['Efficiency', gradePill(a.eff, 'Efficiency')], ["CO's Name", esc(a.co)], ['Recorded', `${fmt(a.on)} by ${esc(a.by)}`], ['Remark', esc(a.remark || '-'), true]];
   }
-  const apEditsHtml = (a) => (a.edits.length ? `<div class="mt-4 border-t border-border pt-3"><div class="mb-2 text-2xs font-semibold uppercase tracking-wider text-muted-foreground">Changes</div><ol class="space-y-2">${a.edits.map((k) => `<li class="rounded-card border border-border bg-subtle/60 p-3 text-sm"><div class="flex flex-wrap items-center gap-2"><b>${fmt(k.on)}</b><span class="text-xs text-muted-foreground">by ${esc(k.by)}</span></div><ul class="mt-1.5 space-y-0.5 text-xs text-muted-foreground">${k.changes.map(([f, x, y]) => `<li>${esc(f)}: <s>${esc(x || '-')}</s> to <b class="text-foreground">${esc(y || '-')}</b></li>`).join('')}</ul></li>`).join('')}</ol></div>` : '');
+  const apEditsHtml = (a) => (a.edits.length ? `<div class="mt-6"><div class="mb-2 flex min-h-9 items-center border-b border-border pb-1"><h3 class="text-sm font-semibold text-brand">Changes</h3></div><ol class="space-y-2">${a.edits.map((k) => `<li class="rounded-card border border-border bg-subtle/60 p-3 text-sm"><div class="flex flex-wrap items-center gap-2"><b>${fmt(k.on)}</b><span class="text-xs text-muted-foreground">by ${esc(k.by)}</span></div><ul class="mt-1.5 space-y-0.5 text-xs text-muted-foreground">${k.changes.map(([f, x, y]) => `<li>${esc(f)}: <s>${esc(x || '-')}</s> to <b class="text-foreground">${esc(y || '-')}</b></li>`).join('')}</ul></li>`).join('')}</ol></div>` : '');
   // the record dialog of an appraisal; edit and cancel only while its period is open
   function apDialog(a, { link = true } = {}) {
     const p = periodById(a.pid); const r = bySn(a.sn);
     const acts = (link ? lbtn(`officers/edit/${encodeURIComponent(a.sn)}`, 'Open Record', 'id-card') : '') + (p.open ? d3b('ap-cancel', a.no, 'Cancel Appraisal', 'x', 'outline', 'text-destructive') + d3b('ap-edit', a.no, 'Edit', 'pencil', 'primary') : '');
-    d2Dialog({ title: `${fullName(r)} · ${p.name}`, size: 'lg', rows: apRows(a), acts, after: apEditsHtml(a),
+    d2Dialog({ title: `${fullName(r)} · ${p.name}`, size: 'lg', panels: splitPanels(apRows(a), 5, ['Officer', 'Appraisal']), acts, after: apEditsHtml(a),
       alert: p.open ? '' : `<div class="mb-4">${notice('info', 'lock', `<b>${esc(p.name)} is closed.</b> Its appraisals can be read and reported but not edited or cancelled.`)}</div>` });
   }
   const apByNo = (no) => AP.find((a) => a.no === no);
@@ -3016,7 +3026,7 @@
   }
   function paDialog(x) {
     const r = bySn(x.sn);
-    d2Dialog({ title: `${fullName(r)} · provisional appointment`, size: 'lg', rows: paRows(x),
+    d2Dialog({ title: `${fullName(r)} · provisional appointment`, size: 'lg', panels: splitPanels(paRows(x), 6, ['Officer', 'Appointment']),
       alert: `<div class="mb-4">${paSched(x) ? notice('info', 'calendar', `<b>Scheduled.</b> ${esc(fullName(r))} moves to ${esc(x.to)} on ${fmt(x.wef)}; until then it can be removed.`) : notice('success', 'circle-check', `<b>Moved on ${fmt(x.wef)}.</b> The posting on ${esc(x.from)} ended the day before. A correction is made on the officer's record, and the audit trail keeps it.`)}</div>`,
       acts: lbtn(`officers/edit/${encodeURIComponent(x.sn)}`, 'Open Record', 'id-card') + (paSched(x) ? ld1b('pa-remove', x.id, 'Remove', 'trash-2', 'outline', 'text-destructive') : '') + (x.as ? '' : ld1b('pa-as', x.id, 'Set Appointed As', 'pencil', 'outline')) + ld1b('pa-letter', x.signal, 'Appointment Letter', 'file-text', 'blue') });
   }
@@ -3041,7 +3051,7 @@
       const box = document.querySelector('#ld1-pa-officer'); if (!box) return;
       const r = bySn(sn); if (!r) { box.innerHTML = ''; return; }
       const other = inOpenBatch('DOD', r.sn);
-      box.innerHTML = officerStrip(r, shipPill(shipMo(r), r)) + `<dl class="mt-2 grid grid-cols-4 gap-x-4 gap-y-2 rounded-card border border-border/70 p-3 text-sm phone:grid-cols-2">${[['Rank', short(r.rank)], ['Sex', r.gender], ['Present Ship', r.ship], ['Date Joined', fmt(r.shipSince)]].map(([k, v]) => `<div class="min-w-0"><dt class="text-2xs font-semibold uppercase tracking-wider text-muted-foreground">${k}</dt><dd class="mt-0.5 break-words">${esc(v)}</dd></div>`).join('')}</dl>`
+      box.innerHTML = officerStrip(r, shipPill(shipMo(r), r)) + facts([['Rank', short(r.rank)], ['Sex', r.gender], ['Present Ship', r.ship], ['Date Joined', fmt(r.shipSince)]].map(([k, v]) => [k, esc(v)]), 'mt-2')
         + (other ? `<div class="mt-2">${notice('error', 'circle-alert', `<b>${esc(fullName(r))} is in open appointment batch ${esc(other.no)}.</b> Appoint the officer in that batch, or take the officer out of it first.`)}</div>`
           : r.sched ? `<div class="mt-2">${notice('error', 'circle-alert', `<b>${esc(fullName(r))} already has a move to ${esc(r.sched.to)} on ${fmt(r.sched.date)}.</b> Remove that one first, or wait until it has taken effect.`)}</div>` : '');
     };
@@ -3120,9 +3130,9 @@
         <button type="button" data-ld1="up-import" ${st === 2 ? 'disabled' : ''} class="${btn.primary} w-full disabled:opacity-50">${ic('check')}${st === 2 ? 'Imported' : `Import ${file.ready} Appointments`}</button>`
       : '<p class="text-sm text-muted-foreground">Choose a workbook to see what will be imported.</p>';
     const issues = upIssues().slice().sort((a, b) => a[0] - b[0]);
-    return pageHeader('Excel Upload', 'Load provisional appointments from Navpers\'s workbook')
+    return pageHeader('Excel Upload', 'Load provisional appointments from NAVPERS\'s workbook')
       + `<div class="grid grid-cols-3 gap-4 phone:grid-cols-1">
-        <section class="${CARD} space-y-3 p-4">${stepHead(1, 'Download Template', st === 0, st > 0)}<p class="text-sm text-muted-foreground">Navpers's sheet, one row for each appointment, found by Svc_No. Name, Rank, Sex, Present_Appt and DOJ are checked against the record and only warn. Appointed As is not on the sheet: set it afterwards on Provisional Appointment.</p>
+        <section class="${CARD} space-y-3 p-4">${stepHead(1, 'Download Template', st === 0, st > 0)}<p class="text-sm text-muted-foreground">NAVPERS's sheet, one row for each appointment, found by Svc_No. Name, Rank, Sex, Present_Appt and DOJ are checked against the record and only warn. Appointed As is not on the sheet: set it afterwards on Provisional Appointment.</p>
           <div class="flex flex-wrap gap-1.5">${UP_COLS.map((c) => `<span class="${c === 'Svc_No' ? pill.info : pill.neutral}">${esc(c)}</span>`).join('')}</div>
           <button type="button" data-d1="up-template" class="${btn.blue}">${ic('file-spreadsheet')}Download Template</button></section>
         <section class="${CARD} space-y-3 p-4">${stepHead(2, 'Choose File', st <= 1, st > 1)}
@@ -3376,7 +3386,7 @@
   MODULE_TABS.tables = TABLES.map((t) => ({ route: `tables/${t.slug}`, label: t.tab }));
   const tableView = (slug, i) => {
     const t = TABLES.find((x) => x.slug === slug); const r = t.rows[i]; const on = !(t.off || []).includes(r[0]);
-    openDialog({ title: `${t.item}: ${r[0]}`, size: 'md', body: `<dl class="grid grid-cols-2 gap-x-4 gap-y-3 text-sm phone:grid-cols-1">${t.cols.map((c, j) => [c, r[j]]).concat([['Status', on ? 'Active' : 'Inactive']]).map(([k, v]) => `<div class="min-w-0"><dt class="text-2xs font-semibold uppercase tracking-wider text-muted-foreground">${esc(k)}</dt><dd class="mt-0.5 break-words">${esc(NA(v))}</dd></div>`).join('')}</dl>`,
+    openDialog({ title: `${t.item}: ${r[0]}`, size: 'md', body: facts(t.cols.map((c, j) => [c, r[j]]).concat([['Status', on ? 'Active' : 'Inactive']]).map(([k, v]) => [k, esc(NA(v))])),
       foot: `<button type="button" data-act="close" class="${btn.outline}">Close</button><button type="button" data-act="table-edit" data-i="${i}" class="${btn.primary}">${ic('pencil')}Edit</button>` });
   };
 
@@ -3389,7 +3399,7 @@
       r.awards = k % 3 === 0 ? AWARDS[k % AWARDS.length] : '';
       r.officeAddress = k % 4 === 3 ? '' : OFFICES[COMMANDS.indexOf(r.command) + 1] || OFFICES[0];
       r.nationality = 'Nigerian';
-      r.email = `${r.first.toLowerCase()}.${r.surname.toLowerCase()}@navalpers.example`; r.lga = `${r.state} North`; r.address = '14 Marine Road, Apapa, Lagos';
+      r.email = `${r.first.toLowerCase()}.${r.surname.toLowerCase()}@navpers.example`; r.lga = `${r.state} North`; r.address = '14 Marine Road, Apapa, Lagos';
       Object.assign(r, r.sd1x || {});
       r.sd1 = true;
     }
@@ -3401,7 +3411,7 @@
   // ---- the five tabs' entries gain their new fields the first time they are shown ----
   function rx(r) {
     const rec = record(r); const k = Math.max(0, officers.indexOf(r));
-    rec.nok.forEach((n, i) => { if (n.sd1) return; const parts = n.name.split(' '); Object.assign(n, { first: n.first || parts[0], last: n.last || parts.slice(1).join(' '), type: n.type || KIN_TYPES[Math.min(i, 1)], dob: n.dob !== undefined ? n.dob : i ? null : d(1958 + (k % 30), 1 + (k % 12), 3 + (k % 25)), email: n.email !== undefined ? n.email : `${parts[0].toLowerCase()}.${(parts[1] || 'kin').toLowerCase()}@navalpers.example`, home: n.home || '', work: n.work || '', sd1: true }); });
+    rec.nok.forEach((n, i) => { if (n.sd1) return; const parts = n.name.split(' '); Object.assign(n, { first: n.first || parts[0], last: n.last || parts.slice(1).join(' '), type: n.type || KIN_TYPES[Math.min(i, 1)], dob: n.dob !== undefined ? n.dob : i ? null : d(1958 + (k % 30), 1 + (k % 12), 3 + (k % 25)), email: n.email !== undefined ? n.email : `${parts[0].toLowerCase()}.${(parts[1] || 'kin').toLowerCase()}@navpers.example`, home: n.home || '', work: n.work || '', sd1: true }); });
     rec.spouse.forEach((s) => { if (s.sd1) return; Object.assign(s, { dob: s.dob !== undefined ? s.dob : d(1988 + (k % 8), 2 + (k % 10), 6 + (k % 20)), email: s.email || '', street: s.street || '14 Marine Road', town: s.town || 'Apapa', state: s.state || 'Lagos', lg: s.lg || 'Apapa', pobox: s.pobox || '', sd1: true }); });
     rec.appointment.forEach((p, i) => { if (p.sd1) return; Object.assign(p, { appointedAs: p.appointedAs !== undefined ? p.appointedAs : i ? APPOINTED_AS[(k + i) % APPOINTED_AS.length] : 'Training Officer', staffBranch: p.staffBranch !== undefined ? p.staffBranch : ['Operations', 'Training', 'Administration', 'Logistics'][(k + i) % 4], state: p.state || ['Lagos', 'Rivers', 'Cross River', 'Bayelsa'][(k + i) % 4], command: p.command || COMMANDS[(k + i) % COMMANDS.length], branch: p.branch || r.branch, rank: p.rank || r.rank, authority: p.authority !== undefined ? p.authority : `NHQ/DOP/AP/${pad(10 + ((k + i) % 80))}/${String(p.from.getFullYear()).slice(2)}`, decoration: p.decoration || '', remarks: p.remarks || '', sd1: true }); });
     rec.training.forEach((t) => { if (t.sd1) return; Object.assign(t, { country: t.country || 'Nigeria', qual: t.qual !== undefined ? t.qual : COURSE_QUAL[t.course] || '', award: t.award || '', sd1: true }); });
@@ -3413,7 +3423,7 @@
   (function meRecord() {
     const rec = record(me);
     rec.nok[0].dob = d(1991, 5, 12); rec.nok[1].dob = null; rec.nok[1].email = '';
-    Object.assign(rec.spouse[0], { dob: d(1991, 5, 12), email: 'adaeze.okonkwo@navalpers.example', street: '14 Marine Road', town: 'Apapa', state: 'Lagos', lg: 'Apapa', pobox: 'P.O. Box 2210, Apapa' });
+    Object.assign(rec.spouse[0], { dob: d(1991, 5, 12), email: 'adaeze.okonkwo@navpers.example', street: '14 Marine Road', town: 'Apapa', state: 'Lagos', lg: 'Apapa', pobox: 'P.O. Box 2210, Apapa' });
     Object.assign(rec.appointment[0], { appointedAs: '', staffBranch: 'Training', state: 'Lagos', command: 'Naval Training Command', rank: 'Midshipman (MID)', remarks: 'Initial training' });
     Object.assign(rec.appointment[1], { appointedAs: 'Gunnery Officer', staffBranch: 'Operations', state: 'Lagos', command: 'Western Naval Command', rank: 'Sub-Lieutenant (SLT)' });
     Object.assign(rec.appointment[2], { appointedAs: 'Navigating Officer', staffBranch: 'Operations', state: 'Lagos', command: 'Western Naval Command', rank: 'Lieutenant (LT)', decoration: 'Forces Service Star' });
@@ -3430,7 +3440,7 @@
 
   // ---- demo officers NN/1500 to NN/1505: every new field filled, some empty so "N/A" shows, one former with an exit type ----
   [
-    ['NN/1500', 'Bassey', 'Ekaette', 'Ifiok', 'Commander (CDR)', 'NNS UNITY', 'Seaman', 'Eastern Naval Command', 'Cross River', d(2002, 9, 16), d(1979, 3, 4), 'Female', { email: 'e.bassey@navalpers.example', lga: 'Calabar Municipal', address: '7 Marian Road, Calabar, Cross River', commissionType: 'Regular Combatant', commissionDate: d(2005, 9, 16), awards: 'Distinguished Service Star', officeAddress: 'Headquarters Eastern Naval Command, Calabar' }],
+    ['NN/1500', 'Bassey', 'Ekaette', 'Ifiok', 'Commander (CDR)', 'NNS UNITY', 'Seaman', 'Eastern Naval Command', 'Cross River', d(2002, 9, 16), d(1979, 3, 4), 'Female', { email: 'e.bassey@navpers.example', lga: 'Calabar Municipal', address: '7 Marian Road, Calabar, Cross River', commissionType: 'Regular Combatant', commissionDate: d(2005, 9, 16), awards: 'Distinguished Service Star', officeAddress: 'Headquarters Eastern Naval Command, Calabar' }],
     ['NN/1501', 'Garba', 'Sadiq', 'Bello', 'Lieutenant (LT)', 'NNS KADA', 'Logistics', 'Central Naval Command', 'Kano', d(2016, 1, 11), d(1993, 8, 21), 'Male', { commissionType: '', commissionDate: null, awards: '', officeAddress: '' }],
     ['NN/1502', 'Ajayi', 'Funmilayo', 'Kemi', 'Lieutenant Commander (LCDR)', 'NNS THUNDER', 'Information Technology', 'Western Naval Command', 'Ondo', d(2009, 4, 6), d(1986, 12, 1), 'Female', { commissionType: 'Direct Short Service', commissionDate: d(2009, 4, 6), awards: '', officeAddress: 'Naval Headquarters, Area 11, Garki, Abuja' }],
     ['NN/1503', 'Ekanem', 'Uduak', 'Effiong', 'Sub-Lieutenant (SLT)', 'NNS PROSPERITY', 'Marine Engineering', 'Eastern Naval Command', 'Cross River', d(2021, 6, 14), d(1998, 2, 17), 'Male', { commissionType: 'Short Service', commissionDate: d(2021, 6, 14), awards: '', officeAddress: '', nationality: 'Nigerian' }],
@@ -3446,9 +3456,9 @@
   (function sd1Records() {
     const at = (sn) => record(bySn(sn));
     const a = at('NN/1500');
-    a.nok.splice(0, a.nok.length, { name: 'Ifiok Bassey', first: 'Ifiok', last: 'Bassey', relation: 'Spouse', type: 'Main', dob: d(1976, 7, 19), phone: '0806 410 2251', email: 'i.bassey@navalpers.example', address: '7 Marian Road, Calabar, Cross River', home: '', work: 'University of Calabar' },
-      { name: 'Eno Bassey', first: 'Eno', last: 'Bassey', relation: 'Sister', type: 'Alternate', dob: d(1983, 1, 25), phone: '0807 330 9184', email: 'eno.bassey@navalpers.example', address: '22 Ikot Ekpene Road, Uyo, Akwa Ibom', home: '', work: '' });
-    a.spouse.push({ name: 'Ifiok Bassey', dob: d(1976, 7, 19), married: d(2006, 4, 22), phone: '0806 410 2251', occupation: 'Lecturer', email: 'i.bassey@navalpers.example', street: '7 Marian Road', town: 'Calabar', state: 'Cross River', lg: 'Calabar Municipal', pobox: '' });
+    a.nok.splice(0, a.nok.length, { name: 'Ifiok Bassey', first: 'Ifiok', last: 'Bassey', relation: 'Spouse', type: 'Main', dob: d(1976, 7, 19), phone: '0806 410 2251', email: 'i.bassey@navpers.example', address: '7 Marian Road, Calabar, Cross River', home: '', work: 'University of Calabar' },
+      { name: 'Eno Bassey', first: 'Eno', last: 'Bassey', relation: 'Sister', type: 'Alternate', dob: d(1983, 1, 25), phone: '0807 330 9184', email: 'eno.bassey@navpers.example', address: '22 Ikot Ekpene Road, Uyo, Akwa Ibom', home: '', work: '' });
+    a.spouse.push({ name: 'Ifiok Bassey', dob: d(1976, 7, 19), married: d(2006, 4, 22), phone: '0806 410 2251', occupation: 'Lecturer', email: 'i.bassey@navpers.example', street: '7 Marian Road', town: 'Calabar', state: 'Cross River', lg: 'Calabar Municipal', pobox: '' });
     a.children.push({ name: 'Eyo Bassey', gender: 'Male', dob: d(2008, 2, 11) }, { name: 'Arit Bassey', gender: 'Female', dob: d(2012, 9, 3) });
     a.promotion.splice(0, a.promotion.length, { from: 'Sub-Lieutenant (SLT)', to: 'Lieutenant (LT)', date: d(2008, 1, 1) }, { from: 'Lieutenant (LT)', to: 'Lieutenant Commander (LCDR)', date: d(2013, 1, 1) }, { from: 'Lieutenant Commander (LCDR)', to: 'Commander (CDR)', date: d(2019, 7, 1) });
     a.appointment.splice(0, a.appointment.length,
@@ -3472,7 +3482,7 @@
   const grid2 = (inner) => `<div class="grid grid-cols-2 gap-4 phone:grid-cols-1">${inner}</div>`;
   const full = (inner) => `<div class="col-span-2 phone:col-span-1">${inner}</div>`;
   const dt = (name, value) => inp(name, value ? fmt(value) : '', 'dd/mm/yyyy');
-  const detailDl = (rows) => `<dl class="grid grid-cols-2 gap-x-4 gap-y-3 text-sm phone:grid-cols-1">${rows.map(([k, v]) => `<div class="min-w-0"><dt class="text-2xs font-semibold uppercase tracking-wider text-muted-foreground">${esc(k)}</dt><dd class="mt-0.5 break-words">${v === '' || v == null ? 'N/A' : v}</dd></div>`).join('')}</dl>`;
+  const detailDl = (rows) => facts(rows);
   // a date that may be empty: not in the future, and (when given) not before another date
   function dateErr(errors, name, label, text, { required = false, notBefore = null, notBeforeLabel = '' } = {}) {
     if (!text) { if (required) errors[name] = `${label} is required.`; return null; }
@@ -3861,7 +3871,7 @@
       const lgas = lgasOf(st);
       officers.push({ sn, surname, first, middle, rank, ship: appointment[n - 1].ship, shipSince: appointment[n - 1].from, branch, command, state: st, enlisted, dob, phone: `0807 ${sn.slice(4, 7)} ${pad(5200 + k * 37, 4)}`, gender,
         status: 'current', exitDate: null, exitReason: null, spec: SPEC_OF[branch][k % SPEC_OF[branch].length], rankSince, entry: ENTRY_MODES[k % ENTRY_MODES.length],
-        sd1x: { nationality: 'Nigerian', commissionType: SD1.COMMISSION_TYPES[k % SD1.COMMISSION_TYPES.length], commissionDate: enlisted, awards: k % 4 === 0 ? 'Forces Service Star' : '', officeAddress: `Headquarters ${command}`, lga: lgas[k % lgas.length] || '', email: `${first.toLowerCase()}.${surname.toLowerCase()}@navalpers.example` } });
+        sd1x: { nationality: 'Nigerian', commissionType: SD1.COMMISSION_TYPES[k % SD1.COMMISSION_TYPES.length], commissionDate: enlisted, awards: k % 4 === 0 ? 'Forces Service Star' : '', officeAddress: `Headquarters ${command}`, lga: lgas[k % lgas.length] || '', email: `${first.toLowerCase()}.${surname.toLowerCase()}@navpers.example` } });
     });
     // every officer's Local Government is one of the Local Government table's rows for the officer's state
     officers.forEach((r, i) => { SD1.ox(r); const l = lgasOf(r.state); if (l.length && !l.includes(r.lga)) r.lga = l[i % l.length]; });
@@ -3907,8 +3917,8 @@
   function tenDialog(r) {
     const n = tenOf(r).length;
     openDialog({ title: fullName(r), size: 'lg',
-      body: `<dl class="grid grid-cols-3 gap-x-4 gap-y-3 text-sm phone:grid-cols-2">${tenFacts(r).map(([k, v]) => `<div class="min-w-0"><dt class="text-2xs font-semibold uppercase tracking-wider text-muted-foreground">${esc(k)}</dt><dd class="mt-0.5 break-words">${v === '' || v == null ? 'N/A' : v}</dd></div>`).join('')}</dl>
-        <div class="mb-2 mt-5 flex items-baseline justify-between gap-3"><h3 class="text-sm font-semibold">${n < 10 ? `Appointments (${n} on file)` : 'Latest Ten Appointments'}</h3><span class="text-xs text-muted-foreground">Newest first</span></div>${tenList(r)}`,
+      body: `${factPanels(splitPanels(tenFacts(r), 8, ['Officer', 'Service']))}
+        <div class="mb-2 mt-6 flex min-h-9 items-center justify-between gap-3 border-b border-border pb-1"><h3 class="text-sm font-semibold text-brand">${n < 10 ? `Appointments (${n} on file)` : 'Latest Ten Appointments'}</h3><span class="text-xs text-muted-foreground">Newest first</span></div>${tenList(r)}`,
       foot: `<button type="button" data-act="close" class="${btn.outline}">Close</button>${lbtn(`officers/edit/${encodeURIComponent(r.sn)}`, 'Open Record', 'id-card', 'data-act="close"')}` });
   }
   function ten(rep) {
@@ -3931,9 +3941,9 @@
         ${n === 1 ? `<dl class="mt-3 grid grid-cols-4 gap-x-4 gap-y-1.5">${meta.map(([k, v]) => `<div><dt class="text-muted-foreground">${esc(k)}</dt><dd class="font-semibold">${esc(v)}</dd></div>`).join('')}</dl>` : ''}
         <div class="mt-3">${inner}</div>
         ${n === pages.length ? `<div class="mt-8 grid grid-cols-2 gap-6"><div class="border-t border-foreground/60 pt-1">Prepared By</div><div class="border-t border-foreground/60 pt-1">Director of Personnel (Navy)</div></div>` : ''}
-        <div class="mt-5 flex justify-between border-t border-border pt-2 text-muted-foreground"><span>${esc(file)}</span><span>NAVALPERS · HICO001</span></div></div></div>`;
+        <div class="mt-5 flex justify-between border-t border-border pt-2 text-muted-foreground"><span>${esc(navpersFile(file))}</span><span>NAVPERS · HICO001</span></div></div></div>`;
     openDialog({ title: `${title} (PDF)`, size: '2xl', body: `<div class="-mx-5 -my-4 bg-muted p-4 phone:p-2">${pages.map((p, i) => sheet(p, i + 1)).join('')}</div>`,
-      foot: `<span class="mr-auto self-center text-xs text-muted-foreground phone:hidden">${esc(file)} · ${pages.length} ${pages.length === 1 ? 'page' : 'pages'}</span><button type="button" data-act="close" class="${btn.outline}">Close</button><button type="button" data-d1="print-pdf" class="${btn.outline}">${ic('printer')}Print</button><button type="button" data-d1="download-pdf" class="${btn.blue}">${ic('download')}Download PDF</button>` });
+      foot: `<span class="mr-auto self-center text-xs text-muted-foreground phone:hidden">${esc(navpersFile(file))} · ${pages.length} ${pages.length === 1 ? 'page' : 'pages'}</span><button type="button" data-act="close" class="${btn.outline}">Close</button><button type="button" data-d1="print-pdf" class="${btn.outline}">${ic('printer')}Print</button><button type="button" data-d1="download-pdf" class="${btn.blue}">${ic('download')}Download PDF</button>` });
   }
   function tenPdf() {
     const rows = tenRows(); const f = S2.ten;
@@ -4280,9 +4290,9 @@
         <button type="button" data-ld2="up-import" ${st === 2 ? 'disabled' : ''} class="${btn.primary} w-full disabled:opacity-50">${ic('check')}${st === 2 ? 'Imported' : `Import ${file.ready} Promotions`}</button>`
       : '<p class="text-sm text-muted-foreground">Choose a workbook to see what will be imported.</p>';
     const issues = ld2UpIssues().slice().sort((a, b) => a[0] - b[0]);
-    return pageHeader('Excel Upload', 'Load promotions from Navpers\'s workbook')
+    return pageHeader('Excel Upload', 'Load promotions from NAVPERS\'s workbook')
       + `<div class="grid grid-cols-3 gap-4 phone:grid-cols-1">
-        <section class="${CARD} space-y-3 p-4">${stepHead(1, 'Download Template', st === 0, st > 0)}<p class="text-sm text-muted-foreground">Navpers's sheet, one row for each promotion, found by svcno. New_rank must be the next rank after the record's. Name, sex, Appointment and doj are checked against the record and only warn.</p>
+        <section class="${CARD} space-y-3 p-4">${stepHead(1, 'Download Template', st === 0, st > 0)}<p class="text-sm text-muted-foreground">NAVPERS's sheet, one row for each promotion, found by svcno. New_rank must be the next rank after the record's. Name, sex, Appointment and doj are checked against the record and only warn.</p>
           <div class="flex flex-wrap gap-1.5">${LD2_UP_COLS.map((c) => `<span class="${c === 'svcno' ? pill.info : pill.neutral}">${esc(c)}</span>`).join('')}</div>
           <button type="button" data-d1="up-template" class="${btn.blue}">${ic('file-spreadsheet')}Download Template</button></section>
         <section class="${CARD} space-y-3 p-4">${stepHead(2, 'Choose File', st <= 1, st > 1)}
@@ -4359,7 +4369,7 @@
   function ld2AtTime(r, p, a) {
     const at = ld2At(p); SD1.rx(r); const post = ld2PostingAt(r, at);
     const rows = [['Rank at the Time', short(a ? a.rank : ld2RankAt(r, at))], ['Appointed As at the Time', (a ? ld2ApAs(a) : post && post.appointedAs) || 'N/A'], ['Ship at the Time', a ? a.ship : post ? post.ship : r.ship]];
-    return `<dl class="mt-2 grid grid-cols-3 gap-x-4 gap-y-2 rounded-card border border-border/70 p-3 text-sm phone:grid-cols-1">${rows.map(([k, v]) => `<div class="min-w-0"><dt class="text-2xs font-semibold uppercase tracking-wider text-muted-foreground">${esc(k)}</dt><dd class="mt-0.5 break-words">${esc(v)}</dd></div>`).join('')}</dl>`;
+    return facts(rows.map(([k, v]) => [k, esc(v)]), 'mt-2');
   }
   function ld2Input() {
     const open = openPeriods().slice().sort((a, b) => b.start - a.start); const p = ld2InputPeriod();
@@ -4391,8 +4401,8 @@
 
   // ==== LD3 BEGIN: Exit / Retirement (PLAN section 9a, decisions 1, 2 and 21 to 24) ====
   // The menu of decision 21: List Of Officers Due (reads only), Data Processing (the proposals: Process, Re-engage, Remove, Add
-  // Officer), Retirement List (every processed officer), Retirement Report (was Discharge Report), Excel Upload (NAVALPERS's six
-  // columns, or Navpers's 13 headers read as their aliases, decision 23), Print Service Details (the officer search select; the
+  // Officer), Retirement List (every processed officer), Retirement Report (was Discharge Report), Excel Upload (NAVPERS's six
+  // columns, or the old sheet's 13 headers read as their aliases, decision 23), Print Service Details (the officer search select; the
   // Service Details printout with the Rank History, decision 24) and Verification Forms (the officer search select). Who is due
   // (decision 22): age, or years of service counted from the Date of Commission (decision 1), one pair per rank on the Settings
   // page (decision 2), all 50 and 20 until Hicad sends the real values. D2's, LD1's and SD1's lines that changed call the helpers
@@ -4556,7 +4566,7 @@
         + d2b('form-print', `${dr ? 'retire' : 'reeng'}:${r.sn}`, dr ? 'Retirement Routine' : 'Re-engagement Verification', 'file-text', 'blue') });
   }
 
-  // ---- 5. Excel Upload: NAVALPERS's six columns, or Navpers's 13 headers read as their aliases (decision 23) ----
+  // ---- 5. Excel Upload: NAVPERS's six columns, or the old sheet's 13 headers read as their aliases (decision 23) ----
   const LD3_UP_COLS = [['Service No', 'svcno', 'The officer, found by Service Number'], ['Exit Type', 'exittype', 'Static Tables, Exit Type'], ['Exit Date', 'WEF', 'dd/mm/yyyy; a later date is scheduled'], ['Authority', 'authority', 'The signal or letter'], ['Approved By', 'approvedby', 'Optional'], ['Comment', 'comment', 'Optional']];
   const LD3_UP_ONLY = [['dischargeid', 'Labels the row in the list of problems; not stored'], ['name', 'Checked against the record; a difference only warns'], ['title', 'The rank: checked against the record, only warns'], ['sex', 'Checked against the record, only warns'], ['presentship', 'Checked against the current ship, only warns'], ['DOJ', 'Checked against the date the officer joined the current ship, only warns'], ['entrymode', 'Checked against the Entry Mode, only warns']];
   const ld3UpPool = () => dueRows().concat(current().filter((r) => !ld3IsDue(r))).filter((r) => r !== me && !dPending(r.sn) && !dClosed(r.sn) && !reengActive(r.sn));
@@ -4583,21 +4593,21 @@
       [14, re ? re.sn : sn(9), 'Service No', re ? `Re-engaged until ${fmt(re.until)}: a retirement cannot be closed while it runs` : 'Re-engaged', 'error']];
   }
   const ld3UpFiles = () => { const n = (id, k) => ld3UpIssues(id).filter((i) => i[4] === k).length;
-    return [{ id: 'ok', name: 'retirements-dec-2026.xlsx', size: '21 KB', note: '14 rows in NAVALPERS\'s template, some with problems', rows: 14, ready: 14 - n('ok', 'error') - n('ok', 'skipped'), warn: 0, skipped: n('ok', 'skipped'), errors: n('ok', 'error'), cols: 'NAVALPERS' },
-      { id: 'navpers', name: 'navpers-retirements.xlsx', size: '17 KB', note: 'Navpers\'s sheet: 11 rows under its 13 headers (dischargeid, name, title ...)', rows: 11, ready: 11 - n('navpers', 'error') - n('navpers', 'skipped'), warn: n('navpers', 'warning'), skipped: n('navpers', 'skipped'), errors: n('navpers', 'error'), cols: 'Navpers' },
+    return [{ id: 'ok', name: 'retirements-dec-2026.xlsx', size: '21 KB', note: '14 rows in NAVPERS\'s template, some with problems', rows: 14, ready: 14 - n('ok', 'error') - n('ok', 'skipped'), warn: 0, skipped: n('ok', 'skipped'), errors: n('ok', 'error'), cols: 'NAVALPERS' },
+      { id: 'navpers', name: 'navpers-retirements.xlsx', size: '17 KB', note: 'The old NAVPERS sheet: 11 rows under its 13 headers (dischargeid, name, title ...)', rows: 11, ready: 11 - n('navpers', 'error') - n('navpers', 'skipped'), warn: n('navpers', 'warning'), skipped: n('navpers', 'skipped'), errors: n('navpers', 'error'), cols: 'Navpers' },
       { id: 'empty', name: 'retirements-empty.xlsx', size: '9 KB', note: 'Headers only, no rows', error: 'The workbook has no rows under the headings. Add the rows and choose the file again.' },
       { id: 'header', name: 'retirements-2023.xlsx', size: '26 KB', note: 'An older sheet (Number, Type, Date Left ...)', error: 'Neither Service No nor svcno was found in row 1, nor Exit Type or exittype. Download the template and copy the rows into it.' },
       { id: 'type', name: 'retirements.csv', size: '8 KB', note: 'A CSV file', error: 'Only .xlsx workbooks are accepted. Save the file as an Excel workbook and try again.' }]; };
   function ld3Upload() {
     const us = S.up.ld3 || { step: 0 }; const file = ld3UpFiles().find((f) => f.id === us.file); const st = us.step; const ok = file && !file.error;
     const stepHead = (n, title, on, done) => `<div class="flex items-center gap-3"><span class="flex h-8 w-8 flex-none items-center justify-center rounded-full text-sm font-semibold ${done ? 'bg-primary text-primary-foreground' : on ? 'bg-brand text-brand-foreground' : 'bg-muted text-muted-foreground'}">${done ? ic('check') : n}</span><h2 class="text-sm font-semibold">${title}</h2></div>`;
-    const tiles = ok && st >= 1 ? `<p class="text-xs text-muted-foreground">Read as ${file.cols === 'Navpers' ? 'Navpers\'s sheet: its headers are aliases of the template\'s columns' : 'NAVALPERS\'s template'}.</p><div class="grid grid-cols-2 gap-2 text-center">${[[st === 2 ? us.made : file.ready, st === 2 ? 'Closed' : 'Ready', 'bg-success-soft text-success'], [file.warn, 'With Warnings', 'bg-warning-soft text-warning'], [file.skipped, 'Skipped', 'bg-muted text-muted-foreground'], [file.errors, 'Errors', 'bg-error-soft text-error']].map(([v, l, c]) => `<div class="rounded-ctl ${c} p-2"><b class="block text-lg">${v}</b><span class="text-2xs">${l}</span></div>`).join('')}</div>
+    const tiles = ok && st >= 1 ? `<p class="text-xs text-muted-foreground">Read as ${file.cols === 'Navpers' ? 'the old NAVPERS sheet: its headers are aliases of the template\'s columns' : 'NAVPERS\'s template'}.</p><div class="grid grid-cols-2 gap-2 text-center">${[[st === 2 ? us.made : file.ready, st === 2 ? 'Closed' : 'Ready', 'bg-success-soft text-success'], [file.warn, 'With Warnings', 'bg-warning-soft text-warning'], [file.skipped, 'Skipped', 'bg-muted text-muted-foreground'], [file.errors, 'Errors', 'bg-error-soft text-error']].map(([v, l, c]) => `<div class="rounded-ctl ${c} p-2"><b class="block text-lg">${v}</b><span class="text-2xs">${l}</span></div>`).join('')}</div>
         <button type="button" data-ld3="up-import" ${st === 2 ? 'disabled' : ''} class="${btn.primary} w-full disabled:opacity-50">${ic('check')}${st === 2 ? 'Imported' : `Import ${file.ready} Retirements`}</button>`
       : '<p class="text-sm text-muted-foreground">Choose a workbook to see what will be imported.</p>';
     const issues = ok ? (us.issues || ld3UpIssues(file.id)).slice().sort((a, b) => a[0] - b[0]) : [];
-    return pageHeader('Excel Upload', 'Close many retirements from one workbook, in NAVALPERS\'s template or Navpers\'s sheet')
+    return pageHeader('Excel Upload', 'Close many retirements from one workbook, in NAVPERS\'s template or the old NAVPERS sheet')
       + `<div class="grid grid-cols-3 gap-4 phone:grid-cols-1">
-        <section class="${CARD} space-y-3 p-4">${stepHead(1, 'Download Template', st === 0, st > 0)}<p class="text-sm text-muted-foreground">One row for each retirement, found by Service No. Navpers's sheet is read too: its svcno, exittype, WEF, authority, approvedby and comment stand for the template's columns.</p>
+        <section class="${CARD} space-y-3 p-4">${stepHead(1, 'Download Template', st === 0, st > 0)}<p class="text-sm text-muted-foreground">One row for each retirement, found by Service No. The old NAVPERS sheet is read too: its svcno, exittype, WEF, authority, approvedby and comment stand for the template's columns.</p>
           <div class="flex flex-wrap gap-1.5">${LD3_UP_COLS.map(([c]) => `<span class="${c === 'Service No' ? pill.info : pill.neutral}">${esc(c)}</span>`).join('')}</div>
           <div class="flex flex-wrap gap-2"><button type="button" data-d1="up-template" class="${btn.blue}">${ic('file-spreadsheet')}Download Template</button>${ld3b('up-cols', '', 'Columns', 'list')}</div></section>
         <section class="${CARD} space-y-3 p-4">${stepHead(2, 'Choose File', st <= 1, st > 1)}
@@ -4612,9 +4622,9 @@
           card: (i) => ({ t: `Row ${i[0]} · ${esc(i[1])}`, s: esc(i[2]), r: `<span class="${UP_RES[i[4]][1]}">${UP_RES[i[4]][0]}</span>`, body: esc(i[3]) }) }) + '</div>' : '');
   }
   LD3ACT['up-cols'] = () => openDialog({ title: 'Template Columns', size: 'lg',
-    body: `<p class="mb-3 text-sm text-muted-foreground">The template's columns, and the Navpers header read in place of each. Columns are found by their header, in any order.</p>
-      <table class="w-full text-sm"><thead class="text-left"><tr><th class="${TH3}">Column</th><th class="${TH3}">Navpers Header</th><th class="${TH3} phone:hidden">What It Holds</th></tr></thead><tbody>${LD3_UP_COLS.map(([c, a, t]) => `<tr class="border-t border-border/70"><td class="px-3 py-2"><b class="font-medium">${esc(c)}</b><span class="block text-xs text-muted-foreground desk:hidden">${esc(t)}</span></td><td class="px-3 py-2"><code class="text-xs">${esc(a)}</code></td><td class="px-3 py-2 text-muted-foreground phone:hidden">${esc(t)}</td></tr>`).join('')}</tbody></table>
-      <h3 class="mb-2 mt-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Read only from Navpers's sheet</h3>
+    body: `<p class="mb-3 text-sm text-muted-foreground">The template's columns, and the old sheet's header read in place of each. Columns are found by their header, in any order.</p>
+      <table class="w-full text-sm"><thead class="text-left"><tr><th class="${TH3}">Column</th><th class="${TH3}">Old Sheet Header</th><th class="${TH3} phone:hidden">What It Holds</th></tr></thead><tbody>${LD3_UP_COLS.map(([c, a, t]) => `<tr class="border-t border-border/70"><td class="px-3 py-2"><b class="font-medium">${esc(c)}</b><span class="block text-xs text-muted-foreground desk:hidden">${esc(t)}</span></td><td class="px-3 py-2"><code class="text-xs">${esc(a)}</code></td><td class="px-3 py-2 text-muted-foreground phone:hidden">${esc(t)}</td></tr>`).join('')}</tbody></table>
+      <h3 class="mb-2 mt-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Read only from the old NAVPERS sheet</h3>
       <ul class="space-y-1.5 text-sm">${LD3_UP_ONLY.map(([a, t]) => `<li><code class="text-xs">${esc(a)}</code> <span class="text-muted-foreground">${esc(t)}</span></li>`).join('')}</ul>`,
     foot: `<button type="button" data-act="close" class="${btn.outline}">Close</button>` });
   LD3ACT['up-choose'] = () => {
@@ -4638,7 +4648,7 @@
   // ---- 6 and 7. Print Service Details and Verification Forms: the officer search select, then the printouts ----
   const ld3Pick = (name, key, text) => { const f = S.f[key]; const r = f && f.sn ? bySn(f.sn) : null;
     return { r, html: `<section class="${CARD} mb-4 p-4"><div class="desk:w-96"><span class="${LABEL}">Officer</span>${ld1OfficerSel(name, officers, r ? r.sn : '')}</div><p class="mt-2 text-xs text-muted-foreground">${esc(text)}</p></section>` }; };
-  const ld3Facts = (r) => `<dl class="grid grid-cols-4 gap-x-4 gap-y-3 text-sm phone:grid-cols-2">${[['Date of Commission', `${fmt(ld3From(r))}${ld3Mark(r)}`], ['Years of Service', `${ld3Yrs(r)} years`], ['Age', `${years(r.dob)} years`], ['Status', r.status === 'current' ? (r.exitSched ? `Current, leaves ${fmt(r.exitSched.date)}` : 'Current') : `Left ${fmt(r.exitDate)}`]].map(([k, v]) => `<div class="min-w-0"><dt class="text-2xs font-semibold uppercase tracking-wider text-muted-foreground">${esc(k)}</dt><dd class="mt-0.5">${v}</dd></div>`).join('')}</dl>`;
+  const ld3Facts = (r) => facts([['Date of Commission', `${fmt(ld3From(r))}${ld3Mark(r)}`], ['Years of Service', `${ld3Yrs(r)} years`], ['Age', `${years(r.dob)} years`], ['Status', r.status === 'current' ? (r.exitSched ? `Current, leaves ${fmt(r.exitSched.date)}` : 'Current') : `Left ${fmt(r.exitDate)}`]]);
   function ld3Service() {
     const p = ld3Pick('ld3-svc', 'ld3Svc', 'Current and former officers are listed. Search by Service No or name.'); const r = p.r;
     const card = (title, text, act, label) => `<div class="flex flex-col rounded-card border border-border p-4"><b class="text-sm">${title}</b><span class="mt-0.5 block flex-1 text-sm text-muted-foreground">${text}</span><div class="mt-3">${act}</div></div>`;
@@ -4742,7 +4752,7 @@
     renderPhoneHeader(route);
     renderBottomBar(route);
     const t = route.startsWith('officers/edit/') ? fullName(officerFromRoute(route) || me) : phoneTitle(route);
-    document.title = `${t} · NAVALPERS`;
+    document.title = `${t} · NAVPERS`;
   }
   let lastRoute = null;
   window.addEventListener('hashchange', () => {

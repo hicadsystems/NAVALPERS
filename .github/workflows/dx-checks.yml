@@ -1,0 +1,41 @@
+name: DX checks
+on:
+  push:
+    branches: [design-navpers-look]
+permissions:
+  contents: write
+concurrency:
+  group: dx-checks
+  cancel-in-progress: false
+jobs:
+  checks:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - run: npm i --no-save playwright@1.63.0
+      - run: npx playwright install --with-deps chromium
+      - run: set -o pipefail; npm run demo:build 2>&1 | tee .github/dx/build.txt
+      - run: set -o pipefail; npm run guide:check 2>&1 | tee .github/dx/guide-check.txt
+        if: always()
+      - id: smoke
+        run: set -o pipefail; node .github/dx/smoke.js docs/design/demo.html docs/reports/DX-shots 2>&1 | tee .github/dx/smoke.txt
+        if: always()
+      - run: set -o pipefail; npm run printouts:render 2>&1 | tee .github/dx/render.txt
+        if: always()
+      - run: set -o pipefail; node .github/dx/pdftext.mjs docs/design/printouts/pdf 2>&1 | tee .github/dx/pdftext.txt
+        if: always()
+      - name: Save the results on this branch
+        if: always()
+        run: |
+          git config user.name swizfcodes
+          git config user.email 191121624+swizfcodes@users.noreply.github.com
+          git add -A docs/design/demo.html docs/reports/DX-shots docs/design/printouts/pdf .github/dx
+          git commit -m "DX checks: results of the run" || true
+          git pull --rebase origin design-navpers-look || true
+          git push
