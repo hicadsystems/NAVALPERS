@@ -1,0 +1,31 @@
+visits 268, dialogs 96, problems 30, 92.5 s
+ - light 1440 review: expected Reason
+ - light 1440 update new promotions: a batch did not open
+ - light 1440 settings: expected Months in rank before an officer is due
+ - light 1440 record appraisal: expected Appointed As at the Time
+ - light 1440 dialog appraisal-report-pdf: old words Director
+ - light 1440 appraisal ratings: expected Scale
+ - light 390 dialog due-filters: did not open
+ - light 390 review: expected Reason
+ - light 390 dialog add-personnel-officer: box scrolls sideways DIV.min-h-0.flex-1.overflow-y-auto.px-5
+ - light 390 dialog add-personnel-errors: box scrolls sideways DIV.min-h-0.flex-1.overflow-y-auto.px-5
+ - light 390 update new promotions: a batch did not open
+ - light 390 settings: expected Months in rank before an officer is due
+ - light 390 record appraisal: expected Appointed As at the Time
+ - light 390 dialog appraisal-report-pdf: old words Director
+ - light 390 appraisal ratings: expected Scale
+ - dark 1440 review: expected Reason
+ - dark 1440 update new promotions: a batch did not open
+ - dark 1440 settings: expected Months in rank before an officer is due
+ - dark 1440 record appraisal: expected Appointed As at the Time
+ - dark 1440 dialog appraisal-report-pdf: old words Director
+ - dark 1440 appraisal ratings: expected Scale
+ - dark 390 dialog due-filters: did not open
+ - dark 390 review: expected Reason
+ - dark 390 dialog add-personnel-officer: box scrolls sideways DIV.min-h-0.flex-1.overflow-y-auto.px-5
+ - dark 390 dialog add-personnel-errors: box scrolls sideways DIV.min-h-0.flex-1.overflow-y-auto.px-5
+ - dark 390 update new promotions: a batch did not open
+ - dark 390 settings: expected Months in rank before an officer is due
+ - dark 390 record appraisal: expected Appointed As at the Time
+ - dark 390 dialog appraisal-report-pdf: old words Director
+ - dark 390 appraisal ratings: expected Scale
