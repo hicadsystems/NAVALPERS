@@ -59,6 +59,8 @@ the demo after `npm run demo:build`.
 
 ## Appointment and Promotion (package D1)
 
+*Appointment was redesigned by LD1: what it is now is under* Appointment (package LD1) *below; this section is the history and still describes Promotion.*
+
 Two modules, 16 pages, built into the same demo (`demo-src.html`, each module in its own block between
 `==== D1 BEGIN` and `==== D1 END` markers). Open the sidebar items **Appointment** and **Promotion** (Provisional
 Appointment, under Appointment, and Career & Advancement came with D3, below). The old rules and fields come from
@@ -309,6 +311,8 @@ Choices D2 made where nothing was decided (unchanged):
 
 ## Provisional Appointment and Career & Advancement (package D3)
 
+*Provisional Appointment and Excel Upload were redesigned by LD1 (see* Appointment (package LD1)*); the Provisional Appointment part here is history. Career & Advancement stands.*
+
 Two modules, 6 pages, built into the same demo (`demo-src.html`, between `==== D3 BEGIN` and `==== D3 END` markers, after D2's wiring and before the
 session lock). **Provisional Appointment** and **Career & Advancement** lose *Soon*: the sidebar has none left. The old fields and rules come from
 `docs/legacy/` (`appointment.md` section 6, `promotion.md`, `static-tables.md` section 1, `reports.md` section 5) and PLAN sections 9a, 9e and 10; the
@@ -499,6 +503,89 @@ own row in Manage Roles, after Documents. The new static tables each get the eng
   (new lists, "(Optional)"); `auditChanges` (one line for entries that carry their changes).
 - D2's `servicePanel` and `servicePdf` (the Officers Profile replaces Personnel Details).
 
+## Appointment (package LD1)
+
+Appointment after PLAN section 9a, decisions 1 to 12 (`docs/waves/wave-2-lead-design.md`, LD1), built into the same demo: new code between
+`==== LD1 BEGIN` and `==== LD1 END` markers (where D3's Provisional Appointment block was), the D1 screens changed line by line. Open the
+sidebar item **Appointment**, and **System Administration > Settings** for the due rules. Words follow the officers' terms: **New Ship**
+(was Proposed Ship), **Appointed As** (the Appointment static table SD1 added), **Signal Code** (was Authority), batch codes **APPT-**.
+The provisional appointments are seeded on demo officers already in the demo (the last current officers not in an open batch); no new
+officer numbers were needed.
+
+**Behaviour of the demo.** As before, nothing saves and a reload brings the data back. Create a batch on *List Of Officers Due*, give each
+officer a New Ship and an Appointed As on *Movement Of Officers*, approve the departments on *Approval*, then **Close Batch** on *Movement Of
+Officers* with a Signal Code; the batch moves to *Update New Appointment*, where a WEF moves the officer. The record's Appointment tab shows
+the new posting with its **Appointed As** and the Signal Code as its Authority. A provisional appointment moves the officer straight away,
+or on its WEF when that is later (*Scheduled*).
+
+### Appointment (10 pages)
+
+| Page | What it became | Decisions |
+|---|---|---|
+| List Of Officers Due | Branch, Specialisation, Rank; the list of officers due with a coloured **months on ship** pill (green, amber, red) and a short legend above the list (*Due after n months; green to 20, amber 21 to 24, red over 24*, with a link to Settings); **Create Appointment Batch** | 2, 8: an officer is due at the months set for its rank (18, a placeholder for every rank until Hicad gives the rules, H1); the bands come from Settings |
+| Movement Of Officers | batch picker (open batches); progress *n of m have a New Ship and Appointed As*; the **Close Batch** box (what is still missing, or ready, and the button); the list with New Ship and its Appointed As under it, the manning pill; a row opens the officer with **Edit Posting** (New Ship, Appointed As, both required, Remark), **Not Recommended**, Remove; **Add Personnel** (the officer search select, Request); **Print Movement List**; Clear Batch | 4, 5, 6: one row is New Ship, Appointed As and Remark; Deployment/Vice is gone from batches (it stays on Provisional Appointment). Close lives here and is enabled only when every officer has a New Ship and an Appointed As and every department is approved; it asks for a **Signal Code** (unique across batches and provisional appointments) and a close date |
+| Update New Appointment | batch picker (closed batches with a Signal Code), per-row **Set WEF**, **Set WEF for Department**; New Ship with its Appointed As | 6: the WEF writes the posting with its Appointed As and the batch's Signal Code |
+| Provisional Appointment | header: **Appointment Letter** (for one Signal Code) and **New Provisional Appointment**; filters Signal Code, Status (Scheduled, Moved), Service No or Name; three figures; the list (officer, Appointed To with Appointed As, WEF, signal). A row opens it with Open Record, **Set Appointed As** (when an upload left it empty) and **Remove** (only while scheduled). The form: officer search select with the officer's strip, Signal Code, WEF, Appointed To, Appointed As, Deployment/Vice, Remark | 9: one officer, no posting type; an officer in an open batch, or already scheduled, is refused; WEF not before the officer joined its ship nor more than a year ahead; the move happens on the WEF |
+| Excel Upload | three steps (Download Template, Choose File, Review and Import); figures for rows ready, warnings, errors, skipped; **Rows to Check** (row, Svc_No, the problem with its column, the result: Error, Warning or Skipped); Import | 10: the Navpers sheet as it is (SN, Name, Rank, Sex, Svc_No, Present_Appt, DOJ, Authority, New_Appt, WEF, REMARKS), keyed by **Svc_No**. Name, Rank, Sex, Present_Appt and DOJ only warn when they differ from the record; an unknown Svc_No, a former officer, a ship not in Static Tables, a bad WEF or a missing Authority is an error; an officer in an open batch or twice in the file is skipped. Imported rows become provisional appointments with an empty Appointed As |
+| Batch/Signal Content | filters Branch, Rank, Signal Code, Batch No or Code; the batch list with **Print Summary**; a batch opens with Old Ship, New Ship, Appointed As, Remark, Date Reported; **Print Batch Content** | 7: Signal Code and batch number or code match **exactly** (APPT-SM-ALL-ALL finds that code's batches only) |
+| Report | filters From, To (WEF), Signal Code; the list (service no, name, Appointed To with Appointed As, WEF, Scheduled marked); a row opens the eleven columns; **Print Report** | 11: batches and provisional appointments together, with Navpers's columns: batch (or *Provisional*), name, rank, sex, service number, present ship, DOJ, signal code, appointed to, appointed as, WEF |
+| Update Manning Requirement | unchanged | 12 |
+| Approval | as D1, the department list shows *New Ship as Appointed As*; on a phone it is a card list, not a table | 6 |
+| Appointment History | the officer search select (no card around it); the officer's batches and provisional appointments (Batch or Signal, New Ship with Appointed As, Date Reported, Status); **Print PDF** | 4, 11 |
+
+*Provisional Appointment Report* and *Close* are no longer tabs: the forms they printed are replaced by the Appointment Letter, and Close
+is inside Movement Of Officers.
+
+### System Administration > Settings (new tab)
+
+One **Appointment** card: *Months on a ship before an officer is due*, a table per rank (18 for each, placeholder) with **Edit** (whole months,
+1 to 120), and the **bands** (green up to 20, amber up to 24, red over) with **Edit** (amber must end after green); each save asks first and
+lands in a **Changes** log (who, when, what). Two muted cards say that Promotion's months in rank and Exit / Retirement's age and service will be added there with those pages. A
+notice says the values are placeholders until Hicad gives the rules (decisions 2 and 8).
+
+### Printouts
+
+| Template | Opens from | What it shows |
+|---|---|---|
+| `appointment-movement-list.hbs` (replaces `appointment-form`) | Movement Of Officers, *Print Movement List* | batch facts; service no, name, rank, sex, current ship, months, New Ship, Appointed As, Remark; not-recommended lines struck; signatures |
+| `appointment-batch-summary.hbs` | Batch/Signal Content, *Print Summary* | APPT- codes; open batches have no Signal Code yet |
+| `appointment-report-batch.hbs` (title *Batch/Signal Content*) | a batch, *Print Batch Content* | Signal Code fact; service no, name, rank, old and New Ship, Appointed As, date reported |
+| `appointment-report-all.hbs` | Report, *Print Report* | period, signal, count; the eleven columns of decision 11, provisional rows marked *Provisional* |
+| `appointment-history.hbs` | Appointment History, *Print PDF* | batch number (or *Provisional*), Signal Code, old ship, New Ship, Appointed As, date reported |
+| `appointment-letter.hbs` (replaces `provisional-appointment-form` and `provisional-appointment-letter`) | Provisional Appointment, *Appointment Letter* | one letter for **every provisional appointment on one Signal Code**: the signal and date, the letter's two paragraphs around the table of service no, name, rank, sex, present ship, months, Appointed To, Appointed As, Deployment/Vice, WEF; landscape |
+
+### Choices LD1 made where nothing was decided (the owner can change any)
+
+- **Appointed As is required** on a batch row before the batch can close and on the provisional form; an Excel Upload row leaves it empty
+  (the Navpers sheet has no such column) and the appointment's dialog offers **Set Appointed As**.
+- **Close Batch** stays on Movement Of Officers, disabled with the reason until the batch is ready. In the build it is its own privilege (decision 6); the demo's Administrator holds it.
+- **One Signal Code, one use**: a Signal Code used by a batch cannot close another batch nor be used for provisional appointments, and the
+  other way round. Several provisional appointments may share one Signal Code (that is what the Appointment Letter prints).
+- **Remove** a provisional appointment only while it is scheduled; once the officer has moved, a correction is made on the record.
+- **Request** (Medical, Special Requests, Others) stays on batch rows, as D1 kept it.
+- The **Report** includes scheduled provisional appointments (WEF in the future), marked *Scheduled*.
+- Exact matching (decision 7) applies to Appointment's lists; Promotion still uses D1's partial match until LD2.
+- Tab order: the batch pages first, then Provisional Appointment and Excel Upload, then the reports, Manning, Approval, History.
+
+### Shared lines LD1 touched (all in `demo-src.html`; nothing else outside `docs/design/`)
+
+- **System Administration**: `ADMIN_TABS` gains *Settings*; `viewAdmin` sends `settings` to LD1.
+- **D1 shared code** (also used by Promotion): `makeBatch` writes `APPT-` for Appointment (Promotion keeps `DOA-`); `batchReady`, the
+  department dialog, the Approval form and the close dialog ask LD1 whether a row is complete (Appointment needs New Ship and Appointed As,
+  Promotion a new rank, as before); the department dialog shows cards on a phone instead of a table; the close dialog says *Signal Code* for
+  Appointment and *Authority* for Promotion; `applyWef` writes Appointed As and the signal onto the posting; `shipPill` takes its band from Settings.
+- **D1 demo data**: appointment signals read `NHQ/NP/APPT/n/yyyy`, batch rows carry Appointed As.
+- **D3**: its Provisional Appointment block (three pages) is replaced by LD1's two; `D3.owns` and `D3.view` point Provisional Appointment
+  and Excel Upload at LD1; unused demo data (posting types, the old provisional store) removed. Career & Advancement is untouched.
+- **SD1**: one line, the object it returns also gives `rx` (the record with its postings), which LD1 reads for Appointed As.
+
+### For LB1 (the build)
+
+- The settings of decisions 2 and 8 are rows in a settings table (per rank: due months; bands: green, amber), read by the due list and the pills; a change is audited.
+- Excel Upload reads the Navpers columns by header name, not position.
+- Privileges: Settings = System Administration; Close Batch = its own; Set Appointed As = edit of Provisional Appointment.
+- The app's own templates (`src/templates/printouts`) still hold `appointment-form`, `provisional-appointment-form` and `provisional-appointment-letter`, used by `appointment.documents.js` and `provisional-appointment.documents.js`: LB1 replaces them with `appointment-movement-list` and `appointment-letter` from here.
+
 ## Printouts (package D4)
 
 Every printout is a Handlebars template in `docs/design/printouts/`, turned into a PDF by Chromium. `npm run printouts:render`
@@ -538,7 +625,7 @@ Data shape for the table-style printouts: `title`, `ref`, `subtitle`, `generated
 `facts: [{label, value, kind}]`, `table: { columns: [{label, key, kind, w}], rows, totals, dense, heading }`, `note`, `signatures: [{role, name}]`. A column `kind` is one of
 `text`, `code`, `name`, `num`, `date`, `ctr`, `yesno`, `flag`, `index`, `check`, `fill`. A row with `group` is a group heading; `struck: true` strikes the row.
 
-### The printouts (26)
+### The printouts (25 since LD1)
 
 | Template (`docs/design/printouts/`) | Opens from | Page | Sections and fields | Wired by |
 |---|---|---|---|---|
@@ -550,11 +637,11 @@ Data shape for the table-style printouts: `title`, `ref`, `subtitle`, `generated
 | `disciplinary-report.hbs` | Disciplinary Report, *Print PDF* | landscape | the six filters; case ... authority; signatures | WP13 |
 | `disciplinary-case-sheet.hbs` | a case's dialog, *Print Case* | portrait | officer, case, decision, corrections; three signatures | WP13 |
 | `manning-requirement-report.hbs` | Manning Requirement, *Print* | portrait | ship groups; rank, specialisation, required, aboard, difference; totals row | WP7a |
-| `appointment-form.hbs` | Movement Of Officers, *Print Appointment Form* | landscape | batch facts; officers with proposed ship, vice, remark; not-recommended lines struck; signatures | WP7a |
-| `appointment-batch-summary.hbs` | Movement Of Officers, *Print List* | portrait | batches; signal code, batch, branch, rank, status, total, reported, closed; totals | WP7a |
-| `appointment-report-batch.hbs` | a closed appointment batch, *Print Report* | landscape | batch facts; service no, name, rank, old and new ship, vice, date reported; signatures | WP7a |
-| `appointment-report-all.hbs` | Appointment Report, *Print PDF* | landscape | filters; batch, name, rank, service no, present ship, authority, proposed ship, vice, WEF | WP7b |
-| `appointment-history.hbs` | an officer's Appointment History, *Print* | portrait | officer; batch, authority, old ship, new ship, date reported | WP7b |
+| `appointment-movement-list.hbs` | Movement Of Officers, *Print Movement List* | landscape | batch facts; officers with current ship, months, New Ship, Appointed As, remark; not-recommended lines struck; signatures (LD1, was `appointment-form`) | WP7a |
+| `appointment-batch-summary.hbs` | Batch/Signal Content, *Print Summary* | portrait | batches; signal code, batch (APPT-), branch, rank, status, total, reported, closed; totals | WP7a |
+| `appointment-report-batch.hbs` | a batch on Batch/Signal Content, *Print Batch Content* | landscape | batch facts with the Signal Code; service no, name, rank, old and New Ship, Appointed As, date reported; signatures | WP7a |
+| `appointment-report-all.hbs` | Report, *Print Report* | landscape | period, signal; batch (or Provisional), name, rank, sex, service no, present ship, DOJ, signal code, appointed to, appointed as, WEF (LD1, decision 11) | WP7b |
+| `appointment-history.hbs` | Appointment History, *Print PDF* | portrait | officer; batch (or Provisional), signal code, old ship, New Ship, Appointed As, date reported | WP7b |
 | `promotion-form.hbs` | Promotion, *Print Promotion Form* | portrait | batch facts; in-rank months, new rank, remarks, not-recommended lines struck; signatures | WP8 |
 | `promotion-batch-summary.hbs` | Promotion batches, *Print List* | portrait | batches; signal code ... promoted, closed; totals | WP8 |
 | `promotion-report.hbs` | a closed promotion batch, *Print Report* | portrait | batch facts; service no, name, old rank, new rank, date promoted; signatures | WP8 |
@@ -565,8 +652,7 @@ Data shape for the table-style printouts: `title`, `ref`, `subtitle`, `generated
 | `retirement-report.hbs` | Discharge Report, *Print PDF* | landscape | filters; service no ... approved by; signatures | WP5 |
 | `officers-report-all.hbs` | Reports, All Personnel, *Print PDF* | landscape | filters, count; service no ... date joined; signatures | WP9 |
 | `disposition-report.hbs` | Reports, Disposition, *Print PDF* | landscape | area office; ships as groups; service no ... WEF; signatures | WP9 |
-| `provisional-appointment-form.hbs` | Provisional Appointment Report, *Preview Appointment Form* / *Reprint Form* | landscape | form no, posting type (TY, DW as codes), date; officers with appointed-to, vice, authority, WEF (scheduled marked); signatures | WP11 |
-| `provisional-appointment-letter.hbs` | an appointment's dialog, *Appointment Letter* | portrait | a letter for one officer, the appointment's table; indicative layout | WP11 |
+| `appointment-letter.hbs` | Provisional Appointment, *Appointment Letter* | landscape | the provisional appointments on one Signal Code: service no ... appointed to, appointed as, deployment/vice, WEF; signatures (LD1, replaces the two provisional printouts) | WP11 |
 | `report-on-appraisal.hbs` | Appraisal Report, *Print PDF* | landscape | filters; grade counts for both grades; the list; signatures | WP12 |
 
 Three printouts were added after D4 and are not in the 26: `ship-history`, `nominal-roll` and `retirement-forecast` (WP9 and the Ship History PDF), in the same style. Posting types TY and DW stay as codes. The three verification forms keep D2's content until the owner supplies the real forms.

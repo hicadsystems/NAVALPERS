@@ -24,23 +24,28 @@
         "label": "Batch Number",
         "key": "no",
         "kind": "code",
-        "w": "26%"
+        "w": "23%"
       },
       {
-        "label": "Authority",
+        "label": "Signal Code",
         "key": "auth",
         "kind": "code",
-        "w": "20%"
+        "w": "23%"
       },
       {
         "label": "Old Ship",
         "key": "old",
-        "w": "20%"
+        "w": "14%"
       },
       {
         "label": "New Ship",
         "key": "neu",
-        "w": "20%"
+        "w": "14%"
+      },
+      {
+        "label": "Appointed As",
+        "key": "as",
+        "w": "15%"
       },
       {
         "label": "Date Reported",
@@ -50,67 +55,76 @@
     ],
     "rows": [
       {
-        "no": "DOD-SM-ALL-ALL-000030",
-        "auth": "NHQ/DOP/DR/101/26",
+        "no": "APPT-SM-ALL-ALL-000030",
+        "auth": "NHQ/NP/APPT/101/2026",
         "old": "NNS OKPABANA",
         "neu": "NNS THUNDER",
-        "wef": "2026-01-06"
+        "wef": "2026-01-06",
+        "as": "Executive Officer"
       },
       {
-        "no": "DOD-SM-ALL-ALL-000027",
-        "auth": "NHQ/DOP/DR/118/26",
+        "no": "Provisional",
+        "auth": "NHQ/NP/PA/029/2025",
         "old": "NNS KADA",
         "neu": "NNS OKPABANA",
-        "wef": "2025-06-07"
+        "wef": "2025-06-07",
+        "as": "Logistics Officer"
       },
       {
-        "no": "DOD-SM-ALL-ALL-000024",
-        "auth": "NHQ/DOP/DR/133/26",
+        "no": "APPT-SM-ALL-ALL-000024",
+        "auth": "NHQ/NP/APPT/107/2024",
         "old": "NNS ARADU",
         "neu": "NNS KADA",
-        "wef": "2024-11-08"
+        "wef": "2024-11-08",
+        "as": "Principal Staff Officer"
       },
       {
-        "no": "DOD-SM-ALL-ALL-000021",
-        "auth": "NHQ/DOP/DR/147/26",
+        "no": "APPT-SM-ALL-ALL-000021",
+        "auth": "NHQ/NP/APPT/110/2023",
         "old": "NNS BEECROFT",
         "neu": "NNS ARADU",
-        "wef": "2023-04-09"
+        "wef": "2023-04-09",
+        "as": "Training Officer"
       },
       {
-        "no": "DOD-SM-ALL-ALL-000018",
-        "auth": "NHQ/DOP/DR/101/26",
+        "no": "APPT-SM-ALL-ALL-000018",
+        "auth": "NHQ/NP/APPT/113/2021",
         "old": "NNS LANA",
         "neu": "NNS BEECROFT",
-        "wef": "2021-09-10"
+        "wef": "2021-09-10",
+        "as": "Executive Officer"
       },
       {
-        "no": "DOD-SM-ALL-ALL-000015",
-        "auth": "NHQ/DOP/DR/118/26",
+        "no": "APPT-SM-ALL-ALL-000015",
+        "auth": "NHQ/NP/APPT/116/2020",
         "old": "NNS QUORRA",
         "neu": "NNS LANA",
-        "wef": "2020-02-11"
+        "wef": "2020-02-11",
+        "as": "Logistics Officer"
       },
       {
-        "no": "DOD-SM-ALL-ALL-000012",
-        "auth": "NHQ/DOP/DR/133/26",
+        "no": "APPT-SM-ALL-ALL-000012",
+        "auth": "NHQ/NP/APPT/119/2019",
         "old": "NNS SAPELE",
         "neu": "NNS QUORRA",
-        "wef": "2019-07-12"
+        "wef": "2019-07-12",
+        "as": "Principal Staff Officer"
       },
       {
-        "no": "DOD-SM-ALL-ALL-000009",
-        "auth": "NHQ/DOP/DR/147/26",
+        "no": "APPT-SM-ALL-ALL-000009",
+        "auth": "NHQ/NP/APPT/122/2017",
         "old": "NNS PATHFINDER",
         "neu": "NNS SAPELE",
-        "wef": "2017-12-13"
+        "wef": "2017-12-13",
+        "as": "Training Officer"
       },
       {
-        "no": "DOD-SM-ALL-ALL-000006",
-        "auth": "NHQ/DOP/DR/101/26",
+        "no": "APPT-SM-ALL-ALL-000006",
+        "auth": "NHQ/NP/APPT/125/2016",
         "old": "NNS DELTA",
         "neu": "NNS PATHFINDER",
-        "wef": "2016-05-14"
+        "wef": "2016-05-14",
+        "as": "Executive Officer"
       }
     ]
   }
