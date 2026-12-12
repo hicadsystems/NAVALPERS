@@ -236,7 +236,7 @@ async function palette(browser) {
 // ---- every page, in one layout ---------------------------------------------------------------------------
 const DIALOG_BUTTON = /^(New |Add |Create |Initiate |Appoint an )/;
 // pages that are forms or pickers: no list and no add button, so no dialog is expected
-const NO_DIALOG = new Set(['officers/upload', 'officers/documents', 'officers/my-details', 'promotion/upload', 'disciplinary/initiate', 'retirement/service', 'retirement/forms', 'retirement/upload', 'appointment/upload', 'admin/password', 'officers/edit/NN%2F0005', 'guide', 'admin/settings']);
+const NO_DIALOG = new Set(['officers/upload', 'officers/documents', 'officers/confidential', 'officers/my-details', 'promotion/upload', 'disciplinary/initiate', 'retirement/service', 'retirement/forms', 'retirement/upload', 'appointment/upload', 'admin/password', 'officers/edit/NN%2F0005', 'guide', 'admin/settings']);
 
 const NEEDS_SHIP = new Set(['reports/ship-history', 'reports/nominal-roll']);
 

@@ -146,8 +146,8 @@ async function apiRules(browser, db) {
   const [[cat]] = await db.query("SELECT id FROM ref_document_category WHERE code = 'CONFIDENTIAL'");
   const [[ordCat]] = await db.query("SELECT id FROM ref_document_category WHERE code = 'CERTIFICATE'");
   check(conf && ordinary && cat && ordCat, 'the seed: NN/1601 has ordinary and confidential documents, and the Confidential category exists');
-  const [[priv]] = await db.query("SELECT GROUP_CONCAT(action ORDER BY action) AS actions, MAX(label) AS label FROM privileges WHERE screen = 'officers.confidential'");
-  check(priv && priv.actions === 'add,delete,view', 'the catalogue: View Confidential Doc has view, add and delete', priv && priv.actions);
+  const [[priv]] = await db.query("SELECT GROUP_CONCAT(action ORDER BY action) AS actions FROM privileges WHERE screen = 'officers.confidential'");
+  check(priv && String(priv.actions).split(',').sort().join(',') === 'add,delete,view', 'the catalogue: View Confidential Doc has view, add and delete', priv && priv.actions);
   const [holders] = await db.query("SELECT DISTINCT r.name FROM roles r JOIN role_privileges rp ON rp.role_id = r.id JOIN privileges p ON p.id = rp.privilege_id WHERE p.screen = 'officers.confidential' ORDER BY r.name");
   check(holders.map((x) => x.name).join(',') === 'Administrator,Confidential Records', 'the seed grants View Confidential Doc to the Administrator and the demo role only', holders.map((x) => x.name).join(', '));
 
