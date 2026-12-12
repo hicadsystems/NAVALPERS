@@ -50,3 +50,19 @@ not asked again. When it comes it is read once in the administrator's container 
   includes the upload controllers missing from the project file; what `LiveStatus`, `IsActive` and the height unit mean.
 - **Meanwhile:** NAVALPERS keeps CIRERMS's behaviour; the import (later) needs these answers.
 
+
+## Second administrator
+
+Questions raised by the second administrator's plan (12/12/2026, `docs/waves/wave-2s-records.md` and
+`docs/waves/wave-2s-reports-admin.md`). Each runs on its stand-in until answered; none blocks a package. S1 (Nominal
+Roll and Retirement Forecast) and S2 (the identity fields) were answered by the owner on 12/12/2026:
+`docs/waves/wave-2s-reports-admin.md`, decision 4, and `docs/waves/wave-2s-records.md`, decision 3.
+
+### S3. Commission types, appointments, countries, qualifications, offences and sanctions (for Hicad)
+- **Asked:** the live rows (not people) of `CommissionType`, `Appointment`, `Country`, `Qualification`, `offences` and
+  `sanctions`, with H3's other reference rows.
+- **Meanwhile:** stand-in rows in the demo seeds (waves 2s-records, decisions 1 and 13; 2s-reports-admin, decision 8).
+
+### S4. Document types (for the owner, with H5)
+- **Asked:** besides confidential documents (PLAN section 9, point 4), is there a list of officers' document types?
+- **Meanwhile:** NAVALPERS's document categories, plus one confidential category (wave 2s-records, decision 12).

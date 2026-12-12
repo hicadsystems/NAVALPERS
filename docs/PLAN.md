@@ -213,6 +213,21 @@ After R1b, from WP0's change and add lists (`docs/legacy/differences.md`, about 
   (`docs/manual/`) rewritten for officers with its pictures retaken (`npm run guide:shots`); the technical handbook
   (`docs/handbook/`) rebuilt for NAVALPERS.
 
+The second administrator's modules (Personal Records, Static Tables, Reports, System Administration, Disciplinary
+Action; `docs/ADMIN.md` section 6), planned 12/12/2026 in `docs/waves/wave-2s-records.md` and
+`docs/waves/wave-2s-reports-admin.md`, with their decisions there. Migration blocks `50` to `59`, seed files `050` to
+`059`, service numbers `NN/1500` to `NN/1999`:
+
+| Pkg | Branch | Scope | Model · effort | Needs merged first | Size | Migration block |
+| --- | ------ | ----- | -------------- | ------------------ | ---- | --------------- |
+| SD1 | `design-records` | Design: the officer's record (Commission Type and Date, Awards, Office Address, Nationality, required Rank and Date of Birth; import-only columns for the other Navpers identity fields; Next of Kin and Spouse dates; Appointment entry's Appointed As, Staff Branch, State; Training and Education's Country and Qualification), the RTD list, Batch Upload, documents with a confidential category and the View Confidential Doc page, the Officers Profile and Dossier printouts; Static Tables Appointment, Country, Qualification (new), Commands, Blood Group, Genotype (pages) and the changed columns | Sonnet 5.5 · high | R1b | M | none |
+| SB1 | `officers-static-tables` | Build: SD1's static tables | Sonnet 5.5 · medium | R1a, SD1 | M | `50` |
+| SB2 | `officers-record-fields` | Build: SD1's record fields, lists, Batch Upload and the profile and dossier printouts, with officers NN/1500 to NN/1599 | Sonnet 5.5 · high | SB1 | L | `51` |
+| SB3 | `officers-documents` | Build: document descriptions, confidential documents behind their own privilege on every path, View Confidential Doc | Sonnet 5.5 · high | SB2 | M | `52` |
+| SD2 | `design-reports-admin` | Design: Ten Appointments Report, All Personnel's filters, Disposition's officer list, the dashboard's branch tiles, the Audit Trail's officer affected, Disciplinary Action's longer texts and officers' offences and sanctions, the role map for the import | Sonnet 5.5 · high | R1b, SD1 | M | none |
+| SB4 | `officers-reports` | Build: SD2's Reports and dashboard, with officers NN/1650 to NN/1749 | Sonnet 5.5 · high | SB2, SD2 | L | `53` |
+| SB5 | `officers-admin-disciplinary` | Build: SD2's System Administration and Disciplinary Action, with officers NN/1750 to NN/1799 | Sonnet 5.5 · medium | R1a, SD2 | M | `54` |
+
 ## 6. Order
 
 One session at a time (rule 9). WP0 first; R1 after the owner has read the map; then design and build, module by
@@ -247,6 +262,13 @@ The administrator checks the branch (`docs/ADMIN.md` section 4) before telling t
 | `project-plan` | Merged 02/12, 03/12 and 12/12/2026 | `project-plan` | 12/12/2026  |
 | R1a            | Running from 12/12/2026 (Opus 5.5 · high), lead administrator | `officers-rename` |             |
 | WP0            | Merged 12/12/2026 (Sonnet 5.5 · high). Checked by the administrator 03/12/2026: author and messages clean, only `docs/legacy/` and `docs/reports/WP0.md`, every live menu label mapped, evidence lines spot-checked against Navpers, no password value in any file | `legacy-map`   | 03/12/2026: 4c30cc1; 211 items (keep 59, rename 33, change 79, add 40); the backup is the same 2017 file as CIRERMS's, restored for definitions only and deleted |
+| SD1            | Planned (second administrator); starts when R1b is merged | `design-records` |             |
+| SB1            | Planned (second administrator); after R1a and SD1 | `officers-static-tables` |             |
+| SB2            | Planned (second administrator); after SB1 | `officers-record-fields` |             |
+| SB3            | Planned (second administrator); after SB2 | `officers-documents` |             |
+| SD2            | Planned (second administrator); after R1b and SD1 | `design-reports-admin` |             |
+| SB4            | Planned (second administrator); after SB2 and SD2 | `officers-reports` |             |
+| SB5            | Planned (second administrator); after R1a and SD2 | `officers-admin-disciplinary` |             |
 
 ## 9. Decisions
 
