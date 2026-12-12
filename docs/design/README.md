@@ -865,7 +865,7 @@ and lands in the card's own **Changes** log. The Exit / Retirement card stays as
   `dateErr`.
 - **Printouts**: `report-on-appraisal.hbs` (two headings); the Promotion History of the `personnel-details` and
   `personnel-dossier` samples (Decoration/Award, Signal Code and Remark, the record's Promotion tab, in place of Authority
-  and GCB No.).
+  and GCB No.), and their Commission Date (16/09/2002, the date employed, so that no promotion or appointment line comes before it).
 
 ### For LB2 (the build)
 
