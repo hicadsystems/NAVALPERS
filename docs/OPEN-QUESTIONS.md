@@ -41,7 +41,8 @@ not asked again. When it comes it is read once in the administrator's container 
 ### H4. The Navy's appraisal scales
 - **Asked:** the grade scales officers are appraised on for Character and for Efficiency, how often, who inputs, and
   what the Appraisal Report must print.
-- **Meanwhile:** NAVALPERS's Appraisal Ratings table and report (PLAN section 9, 03/12/2026, point 6).
+- **Meanwhile:** the two scales the Navpers form lists, Character A to F and Efficiency A to D (`docs/PLAN.md` section
+  9a, decision 18); Hicad may correct them.
 
 ### H5. What some old procedures and fields do
 - **Asked:** what the procedures behind Update New Appointment, Provisional Appointment, the promotion board and the

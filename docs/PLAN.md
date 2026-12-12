@@ -202,16 +202,30 @@ The renaming, in two packages (`docs/waves/wave-1-rename.md`), one after the oth
 | R1a | `officers-rename` | The app renamed to officers' words through and through (section 4a): database tables and columns (existing migrations and seeds rewritten in place), modules, files, routes, screen keys, privileges, functions, labels, menus, printouts, the PWA, README, CONVENTIONS, `.env.example`, package name, walkthroughs. Training Drafting removed (section 4b). One Rank list (the Rates list and the Title table merged) seeded with the ten officers' ranks. Special Drafting becomes Provisional Appointment in the Appointment menu. No other behaviour change; every walkthrough passes on a fresh database | Opus 5.5 · high   | WP0                | L    | none (rewrites) |
 | R1b | `officers-docs`   | The same words through the documents: the design demo (`docs/design/`, its Training pages removed, rebuilt), the user guide's text (`docs/manual/`; its pictures are retaken in the finish package), `docs/development/`, `docs/runbooks/`, `docs/examples/`, `docs/README.md`, the printout samples                                                                                                                                                                                                                                                                                       | Sonnet 5.5 · medium | R1a              | M    | none            |
 
-After R1b, from WP0's change and add lists (`docs/legacy/differences.md`, about 120 items; each with a brief in
-`docs/waves/`):
+After R1b, every change and addition in WP0's lists (`docs/legacy/differences.md` section 3) is **designed first, in
+the demo**, then built. The modules are split between the two administrators (`docs/ADMIN.md` section 6).
 
-- **Design packages (D1, D2, ...)**: the demo shows the officers' differences from WP0's list, module by module.
-  The owner reviews each.
-- **Build packages (B1, B2, ...)**: the surgical changes per module (fields, rules, pages, printouts), each with its
-  seeds of officer demo data in its own service-number range and its walkthrough.
-- **Finish**: officer demo data across every module and one walkthrough of the whole app; the user guide
-  (`docs/manual/`) rewritten for officers with its pictures retaken (`npm run guide:shots`); the technical handbook
-  (`docs/handbook/`) rebuilt for NAVALPERS.
+**The lead's modules** (Appointment, Promotion, Career & Advancement, Exit / Retirement; decisions in section 9a).
+Design in `docs/waves/wave-2-lead-design.md`, build in `docs/waves/wave-3-lead-build.md`. Migration blocks `60` to
+`69` (they run after the second administrator's `50` to `59`, whose tables they use), seed files `060` to `069`,
+service numbers `NN/1000` to `NN/1499`:
+
+| Pkg | Branch                    | Scope                                                                                                                                                                   | Model · effort      | Needs merged first | Size | Migration block |
+| --- | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- | ------------------ | ---- | --------------- |
+| LD1 | `design-appointment`      | Design: Appointment (9a, 5 to 12): rows with New Ship and Appointed As, Close inside Movement Of Officers, Provisional Appointment, Excel Upload, Report, Appointment Letter | Sonnet 5.5 · high   | R1b, SD1           | M    | none            |
+| LD2 | `design-promotion-career` | Design: Promotion (13 to 17) and Career & Advancement (18 to 20)                                                                                                        | Sonnet 5.5 · medium | LD1                | M    | none            |
+| LD3 | `design-retirement`       | Design: Exit / Retirement (21 to 24)                                                                                                                                    | Sonnet 5.5 · medium | LD2                | S    | none            |
+| LB1 | `appointment`             | Build: LD1's design                                                                                                                                                     | Opus 5.5 · high     | SB2, LD1           | L    | `60`            |
+| LB2 | `promotion-career`        | Build: LD2's design                                                                                                                                                     | Sonnet 5.5 · high   | LB1, LD2           | M    | `61`            |
+| LB3 | `retirement`              | Build: LD3's design                                                                                                                                                     | Sonnet 5.5 · high   | SB2, LD3           | M    | `62`            |
+
+**The finish** (lead; `docs/waves/wave-4-finish.md`), when every package above and below is merged:
+
+| Pkg | Branch         | Scope                                                                                                                                                | Model · effort      | Needs merged first     | Size |
+| --- | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- | ---------------------- | ---- |
+| F1  | `demo-finish`  | Officer demo data across every module, the dashboard live, one walkthrough of the whole app on desktop and phone in both themes, the docs up to date | Sonnet 5.5 · high   | LB1 to LB3, SB1 to SB5 | M    |
+| F2  | `guide-update` | The user guide: chapters for the new pages, every picture retaken (`npm run guide:shots`), the PDF book                                              | Sonnet 5.5 · medium | F1                     | M    |
+| F3  | `handbook`     | The technical handbook (`docs/handbook/`) rebuilt for NAVALPERS                                                                                      | Sonnet 5.5 · medium | F1                     | S    |
 
 The second administrator's modules (Personal Records, Static Tables, Reports, System Administration, Disciplinary
 Action; `docs/ADMIN.md` section 6), planned 12/12/2026 in `docs/waves/wave-2s-records.md` and
@@ -230,8 +244,19 @@ Action; `docs/ADMIN.md` section 6), planned 12/12/2026 in `docs/waves/wave-2s-re
 
 ## 6. Order
 
-One session at a time (rule 9). WP0 first; R1 after the owner has read the map; then design and build, module by
-module. A package starts only from a `main` that holds everything in its "Needs merged first" column.
+1. R1a, then R1b (lead): the app, then the demo and the guide's text, in officers' words.
+2. **Design, one branch at a time across both accounts** (every design package edits `docs/design/demo-src.html`):
+   SD1 first (its static tables, Appointment above all, feed the others), then LD1, SD2, LD2 and LD3 as each one's
+   "Needs merged first" allows. Never two design branches open at once; the owner reviews each in the demo, and
+   merging it is the approval.
+3. **Build** as soon as a package's design and its "Needs merged first" are on `main`: SB1 can start once R1a and
+   SD1 are merged, while the other designs are drawn. Two build packages may run at the same time on the two accounts
+   only if they touch different modules; the one that finishes second merges `origin/main` before its last push,
+   keeping both sides.
+4. The finish, F1 to F3.
+
+Each account runs one session at a time while its usage limit is at its warning level (rule 9). A package starts only
+from a `main` that holds everything in its "Needs merged first" column.
 
 ## 7. How a session runs and reports
 
@@ -260,7 +285,8 @@ The administrator checks the branch (`docs/ADMIN.md` section 4) before telling t
 | -------------- | ------------------------------------------------------------------------- | -------------- | ----------- |
 | Import         | Merged: `main` is CIRERMS master at 19a4f9d, one commit                   | `main`         | 02/12/2026  |
 | `project-plan` | Merged 02/12, 03/12 and 12/12/2026 | `project-plan` | 12/12/2026  |
-| R1a            | Running from 12/12/2026 (Opus 5.5 · high), lead administrator | `officers-rename` |             |
+| R1a            | Running from 12/12/2026 (Opus 5.5 · high), lead administrator, session `session_01G8RfvnP51DkffcAQnG8cp7` | `officers-rename` |             |
+| R1b            | Planned (lead); after R1a: the demo and the guide's text in officers' words | `officers-docs` |             |
 | WP0            | Merged 12/12/2026 (Sonnet 5.5 · high). Checked by the administrator 03/12/2026: author and messages clean, only `docs/legacy/` and `docs/reports/WP0.md`, every live menu label mapped, evidence lines spot-checked against Navpers, no password value in any file | `legacy-map`   | 03/12/2026: 4c30cc1; 211 items (keep 59, rename 33, change 79, add 40); the backup is the same 2017 file as CIRERMS's, restored for definitions only and deleted |
 | SD1            | Planned (second administrator); starts when R1b is merged | `design-records` |             |
 | SB1            | Planned (second administrator); after R1a and SD1 | `officers-static-tables` |             |
@@ -269,6 +295,13 @@ The administrator checks the branch (`docs/ADMIN.md` section 4) before telling t
 | SD2            | Planned (second administrator); after R1b and SD1 | `design-reports-admin` |             |
 | SB4            | Planned (second administrator); after SB2 and SD2 | `officers-reports` |             |
 | SB5            | Planned (second administrator); after R1a and SD2 | `officers-admin-disciplinary` |             |
+| LD1            | Planned (lead); after R1b and SD1 | `design-appointment` |             |
+| LD2            | Planned (lead); after LD1 | `design-promotion-career` |             |
+| LD3            | Planned (lead); after LD2 | `design-retirement` |             |
+| LB1            | Planned (lead); after SB2 and LD1 | `appointment` |             |
+| LB2            | Planned (lead); after LB1 and LD2 | `promotion-career` |             |
+| LB3            | Planned (lead); after SB2 and LD3 | `retirement` |             |
+| F1 to F3       | Planned (lead); after every build package | `demo-finish`, `guide-update`, `handbook` |             |
 
 ## 9. Decisions
 
@@ -333,3 +366,82 @@ design packages restate the ones they keep in officers' words):
   records never reach a work session; faulty rows imported where safe, flagged and listed.
 - **The app:** an installable web app (PWA); the user guide in the app (Ctrl+H panel, the page, the PDF book cut to
   the reader's privileges); light and dark mode; the session lock; the fluid type scale.
+
+## 9a. Design decisions for the lead's modules
+
+Decided by the lead administrator on 12/12/2026, at the owner's standing request (detailed design questions are the
+administrator's), from WP0's change and add lists (`docs/legacy/differences.md` section 3) and its questions (section
+6). LD1 to LD3 draw them; the owner reviews them in the demo and can change any. The second administrator's modules
+(Personal Records, Static Tables, Reports, System Administration, Disciplinary Action) have their decisions in
+`docs/waves/wave-2s-records.md` and `docs/waves/wave-2s-reports-admin.md`. A rule only the Navy can give stays a
+setting, with Hicad's value to come (`docs/OPEN-QUESTIONS.md` H1).
+
+**Across the lead's modules**
+
+1. **Years of service count from the Date of Commission; time in rank from the Seniority Date** (the date of the last
+   promotion). Both are on the officer's record (SD1, SB2).
+2. **The due rules are settings per rank** on System Administration > Settings: months on a ship (Appointment), months
+   in rank (Promotion), retirement age and years of service (Exit / Retirement). The packages that use a rule add its
+   settings rows and show them on the Settings page.
+3. **Appointed As** is the Appointment static table (SD1, SB1); the officer's posting history carries it (SB2 adds the
+   column; LB1 uses it).
+4. Every officer is picked with the officer search select; every page keeps NAVALPERS's checks, privileges and audit
+   trail (`docs/legacy/differences.md`, the "Keeps" lines).
+
+**Appointment**
+
+5. **Rows**: each officer on a batch gets **New Ship** and **Appointed As** (the Appointment table), and a Remark.
+    Deployment/Vice stays on Provisional Appointment only.
+6. **The flow** stays NAVALPERS's (due list, batch, review, approval, close, WEF), with the owner's approval step
+    (03/12/2026). **Close** sits inside Movement Of Officers, as in Navpers, once the batch is approved, with its own
+    privilege; it takes the Signal Code (unique) and the close date.
+7. **Batch codes** `APPT-` plus branch, specialisation and rank codes; lists match the code exactly.
+8. **Duration on current ship** bands from settings: up to 20 months green, 21 to 24 amber, above 24 red (Navpers's);
+    who is due stays the 18-month placeholder until Hicad (H1).
+9. **Provisional Appointment**: one officer, Signal (authority), Appointed To (ship), Appointed As, Deployment/Vice,
+    WEF and Remark; no posting type (Navpers has none, so CIRERMS's TY and DW go). It moves the officer through the
+    WEF rule like any appointment; an officer already in an open batch is refused.
+10. **Excel Upload** takes Navpers's template (SN, Name, Rank, Sex, Svc_No, Present_Appt, DOJ, Authority, New_Appt,
+    WEF, REMARKS), keyed by Svc_No; Name, Rank, Sex, Present_Appt and DOJ are checked against the record and only
+    warn.
+11. **Report**: by date range, the columns of Navpers's (batch, name, rank, sex, service number, present ship, date of
+    joining, signal, appointed to, appointed as, WEF). **Appointment History** (by officer) stays on the menu.
+    **Appointment Letter**: a printout of the provisional appointments on one signal.
+12. Update Manning Requirement, its advice in Movement Of Officers and the Manning State report stay (owner,
+    02/12/2026).
+
+**Promotion**
+
+13. **Who is due**: months in rank, **one setting per rank** (Settings page), all 48 until Hicad gives the real ones
+    (H1); counted from the Seniority Date. Bands from settings.
+14. **The new rank is the next one** in the Rank order; nothing else can be chosen.
+15. **Flow**: List Of Officers Due (reads only), Update of List (the batch: add with a reason, Outstanding, Special
+    Request or Other, and remarks; Not Recommended with a reason), Approval (kept, 03/12/2026), **Close inside Update
+    of List** (Signal Code, close date, its own privilege), **Report For Board** (the board's returns: board approval
+    date per officer; the rank changes on it), **Update New Promotions** (the Promotion Summary Report), Excel Upload.
+16. **Batch codes** `APPTP-`. **Excel Upload** takes Navpers's 12 headers (id, Name, svcno, fromdate, Old_rank,
+    New_rank, sex, decoration, signal, Appointment, doj, Remark), keyed by svcno; New_rank must be the next rank.
+17. **Printouts**: the batch list for the board (from Update of List) and the Promotion Summary Report. The record's
+    Promotion tab keeps the rank history, edited by hand under the audit trail.
+
+**Career & Advancement**
+
+18. **Two grade scales** in Appraisal Ratings (it gains a Scale column, Character or Efficiency, and loses the score
+    ranges): Character A to F (V, V(*), Good, Fair, Indifferent, Bad) and Efficiency A to D (Superior, Satisfactory,
+    Moderate, Inferior), as the Navpers form lists them. Hicad may correct them (H4).
+19. **An appraisal** is one per officer per period: Character, Efficiency, Remark and CO's Name (Navpers's four writer
+    stages are not used by any page, so they are not built). It keeps the officer's rank and Appointed As at the time.
+20. **Appraisal Periods** and **Appraisal Report** are kept (owner, 02/12/2026), in officers' words. Appraisal does not
+    feed promotion.
+
+**Exit / Retirement**
+
+21. **The word**: the menu is Exit / Retirement; the process is a **Retirement** and the record's outcome is its exit
+    type. Menu: List Of Officers Due (the due list), Data Processing (proposals and processing), Retirement List (the
+    processed ones; Navpers's "Discharge list"), Retirement Report, Excel Upload, Print Service Details, Verification
+    Forms (both kept, 02/12/2026).
+22. **Who is due**: age, or years from the Date of Commission, **one pair of settings per rank** (Settings page), all
+    at today's placeholders until Hicad (H1).
+23. **Excel Upload** accepts Navpers's 13 headers (as aliases of NAVALPERS's) keyed by svcno.
+24. A pending disciplinary case still warns on the due list and the proposal; nothing blocks. Printouts say Rank
+    History. Retirement Forecast stays under Reports.

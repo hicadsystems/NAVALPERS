@@ -122,7 +122,7 @@ accounts cannot message each other, so the two coordinate through the repository
 - **The lead administrator** is `session_01G8Rfvj5XUdF2PXhW4DjDNW` (this account). It keeps `docs/PLAN.md`,
   `docs/ADMIN.md` and `docs/OPEN-QUESTIONS.md` on `project-plan`, runs wave 1 (R1a, R1b), and afterwards the
   modules joined by batches: **Appointment, Promotion, Career & Advancement, Exit / Retirement**.
-- **The second administrator** (the other account) plans and runs **Personal Records, Static Tables, Reports, System
+- **The second administrator** (`session_01F3PVVobdMf69hVeeF9GP5o`, the other account) plans and runs **Personal Records, Static Tables, Reports, System
   Administration and Disciplinary Action**, and gives every branch of the lead's a second, independent check when
   the owner asks. It works on its own branch **`plan-second`**, touching only the wave files it creates
   (`docs/waves/wave-2s-*.md` and later), its own rows at the end of `docs/PLAN.md` sections 5 and 8, its report
@@ -134,6 +134,9 @@ accounts cannot message each other, so the two coordinate through the repository
   `README.md`, `CONVENTIONS.md`, `docs/design/demo-src.html`) do not run at the same time across the two accounts;
   when they must, the second to finish merges `origin/main` first, keeping both sides (`output.css` and `demo.html`
   rebuilt, never hand-merged).
+- **Design packages run one at a time across both accounts** (all edit `docs/design/demo-src.html`): SD1, then LD1,
+  SD2, LD2 and LD3 as their dependencies allow (`docs/PLAN.md` section 6). Never two design branches open at once.
+- Migration blocks: the second's `50` to `59`, the lead's `60` to `69` (after the second's, whose tables they use).
 - Each account keeps the one-session-at-a-time rule for itself while its usage limit is at its warning level.
 - Service-number ranges for seeds: the lead's packages use `NN/1000` to `NN/1499`, the second's `NN/1500` to
   `NN/1999`, so no two seeds clash. (Existing demo numbers stay as R1a leaves them.)
@@ -143,5 +146,5 @@ accounts cannot message each other, so the two coordinate through the repository
 | Item           | State                                                                                                                                                  |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | main           | WP0's map and the plan merged (12/12/2026); the owner set the database name to `navpers`. The code still says CIRERMS and ratings until R1a           |
-| Next           | R1a (`officers-rename`, lead), then R1b (`officers-docs`, lead). Meanwhile the second administrator plans its modules' design and build waves         |
+| Next           | R1a (`officers-rename`, lead, running), then R1b (`officers-docs`, lead: the demo in officers' words); then the design packages one at a time (SD1, LD1, SD2, LD2, LD3), the builds (SB1 to SB5, LB1 to LB3) and the finish (F1 to F3) |
 | Open questions | `docs/OPEN-QUESTIONS.md`                                                                                                                              |
