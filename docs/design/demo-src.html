@@ -708,7 +708,7 @@
         ${tile('Appointment', d2s.appointed, 'briefcase', ['from-destructive to-destructive-hover shadow-destructive/30', 'bg-destructive/10'], `<a href="#appointment/report" class="hover:text-foreground"><b class="text-foreground">${d2s.appointed}</b> this year</a><a href="#appointment/review" class="hover:text-foreground"><b class="text-foreground">${d2s.openAppointment}</b> open</a>`, 'col-span-2 phone:col-span-1')}
         ${tile('Disciplinary', d2s.pending, 'gavel', ['from-brand-fill to-brand-deep shadow-brand-fill/30', 'bg-brand/10'], `<a href="#disciplinary/pending" class="hover:text-foreground"><b class="text-foreground">${d2s.pending}</b> pending</a><a href="#disciplinary/concluded" class="hover:text-foreground"><b class="text-foreground">${d2s.decided}</b> concluded this year</a>`, 'col-span-2 phone:col-span-1')}
         ${tile('Retirement', d2s.retired, 'door-open', ['from-secondary to-secondary-hover shadow-secondary/30', 'bg-secondary/10'], `<a href="#retirement/report" class="hover:text-foreground"><b class="text-foreground">${d2s.retired}</b> this year</a><a href="#retirement/process" class="hover:text-foreground"><b class="text-foreground">${d2s.proposed}</b> proposed</a>`, 'col-span-3 phone:col-span-1')}
-        ${tile('Appraisals', d3s.month, 'clipboard-check', ['from-brand-fill to-brand-deep shadow-brand-fill/30', 'bg-brand/10'], `<a href="#career/grading" class="hover:text-foreground"><b class="text-foreground">${d3s.month}</b> this month</a><a href="#career/periods" class="hover:text-foreground"><b class="text-foreground">${d3s.open}</b> open ${d3s.open === 1 ? 'period' : 'periods'}</a>`, 'col-span-3 phone:col-span-2')}
+        ${tile('Appraisals', d3s.month, 'clipboard-check', ['from-brand-fill to-brand-deep shadow-brand-fill/30', 'bg-brand/10'], `<a href="#career/review" class="hover:text-foreground"><b class="text-foreground">${d3s.month}</b> this month</a><a href="#career/periods" class="hover:text-foreground"><b class="text-foreground">${d3s.open}</b> open ${d3s.open === 1 ? 'period' : 'periods'}</a>`, 'col-span-3 phone:col-span-2')}
       </div>
       ${SD2.branchTiles(current)}
       <div class="mt-4 grid grid-cols-5 gap-4 phone:grid-cols-1">
@@ -851,7 +851,7 @@
     } else if (tab === 'children') {
       body = tableCard(['Name', 'Gender', 'Date of Birth', 'Age'], rec.children.map((c) => [esc(c.name), c.gender, fmt(c.dob), years(c.dob)]), 'baby', 'No Children Recorded', 'Add Child');
     } else if (tab === 'promotion') {
-      body = tableCard(['From', 'To', 'Effective'], rec.promotion.map((a) => [esc(a.from), esc(a.to), fmt(a.date)]), 'trending-up', 'No Promotion Recorded', 'Add Promotion') + D3.recordAppraisals(r, readOnly);
+      body = SD1.recordTab(r, tab, readOnly) + D3.recordAppraisals(r, readOnly);
     } else if (tab === 'appointment' || tab === 'training' || tab === 'education') {
       body = SD1.recordTab(r, tab, readOnly);
     } else if (tab === 'language') {
@@ -1028,7 +1028,7 @@
     T('sanctions', 'Disciplinary Sanction', 'Disciplinary Sanctions', 'Sanction', ['Sanction', 'Severity'], [['Reprimand', 'Minor'], ['Severe reprimand', 'Minor'], ['Stoppage of leave', 'Minor'], ['Fine', 'Major'], ['Forfeiture of seniority', 'Major'], ['Dismissal from the service', 'Major']], { opt: [1] }),
     T('languages', 'Languages', 'Languages', 'Language', ['Language'], ['English', 'Hausa', 'Igbo', 'Yoruba', 'French', 'Arabic', 'Nigerian Pidgin', 'Efik', 'Ijaw', 'Kanuri', 'Tiv']),
     T('relationship', 'Relationship', 'Relationships', 'Relationship', ['Relationship'], ['Spouse', 'Father', 'Mother', 'Son', 'Daughter', 'Brother', 'Sister', 'Uncle', 'Aunt', 'Cousin', 'Guardian']),
-    T('appraisal-ratings', 'Appraisal Ratings', 'Appraisal Ratings', 'Grade', ['Grade', 'Code', 'Score Range'], [['Outstanding', 'A', '90 - 100'], ['Very Good', 'B', '75 - 89'], ['Good', 'C', '60 - 74'], ['Fair', 'D', '45 - 59'], ['Poor', 'E', '0 - 44']]),
+    T('appraisal-ratings', 'Appraisal Ratings', 'Appraisal Ratings', 'Grade', ['Grade', 'Code', 'Scale'], [['V', 'A', 'Character'], ['V(*)', 'B', 'Character'], ['Good', 'C', 'Character'], ['Fair', 'D', 'Character'], ['Indifferent', 'E', 'Character'], ['Bad', 'F', 'Character'], ['Superior', 'A', 'Efficiency'], ['Satisfactory', 'B', 'Efficiency'], ['Moderate', 'C', 'Efficiency'], ['Inferior', 'D', 'Efficiency']]),
   ];
   const REPORTS = [
     { slug: 'all-personnel', tab: 'All Personnel', title: 'All Personnel', sub: 'The nominal roll, filtered your way' },
@@ -1082,7 +1082,7 @@
     const r = i == null ? [] : t.rows[i];
     const choices = { State: TABLES.find((x) => x.slug === 'states').rows.map((x) => x[0]), Institution: TABLES.find((x) => x.slug === 'institution').rows.map((x) => x[0]),
       Category: ['Conduct', 'Discipline', 'Duty', 'Property'], Severity: ['Minor', 'Major'], Type: slug === 'ships' ? ['Ship', 'Base'] : slug === 'institution' ? ['Training Centre', 'Training Base', 'College', 'University', 'Polytechnic'] : null,
-      Country: SD1.COUNTRY_NAMES, Branch: TABLES.find((x) => x.slug === 'branch').rows.map((x) => x[0]), Qualification: SD1.QUAL_NAMES, Continent: ['Africa', 'Asia', 'Europe', 'North America', 'South America', 'Oceania'] };
+      Country: SD1.COUNTRY_NAMES, Branch: TABLES.find((x) => x.slug === 'branch').rows.map((x) => x[0]), Qualification: SD1.QUAL_NAMES, Continent: ['Africa', 'Asia', 'Europe', 'North America', 'South America', 'Oceania'], Scale: ['Character', 'Efficiency'] };
     const fields = t.cols.map((c, j) => (choices[c] ? field(c, `<select name="tf-${j}">${options(choices[c], r[j] || '')}</select>`, (t.opt || []).includes(j)) : field(c, `<input type="text" value="${esc(r[j] || '')}" class="${INPUT}" />`, (t.opt || []).includes(j)))).join('')
       + field('Status', `<select name="tf-status">${options(['Active', 'Inactive'], i == null || !(t.off || []).includes(r[0]) ? 'Active' : 'Inactive', '-- Select --')}</select>`);
     openDialog({ title: i == null ? `Add ${t.item}` : `Edit ${t.item}`, size: 'md', body: `<form class="grid gap-4" onsubmit="return false">${fields}</form>`,
@@ -1317,7 +1317,7 @@
   const shipMo = (r) => mo(r.shipSince);
   const rankMo = (r) => mo(r.rankSince);
   const shipPill = (m, r) => `<span class="${ld1Band(m, r)}">${m} mo</span>`;
-  const rankPill = (m) => `<span class="${m < 48 ? pill.neutral : m <= 50 ? pill.success : m <= 54 ? pill.warning : pill.error}">${m} mo</span>`;
+  const rankPill = (m, r) => `<span class="${ld2Band(m, r)}">${m} mo</span>`;
   const postings = (r) => record(r).appointment;
   const lastShip = (r, n) => { const h = postings(r); const p = h[h.length - 1 - n]; return p ? p.ship : '-'; };
   const prevAuth = (r) => { const h = postings(r); const p = h[h.length - 1]; return `NHQ/NP/APPT/${100 + ((officers.indexOf(r) * 7) % 60)}/${p.from.getFullYear()}`; };
@@ -1330,7 +1330,7 @@
   const batchOf = (flow, no) => FLOWS[flow].batches.find((b) => b.no === no);
   const seqFor = (flow, code) => FLOWS[flow].batches.filter((b) => b.code === code).length + 1;
   function makeBatch(flow, { branch = 'All', spec = 'All', rank = 'All', status = 'open', init, by, closed = null, closedBy = null, signal = null, rows = [], seq }) {
-    const code = `${flow === 'DOD' ? 'APPT' : flow}-${brCode(branch)}-${specCode(spec)}-${rankCode(rank)}`;
+    const code = `${flow === 'DOD' ? 'APPT' : 'APPTP'}-${brCode(branch)}-${specCode(spec)}-${rankCode(rank)}`;
     const b = { flow, code, no: `${code}-${pad6(seq || seqFor(flow, code))}`, branch, spec, rank, status, init, by, closed, closedBy, signal, rows };
     FLOWS[flow].batches.push(b);
     return b;
@@ -1358,13 +1358,14 @@
     h.push(Object.assign({ ship: row.to, from: date, to: null }, row.as !== undefined ? { appointedAs: row.as } : {}, auth ? { authority: auth } : {}));
     r.ship = row.to; r.shipSince = date; row.wef = date;
   }
-  function applyBoard(r, row, date) {
-    record(r).promotion.push({ from: r.rank, to: row.to, date });
+  function applyBoard(r, row, date, signal) {
+    record(r).promotion.push({ from: r.rank, to: row.to, date, signal: signal || '' });
     r.rank = row.to; r.rankSince = date; row.date = date;
   }
 
   // historic cycles, built from each record's own postings and promotions: every move is a reported appointment in a closed batch
   (function history() {
+    ld2RankHistory();
     const sigN = { DOD: 20, DOA: 12 };
     const group = (flow, items, keyOf, codeOf) => {
       const g = {};
@@ -1375,7 +1376,7 @@
         const closed = addDays(first, -21);
         sigN[flow] += 1;
         const o = codeOf(list[0]);
-        const b = makeBatch(flow, { ...o, status: 'closed', init: addDays(closed, -24), by: ['NAVPERS01', 'NAVPERS02'][sigN[flow] % 2], closed, closedBy: 'HICO001', signal: `NHQ/NP/${flow === 'DOD' ? 'APPT' : flow}/${sigN[flow]}/${closed.getFullYear()}`,
+        const b = makeBatch(flow, { ...o, status: 'closed', init: addDays(closed, -24), by: ['NAVPERS01', 'NAVPERS02'][sigN[flow] % 2], closed, closedBy: 'HICO001', signal: `NHQ/NP/${flow === 'DOD' ? 'APPT' : 'PROM'}/${sigN[flow]}/${closed.getFullYear()}`,
           rows: list.map((it) => (flow === 'DOD' ? { sn: it.r.sn, from: it.from, to: it.to, remark: '', request: '', wef: it.date } : { sn: it.r.sn, from: it.from, to: it.to, remark: '', date: it.date })) });
         return b;
       });
@@ -1406,17 +1407,17 @@
     ['Marine Propulsion', 'Hull Maintenance'].forEach((s) => { FLOWS.DOD.appr[s] = { rank: 'LTCDR', name: 'Amaka Eze', appt: 'Director of Personnel (Navy)', date: d(2026, 11, 12) }; });
 
     const ladder = (rank) => nextRanks(rank)[0] || '';
-    const adv = (rank, setN) => { const list = current().filter((r) => r.rank === rank && rankMo(r) >= 48 && !inOpenBatch('DOA', r.sn)); return list.map((r, j) => ({ sn: r.sn, from: r.rank, to: j < setN ? ladder(r.rank) : '', remark: j === 0 ? 'Outstanding performance' : '', date: null })); };
+    const adv = (rank, setN) => { const list = current().filter((r) => r.rank === rank && rankMo(r) >= ld2Due(r.rank) && !inOpenBatch('DOA', r.sn)); return list.map((r, j) => ({ sn: r.sn, from: r.rank, to: ladder(r.rank), reason: '', remark: j === 0 ? 'Outstanding performance' : '', date: null })); };
     const a2rows = adv('Lieutenant (LT)', 99);
     makeBatch('DOA', { rank: 'Lieutenant (LT)', init: d(2026, 11, 10), by: 'NAVPERS01', rows: a2rows });
     const a1 = makeBatch('DOA', { rank: 'Sub-Lieutenant (SLT)', init: d(2026, 11, 3), by: 'NAVPERS01', rows: adv('Sub-Lieutenant (SLT)', 2) });
     a1.rows[a1.rows.length - 1].rejected = 'Disciplinary action pending'; a1.rows[a1.rows.length - 1].to = '';
     a2rows.forEach((x) => { const s = bySn(x.sn).spec; FLOWS.DOA.appr[s] = FLOWS.DOA.appr[s] || { rank: 'CDR', name: 'Ibrahim Danladi', appt: 'Chief of Naval Personnel', date: d(2026, 11, 13) }; });
-    const pos = current().filter((r) => r.rank === 'Lieutenant Commander (LCDR)' && rankMo(r) >= 48 && !a2rows.some((x) => x.sn === r.sn)).slice(0, 3);
-    makeBatch('DOA', { rank: 'Lieutenant Commander (LCDR)', init: d(2026, 10, 14), by: 'NAVPERS02', status: 'closed', closed: d(2026, 11, 5), closedBy: 'HICO001', signal: 'NHQ/NP/DOA/052/2026', rows: pos.map((r) => ({ sn: r.sn, from: r.rank, to: 'Commander (CDR)', remark: '', date: null })) });
+    const pos = current().filter((r) => r.rank === 'Lieutenant Commander (LCDR)' && rankMo(r) >= ld2Due(r.rank) && !a2rows.some((x) => x.sn === r.sn)).slice(0, 3);
+    makeBatch('DOA', { rank: 'Lieutenant Commander (LCDR)', init: d(2026, 10, 14), by: 'NAVPERS02', status: 'closed', closed: d(2026, 11, 5), closedBy: 'HICO001', signal: 'NHQ/NP/PROM/052/2026', rows: pos.map((r) => ({ sn: r.sn, from: r.rank, to: 'Commander (CDR)', remark: '', date: null })) });
     const oss = current().filter((r) => r.rank === 'Midshipman (MID)').slice(0, 2);
-    const a4 = makeBatch('DOA', { rank: 'Midshipman (MID)', init: d(2026, 8, 24), by: 'NAVPERS01', status: 'closed', closed: d(2026, 9, 15), closedBy: 'HICO001', signal: 'NHQ/NP/DOA/041/2026', rows: oss.map((r) => ({ sn: r.sn, from: r.rank, to: 'Sub-Lieutenant (SLT)', remark: '', date: null })) });
-    a4.rows.forEach((x) => applyBoard(bySn(x.sn), x, d(2026, 10, 1)));
+    const a4 = makeBatch('DOA', { rank: 'Midshipman (MID)', init: d(2026, 8, 24), by: 'NAVPERS01', status: 'closed', closed: d(2026, 9, 15), closedBy: 'HICO001', signal: 'NHQ/NP/PROM/041/2026', rows: oss.map((r) => ({ sn: r.sn, from: r.rank, to: 'Sub-Lieutenant (SLT)', remark: '', date: null })) });
+    a4.rows.forEach((x) => applyBoard(bySn(x.sn), x, d(2026, 10, 1), a4.signal));
   })();
 
   // ---- Manning requirement: advisory. Aboard counts the current postings to that ship, rank and specialisation ----
@@ -1547,7 +1548,7 @@
           <div class="text-right text-muted-foreground">Printed ${fmt(TODAY)}<br />Page ${n} of ${chunks.length}</div></div>
         ${n === 1 && meta.length ? `<dl class="mt-3 grid grid-cols-3 gap-x-4 gap-y-1.5">${meta.map(([k, v]) => `<div><dt class="text-muted-foreground">${esc(k)}</dt><dd class="font-semibold">${esc(v)}</dd></div>`).join('')}</dl>` : ''}
         <table class="mt-3 w-full border-collapse"><thead><tr>${cols.map((c) => `<th class="border border-border bg-subtle px-1.5 py-1 text-left font-semibold">${esc(c)}</th>`).join('')}</tr></thead>
-        <tbody>${chunk.map((r) => `<tr class="${r.struck ? 'text-muted-foreground line-through' : ''}">${r.map((c) => `<td class="whitespace-pre-line border border-border px-1.5 py-1">${esc(c)}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${cols.length}" class="border border-border px-1.5 py-3 text-center text-muted-foreground">No rows</td></tr>`}</tbody></table>
+        <tbody>${chunk.map((r) => (r.group ? `<tr><td colspan="${cols.length}" class="border border-border bg-subtle px-1.5 py-1 font-semibold">${esc(r.group)}</td></tr>` : `<tr class="${r.struck ? 'text-muted-foreground line-through' : ''}">${r.map((c) => `<td class="whitespace-pre-line border border-border px-1.5 py-1">${esc(c)}</td>`).join('')}</tr>`)).join('') || `<tr><td colspan="${cols.length}" class="border border-border px-1.5 py-3 text-center text-muted-foreground">No rows</td></tr>`}</tbody></table>
         ${n === chunks.length && note ? `<p class="mt-3 text-muted-foreground">${esc(note)}</p>` : ''}
         ${n === chunks.length && sign.length ? `<div class="mt-8 grid grid-cols-${sign.length} gap-6">${sign.map((s) => `<div class="border-t border-foreground/60 pt-1">${esc(s)}</div>`).join('')}</div>` : ''}
         <div class="mt-5 flex justify-between border-t border-border pt-2 text-muted-foreground"><span>${esc(file)}</span><span>NAVALPERS · HICO001</span></div></div></div>`;
@@ -1573,7 +1574,7 @@
     if (inBatch) { box.innerHTML = notice('warning', 'circle-alert', `${esc(fullName(r))} is already in this batch.`); return; }
     if (other) { box.innerHTML = notice('warning', 'circle-alert', `${esc(fullName(r))} is already in open batch <b>${esc(other.no)}</b>.`); return; }
     S.found = r;
-    box.innerHTML = `<div class="flex items-center gap-3 rounded-card border border-border bg-subtle/60 p-3">${avatar(r, 'h-10 w-10 text-xs')}<div class="min-w-0 flex-1"><b class="block truncate text-sm">${esc(fullName(r))}</b><span class="block truncate text-xs text-muted-foreground">${r.sn} · ${esc(r.rank)} · ${esc(r.ship)}</span></div>${ctx.kind === 'DOA' ? rankPill(rankMo(r)) : shipPill(shipMo(r), r)}</div>`;
+    box.innerHTML = `<div class="flex items-center gap-3 rounded-card border border-border bg-subtle/60 p-3">${avatar(r, 'h-10 w-10 text-xs')}<div class="min-w-0 flex-1"><b class="block truncate text-sm">${esc(fullName(r))}</b><span class="block truncate text-xs text-muted-foreground">${r.sn} · ${esc(r.rank)} · ${esc(r.ship)}</span></div>${ctx.kind === 'DOA' ? rankPill(rankMo(r), r) : shipPill(shipMo(r), r)}</div>`;
   };
   // ==== D1 END: shared parts ====
 
@@ -1651,7 +1652,7 @@
     const key = flow === 'DOD' ? 'proposal' : 'due'; const f = S.f[key] || {};
     const due = flow === 'DOD' ? dueAppointments() : duePromotions();
     const fresh = due.filter((r) => !inOpenBatch(flow, r.sn));
-    const code = `${flow === 'DOD' ? 'APPT' : flow}-${brCode(f.branch)}-${specCode(f.spec)}-${rankCode(f.rank)}`;
+    const code = `${flow === 'DOD' ? 'APPT' : 'APPTP'}-${brCode(f.branch)}-${specCode(f.spec)}-${rankCode(f.rank)}`;
     const existing = openBatches(flow).find((b) => b.code === code);
     const no = existing ? existing.no : `${code}-${pad6(seqFor(flow, code))}`;
     const noun = flow === 'DOD' ? 'appointment' : 'promotion';
@@ -1668,7 +1669,7 @@
         + (due.length - fresh.length ? notice('warning', 'circle-alert', `${due.length - fresh.length} already in another open batch ${due.length - fresh.length === 1 ? 'is' : 'are'} left out.`) : ''),
       submit: existing ? 'Add to Batch' : 'Create Batch', icon: 'plus',
       onSubmit: () => {
-        const mk = (r) => (flow === 'DOD' ? { sn: r.sn, from: r.ship, to: '', as: '', remark: '', request: '', wef: null } : { sn: r.sn, from: r.rank, to: '', reason: '', remark: '', date: null });
+        const mk = (r) => (flow === 'DOD' ? { sn: r.sn, from: r.ship, to: '', as: '', remark: '', request: '', wef: null } : { sn: r.sn, from: r.rank, to: nextRanks(r.rank)[0], reason: '', remark: '', date: null });
         const b = existing || makeBatch(flow, { branch: f.branch || 'All', spec: f.spec || 'All', rank: f.rank || 'All', init: TODAY, by: 'HICO001', rows: [] });
         b.rows = b.rows.filter((x) => !(x.rejected && fresh.some((r) => r.sn === x.sn))); fresh.forEach((r) => b.rows.push(mk(r)));
         S.pick[flow === 'DOD' ? 'dodReview' : 'advReview'] = b.no;
@@ -1811,11 +1812,11 @@
     d1Form({ title: `Close ${b.no}`, size: 'md', submit: 'Close Batch', icon: 'lock', disabled: problems.length > 0,
       body: `<dl class="grid grid-cols-3 gap-x-4 gap-y-3 text-sm phone:grid-cols-2"><div><dt class="text-2xs font-semibold uppercase tracking-wider text-muted-foreground">Officers</dt><dd class="mt-0.5">${liveN(b)}</dd></div><div><dt class="text-2xs font-semibold uppercase tracking-wider text-muted-foreground">Departments</dt><dd class="mt-0.5">${specsOf(b).length}</dd></div><div><dt class="text-2xs font-semibold uppercase tracking-wider text-muted-foreground">Initiated</dt><dd class="mt-0.5">${fmt(b.init)}</dd></div></dl>`
         + (problems.length ? notice('error', 'circle-alert', `<b>This batch cannot be closed yet.</b><ul class="mt-1 list-disc pl-4">${problems.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>`) : '')
-        + fld(adv ? 'Authority' : 'Signal Code', inp('signal', '', `e.g. NHQ/NP/${adv ? flow : 'APPT'}/135/2026`), 'signal', { hint: adv ? 'The signal that authorises it. Each authority is used once.' : 'The signal that authorises the batch. Each Signal Code is used once.' }) + fld('Close Date', inp('date', fmt(TODAY), 'dd/mm/yyyy'), 'date')
+        + fld('Signal Code', inp('signal', '', `e.g. NHQ/NP/${adv ? 'PROM' : 'APPT'}/135/2026`), 'signal', { hint: 'The signal that authorises the batch. Each Signal Code is used once.' }) + fld('Close Date', inp('date', fmt(TODAY), 'dd/mm/yyyy'), 'date')
         + notice('warning', 'triangle-alert', 'A closed batch is final and is never reopened. A correction is made on the officer\'s record, and the audit trail records it.'),
       onSubmit: () => {
         const s = dv('signal'); const dt = parseDate(dv('date')); const errors = {};
-        if (!s) errors.signal = adv ? 'Enter the authority.' : 'Enter the Signal Code.'; else if (isUsedSignal(flow, s)) errors.signal = `${s} is already used by batch ${isUsedSignal(flow, s).no}. Use a different ${adv ? 'authority' : 'Signal Code'}.`; else if (!adv && ld1PaSignal(s)) errors.signal = `${s} is already used by provisional appointments. Use a different Signal Code.`;
+        if (!s) errors.signal = 'Enter the Signal Code.'; else if (ld2UsedSignal(s)) errors.signal = `${s} is already used by batch ${ld2UsedSignal(s).no}. Use a different Signal Code.`; else if (ld1PaSignal(s)) errors.signal = `${s} is already used by provisional appointments. Use a different Signal Code.`;
         if (!dt) errors.date = 'Enter the date as dd/mm/yyyy.'; else if (dt > TODAY) errors.date = 'The close date cannot be in the future.'; else if (dt < b.init) errors.date = `The close date cannot be before the batch was started (${fmt(b.init)}).`;
         if (Object.keys(errors).length) return { errors };
         Object.assign(b, { status: 'closed', closed: dt, closedBy: 'HICO001', signal: s }); S.pick[adv ? 'advBoard' : 'wef'] = b.no;
@@ -1872,7 +1873,7 @@
   function batchList(flow) {
     const f = S.f[`${flow}list`] || {};
     return FLOWS[flow].batches.filter((b) => (!f.branch || b.branch === f.branch || b.rows.some((x) => bySn(x.sn) && bySn(x.sn).branch === f.branch)) && (!f.rank || b.rank === f.rank || b.rows.some((x) => (flow === 'DOD' ? bySn(x.sn).rank : x.from) === f.rank))
-      && (!f.signal || (flow === 'DOD' ? (b.signal || '').toLowerCase() === f.signal.toLowerCase() : (b.signal || '').toLowerCase().includes(f.signal.toLowerCase()))) && (!f.batch || (flow === 'DOD' ? [b.no, b.code].some((c) => c.toLowerCase() === f.batch.toLowerCase()) : b.no.toLowerCase().includes(f.batch.toLowerCase())))).sort((a, c) => c.init - a.init || c.no.localeCompare(a.no));
+      && (!f.signal || (b.signal || '').toLowerCase() === f.signal.toLowerCase()) && (!f.batch || [b.no, b.code].some((c) => c.toLowerCase() === f.batch.toLowerCase()))).sort((a, c) => c.init - a.init || c.no.localeCompare(a.no));
   }
   function batchListTable(flow, base) {
     const adv = flow === 'DOA'; const rows = batchList(flow);
@@ -1880,7 +1881,7 @@
       cols: [['Signal Code', (b) => (b.signal ? `<b class="font-medium">${esc(b.signal)}</b>` : '<span class="text-muted-foreground">-</span>')], ['Batch Number', (b) => esc(b.no) + subl(esc(b.branch))], ['Status', batchPill], [adv ? 'Promoted' : 'Reported', (b) => `${reportedN(b)} of ${liveN(b)}`, 'text-center']],
       title: (b) => b.no, all: (b) => [['Signal Code', esc(b.signal || '-')], ['Batch Number', esc(b.no)], ['Status', batchPill(b)], ['Branch', esc(b.branch)], ['Rank', esc(b.rank === 'All' ? 'All' : b.rank)], ['Total', liveN(b)], [adv ? 'Promoted' : 'Reported', reportedN(b)], [adv ? 'Not Yet Promoted' : 'Not Reported', liveN(b) - reportedN(b)], ['Not Recommended', b.rows.length - liveN(b)], ['Initiated', `${fmt(b.init)} by ${esc(b.by)}`], ['Closed', b.closed ? `${fmt(b.closed)} by ${esc(b.closedBy)}` : '-']],
       acts: (b) => lbtn(`${base}/${b.no}`, 'Open Contents', 'list'),
-      card: (b) => ({ t: esc(b.no), s: `${esc(b.signal || 'No authority yet')} · ${liveN(b)} officers`, r: batchPill(b), body: `${adv ? 'Promoted' : 'Reported'} ${reportedN(b)} of ${liveN(b)} · started ${fmt(b.init)}` }),
+      card: (b) => ({ t: esc(b.no), s: `${esc(b.signal || 'No Signal Code yet')} · ${liveN(b)} officers`, r: batchPill(b), body: `${adv ? 'Promoted' : 'Reported'} ${reportedN(b)} of ${liveN(b)} · started ${fmt(b.init)}` }),
       empty: ['search', 'Nothing Found'],
     });
   }
@@ -1890,7 +1891,7 @@
       + d1Filters('DODlist', [{ name: 'branch', label: 'Branch', list: BRANCHES, ph: 'All Branches' }, { name: 'rank', label: 'Rank', list: RANKS, ph: 'All Ranks' }, { name: 'signal', label: 'Signal Code', type: 'text', ph: 'e.g. NHQ/NP/APPT/131/2026', w: 'w-64' }, { name: 'batch', label: 'Batch No or Code', type: 'text', ph: 'e.g. APPT-SM-ALL-ALL', w: 'w-56' }])
       + batchListTable('DOD', 'appointment/batches');
   }
-  D1ACT['list-pdf'] = (el) => { const flow = el.dataset.id; const rows = batchList(flow); d1Pdf({ title: flow === 'DOD' ? 'Appointment Batch Summary' : 'Batch Summary Report for Promotion', file: flow === 'DOD' ? 'Appointment Batch Summary.pdf' : 'Batch Summary Report For Promotion.pdf', meta: [['Batches', String(rows.length)]],
+  D1ACT['list-pdf'] = (el) => { const flow = el.dataset.id; const rows = batchList(flow); if (flow === 'DOA') { ld2Summary(rows); return; } d1Pdf({ title: flow === 'DOD' ? 'Appointment Batch Summary' : 'Batch Summary Report for Promotion', file: flow === 'DOD' ? 'Appointment Batch Summary.pdf' : 'Batch Summary Report For Promotion.pdf', meta: [['Batches', String(rows.length)]],
     cols: ['Signal Code', 'Batch Number', 'Branch', 'Rank', 'Status', 'Total', flow === 'DOD' ? 'Reported' : 'Promoted', 'Date Closed'], rows: rows.map((b) => [b.signal || '-', b.no, b.branch, b.rank === 'All' ? 'All' : short(b.rank), b.status === 'open' ? 'Open' : 'Closed', String(liveN(b)), String(reportedN(b)), fmt(b.closed)]) }); };
   function viewBatchDetail(flow, no, base, backLabel) {
     const b = batchOf(flow, no); const adv = flow === 'DOA';
@@ -1898,7 +1899,7 @@
     const f = S.f[`${flow}detail`] || {};
     const rows = rowsOf(b).filter((x) => (!f.sn || x.sn.toLowerCase().includes(f.sn.toLowerCase())) && (!f.name || `${x.r.surname} ${x.r.first} ${x.r.middle}`.toLowerCase().includes(f.name.toLowerCase())));
     return backLink(base, backLabel)
-      + pageHeader(`Batch ${b.no}`, b.signal ? `${adv ? 'Authority' : 'Signal Code'} ${b.signal}` : `Open: no ${adv ? 'authority' : 'Signal Code'} yet`, `<button type="button" data-d1="detail-pdf" data-id="${esc(b.no)}" class="${btn.blue}">${ic('printer')}${adv ? 'Print Promotion Report' : 'Print Batch Content'}</button><button type="button" data-d1="excel" class="${btn.outline}">${ic('file-spreadsheet')}Export Excel</button>`)
+      + pageHeader(`Batch ${b.no}`, b.signal ? `Signal Code ${b.signal}` : 'Open: no Signal Code yet', `<button type="button" data-d1="detail-pdf" data-id="${esc(b.no)}" class="${btn.blue}">${ic('printer')}${adv ? 'Print Summary Report' : 'Print Batch Content'}</button><button type="button" data-d1="excel" class="${btn.outline}">${ic('file-spreadsheet')}Export Excel</button>`)
       + factStrip([['Signal Code', esc(b.signal || '-')], ['Status', batchPill(b)], ['Branch', esc(b.branch)], [adv ? 'Rank' : 'Rank', esc(b.rank === 'All' ? 'All' : b.rank)], ['Initiated', `${fmt(b.init)} by ${esc(b.by)}`], ['Closed', b.closed ? `${fmt(b.closed)} by ${esc(b.closedBy)}` : '-'], ['Total', `<b>${liveN(b)}</b>`], [adv ? 'Promoted' : 'Reported', `<b>${reportedN(b)}</b>`]])
       + d1Filters(`${flow}detail`, [{ name: 'sn', label: 'Service No', type: 'text', ph: 'e.g. NN/0005', w: 'w-44' }, { name: 'name', label: 'Name', type: 'text', ph: 'Surname or first name', w: 'w-64' }])
       + d1Table(`${flow}detail`, rows, {
@@ -1910,7 +1911,8 @@
       });
   }
   D1ACT['detail-pdf'] = (el) => {
-    const b = batchOf(el.dataset.id.startsWith('DOA') ? 'DOA' : 'DOD', el.dataset.id); const adv = b.flow === 'DOA';
+    const b = batchOf(el.dataset.id.startsWith('APPTP') ? 'DOA' : 'DOD', el.dataset.id); const adv = b.flow === 'DOA';
+    if (adv) { ld2Summary([b], b); return; }
     d1Pdf({ title: adv ? 'Promotion Report' : 'Batch/Signal Content', file: adv ? 'Promotion Report.pdf' : `Batch ${b.no}.pdf`, meta: [['Batch Number', b.no], [adv ? 'Authority' : 'Signal Code', b.signal || '-'], ['Status', b.status === 'open' ? 'Open' : 'Closed'], ['Branch', b.branch], ['Date Closed', fmt(b.closed)], ['Officers', String(liveN(b))]],
       cols: adv ? ['Service No', 'Name', 'Old Rank', 'New Rank', 'Date Promoted'] : ['Service No', 'Name', 'Rank', 'Old Ship', 'New Ship', 'Appointed As', 'Date Reported'],
       rows: rowsOf(b).map((x) => Object.assign(adv ? [x.sn, upperName(x.r), short(x.from), x.rejected ? `NOT RECOMMENDED: ${x.rejected}` : x.to ? short(x.to) : '-', x.date ? fmt(x.date) : x.rejected ? '-' : 'Pending'] : [x.sn, upperName(x.r), short(x.r.rank), x.from || '-', x.rejected ? `NOT RECOMMENDED: ${x.rejected}` : x.to || '-', x.rejected ? '-' : ld1As(x) || '-', x.wef ? fmt(x.wef) : x.rejected ? '-' : 'Pending'], { struck: !!x.rejected })) });
@@ -1962,20 +1964,21 @@
 
   // ==== D1 BEGIN: Promotion (7 pages) ====
   const PROMOTION_TABS = [{ route: 'promotion/due', label: 'List Of Officers Due' }, { route: 'promotion/review', label: 'Update of List' }, { route: 'promotion/board', label: 'Report For Board' },
-    { route: 'promotion/promoted', label: 'Update New Promotions' }, { route: 'promotion/upload', label: 'Excel Upload' }, { route: 'promotion/approval', label: 'Approval' }, { route: 'promotion/close', label: 'Close' }];
-  const duePromotions = () => { const f = S.f.due || {}; return current().filter((r) => r.rank !== RANKS[RANKS.length - 1] && rankMo(r) >= 48 && (!f.branch || r.branch === f.branch) && (!f.spec || r.spec === f.spec) && (!f.rank || r.rank === f.rank)).sort((a, b) => rankMo(b) - rankMo(a)); };
+    { route: 'promotion/promoted', label: 'Update New Promotions' }, { route: 'promotion/upload', label: 'Excel Upload' }, { route: 'promotion/approval', label: 'Approval' }];
+  const duePromotions = () => { const f = S.f.due || {}; return current().filter((r) => r.rank !== RANKS[RANKS.length - 1] && rankMo(r) >= ld2Due(r.rank) && (!f.branch || r.branch === f.branch) && (!f.spec || r.spec === f.spec) && (!f.rank || r.rank === f.rank)).sort((a, b) => rankMo(b) - rankMo(a)); };
 
   // ---- 1. List Of Officers Due ----
   function viewAdvDue() {
     const rows = duePromotions(); const taken = rows.filter((r) => inOpenBatch('DOA', r.sn)).length;
     return pageHeader('List Of Officers Due', 'Officers due for the next rank; make a batch of them for review', `<button type="button" data-d1="create-batch" data-id="DOA" ${rows.length ? '' : 'disabled'} class="${btn.primary} disabled:opacity-50">${ic('plus')}Create Promotion Batch</button>`)
+      + ld2Legend()
       + d1Filters('due', [{ name: 'branch', label: 'Branch', list: BRANCHES, ph: 'All Branches' }, { name: 'spec', label: 'Specialisation', list: SPEC_NAMES, ph: 'All Specialisations', w: 'w-60' }, { name: 'rank', label: 'Current Rank', list: RANKS.slice(0, -1), ph: 'All Ranks' }])
       + `<div class="mb-3 text-sm text-muted-foreground"><b class="text-foreground">${rows.length}</b> ${rows.length === 1 ? 'officer is' : 'officers are'} due${taken ? `, ${taken} already in an open batch` : ''}</div>`
       + d1Table('due', rows, {
-        cols: [['Service No', (r) => r.sn], ['Name', (r) => nameB(r) + subl(esc(r.spec) + (inOpenBatch('DOA', r.sn) ? ' · in a batch' : ''))], ['Current Rank', (r) => esc(short(r.rank))], ['Months in Rank', (r) => rankPill(rankMo(r))]],
-        title: fullName, all: (r) => [['Service No', r.sn], ['Name', esc(fullName(r))], ['Department', esc(r.spec)], ['Age (yrs)', years(r.dob)], ['LOS (yrs)', years(r.enlisted)], ['Current Rank', esc(r.rank)], ['In Rank Since', fmt(r.rankSince)], ['Months in Rank', rankPill(rankMo(r))], ['Batch', inOpenBatch('DOA', r.sn) ? esc(inOpenBatch('DOA', r.sn).no) : '-']],
+        cols: [['Service No', (r) => r.sn], ['Name', (r) => nameB(r) + subl(esc(r.spec) + (inOpenBatch('DOA', r.sn) ? ' · in a batch' : ''))], ['Current Rank', (r) => esc(short(r.rank))], ['Months in Rank', (r) => rankPill(rankMo(r), r)]],
+        title: fullName, all: (r) => [['Service No', r.sn], ['Name', esc(fullName(r))], ['Department', esc(r.spec)], ['Age (yrs)', years(r.dob)], ['LOS (yrs)', years(r.enlisted)], ['Current Rank', esc(r.rank)], ['In Rank Since', fmt(r.rankSince)], ['Months in Rank', rankPill(rankMo(r), r)], ['Batch', inOpenBatch('DOA', r.sn) ? esc(inOpenBatch('DOA', r.sn).no) : '-']],
         acts: (r) => (inOpenBatch('DOA', r.sn) ? lbtn('promotion/review', 'Go to Review', 'list', `data-d1="to-adv-review" data-id="${inOpenBatch('DOA', r.sn).no}"`) : '') + lbtn(`officers/edit/${encodeURIComponent(r.sn)}`, 'Open Record', 'id-card'),
-        card: (r) => ({ t: esc(fullName(r)), s: `${r.sn} · ${esc(r.spec)}`, r: rankPill(rankMo(r)), body: `${esc(short(r.rank))} since ${fmt(r.rankSince)}${inOpenBatch('DOA', r.sn) ? ` · in ${esc(inOpenBatch('DOA', r.sn).no)}` : ''}` }),
+        card: (r) => ({ t: esc(fullName(r)), s: `${r.sn} · ${esc(r.spec)}`, r: rankPill(rankMo(r), r), body: `${esc(short(r.rank))} since ${fmt(r.rankSince)}${inOpenBatch('DOA', r.sn) ? ` · in ${esc(inOpenBatch('DOA', r.sn).no)}` : ''}` }),
         empty: ['users', 'Nobody Is Due', 'No officer matches these filters. Widen the branch, specialisation or rank.', `<button type="button" data-d1="reset" data-key="due" class="${btn.outline}">${ic('rotate-ccw')}Reset Filters</button>`],
       });
   }
@@ -1985,49 +1988,42 @@
   const advBatch = () => pickedBatch('advReview', openBatches('DOA'));
   function viewAdvReview() {
     const list = openBatches('DOA'); const b = advBatch(); const rows = b ? rowsOf(b) : []; const set = rows.filter((x) => x.to).length; const live = rows.filter((x) => !x.rejected).length;
-    const acts = b ? `<button type="button" data-d1="doa-add" class="${btn.primary}">${ic('user-plus')}Add Personnel</button><button type="button" data-d1="doa-print" class="${btn.blue}">${ic('printer')}Print Form</button><button type="button" data-d1="excel" class="${btn.outline}">${ic('file-spreadsheet')}Export Excel</button><button type="button" data-d1="doa-clear" class="${btn.outline} text-destructive">${ic('trash-2')}Clear Batch</button>` : '';
+    const acts = b ? `<button type="button" data-d1="doa-add" class="${btn.primary}">${ic('user-plus')}Add Personnel</button><button type="button" data-d1="doa-print" class="${btn.blue}">${ic('printer')}Print Board List</button><button type="button" data-d1="excel" class="${btn.outline}">${ic('file-spreadsheet')}Export Excel</button><button type="button" data-d1="doa-clear" class="${btn.outline} text-destructive">${ic('trash-2')}Clear Batch</button>` : '';
     let body;
     if (!list.length) body = `<div class="${CARD}">${emptyBox('trending-up', 'No Open Promotion Batch', 'Make a batch from the officers who are due, then review it here.', `<a href="#promotion/due" class="${btn.primary}">${ic('plus')}List Of Officers Due</a>`)}</div>`;
     else if (!b) body = `<div class="${CARD}">${emptyBox('list', 'Choose a Batch', 'Pick an open batch to review its officers.')}</div>`;
     else body = factStrip([['Batch', `<b>${esc(b.no)}</b>`], ['Current Rank', esc(b.rank === 'All' ? 'All ranks' : b.rank)], ['Initiated', `${fmt(b.init)} by ${esc(b.by)}`], ['Status', batchPill(b)]])
       + `<div class="${CARD} mb-4 flex items-center gap-3 px-4 py-3"><div class="navalpers-progress-track flex-1"><div class="navalpers-progress-bar ${fraction(live ? set / live : 0)}" data-level="${live && set === live ? 'high' : set ? 'mid' : 'low'}"></div></div><span class="text-xs text-muted-foreground"><b class="text-foreground">${set}</b> of ${live} have a new rank</span></div>`
+      + ld2CloseBox(b)
       + d1Table('advReview', rows, {
-        cols: [['Service No', (x) => x.sn], ['Name', (x) => nameX(x) + subl(`${esc(short(x.r.rank))} since ${fmt(x.r.rankSince)}`)], ['Months in Rank', (x) => rankPill(rankMo(x.r))], ['New Rank', (x) => (x.rejected ? rejCell(x) : x.to ? `<b class="font-medium">${esc(short(x.to))}</b>` : `<span class="${pill.warning}">Not set</span>`)]],
-        title: (x) => fullName(x.r), all: (x) => [['Service No', x.sn], ['Name', esc(fullName(x.r))], ['In Rank Since', fmt(x.r.rankSince)], ['Age', years(x.r.dob)], ['LOS (yrs)', years(x.r.enlisted)], ['Current Rank', esc(x.r.rank)], ['Months in Rank', rankPill(rankMo(x.r))], ['New Rank', x.rejected ? rejCell(x) : x.to ? esc(x.to) : `<span class="${pill.warning}">Not set</span>`], ['Remarks', esc(x.remark || '-')], ['Not Recommended', x.rejected ? esc(x.rejected) : '-']],
-        acts: (x) => lbtn(`officers/edit/${encodeURIComponent(x.sn)}`, 'Open Record', 'id-card') + sbtn('doa-remove', x.sn, 'Remove', 'trash-2', 'outline', 'text-destructive') + (x.rejected ? '' : sbtn('doa-reject', x.sn, 'Not Recommended', 'triangle-alert', 'outline', 'text-destructive') + sbtn('doa-edit', x.sn, 'Set New Rank', 'pencil', 'primary')),
-        card: (x) => ({ t: x.rejected ? `<s class="text-muted-foreground">${esc(fullName(x.r))}</s>` : esc(fullName(x.r)), s: `${x.sn} · ${esc(short(x.r.rank))} since ${fmt(x.r.rankSince)}`, r: x.rejected ? `<span class="${pill.error}">Not recommended</span>` : rankPill(rankMo(x.r)), body: x.rejected ? esc(x.rejected) : x.to ? `New rank <b class="text-foreground">${esc(x.to)}</b>` : `<span class="${pill.warning}">No new rank</span>` }),
-        empty: ['users', 'This Batch Is Empty', 'Add personnel by Service Number, or make a new proposal.', `<button type="button" data-d1="doa-add" class="${btn.primary}">${ic('user-plus')}Add Personnel</button>`],
+        cols: [['Service No', (x) => x.sn], ['Name', (x) => nameX(x) + subl(`${esc(short(x.r.rank))} since ${fmt(x.r.rankSince)}`)], ['Months in Rank', (x) => rankPill(rankMo(x.r), x.r)], ['New Rank', (x) => (x.rejected ? rejCell(x) : `<b class="font-medium">${esc(short(x.to))}</b>` + (x.reason ? subl(`Added: ${esc(x.reason)}`) : ''))]],
+        title: (x) => fullName(x.r), all: (x) => [['Service No', x.sn], ['Name', esc(fullName(x.r))], ['In Rank Since', fmt(x.r.rankSince)], ['Age', years(x.r.dob)], ['LOS (yrs)', years(x.r.enlisted)], ['Current Rank', esc(x.r.rank)], ['Months in Rank', rankPill(rankMo(x.r), x.r)], ['New Rank', x.rejected ? rejCell(x) : esc(x.to)], ['Reason', esc(x.reason || 'Due')], ['Remarks', esc(x.remark || '-')], ['Not Recommended', x.rejected ? esc(x.rejected) : '-']],
+        acts: (x) => lbtn(`officers/edit/${encodeURIComponent(x.sn)}`, 'Open Record', 'id-card') + sbtn('doa-remove', x.sn, 'Remove', 'trash-2', 'outline', 'text-destructive') + (x.rejected ? '' : sbtn('doa-reject', x.sn, 'Not Recommended', 'triangle-alert', 'outline', 'text-destructive') + sbtn('doa-edit', x.sn, 'Edit Remarks', 'pencil', 'primary')),
+        card: (x) => ({ t: x.rejected ? `<s class="text-muted-foreground">${esc(fullName(x.r))}</s>` : esc(fullName(x.r)), s: `${x.sn} · ${esc(short(x.r.rank))} since ${fmt(x.r.rankSince)}`, r: x.rejected ? `<span class="${pill.error}">Not recommended</span>` : rankPill(rankMo(x.r), x.r), body: x.rejected ? esc(x.rejected) : `New rank <b class="text-foreground">${esc(x.to)}</b>${x.reason ? ` · added: ${esc(x.reason)}` : ''}` }),
+        empty: ['users', 'This Batch Is Empty', 'Add an officer with the reason, or make a batch from List Of Officers Due.', `<button type="button" data-d1="doa-add" class="${btn.primary}">${ic('user-plus')}Add Personnel</button>`],
       });
-    return pageHeader('Update of List', 'Set each officer\'s next rank, or mark it not recommended', acts) + (list.length ? batchPicker('advReview', list, b, { labelOf: batchLabel }) : '') + body;
+    return pageHeader('Update of List', 'Each officer goes to the next rank: add officers with a reason, mark any not recommended, then close the batch', acts) + (list.length ? batchPicker('advReview', list, b, { labelOf: batchLabel }) : '') + body;
   }
-  D1ACT['doa-edit'] = (el) => {
-    const b = advBatch(); const x = b.rows.find((y) => y.sn === el.dataset.id); const r = bySn(x.sn); const next = nextRanks(r.rank)[0];
-    d1Form({ title: 'New Rank', size: 'md', submit: 'Set New Rank', icon: 'check',
-      body: `<div class="flex items-center gap-3">${avatar(r, 'h-10 w-10 text-xs')}<div class="min-w-0"><b class="block truncate text-sm">${esc(fullName(r))}</b><span class="block truncate text-xs text-muted-foreground">${r.sn} · ${esc(r.rank)} since ${fmt(r.rankSince)}</span></div></div>`
-        + `<div class="rounded-card border border-border bg-subtle/60 px-4 py-3"><span class="${LABEL}">New Rank</span><b class="text-sm">${esc(next)}</b><span class="mt-1 block text-xs text-muted-foreground">An officer is promoted one rank at a time. It takes effect on the board date entered in Report For Board.</span></div>`
-        + fld('Remarks', inp('remark', x.remark, ''), 'remark', { opt: true }),
-      onSubmit: () => { x.to = next; x.remark = dv('remark'); return { done: `New rank ${short(next)} set.` }; } });
-  };
+  D1ACT['doa-edit'] = (el) => ld2EditRow(advBatch(), el.dataset.id);
   D1ACT['doa-reject'] = (el) => rejectDialog(advBatch(), el.dataset.id);
   D1ACT['doa-remove'] = (el) => { const b = advBatch(); const r = bySn(el.dataset.id); confirmBox({ title: 'Remove from Batch', text: `Remove <b>${esc(fullName(r))}</b> from <b>${esc(b.no)}</b>? They stay on their rank and can be proposed again later.`, label: 'Remove Officer', icon: 'trash-2', tone: 'danger', run: () => { b.rows = b.rows.filter((x) => x.sn !== r.sn); return { done: 'Removed from the batch.' }; } }); };
   D1ACT['doa-clear'] = () => { const b = advBatch(); confirmBox({ title: 'Clear Batch', text: `Remove all <b>${b.rows.length}</b> officers from <b>${esc(b.no)}</b>? The batch stays open and empty, and every new rank is lost.`, label: 'Clear Batch', icon: 'trash-2', tone: 'danger', run: () => { b.rows = []; return { done: 'Batch cleared.' }; } }); };
-  D1ACT['doa-add'] = () => addPersonnel('DOA', advBatch(), false);
-  D1ACT['doa-print'] = () => { const b = advBatch(); d1Pdf({ title: 'Promotion Form', file: 'Promotion Form.pdf', meta: [['Batch Number', b.no], ['Current Rank', b.rank === 'All' ? 'All' : b.rank], ['Initiated By', b.by], ['Date', fmt(b.init)], ['Officers', String(liveN(b))]],
-    cols: ['Service No', 'Name', 'Current Rank', 'In Rank (months)', 'New Rank', 'Remarks'], rows: rowsOf(b).map((x) => Object.assign([x.sn, upperName(x.r), short(x.r.rank), String(rankMo(x.r)), x.rejected ? 'NOT RECOMMENDED' : x.to ? short(x.to) : '-', x.rejected || x.remark || '-'], { struck: !!x.rejected })), sign: ['Personnel Officer', 'Chief of Naval Personnel'] }); };
+  D1ACT['doa-add'] = () => ld2Add(advBatch());
+  D1ACT['doa-print'] = () => ld2BoardList(advBatch());
 
   // ---- 5. Report For Board: the date the board approved each promotion ----
   const boardList = () => signalBatches('DOA').filter((b) => liveN(b) && (reportedN(b) < liveN(b) || b.closed >= addDays(TODAY, -30)));
   const boardBatch = () => pickedBatch('advBoard', boardList());
-  function boardCheck(b, r, text) { const dt = parseDate(text); if (!dt) return { err: 'Enter the date as dd/mm/yyyy.' }; if (dt > TODAY) return { err: 'The board date cannot be in the future.' }; if (dt < r.rankSince) return { err: `The date cannot be before ${fullName(r)} joined the current rank (${fmt(r.rankSince)}).` }; return { dt }; }
+  function boardCheck(b, r, text) { const dt = parseDate(text); if (!dt) return { err: 'Enter the date as dd/mm/yyyy.' }; if (dt > TODAY) return { err: 'The board date cannot be in the future.' }; if (dt < b.closed) return { err: `The date cannot be before the batch was closed (${fmt(b.closed)}).` }; if (dt < r.rankSince) return { err: `The date cannot be before ${fullName(r)} joined the current rank (${fmt(r.rankSince)}).` }; return { dt }; }
   function viewAdvBoard() {
     const list = boardList(); const b = boardBatch(); const rows = b ? liveRows(b) : []; const pending = rows.filter((x) => !x.date).length;
     let body;
-    if (!list.length) body = `<div class="${CARD}">${emptyBox('calendar', 'No Batch Is Waiting for Board Returns', 'A batch appears here once it is closed with its authority.', `<a href="#promotion/close" class="${btn.primary}">${ic('lock')}Close</a>`)}</div>`;
+    if (!list.length) body = `<div class="${CARD}">${emptyBox('calendar', 'No Batch Is Waiting for Board Returns', 'A batch appears here once it is closed with its Signal Code on Update of List.', `<a href="#promotion/review" class="${btn.primary}">${ic('list')}Update of List</a>`)}</div>`;
     else if (!b) body = `<div class="${CARD}">${emptyBox('list', 'Choose a Batch', 'Pick a closed batch to enter the board dates.')}</div>`;
-    else body = factStrip([['Batch', `<b>${esc(b.no)}</b>`], ['Authority', esc(b.signal)], ['Closed', `${fmt(b.closed)} by ${esc(b.closedBy)}`], ['Dated', `<b>${reportedN(b)}</b> of ${liveN(b)}`]])
+    else body = factStrip([['Batch', `<b>${esc(b.no)}</b>`], ['Signal Code', esc(b.signal)], ['Closed', `${fmt(b.closed)} by ${esc(b.closedBy)}`], ['Dated', `<b>${reportedN(b)}</b> of ${liveN(b)}`]])
       + d1Table('advBoard', rows, {
         cols: [['Service No', (x) => x.sn], ['Name', (x) => nameB(x.r) + subl(esc(short(x.from)))], ['New Rank', (x) => `<b class="font-medium">${esc(short(x.to))}</b>`], ['Board Approval', (x) => (x.date ? `${fmt(x.date)}` : `<span class="${pill.warning}">Pending</span>`)]],
-        title: (x) => fullName(x.r), all: (x) => [['Service No', x.sn], ['Name', esc(fullName(x.r))], ['Department', esc(x.r.spec)], ['Age', years(x.r.dob)], ['LOS (yrs)', years(x.r.enlisted)], ['Current Rank', esc(x.from)], ['Months in Rank', x.date ? '-' : rankPill(rankMo(x.r))], ['New Rank', esc(x.to)], ['Board Approval Date', x.date ? `${fmt(x.date)} <span class="${pill.success}">Promoted</span>` : `<span class="${pill.warning}">Pending</span>`]],
+        title: (x) => fullName(x.r), all: (x) => [['Service No', x.sn], ['Name', esc(fullName(x.r))], ['Department', esc(x.r.spec)], ['Age', years(x.r.dob)], ['LOS (yrs)', years(x.r.enlisted)], ['Current Rank', esc(x.from)], ['Months in Rank', x.date ? '-' : rankPill(rankMo(x.r), x.r)], ['New Rank', esc(x.to)], ['Board Approval Date', x.date ? `${fmt(x.date)} <span class="${pill.success}">Promoted</span>` : `<span class="${pill.warning}">Pending</span>`]],
         acts: (x) => lbtn(`officers/edit/${encodeURIComponent(x.sn)}`, 'Open Record', 'id-card') + (x.date ? '' : sbtn('board-row', x.sn, 'Set Date', 'calendar', 'primary')),
         card: (x) => ({ t: esc(fullName(x.r)), s: `${x.sn} · ${esc(short(x.from))} to ${esc(short(x.to))}`, r: x.date ? `<span class="${pill.success}">${fmt(x.date)}</span>` : `<span class="${pill.warning}">Pending</span>` }),
         empty: ['users', 'This Batch Is Empty'],
@@ -2038,8 +2034,8 @@
     const b = boardBatch(); const x = b.rows.find((y) => y.sn === el.dataset.id); const r = bySn(x.sn);
     d1Form({ title: 'Board Approval Date', size: 'md', submit: 'Save Date', icon: 'calendar',
       body: `<div class="flex items-center gap-3">${avatar(r, 'h-10 w-10 text-xs')}<div class="min-w-0"><b class="block truncate text-sm">${esc(fullName(r))}</b><span class="block truncate text-xs text-muted-foreground">${esc(r.rank)} to <b class="text-foreground">${esc(x.to)}</b></span></div></div>`
-        + fld('Board Approval Date', inp('date', '', 'dd/mm/yyyy'), 'date', { hint: `Authority ${b.signal}.` }) + notice('info', 'info', `Saving makes ${esc(x.to)} the officer's rank from this date and adds a line to its Promotion tab.`),
-      onSubmit: () => { const c = boardCheck(b, r, dv('date')); if (c.err) return { errors: { date: c.err } }; applyBoard(r, x, c.dt); return { done: `${fullName(r)} promoted to ${short(x.to)} from ${fmt(c.dt)}.` }; } });
+        + fld('Board Approval Date', inp('date', '', 'dd/mm/yyyy'), 'date', { hint: `Signal Code ${b.signal}.` }) + notice('info', 'info', `Saving makes ${esc(x.to)} the officer's rank from this date and adds a line to its Promotion tab.`),
+      onSubmit: () => { const c = boardCheck(b, r, dv('date')); if (c.err) return { errors: { date: c.err } }; applyBoard(r, x, c.dt, b.signal); return { done: `${fullName(r)} promoted to ${short(x.to)} from ${fmt(c.dt)}.` }; } });
   };
   D1ACT['board-batch'] = () => {
     const b = boardBatch();
@@ -2047,26 +2043,22 @@
       body: fld('Board Approval Date', inp('date', '', 'dd/mm/yyyy'), 'date') + notice('warning', 'triangle-alert', `Every officer in ${esc(b.no)} with no date yet gets this date and moves to its new rank. Dates already entered stay as they are.`),
       onSubmit: () => {
         const targets = liveRows(b).filter((x) => !x.date); const dt = parseDate(dv('date'));
-        if (!dt) return { errors: { date: 'Enter the date as dd/mm/yyyy.' } }; if (dt > TODAY) return { errors: { date: 'The board date cannot be in the future.' } };
+        if (!dt) return { errors: { date: 'Enter the date as dd/mm/yyyy.' } }; if (dt > TODAY) return { errors: { date: 'The board date cannot be in the future.' } }; if (dt < b.closed) return { errors: { date: `The date cannot be before the batch was closed (${fmt(b.closed)}).` } };
         const early = targets.find((x) => dt < x.r.rankSince); if (early) return { errors: { date: `${fullName(early.r)} joined the current rank on ${fmt(early.r.rankSince)}. Enter the dates one by one for officers like this.` } };
-        targets.forEach((x) => applyBoard(x.r, x, dt)); return { done: `Date ${fmt(dt)} saved for ${targets.length} ${targets.length === 1 ? 'officer' : 'officers'}.` };
+        targets.forEach((x) => applyBoard(x.r, x, dt, b.signal)); return { done: `Date ${fmt(dt)} saved for ${targets.length} ${targets.length === 1 ? 'officer' : 'officers'}.` };
       } });
   };
 
   // ---- 6. Update New Promotions ----
   function viewAdvPromoted() {
-    return pageHeader('Promotion Summary Report', 'Every promotion batch, its authority and how many were promoted', `<button type="button" data-d1="list-pdf" data-id="DOA" class="${btn.blue}">${ic('printer')}Print Batch Summary</button><button type="button" data-d1="excel" class="${btn.outline}">${ic('file-spreadsheet')}Export Excel</button>`)
-      + d1Filters('DOAlist', [{ name: 'branch', label: 'Branch', list: BRANCHES, ph: 'All Branches' }, { name: 'rank', label: 'Rank', list: RANKS, ph: 'All Ranks' }, { name: 'signal', label: 'Signal Code', type: 'text', ph: 'e.g. NHQ/NP/DOA/052/2026', w: 'w-64' }, { name: 'batch', label: 'Batch No', type: 'text', ph: 'e.g. DOA-ALL', w: 'w-48' }])
+    return pageHeader('Promotion Summary Report', 'Every promotion batch, its Signal Code and how many were promoted', `<button type="button" data-d1="list-pdf" data-id="DOA" class="${btn.blue}">${ic('printer')}Print Summary Report</button><button type="button" data-d1="excel" class="${btn.outline}">${ic('file-spreadsheet')}Export Excel</button>`)
+      + d1Filters('DOAlist', [{ name: 'branch', label: 'Branch', list: BRANCHES, ph: 'All Branches' }, { name: 'rank', label: 'Rank', list: RANKS, ph: 'All Ranks' }, { name: 'signal', label: 'Signal Code', type: 'text', ph: 'e.g. NHQ/NP/PROM/052/2026', w: 'w-64' }, { name: 'batch', label: 'Batch No or Code', type: 'text', ph: 'e.g. APPTP-ALL-ALL-LT', w: 'w-56' }])
       + batchListTable('DOA', 'promotion/promoted');
   }
 
   // ---- 7. Excel Upload, and Training's Excel Upload: one upload flow, two templates ----
   const pickSn = (n) => { const pool = officers.filter((r) => r !== me); return pool[(n * 3) % pool.length].sn; };
-  const UP = {
-    promotion: { title: 'Excel Upload', sub: 'Load past promotions for officers from a workbook', noun: 'promotions', template: 'Promotion Upload Template.xlsx', sheet: 'promotions',
-      cols: ['Service No', 'Old Rank', 'New Rank', 'Effective Date', 'Authority', 'Decoration', 'Remark'], effect: "adds a line to each officer's Promotion tab and sets its rank",
-      issues: [[5, pickSn(3), 'Old Rank', 'Old Rank SLT does not match the officer\'s rank on record (LT)', 'error'], [8, 'NN/9999', 'Service No', 'NN/9999 is not on the roll', 'error'], [11, pickSn(6), 'New Rank', 'New Rank must be above the old rank', 'error'], [14, 'NN/0005', 'Duplicate', 'NN/0005 was already promoted to LCDR on 01/07/2021', 'skipped'], [17, pickSn(8), 'Effective Date', 'The effective date is empty', 'error'], [26, pickSn(9), 'Duplicate', 'Already promoted to SLT on 01/07/2012', 'skipped']] },
-  };
+  const UP = {};
   const UPFILES = (cfg) => [
     { id: 'ok', name: `${cfg.sheet}-nov-2026.xlsx`, size: '46 KB', note: '28 rows, a few with problems', rows: 28, ready: 22, skipped: cfg.issues.filter((i) => i[4] === 'skipped').length, errors: cfg.issues.filter((i) => i[4] === 'error').length },
     { id: 'empty', name: `${cfg.sheet}-empty.xlsx`, size: '9 KB', note: 'Headers only, no rows', error: 'The workbook has no rows under the headings. Add the rows and choose the file again.' },
@@ -2120,7 +2112,7 @@
         if (page === 'batches') return id ? viewBatchDetail('DOD', id, 'appointment/batches', 'Batch/Signal Content') : viewBatches();
         return v ? v() : null;
       }
-      const v = { due: viewAdvDue, review: viewAdvReview, approval: () => viewApproval('DOA'), close: () => viewClose('DOA'), board: viewAdvBoard, upload: () => viewImport('promotion') }[page];
+      const v = { due: viewAdvDue, review: viewAdvReview, approval: () => viewApproval('DOA'), board: viewAdvBoard, upload: ld2Upload }[page];
       if (page === 'promoted') return id ? viewBatchDetail('DOA', id, 'promotion/promoted', 'Update New Promotions') : viewAdvPromoted();
       return v ? v() : null;
     },
@@ -2815,10 +2807,11 @@
   const pad4 = (n) => String(n).padStart(4, '0');
 
   // ---- Appraisal periods and appraisals ----
-  const GRADES = T2('appraisal-ratings').rows.map((r) => ({ name: r[0], code: r[1], range: r[2] }));
-  const GRADE_LIST = GRADES.map((g) => `${g.code} - ${g.name}`);
-  const gradeOf = (code) => GRADES.find((g) => g.code === code);
-  const gradePill = (code) => { const i = GRADES.findIndex((g) => g.code === code); return `<span class="${i <= 1 ? pill.success : i === 2 ? pill.info : i === 3 ? pill.warning : pill.error}">${esc(code)} · ${esc(gradeOf(code).name)}</span>`; };
+  const GRADES = T2('appraisal-ratings').rows.map((r) => ({ name: r[0], code: r[1], scale: r[2] }));
+  const gradesOf = (scale = 'Character') => GRADES.filter((g) => g.scale === scale);
+  const GRADE_LIST = (scale = 'Character') => gradesOf(scale).map((g) => `${g.code} - ${g.name}`);
+  const gradeOf = (code, scale = 'Character') => gradesOf(scale).find((g) => g.code === code);
+  const gradePill = (code, scale = 'Character') => { const i = gradesOf(scale).findIndex((g) => g.code === code); const tone = scale === 'Character' ? [pill.success, pill.success, pill.info, pill.warning, pill.error, pill.error][i] : [pill.success, pill.info, pill.warning, pill.error][i]; return `<span class="${tone || pill.neutral}">${esc(code)} · ${esc(gradeOf(code, scale).name)}</span>`; };
   const PERIODS = []; const AP = []; let apSeq = 0;
   const periodById = (id) => PERIODS.find((p) => p.id === id);
   const periodByName = (n) => PERIODS.find((p) => p.name === n);
@@ -2830,11 +2823,11 @@
   const periodRange = (p) => `${fmt(p.start)} to ${fmt(p.end)}`;
   const periodPill = (p) => `<span class="${p.open ? pill.success : pill.neutral}">${p.open ? 'Open' : 'Closed'}</span>`;
   const gradeCode = (label) => String(label || '').split(' - ')[0];
-  const gradeLabel = (code) => `${code} - ${gradeOf(code).name}`;
+  const gradeLabel = (code, scale = 'Character') => `${code} - ${gradeOf(code, scale).name}`;
   function makePeriod(name, start, end, open = true, closedOn = null) { const p = { id: PERIODS.length + 1, name, start, end, open, closedOn, closedBy: open ? '' : 'HICO001' }; PERIODS.push(p); return p; }
   function makeAp(r, p, o) {
     apSeq += 1;
-    const a = Object.assign({ no: `APR-${pad4(apSeq)}`, sn: r.sn, pid: p.id, rank: r.rank, ship: r.ship, char: 'C', eff: 'C', remark: '', co: '', dirDate: null, dirName: '', by: D3USERS[apSeq % 2], on: TODAY, status: 'active', cancel: null, edits: [] }, o);
+    const a = Object.assign({ no: `APR-${pad4(apSeq)}`, sn: r.sn, pid: p.id, rank: ld2RankAt(r, ld2At(p)), ship: (ld2PostingAt(r, ld2At(p)) || r).ship, char: 'C', eff: 'B', remark: '', co: '', by: D3USERS[apSeq % 2], on: TODAY, status: 'active', cancel: null, edits: [] }, o);
     AP.push(a); return a;
   }
   (function seedAppraisals() {
@@ -2843,36 +2836,34 @@
     const p3 = makePeriod('2026 First Half', d(2026, 1, 1), d(2026, 6, 30), false, d(2026, 7, 10));
     const p4 = makePeriod('2026 Second Half', d(2026, 7, 1), d(2026, 12, 31));
     const COS = ['Cdr A. Danjuma', 'Capt O. Adewale', 'Cdr I. Okeke', 'Capt S. Bassey', 'Cdr T. Lawal', 'Lt Cdr E. Nwachukwu'];
-    const DIRS = ['Cdr Ibrahim Danladi', 'Capt Ngozi Eze'];
     const REMARKS = ['Reliable and well turned out. Leads the watch with confidence.', 'Sound technical knowledge; should be given more responsibility.', 'Good team member who needs closer supervision on paperwork.', 'Outstanding performance during the fleet exercise.', 'Meets the standard. Punctuality has improved this period.', 'Shows initiative and sets a good example to junior officers.', 'Capable but inconsistent; counselled on timekeeping.', ''];
-    const PAT_C = [0, 1, 1, 2, 0, 1, 2, 3, 1, 2, 4, 1, 2, 0, 3]; const PAT_E = [1, 0, 2, 1, 2, 1, 3, 2, 0, 1, 2, 4, 1, 2, 1];
+    const PAT_C = [0, 1, 1, 2, 0, 1, 2, 3, 1, 2, 4, 1, 2, 0, 5]; const PAT_E = [1, 0, 2, 1, 2, 1, 3, 2, 0, 1, 2, 3, 1, 2, 1];
+    const CH = gradesOf('Character'); const EF = gradesOf('Efficiency');
     const cur = current();
     cur.forEach((r, i) => {
       [p1, p2, p3].forEach((p, pi) => {
         if (r !== me && (i + pi) % 5 === 0) return;
         const k = (i * 7 + pi * 3) % 15;
         const on = addDays(p.end, 12 + ((i * 3) % 9));
-        makeAp(r, p, { char: GRADES[PAT_C[k]].code, eff: GRADES[PAT_E[(k + i) % 15]].code, remark: REMARKS[(i + pi) % REMARKS.length], co: COS[(i + pi) % COS.length], dirName: DIRS[(i + pi) % 2], dirDate: addDays(on, 9 + (i % 7)), on });
+        makeAp(r, p, { char: CH[PAT_C[k]].code, eff: EF[PAT_E[(k + i) % 15]].code, remark: REMARKS[(i + pi) % REMARKS.length], co: COS[(i + pi) % COS.length], on });
       });
     });
     // the open period: some officers done, some not (the ones left are who is still to be appraised)
     cur.slice(0, 13).forEach((r, i) => {
       const k = (i * 4 + 2) % 15;
       const on = i < 6 ? d(2026, 11, 2 + i * 2) : d(2026, 10, 12 + i);
-      makeAp(r, p4, { char: GRADES[PAT_C[k]].code, eff: GRADES[PAT_E[(k + 3) % 15]].code, remark: REMARKS[(i + 1) % REMARKS.length], co: COS[i % COS.length], dirName: i % 4 === 3 ? '' : DIRS[i % 2], dirDate: i % 4 === 3 ? null : addDays(on, 6), on });
+      makeAp(r, p4, { char: CH[PAT_C[k]].code, eff: EF[PAT_E[(k + 3) % 15]].code, remark: REMARKS[(i + 1) % REMARKS.length], co: COS[i % COS.length], on });
     });
     const one = AP.find((a) => a.pid === p4.id && a.sn === cur[2].sn);
-    one.edits.push({ on: d(2026, 11, 9), by: 'HICO001', changes: [['Efficiency Grade', gradeLabel(one.eff === 'B' ? 'C' : 'B'), gradeLabel(one.eff)]] });
+    one.edits.push({ on: d(2026, 11, 9), by: 'HICO001', changes: [['Efficiency', gradeLabel(one.eff === 'B' ? 'C' : 'B', 'Efficiency'), gradeLabel(one.eff, 'Efficiency')]] });
     const gone = makeAp(cur[14], p4, { char: 'D', eff: 'D', remark: 'Entered against the wrong officer.', co: COS[0], on: d(2026, 11, 4), status: 'cancelled', cancel: { reason: 'Entered against the wrong officer; recorded again under the correct Service No.', by: 'NAVPERS01', on: d(2026, 11, 5) } });
-    gone.dirName = '';
   })();
 
   // ---- small builders ----
   function apRows(a, { forReport = false } = {}) {
     const r = bySn(a.sn); const p = periodById(a.pid);
-    return [['Service No', a.sn], ['Name', esc(fullName(r))], ['Rank at the Time', esc(a.rank)], ['Ship at the Time', esc(a.ship)], ['Period', `${esc(p.name)} ${periodPill(p)}`], ['Appraisal No', esc(a.no)],
-      ['Character Grade', `${gradePill(a.char)}${subl(`Score ${gradeOf(a.char).range}`)}`], ['Efficiency Grade', `${gradePill(a.eff)}${subl(`Score ${gradeOf(a.eff).range}`)}`], ["CO's Name", esc(a.co)], ["Director's Name", esc(a.dirName || '-')],
-      ["Director's Date", a.dirDate ? fmt(a.dirDate) : '-'], ['Recorded', `${fmt(a.on)} by ${esc(a.by)}`], ['Remark', esc(a.remark || '-'), true]];
+    return [['Service No', a.sn], ['Name', esc(fullName(r))], ['Rank at the Time', esc(a.rank)], ['Appointed As at the Time', esc(ld2ApAs(a) || 'N/A')], ['Ship at the Time', esc(a.ship)], ['Period', `${esc(p.name)} ${periodPill(p)}`], ['Appraisal No', esc(a.no)],
+      ['Character', gradePill(a.char)], ['Efficiency', gradePill(a.eff, 'Efficiency')], ["CO's Name", esc(a.co)], ['Recorded', `${fmt(a.on)} by ${esc(a.by)}`], ['Remark', esc(a.remark || '-'), true]];
   }
   const apEditsHtml = (a) => (a.edits.length ? `<div class="mt-4 border-t border-border pt-3"><div class="mb-2 text-2xs font-semibold uppercase tracking-wider text-muted-foreground">Changes</div><ol class="space-y-2">${a.edits.map((k) => `<li class="rounded-card border border-border bg-subtle/60 p-3 text-sm"><div class="flex flex-wrap items-center gap-2"><b>${fmt(k.on)}</b><span class="text-xs text-muted-foreground">by ${esc(k.by)}</span></div><ul class="mt-1.5 space-y-0.5 text-xs text-muted-foreground">${k.changes.map(([f, x, y]) => `<li>${esc(f)}: <s>${esc(x || '-')}</s> to <b class="text-foreground">${esc(y || '-')}</b></li>`).join('')}</ul></li>`).join('')}</ol></div>` : '');
   // the record dialog of an appraisal; edit and cancel only while its period is open
@@ -2886,7 +2877,7 @@
   D3ACT['ap-edit'] = (el) => apForm(null, apByNo(el.dataset.id));
   D3ACT['ap-cancel'] = (el) => apCancel(apByNo(el.dataset.id));
   D3ACT['ap-new'] = (el) => apForm(el.dataset.id ? bySn(el.dataset.id) : null, null);
-  const gradeCols = () => [['Character', (a) => gradePill(a.char)], ['Efficiency', (a) => gradePill(a.eff)]];
+  const gradeCols = () => [['Character', (a) => gradePill(a.char)], ['Efficiency', (a) => gradePill(a.eff, 'Efficiency')]];
   // ==== D3 END: shared parts ====
 
   // ==== LD1 BEGIN: Appointment (PLAN section 9a, decisions 1 to 12) ====
@@ -2947,7 +2938,7 @@
             <ul class="space-y-2 p-4">${bands.map(([c, k, t]) => `<li class="flex items-center gap-3 text-sm"><span class="${c} w-16 justify-center">${k}</span>${esc(t)}</li>`).join('')}</ul>
             <p class="px-4 pb-4 text-xs text-muted-foreground">Below the months that make an officer due, the count shows without a colour.</p></div></div>
         <div class="border-t border-border"><h3 class="px-4 pt-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Changes</h3>${log}</div></section>`
-      + later('Promotion', 'Months in rank before an officer is due, one value per rank, are added here with the Promotion pages.')
+      + ld2SettingsCard(head)
       + later('Exit / Retirement', 'Retirement age and years of service, one pair per rank, are added here with the Exit / Retirement pages.');
   }
   // a change is checked, then confirmed with the list of what changes
@@ -3210,7 +3201,7 @@
   // ==== LD1 END: Appointment ====
 
   // ==== D3 BEGIN: Career & Advancement (3 pages) ====
-  const CAREER_TABS = [{ route: 'career/grading', label: 'Appraisal Input' }, { route: 'career/report', label: 'Appraisal Report' }, { route: 'career/periods', label: 'Appraisal Period Setup' }];
+  const CAREER_TABS = [{ route: 'career/grading', label: 'Appraisal Input' }, { route: 'career/review', label: 'Appraisal Review' }, { route: 'career/report', label: 'Appraisal Report' }, { route: 'career/periods', label: 'Appraisal Period Setup' }];
   const apTotal = (p) => apOfPeriod(p).length;
 
   // ---- 1. Appraisal Periods ----
@@ -3231,7 +3222,7 @@
       alert: p.open ? '' : `<div class="mb-4">${notice('info', 'lock', '<b>This period is closed and read-only.</b> Its appraisals can be read and reported but not added, edited or cancelled. A closed period is final.')}</div>`,
       acts: d3b('period-appraisals', p.id, 'View Appraisals', 'list') + (p.open ? d3b('period-close', p.id, 'Close Period', 'lock', 'outline') + d3b('period-edit', p.id, 'Edit', 'pencil', 'primary') : '') });
   }
-  D3ACT['period-appraisals'] = (el) => { const p = periodByIdStr(el.dataset.id); S.f.apGrading = { period: p.name }; state.pages.apGrading = 1; location.hash = '#career/grading'; };
+  D3ACT['period-appraisals'] = (el) => { const p = periodByIdStr(el.dataset.id); S.f.apGrading = { period: p.name }; state.pages.apGrading = 1; location.hash = '#career/review'; };
   D3ACT['period-new'] = () => periodForm(null);
   D3ACT['period-edit'] = (el) => periodForm(periodByIdStr(el.dataset.id));
   function periodForm(p) {
@@ -3258,92 +3249,84 @@
   // ---- 2. Appraisal Input ----
   function gradingRows(f, { all = false } = {}) {
     const q = (f.q || '').trim().toLowerCase();
-    return apActive().filter((a) => { const r = bySn(a.sn); const p = periodById(a.pid); return qMatch(r, q) && (!f.period || p.name === f.period) && (!f.ship || a.ship === f.ship) && (!f.rank || a.rank === f.rank) && (!f.branch || r.branch === f.branch) && (!f.grade || a.char === gradeCode(f.grade) || a.eff === gradeCode(f.grade)); })
+    return apActive().filter((a) => { const r = bySn(a.sn); const p = periodById(a.pid); return qMatch(r, q) && (!f.period || p.name === f.period) && (!f.ship || a.ship === f.ship) && (!f.rank || a.rank === f.rank) && (!f.branch || r.branch === f.branch) && (!f.char || a.char === gradeCode(f.char)) && (!f.eff || a.eff === gradeCode(f.eff)); })
       .sort((a, b) => periodById(b.pid).start - periodById(a.pid).start || a.sn.localeCompare(b.sn));
   }
   const apCols = () => [['Service No', (a) => a.sn], ['Name', (a) => nameSub(bySn(a.sn), esc(a.ship))], ['Period', (a) => esc(periodById(a.pid).name) + subl(periodById(a.pid).open ? 'Open' : 'Closed')]].concat(gradeCols());
   const apCard = (a) => ({ t: esc(fullName(bySn(a.sn))), s: `${a.sn} · ${esc(periodById(a.pid).name)}`, r: periodPill(periodById(a.pid)), body: `Character ${a.char} · Efficiency ${a.eff}` });
   function viewGrading() {
     const f = S.f.apGrading || {}; const rows = gradingRows(f); const open = openPeriods();
-    return pageHeader('Appraisal Input', 'Character and efficiency grades, one appraisal for each officer and period', `<button type="button" data-d3="ap-new" data-id="" class="${btn.primary}">${ic('plus')}Initiate Appraisal</button>`)
-      + d1Filters('apGrading', [{ name: 'q', label: 'Service No or Name', type: 'text', ph: 'e.g. NN/0005 or Okafor', w: 'w-56' }, { name: 'period', label: 'Period', list: PERIODS.slice().sort((a, b) => b.start - a.start).map((p) => p.name), ph: 'All Periods', w: 'w-56' }, { name: 'ship', label: 'Ship', list: SHIP_NAMES, ph: 'All Ships', w: 'w-48' }, { name: 'rank', label: 'Rank', list: RANKS, ph: 'All Ranks', w: 'w-56' }, { name: 'grade', label: 'Grade', list: GRADE_LIST, ph: 'Any Grade', w: 'w-48' }])
-      + (open.length ? '' : `<div class="mb-4">${notice('warning', 'triangle-alert', `<b>No period is open.</b> Appraisals can only be recorded in an open period. <a href="#career/periods" class="font-semibold underline">Open Appraisal Periods</a>`)}</div>`)
+    return pageHeader('Appraisal Review', 'Every appraisal recorded: open one to read it, or to edit or cancel it while its period is open')
+      + d1Filters('apGrading', [{ name: 'q', label: 'Service No or Name', type: 'text', ph: 'e.g. NN/0005 or Okafor', w: 'w-56' }, { name: 'period', label: 'Period', list: PERIODS.slice().sort((a, b) => b.start - a.start).map((p) => p.name), ph: 'All Periods', w: 'w-56' }, { name: 'ship', label: 'Ship', list: SHIP_NAMES, ph: 'All Ships', w: 'w-48' }, { name: 'rank', label: 'Rank at the Time', list: RANKS, ph: 'All Ranks', w: 'w-56' }, { name: 'char', label: 'Character', list: GRADE_LIST('Character'), ph: 'Any', w: 'w-44' }, { name: 'eff', label: 'Efficiency', list: GRADE_LIST('Efficiency'), ph: 'Any', w: 'w-44' }])
+      + (open.length ? '' : `<div class="mb-4">${notice('warning', 'triangle-alert', `<b>No period is open.</b> Appraisals can only be recorded in an open period. <a href="#career/periods" class="font-semibold underline">Appraisal Period Setup</a>`)}</div>`)
       + `<div class="mb-3 text-sm text-muted-foreground"><b class="text-foreground">${rows.length}</b> ${rows.length === 1 ? 'appraisal' : 'appraisals'}${f.period ? ` in ${esc(f.period)}` : ''}</div>`
       + d1Table('apGrading', rows, { cols: apCols(), open: (a) => apDialog(a), card: apCard,
         empty: ['clipboard-check', 'No Appraisals Found', 'No appraisal matches these filters, or none has been recorded yet.', `<button type="button" data-d1="reset" data-key="apGrading" class="${btn.outline}">${ic('rotate-ccw')}Reset Filters</button>`] });
   }
-  // Initiate (an officer and an open period) or edit (while its period is open)
-  D3ACT['ap-find'] = () => {
-    const box = document.querySelector('#d3-found'); if (!box) return; const sn = dv('sn'); S.apFound = null;
-    if (!sn) { box.innerHTML = notice('error', 'circle-alert', 'Enter a Service Number.'); return; }
-    const r = findOfficer(sn);
-    if (!r) { box.innerHTML = notice('error', 'circle-alert', `No officer has Service Number <b>${esc(sn)}</b>.`); return; }
-    if (r.status !== 'current') { box.innerHTML = notice('error', 'circle-alert', `${esc(fullName(r))} has left the service and cannot be appraised.`); return; }
-    S.apFound = r; box.innerHTML = officerStrip(r);
-  };
-  function apForm(r0, a) {
-    const open = openPeriods(); const editing = !!a; const r = editing ? bySn(a.sn) : r0; S.apFound = r || null; const p0 = editing ? periodById(a.pid) : open[open.length - 1];
-    if (!editing && !open.length) { d2Dialog({ title: 'Initiate Appraisal', size: 'md', rows: [], alert: notice('error', 'circle-alert', '<b>No period is open.</b> Appraisals can only be recorded in an open period. Add or open one on Appraisal Periods.'), acts: lbtn('career/periods', 'Appraisal Periods', 'calendar') }); return; }
-    const who = editing || r0 ? officerStrip(r, editing ? periodPill(p0) : '')
-      : `<div class="flex items-end gap-2"><div class="min-w-0 flex-1">${fld('Service No', inp('sn', '', 'e.g. NN/0005'), 'sn')}</div><button type="button" data-d3="ap-find" class="${btn.outline} mb-0 phone:h-tap">${ic('search')}Find</button></div><div id="d3-found">${notice('info', 'info', 'Find a current officer by Service Number.')}</div><span data-err="who" class="hidden text-xs font-medium text-error"></span>`;
-    d2Form({ title: editing ? 'Edit Appraisal' : 'Initiate Appraisal', size: 'lg', submit: editing ? 'Save Changes' : 'Record Appraisal', icon: 'check',
+  // Record (an officer and an open period, the officer picked with the officer search select) or edit (while its period is open).
+  // The appraisal keeps the officer's rank, Appointed As and ship at the time (decision 19): the period's end, or today.
+  function apForm(r0, a, pp) {
+    const open = openPeriods(); const editing = !!a; const r = editing ? bySn(a.sn) : r0; const p0 = editing ? periodById(a.pid) : pp || open[open.length - 1];
+    if (!editing && !open.length) { d2Dialog({ title: 'Record Appraisal', size: 'md', rows: [], alert: notice('error', 'circle-alert', '<b>No period is open.</b> Appraisals can only be recorded in an open period. Add one on Appraisal Period Setup.'), acts: lbtn('career/periods', 'Appraisal Period Setup', 'calendar') }); return; }
+    LD1.pick = (sn) => { const box = document.querySelector('#d3-found'); if (!box) return; const o = bySn(sn); box.innerHTML = o ? officerStrip(o) + ld2AtTime(o, periodByName(dv('period')) || p0, null) : ''; };
+    const who = editing || r0 ? officerStrip(r, editing ? periodPill(p0) : '') + ld2AtTime(r, p0, a)
+      : fld('Officer', ld1OfficerSel('ld1-officer', current()), 'ld1-officer', { hint: 'Search by Service No or name. Only a current officer is appraised.' }) + '<div id="d3-found" class="min-w-0"></div>';
+    d2Form({ title: editing ? 'Edit Appraisal' : 'Record Appraisal', size: 'lg', submit: editing ? 'Save Changes' : 'Record Appraisal', icon: 'check',
       body: who + (editing ? `<div class="grid grid-cols-2 gap-4 phone:grid-cols-1"><div class="rounded-card border border-border/70 p-3 text-sm"><span class="${LABEL}">Period</span><b>${esc(p0.name)}</b></div><div class="rounded-card border border-border/70 p-3 text-sm"><span class="${LABEL}">Appraisal No</span><b>${esc(a.no)}</b></div></div>` : fld('Period', sel('period', open.map((p) => p.name), p0.name, '-- Select Period --'), 'period', { hint: 'Only open periods are listed.' }))
-        + grid2(fld('Character Grade', sel('char', GRADE_LIST, editing ? gradeLabel(a.char) : '', '-- Select Grade --'), 'char') + fld('Efficiency Grade', sel('eff', GRADE_LIST, editing ? gradeLabel(a.eff) : '', '-- Select Grade --'), 'eff', { hint: 'Grades come from Static Tables, Appraisal Ratings.' })
+        + grid2(fld('Character', sel('char', GRADE_LIST('Character'), editing ? gradeLabel(a.char) : '', '-- Select Character --'), 'char', { hint: 'A to F' }) + fld('Efficiency', sel('eff', GRADE_LIST('Efficiency'), editing ? gradeLabel(a.eff, 'Efficiency') : '', '-- Select Efficiency --'), 'eff', { hint: 'A to D. Both scales come from Static Tables, Appraisal Ratings.' })
           + wide(fld('Remark', ta('remark', editing ? a.remark : '', 'The reporting officer\'s remark', 150), 'remark', { opt: true }))
-          + fld("CO's Name", inp('co', editing ? a.co : '', 'e.g. Cdr A. Danjuma'), 'co') + fld("Director's Name", inp('dirName', editing ? a.dirName : '', 'e.g. Capt N. Eze'), 'dirName', { opt: true })
-          + fld("Director's Date", inp('dirDate', editing && a.dirDate ? fmt(a.dirDate) : '', 'dd/mm/yyyy'), 'dirDate', { opt: true, hint: "Enter both the director's name and date, or neither." })),
+          + wide(fld("CO's Name", inp('co', editing ? a.co : '', 'e.g. Cdr A. Danjuma'), 'co'))),
       onSubmit: () => {
-        const err = {}; const rt = S.apFound; const ch = gradeCode(dv('char')); const ef = gradeCode(dv('eff')); const dd = dv('dirDate'); const dn = dv('dirName'); const date = parseDate(dd);
+        const err = {}; const rt = r || bySn(dv('ld1-officer')); const ch = gradeCode(dv('char')); const ef = gradeCode(dv('eff'));
         let p = p0;
         if (!editing) {
-          if (!rt) err.who = 'Find the officer first.';
-          p = periodByName(dv('period')); if (!p) err.period = 'Choose an open period.'; else if (rt && apFor(rt.sn, p.id)) err.period = `${fullName(rt)} already has an appraisal for ${p.name}. Edit it from the list: there is one appraisal for each officer and period.`;
+          if (!rt) err['ld1-officer'] = 'Choose the officer.';
+          p = periodByName(dv('period')); if (!p) err.period = 'Choose an open period.'; else if (rt && apFor(rt.sn, p.id)) err.period = `${fullName(rt)} already has an appraisal for ${p.name}. Open it on Appraisal Review: there is one appraisal for each officer and period.`;
         } else if (!p.open) err.char = 'This period is closed. Its appraisals are read-only.';
         if (!ch) err.char = err.char || 'Choose the Character grade.'; if (!ef) err.eff = 'Choose the Efficiency grade.';
         if (!dv('co')) err.co = "Enter the CO's name.";
-        if (dd && !date) err.dirDate = 'Use dd/mm/yyyy.'; else if (date && date > TODAY) err.dirDate = "The director's date cannot be in the future."; else if (date && p && date < p.start) err.dirDate = `The date is before the period began (${fmt(p.start)}).`;
-        if (dn && !dd) err.dirDate = err.dirDate || "Enter the director's date too."; if (dd && !dn) err.dirName = "Enter the director's name too.";
         if (Object.keys(err).length) return { errors: err };
-        if (!editing) { const n = makeAp(rt, p, { char: ch, eff: ef, remark: dv('remark'), co: dv('co'), dirName: dn, dirDate: date, by: 'HICO001', on: TODAY }); return { done: `Appraisal ${n.no} recorded for ${fullName(rt)} in ${p.name}.` }; }
+        if (!editing) { const n = makeAp(rt, p, { char: ch, eff: ef, remark: dv('remark'), co: dv('co'), by: 'HICO001', on: TODAY }); return { done: `Appraisal ${n.no} recorded for ${fullName(rt)} in ${p.name}.` }; }
         const ch2 = []; const diff = (k, x, y) => { if (x !== y) ch2.push([k, x || '', y || '']); };
-        diff('Character Grade', gradeLabel(a.char), gradeLabel(ch)); diff('Efficiency Grade', gradeLabel(a.eff), gradeLabel(ef)); diff('Remark', a.remark, dv('remark')); diff("CO's Name", a.co, dv('co')); diff("Director's Name", a.dirName, dn); diff("Director's Date", a.dirDate ? fmt(a.dirDate) : '', date ? fmt(date) : '');
+        diff('Character', gradeLabel(a.char), gradeLabel(ch)); diff('Efficiency', gradeLabel(a.eff, 'Efficiency'), gradeLabel(ef, 'Efficiency')); diff('Remark', a.remark, dv('remark')); diff("CO's Name", a.co, dv('co'));
         if (!ch2.length) return { errors: { char: 'Nothing was changed.' } };
-        Object.assign(a, { char: ch, eff: ef, remark: dv('remark'), co: dv('co'), dirName: dn, dirDate: date }); a.edits.push({ on: TODAY, by: 'HICO001', changes: ch2 });
+        Object.assign(a, { char: ch, eff: ef, remark: dv('remark'), co: dv('co') }); a.edits.push({ on: TODAY, by: 'HICO001', changes: ch2 });
         return { done: `Appraisal ${a.no} saved.` };
       } });
   }
   function apCancel(a) {
     const r = bySn(a.sn); const p = periodById(a.pid);
     d2Form({ title: 'Cancel Appraisal', size: 'md', back: 'Keep Appraisal', submit: 'Cancel Appraisal', icon: 'x', tone: 'danger',
-      body: officerStrip(r, periodPill(p)) + `<div class="text-sm"><b>${esc(a.no)}</b> · ${esc(p.name)} · Character ${gradePill(a.char)} Efficiency ${gradePill(a.eff)}</div>` + fld('Reason', ta('reason', '', 'Why the appraisal is being cancelled', 200), 'reason', { hint: 'Required. It is kept in the audit trail.' })
+      body: officerStrip(r, periodPill(p)) + `<div class="text-sm"><b>${esc(a.no)}</b> · ${esc(p.name)} · Character ${gradePill(a.char)} Efficiency ${gradePill(a.eff, 'Efficiency')}</div>` + fld('Reason', ta('reason', '', 'Why the appraisal is being cancelled', 200), 'reason', { hint: 'Required. It is kept in the audit trail.' })
         + notice('info', 'info', 'The appraisal leaves the lists and the report; nothing is deleted. The officer can then be appraised again for this period.'),
       onSubmit: () => { const v = dv('reason'); if (!v) return { errors: { reason: 'Give the reason the appraisal is cancelled.' } }; a.status = 'cancelled'; a.cancel = { reason: v, by: 'HICO001', on: TODAY }; return { done: `Appraisal ${a.no} cancelled.` }; } });
   }
 
   // ---- 3. Appraisal Report ----
-  const countBy = (rows, key) => GRADES.map((g) => rows.filter((a) => a[key] === g.code).length);
+  const countBy = (rows, key) => gradesOf(key === 'eff' ? 'Efficiency' : 'Character').map((g) => rows.filter((a) => a[key] === g.code).length);
   function viewAppReport() {
     if (!S.f.apReport) S.f.apReport = { period: '2026 Second Half' };
     const f = S.f.apReport; const rows = gradingRows(f); const cc = countBy(rows, 'char'); const ec = countBy(rows, 'eff');
     const top = (c) => (rows.length ? `${Math.round(((c[0] + c[1]) / rows.length) * 100)}%` : '-');
-    const grid = `<section class="${CARD} mb-4 overflow-hidden"><div class="border-b border-border px-4 py-2.5"><h2 class="text-sm font-semibold">Grade Counts</h2></div><table class="w-full text-sm"><thead class="text-left"><tr><th class="${TH3}">Grade</th><th class="${TH3} text-right">Character</th><th class="${TH3} text-right">Efficiency</th></tr></thead><tbody>${GRADES.map((g, i) => `<tr class="border-t border-border/70"><td class="px-3 py-2">${gradePill(g.code)}<span class="ml-2 text-xs text-muted-foreground phone:hidden">Score ${esc(g.range)}</span></td><td class="px-3 py-2 text-right font-medium">${cc[i]}</td><td class="px-3 py-2 text-right font-medium">${ec[i]}</td></tr>`).join('')}</tbody></table></section>`;
+    const table = (scale, c) => `<section class="${CARD} overflow-hidden"><div class="border-b border-border px-4 py-2.5"><h2 class="text-sm font-semibold">${scale}</h2></div><table class="w-full text-sm"><thead class="text-left"><tr><th class="${TH3}">Grade</th><th class="${TH3} text-right">Appraisals</th></tr></thead><tbody>${gradesOf(scale).map((g, i) => `<tr class="border-t border-border/70"><td class="px-3 py-2">${gradePill(g.code, scale)}</td><td class="px-3 py-2 text-right font-medium">${c[i]}</td></tr>`).join('')}</tbody></table></section>`;
+    const grid = `<div class="mb-4 grid grid-cols-2 gap-4 phone:grid-cols-1">${table('Character', cc)}${table('Efficiency', ec)}</div>`;
     return pageHeader('Appraisal Report', 'The appraisals of a period, with the grade counts', `<button type="button" data-d3="ar-pdf" ${rows.length ? '' : 'disabled'} class="${btn.blue} disabled:opacity-50">${ic('printer')}Print PDF</button><button type="button" data-d1="excel" ${rows.length ? '' : 'disabled'} class="${btn.outline} disabled:opacity-50">${ic('file-spreadsheet')}Export Excel</button>`)
-      + d1Filters('apReport', [{ name: 'period', label: 'Period', list: PERIODS.slice().sort((a, b) => b.start - a.start).map((p) => p.name), ph: 'All Periods', w: 'w-56' }, { name: 'ship', label: 'Ship', list: SHIP_NAMES, ph: 'All Ships', w: 'w-48' }, { name: 'rank', label: 'Rank', list: RANKS, ph: 'All Ranks', w: 'w-56' }, { name: 'branch', label: 'Branch', list: BRANCHES, ph: 'All Branches', w: 'w-48' }, { name: 'grade', label: 'Grade', list: GRADE_LIST, ph: 'Any Grade', w: 'w-48' }])
+      + d1Filters('apReport', [{ name: 'period', label: 'Period', list: PERIODS.slice().sort((a, b) => b.start - a.start).map((p) => p.name), ph: 'All Periods', w: 'w-56' }, { name: 'ship', label: 'Ship', list: SHIP_NAMES, ph: 'All Ships', w: 'w-48' }, { name: 'rank', label: 'Rank', list: RANKS, ph: 'All Ranks', w: 'w-56' }, { name: 'branch', label: 'Branch', list: BRANCHES, ph: 'All Branches', w: 'w-48' }, { name: 'char', label: 'Character', list: GRADE_LIST('Character'), ph: 'Any', w: 'w-44' }, { name: 'eff', label: 'Efficiency', list: GRADE_LIST('Efficiency'), ph: 'Any', w: 'w-44' }])
       + stat3([['Appraisals', rows.length], ['Character A or B', top(cc), 'text-success'], ['Efficiency A or B', top(ec), 'text-success']])
       + (rows.length ? grid : '')
       + d1Table('apReport', rows, { cols: [['Service No', (a) => a.sn], ['Name', (a) => nameSub(bySn(a.sn), esc(a.ship))], ['Period', (a) => esc(periodById(a.pid).name)]].concat(gradeCols()), open: (a) => apDialog(a), card: apCard,
         empty: ['clipboard-check', 'No Appraisals in This Report', 'No appraisal matches these filters.', `<button type="button" data-d1="reset" data-key="apReport" class="${btn.outline}">${ic('rotate-ccw')}Reset Filters</button>`] });
   }
-  D3ACT['ar-pdf'] = () => { const f = S.f.apReport || {}; const rows = gradingRows(f); const cc = countBy(rows, 'char'); const ec = countBy(rows, 'eff'); const txt = (c) => GRADES.map((g, i) => `${g.code} ${c[i]}`).join(' · ');
-    d1Pdf({ title: 'Appraisal Report', file: 'Appraisal Report.pdf', meta: [['Period', f.period || 'All'], ['Ship', f.ship || 'All'], ['Rank', f.rank ? short(f.rank) : 'All'], ['Branch', f.branch || 'All'], ['Grade', f.grade || 'Any'], ['Appraisals', String(rows.length)], ['Character', txt(cc)], ['Efficiency', txt(ec)]],
-      cols: ['Service No', 'Name', 'Rank', 'Ship', 'Branch', 'Period', 'Character', 'Efficiency', "CO's Name", 'Director'], rows: rows.map((a) => { const r = bySn(a.sn); return [a.sn, upperName(r), short(a.rank), a.ship, r.branch, periodById(a.pid).name, `${a.char} ${gradeOf(a.char).name}`, `${a.eff} ${gradeOf(a.eff).name}`, a.co, a.dirName || '-']; }), sign: ['Prepared By', 'Director of Personnel (Navy)'] }); };
+  D3ACT['ar-pdf'] = () => { const f = S.f.apReport || {}; const rows = gradingRows(f); const cc = countBy(rows, 'char'); const ec = countBy(rows, 'eff'); const txt = (c, scale) => gradesOf(scale).map((g, i) => `${g.code} ${c[i]}`).join(' · ');
+    d1Pdf({ title: 'Appraisal Report', file: 'Appraisal Report.pdf', meta: [['Period', f.period || 'All'], ['Ship', f.ship || 'All'], ['Rank', f.rank ? short(f.rank) : 'All'], ['Branch', f.branch || 'All'], ['Character', f.char || 'Any'], ['Efficiency', f.eff || 'Any'], ['Appraisals', String(rows.length)], ['Character Counts', txt(cc, 'Character')], ['Efficiency Counts', txt(ec, 'Efficiency')]],
+      cols: ['Service No', 'Name', 'Rank', 'Appointed As', 'Ship', 'Period', 'Character', 'Efficiency', "CO's Name"], rows: rows.map((a) => { const r = bySn(a.sn); return [a.sn, upperName(r), short(a.rank), ld2ApAs(a) || '-', a.ship, periodById(a.pid).name, `${a.char} ${gradeOf(a.char).name}`, `${a.eff} ${gradeOf(a.eff, 'Efficiency').name}`, a.co]; }), sign: ['Prepared By', 'Director of Personnel (Navy)'] }); };
 
   // ---- the officer's record: its appraisals sit under the Promotion tab (no new tab; see the README) ----
   function recordAppraisals(r, readOnly) {
     if (readOnly) return '';
     const rows = apOfSn(r.sn); const canAdd = r.status === 'current' && openPeriods().length > 0;
-    return `<div class="mb-3 mt-6 flex flex-wrap items-center gap-3"><h2 class="text-sm font-semibold">Appraisals</h2><span class="${pill.neutral}">${rows.length}</span>${canAdd ? d3b('ap-new', r.sn, 'Initiate Appraisal', 'plus', 'outline', 'ml-auto') : ''}</div>`
-      + d1Table('recAp', rows, { cols: [['Period', (a) => `<b class="font-medium">${esc(periodById(a.pid).name)}</b>` + subl(periodById(a.pid).open ? 'Open' : 'Closed')], ['Character', (a) => gradePill(a.char)], ['Efficiency', (a) => gradePill(a.eff)], ["CO's Name", (a) => esc(a.co)]],
+    return `<div class="mb-3 mt-6 flex flex-wrap items-center gap-3"><h2 class="text-sm font-semibold">Appraisals</h2><span class="${pill.neutral}">${rows.length}</span>${canAdd ? d3b('ap-new', r.sn, 'Record Appraisal', 'plus', 'outline', 'ml-auto') : ''}</div>`
+      + d1Table('recAp', rows, { cols: [['Period', (a) => `<b class="font-medium">${esc(periodById(a.pid).name)}</b>` + subl(periodById(a.pid).open ? 'Open' : 'Closed')], ['Character', (a) => gradePill(a.char)], ['Efficiency', (a) => gradePill(a.eff, 'Efficiency')], ["CO's Name", (a) => esc(a.co)]],
         open: (a) => apDialog(a, { link: false }), card: (a) => ({ t: esc(periodById(a.pid).name), s: `CO ${esc(a.co)}`, r: periodPill(periodById(a.pid)), body: `Character ${a.char} · Efficiency ${a.eff}` }),
         empty: ['clipboard-check', 'No Appraisals Recorded', r.status === 'current' ? 'Recorded on Appraisal Input, once a period is open.' : 'A former officer is not appraised.'] });
   }
@@ -3356,7 +3339,7 @@
     tabOf: (rt) => rt.split('/').slice(0, 2).join('/'),
     view: (rt) => {
       const [mod, page] = rt.split('/');
-      const v = mod === 'appointment' ? { provisional: ld1Provisional, upload: ld1Upload }[page] : { grading: viewGrading, report: viewAppReport, periods: viewPeriods }[page];
+      const v = mod === 'appointment' ? { provisional: ld1Provisional, upload: ld1Upload }[page] : { grading: ld2Input, review: viewGrading, report: viewAppReport, periods: viewPeriods }[page];
       return v ? v() : null;
     },
     recordAppraisals,
@@ -3635,6 +3618,7 @@
       const errors = {}; const v = def.check(errors, x, rec);
       if (Object.keys(errors).length) return { errors };
       def.save(x, v); if (i == null) list.push(Object.assign(x, { sd1: true }));
+      if (def.after) def.after(r, rec);
       return { done: `Demo only: ${def.noun.toLowerCase()} ${i == null ? 'added' : 'saved'} on this page.` };
     } });
   }
@@ -3807,7 +3791,7 @@
     open: (el) => { const r = cur(); openEntry(r, el.dataset.tab, rx(r)[TABDEF[el.dataset.tab].list][+el.dataset.i], route === 'officers/my-details'); },
     add: (el) => entryForm(el.dataset.tab, null),
     edit: (el) => entryForm(el.dataset.tab, +el.dataset.i),
-    delete: (el) => { const def = TABDEF[el.dataset.tab]; const list = rx(cur())[def.list]; const x = list[+el.dataset.i]; confirmBox({ title: `Delete ${def.noun}`, text: `Delete <b>${esc(def.title(x, rx(cur())))}</b> from this record?`, label: 'Delete', icon: 'trash-2', tone: 'danger', run: () => { list.splice(list.indexOf(x), 1); return { done: `Demo only: ${def.noun.toLowerCase()} removed on this page.` }; } }); },
+    delete: (el) => { const def = TABDEF[el.dataset.tab]; const list = rx(cur())[def.list]; const x = list[+el.dataset.i]; confirmBox({ title: `Delete ${def.noun}`, text: `Delete <b>${esc(def.title(x, rx(cur())))}</b> from this record?`, label: 'Delete', icon: 'trash-2', tone: 'danger', run: () => { list.splice(list.indexOf(x), 1); if (def.after) def.after(cur(), rx(cur())); return { done: `Demo only: ${def.noun.toLowerCase()} removed on this page.` }; } }); },
     priv: () => { SD1S.conf = !SD1S.conf; const i = OFFICERS_TABS.findIndex((t) => t.route === 'officers/confidential'); if (!SD1S.conf && i >= 0) OFFICERS_TABS.splice(i, 1); if (SD1S.conf && i < 0) OFFICERS_TABS.splice(OFFICERS_TABS.findIndex((t) => t.route === 'officers/documents') + 1, 0, { route: 'officers/confidential', label: 'View Confidential Doc' }); state.docCat = 'ALL'; state.docPicked = null; render(); toast(SD1S.conf ? 'Showing the page as a user with View Confidential Doc.' : 'Showing the page as a user without View Confidential Doc.', 'info'); },
     'conf-pick': (el) => { SD1S.confPicked = el.dataset.doc; if (sideBySide()) { render(); return; } const x = record(bySn(SD1S.confSn)).documents.find((y) => y.name === el.dataset.doc); openDialog({ title: 'Confidential Document', body: `<div class="-mx-5 -my-4">${docPreview(x, 'Confidential', bySn(SD1S.confSn), false)}</div>`, size: 'lg' }); },
     'conf-upload': () => uploadDoc({ only: 'CONFIDENTIAL' }),
@@ -3817,7 +3801,7 @@
   };
   document.addEventListener('click', (e) => { const el = e.target.closest('[data-sd1]'); if (!el) return; const inner = e.target.closest('[data-act],[data-d1],[data-d2]'); if (inner && inner !== el && el.contains(inner)) return; const fn = SD1ACT[el.dataset.sd1]; if (fn) fn(el, e); });
   document.addEventListener('change', (e) => { if (e.target.getAttribute && e.target.getAttribute('name') === 'sd1-conf-officer') { SD1S.confSn = e.target.value; SD1S.confPicked = null; render(); } });
-  return { ox, rx, exitTypeOf, recordTab, sectionForm, nf, reqNote, saveNew, isConf, canConf, visibleDocs, visibleCats, lockMark, docIcon, docDesc, privSwitch, uploadDoc, viewConfidential, NA, COMMISSION_TYPES, COUNTRY_NAMES, QUAL_NAMES };
+  return { TABDEF, rf, dt, dateErr, ox, rx, exitTypeOf, recordTab, sectionForm, nf, reqNote, saveNew, isConf, canConf, visibleDocs, visibleCats, lockMark, docIcon, docDesc, privSwitch, uploadDoc, viewConfidential, NA, COMMISSION_TYPES, COUNTRY_NAMES, QUAL_NAMES };
   })();
   // ==== SD1 END ====
 
@@ -4106,6 +4090,328 @@
   return { ten, allPersonnel, disposition, pdf, branchTiles, recentlyCommissioned, auditOfficer, firstLine, multi };
   })();
   // ==== SD2 END ====
+
+  // ==== LD2 BEGIN: Promotion and Career & Advancement (PLAN section 9a, decisions 1, 2 and 13 to 20) ====
+  // The Settings page (decision 13): months in rank before an officer is due, one value per rank, all 48 until Hicad sends the real
+  // ones, counted from the Seniority Date; and the bands of the months in rank. Update of List (decision 15): an officer is added with
+  // a reason, every row goes to the next rank (decision 14), Close sits inside the page; its board list printout (decision 17). Excel
+  // Upload with Navpers's 12 headers keyed by svcno (decision 16). The record's Promotion tab, edited by hand (decision 17). Appraisal
+  // Input keeps the officer's rank and Appointed As at the time (decision 19). The changes to D1's, D3's, LD1's and SD1's lines call
+  // the helpers here. Demo officers NN/1050 to NN/1099: none were needed.
+  const LD2ACT = {};
+  const ld2b = (act, id, label, iconName, tone = 'outline', extra = '') => `<button type="button" data-ld2="${act}" data-id="${esc(id)}" class="${btn[tone]} ${extra}">${ic(iconName)}${esc(label)}</button>`;
+  document.addEventListener('click', (e) => { const el = e.target.closest('[data-ld2]'); if (!el) return; const fn = LD2ACT[el.dataset.ld2]; if (fn) fn(el, e); });
+  document.addEventListener('change', (e) => {
+    const n = e.target.getAttribute && e.target.getAttribute('name'); if (n !== 'ld2-period') return;
+    S.pick.ld2Period = e.target.value; state.pages.ld2in = 1; render();
+  });
+
+  // ---- the settings: made when first read, because D1's start-up lines read them before this block runs (function forms are hoisted) ----
+  function ld2S() {
+    if (!ld2S.v) { const due = {}; RANKS.slice(0, -1).forEach((k) => { due[k] = 48; }); ld2S.v = { due, green: 50, amber: 54, log: [] }; }
+    return ld2S.v;
+  }
+  function ld2Due(rank) { return ld2S().due[rank] || 48; }
+  function ld2Band(m, r) { const s = ld2S(); return r && m < ld2Due(r.rank) ? pill.neutral : m <= s.green ? pill.success : m <= s.amber ? pill.warning : pill.error; }
+  function ld2Legend() {
+    const s = ld2S(); const v = Object.values(s.due); const lo = Math.min(...v); const hi = Math.max(...v);
+    return `<p class="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">${ic('info', 'icon h-3.5 w-3.5')}<span>${lo === hi ? `Due after ${lo} months in rank` : `Due after ${lo} to ${hi} months in rank, set for each rank`}, counted from the Seniority Date.</span><span class="${pill.success}">Up to ${s.green}</span><span class="${pill.warning}">${s.green + 1} to ${s.amber}</span><span class="${pill.error}">Above ${s.amber}</span><a href="#admin/settings" class="text-secondary hover:underline">Settings</a></p>`;
+  }
+  // the Promotion card on LD1's Settings page, under Appointment's
+  function ld2SettingsCard(head) {
+    const s = ld2S();
+    const ranks = `<table class="w-full text-sm"><thead class="text-left"><tr><th class="${TH3}">Rank</th><th class="${TH3} text-right">Months in Rank</th></tr></thead><tbody>${RANKS.slice(0, -1).map((k) => `<tr class="border-t border-border/70"><td class="px-3 py-2">${esc(k)}</td><td class="px-3 py-2 text-right"><b>${s.due[k]}</b></td></tr>`).join('')}</tbody></table>`;
+    const bands = [[pill.success, 'Green', `Up to ${s.green} months`], [pill.warning, 'Amber', `${s.green + 1} to ${s.amber} months`], [pill.error, 'Red', `Above ${s.amber} months`]];
+    const log = s.log.length ? `<ol class="divide-y divide-border/70">${s.log.slice().reverse().map((g) => `<li class="px-4 py-2.5 text-sm"><div class="flex flex-wrap items-center gap-2"><b>${fmt(g.on)}</b><span class="text-xs text-muted-foreground">by ${esc(g.by)}</span></div><ul class="mt-1 space-y-0.5 text-xs text-muted-foreground">${g.changes.map(([k, a, b]) => `<li>${esc(k)}: <s>${esc(a)}</s> to <b class="text-foreground">${esc(b)}</b></li>`).join('')}</ul></li>`).join('')}</ol>`
+      : `<p class="px-4 py-3 text-sm text-muted-foreground">No change since the starting values were set.</p>`;
+    return `<section class="${CARD} mb-4 overflow-hidden">${head('Promotion', 'Who is due on List Of Officers Due, and the colour of the months in rank on Promotion\'s pages')}
+        <div class="grid grid-cols-2 gap-0 phone:grid-cols-1">
+          <div class="border-r border-border phone:border-b phone:border-r-0"><div class="flex items-center gap-2 px-4 pt-3"><h3 class="min-w-0 flex-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Months in rank before an officer is due</h3>${ld2b('set-due', '', 'Edit', 'pencil')}</div><div class="px-1 pb-2 pt-2">${ranks}</div>
+            <p class="px-4 pb-4 text-xs text-muted-foreground">Counted from the Seniority Date, the date of the officer's last promotion. An Admiral has no next rank.</p></div>
+          <div><div class="flex items-center gap-2 px-4 pt-3"><h3 class="min-w-0 flex-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Months in rank</h3>${ld2b('set-bands', '', 'Edit', 'pencil')}</div>
+            <ul class="space-y-2 p-4">${bands.map(([c, k, t]) => `<li class="flex items-center gap-3 text-sm"><span class="${c} w-16 justify-center">${k}</span>${esc(t)}</li>`).join('')}</ul>
+            <p class="px-4 pb-4 text-xs text-muted-foreground">Below the months that make an officer due, the count shows without a colour.</p></div></div>
+        <div class="border-t border-border"><h3 class="px-4 pt-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Changes</h3>${log}</div></section>`;
+  }
+  function ld2Confirm(changes, apply, done) {
+    if (!changes.length) return { errors: { _: 'Nothing has changed.' } };
+    return { then: () => d1Form({ title: 'Save Settings', size: 'sm', submit: 'Save Changes', icon: 'check',
+      body: `<p class="text-sm">Save ${changes.length === 1 ? 'this change' : `these ${changes.length} changes`}? ${esc(done)}</p><ul class="space-y-1 rounded-card border border-border/70 p-3 text-sm">${changes.map(([k, a, b]) => `<li>${esc(k)}: <s class="text-muted-foreground">${esc(a)}</s> to <b>${esc(b)}</b></li>`).join('')}</ul>`,
+      onSubmit: () => { apply(); ld2S().log.push({ on: TODAY, by: 'HICO001', changes }); return { done: 'Settings saved.' }; } }) };
+  }
+  LD2ACT['set-due'] = () => {
+    const list = RANKS.slice(0, -1); const s = ld2S();
+    d1Form({ title: 'Months in Rank Before an Officer Is Due', size: 'md', submit: 'Continue', icon: 'arrow-right',
+      body: `<p class="text-sm text-muted-foreground">One value for each rank: an officer is listed as due once in the rank this many months, from the Seniority Date.</p><span data-err="_" class="hidden text-xs font-medium text-error"></span>`
+        + `<div class="grid grid-cols-2 gap-x-4 gap-y-3 phone:grid-cols-1">${list.map((k, i) => fld(k, inp(`due${i}`, s.due[k], 'Months', 'number'), `due${i}`)).join('')}</div>`,
+      onSubmit: () => {
+        const errors = {}; const v = list.map((k, i) => dv(`due${i}`));
+        v.forEach((x, i) => { if (!ld1Whole(x)) errors[`due${i}`] = 'Enter a whole number from 1 to 120.'; });
+        if (Object.keys(errors).length) return { errors };
+        const changes = list.map((k, i) => [k, `${s.due[k]} months`, `${+v[i]} months`]).filter(([, a, b]) => a !== b);
+        return ld2Confirm(changes, () => list.forEach((k, i) => { s.due[k] = +v[i]; }), 'List Of Officers Due follows the new months at once.');
+      } });
+  };
+  LD2ACT['set-bands'] = () => {
+    const s = ld2S();
+    d1Form({ title: 'Months in Rank', size: 'sm', submit: 'Continue', icon: 'arrow-right',
+      body: `<span data-err="_" class="hidden text-xs font-medium text-error"></span>` + fld('Green Up To (Months)', inp('green', s.green, '', 'number'), 'green') + fld('Amber Up To (Months)', inp('amber', s.amber, '', 'number'), 'amber', { hint: 'Above this, the months show red.' }),
+      onSubmit: () => {
+        const g = dv('green'); const a = dv('amber'); const errors = {};
+        if (!ld1Whole(g)) errors.green = 'Enter a whole number from 1 to 120.';
+        if (!ld1Whole(a)) errors.amber = 'Enter a whole number from 1 to 120.'; else if (!errors.green && +a <= +g) errors.amber = `Amber must end after green (${g} months).`;
+        if (Object.keys(errors).length) return { errors };
+        const changes = [['Green up to', `${s.green} months`, `${+g} months`], ['Amber up to', `${s.amber} months`, `${+a} months`]].filter(([, x, y]) => x !== y);
+        return ld2Confirm(changes, () => { s.green = +g; s.amber = +a; }, 'The colours change on every Promotion page at once.');
+      } });
+  };
+
+  // ---- the rank history: the base demo officers' Promotion tabs run from Midshipman to the present rank, the last line on the
+  // Seniority Date and the earlier ones spread after the Commission Date, so the history batches, the record and the lists agree ----
+  function ld2RankHistory() {
+    officers.forEach((r) => {
+      if (r === me) return;
+      const top = RANKS.indexOf(r.rank); const from = r.enlisted; const to = r.rankSince;
+      record(r).promotion = RANKS.slice(0, Math.max(top, 0)).map((rank, i) => {
+        if (i === top - 1) return { from: rank, to: RANKS[i + 1], date: to };
+        const t = new Date(from.getTime() + ((to - from) * (i + 1)) / top); const day = d(t.getFullYear(), t.getMonth() + 1, 1);
+        return { from: rank, to: RANKS[i + 1], date: day > from ? day : addMonths(from, i + 1) };
+      });
+    });
+  }
+  // the rank and the posting an officer held on a date, from the record (decision 19); "at the time" is the period's end, or today
+  function ld2RankAt(r, date) {
+    const lines = record(r).promotion.slice().sort((a, b) => a.date - b.date);
+    let rank = lines.length ? lines[0].from : r.rank;
+    lines.forEach((l) => { if (l.date <= date) rank = l.to; });
+    return rank;
+  }
+  function ld2PostingAt(r, date) { return postings(r).find((p) => p.from <= date && (!p.to || p.to >= date)) || null; }
+  function ld2At(p) { return p.end > TODAY ? TODAY : p.end; }
+  function ld2ApAs(a) {
+    if (a.as === undefined) { const r = bySn(a.sn); SD1.rx(r); const p = ld2PostingAt(r, ld2At(periodById(a.pid))); a.as = p ? p.appointedAs || '' : ''; }
+    return a.as;
+  }
+  const ld2AsNow = (r) => { SD1.rx(r); const p = postings(r).find((q) => !q.to); return p ? p.appointedAs || '' : ''; };
+  function ld2UsedSignal(s) { return isUsedSignal('DOD', s) || isUsedSignal('DOA', s); }
+
+  // ---- Update of List: add an officer with a reason, edit the remarks, the close box, the board list ----
+  const LD2_REASONS = ['Outstanding', 'Special Request', 'Other'];
+  function ld2Refuse(b, r) {
+    if (!r) return 'Choose the officer.';
+    if (r.rank === RANKS[RANKS.length - 1]) return `${fullName(r)} is an Admiral: there is no next rank.`;
+    if (b.rank !== 'All' && r.rank !== b.rank) return `${b.no} is for ${short(b.rank)} officers; ${fullName(r)} is ${short(r.rank)}.`;
+    if (b.branch !== 'All' && r.branch !== b.branch) return `${b.no} is for the ${b.branch} branch; ${fullName(r)} is in ${r.branch}.`;
+    if (b.spec !== 'All' && r.spec !== b.spec) return `${b.no} is for ${b.spec}; ${fullName(r)} is in ${r.spec}.`;
+    if (b.rows.some((x) => x.sn === r.sn && !x.rejected)) return `${fullName(r)} is already in this batch.`;
+    const other = inOpenBatch('DOA', r.sn); if (other) return `${fullName(r)} is already in open batch ${other.no}.`;
+    return '';
+  }
+  const ld2Fits = (b, r) => r.rank !== RANKS[RANKS.length - 1] && (b.rank === 'All' || r.rank === b.rank) && (b.branch === 'All' || r.branch === b.branch) && (b.spec === 'All' || r.spec === b.spec);
+  function ld2Add(b) {
+    LD1.pick = (sn) => {
+      const box = document.querySelector('#d1-found'); if (!box) return;
+      const r = bySn(sn); if (!r) { box.innerHTML = ''; return; }
+      const why = ld2Refuse(b, r); const m = rankMo(r);
+      box.innerHTML = officerStrip(r, rankPill(m, r)) + `<p class="mt-2 text-xs text-muted-foreground">${esc(short(r.rank))} since ${fmt(r.rankSince)}${why ? '' : `, new rank <b class="text-foreground">${esc(nextRanks(r.rank)[0])}</b>`}</p>`
+        + (why ? `<div class="mt-2">${notice('error', 'circle-alert', esc(why))}</div>` : m < ld2Due(r.rank) ? `<div class="mt-2">${notice('info', 'info', `${esc(fullName(r))} is not yet due (${ld2Due(r.rank)} months in rank). The reason goes on the board list.`)}</div>` : '');
+    };
+    d1Form({ title: 'Add Personnel', size: 'md', submit: 'Add to Batch', icon: 'user-plus',
+      body: fld('Officer', ld1OfficerSel('ld1-officer', current().filter((r) => ld2Fits(b, r) && !b.rows.some((x) => x.sn === r.sn && !x.rejected))), 'ld1-officer', { hint: 'Search by Service No or name. Only officers of the batch\'s rank, branch and specialisation are listed, and none already in it.' }) + '<div id="d1-found" class="min-w-0"></div>'
+        + fld('Reason', sel('reason', LD2_REASONS, '', '-- Select Reason --'), 'reason') + fld('Remarks', ta('remark', '', 'Required when the reason is Other', 100), 'remark', { opt: true }),
+      onSubmit: () => {
+        const r = bySn(dv('ld1-officer')); const why = ld2Refuse(b, r); const reason = dv('reason'); const remark = dv('remark'); const errors = {};
+        if (why) errors['ld1-officer'] = why;
+        if (!reason) errors.reason = 'Choose why the officer is added.';
+        if (reason === 'Other' && !remark) errors.remark = 'Give the remarks: the reason is Other.';
+        if (Object.keys(errors).length) return { errors };
+        const to = nextRanks(r.rank)[0];
+        b.rows = b.rows.filter((x) => !(x.rejected && x.sn === r.sn)); b.rows.push({ sn: r.sn, from: r.rank, to, reason, remark, date: null });
+        return { done: `${fullName(r)} added to ${b.no} for ${short(to)}.` };
+      } });
+  }
+  function ld2EditRow(b, sn) {
+    const x = b.rows.find((y) => y.sn === sn); const r = bySn(sn);
+    d1Form({ title: 'Edit Remarks', size: 'md', submit: 'Save', icon: 'check',
+      body: officerStrip(r, rankPill(rankMo(r), r)) + `<div class="rounded-card border border-border bg-subtle/60 px-4 py-3"><span class="${LABEL}">New Rank</span><b class="text-sm">${esc(x.to)}</b><span class="mt-1 block text-xs text-muted-foreground">The next rank: nothing else can be chosen. It takes effect on the board approval date entered on Report For Board.</span></div>`
+        + (x.reason ? fld('Reason', sel('reason', LD2_REASONS, x.reason, '-- Select Reason --'), 'reason', { hint: 'Why the officer was added to the batch.' }) : '')
+        + fld('Remarks', ta('remark', x.remark || '', '', 100), 'remark', { opt: x.reason !== 'Other' }),
+      onSubmit: () => {
+        const reason = x.reason ? dv('reason') : ''; const remark = dv('remark');
+        if (x.reason && !reason) return { errors: { reason: 'Choose why the officer is added.' } };
+        if (reason === 'Other' && !remark) return { errors: { remark: 'Give the remarks: the reason is Other.' } };
+        if (x.reason) x.reason = reason;
+        x.remark = remark; return { done: 'Remarks saved.' };
+      } });
+  }
+  // the close box: once every department is approved; closing has its own privilege (decision 15)
+  function ld2CloseBox(b) {
+    const waiting = specsOf(b).filter((s) => !apprOf('DOA', s)); const ready = batchReady(b);
+    const left = [liveN(b) ? '' : 'The batch has no officers.', waiting.length ? `Approval is waiting for ${waiting.join(', ')}.` : ''].filter(Boolean);
+    return `<section class="${CARD} mb-4 flex flex-wrap items-center gap-3 p-4"><span class="flex h-9 w-9 flex-none items-center justify-center rounded-full ${ready ? 'bg-success-soft text-success' : 'bg-muted text-muted-foreground'}">${ic(ready ? 'shield-check' : 'lock')}</span>
+      <div class="min-w-0 flex-1"><b class="block text-sm">${ready ? 'Approved: ready to close' : 'Close Batch'}</b><span class="block text-xs text-muted-foreground">${ready ? 'Close it with its Signal Code and the close date. The board approval dates are then entered on Report For Board.' : `Not yet. ${esc(left.join(' '))}`} Closing needs the Close Promotion Batch privilege.</span></div>
+      <button type="button" data-d1="close-batch" data-id="${esc(b.no)}" ${ready ? '' : 'disabled'} class="${btn.primary} phone:w-full disabled:opacity-50">${ic('lock')}Close Batch</button></section>`;
+  }
+  // the printouts: the board list from Update of List, and the Promotion Summary Report (decision 17)
+  function ld2BoardList(b) {
+    d1Pdf({ title: 'Promotion Board List', file: `Promotion Board List ${b.no}.pdf`, meta: [['Batch Number', b.no], ['Current Rank', b.rank === 'All' ? 'All' : b.rank], ['Branch', b.branch === 'All' ? 'All' : b.branch], ['Initiated By', b.by], ['Date', fmt(b.init)], ['Officers', String(liveN(b))]],
+      cols: ['Service No', 'Name', 'Specialisation', 'Current Rank', 'Seniority Date', 'Months', 'New Rank', 'Reason', 'Remarks'],
+      rows: rowsOf(b).map((x) => Object.assign([x.sn, upperName(x.r), x.r.spec, short(x.r.rank), fmt(x.r.rankSince), String(rankMo(x.r)), short(x.to), x.rejected ? 'Not Recommended' : x.reason || 'Due', x.rejected || x.remark || '-'], { struck: !!x.rejected })),
+      note: 'Each officer goes to the next rank once the board approves it. Officers added to the batch carry their reason; officers struck out are not recommended.', sign: ['Personnel Officer', 'Chief of Naval Personnel'] });
+  }
+  function ld2Summary(list, one) {
+    const rows = list.flatMap((b) => [Object.assign([], { group: `${b.no} · ${b.signal ? `Signal Code ${b.signal}, closed ${fmt(b.closed)}` : 'Open: no Signal Code yet'} · ${reportedN(b)} of ${liveN(b)} promoted` })]
+      .concat(rowsOf(b).map((x) => Object.assign([x.sn, upperName(x.r), x.r.spec || '-', short(x.from), x.to ? short(x.to) : '-', x.date ? fmt(x.date) : x.rejected ? '-' : 'Pending', x.rejected ? `Not recommended: ${x.rejected}` : x.remark || '-'], { struck: !!x.rejected }))));
+    d1Pdf({ title: 'Promotion Summary Report', file: one ? `Promotion Summary Report ${one.no}.pdf` : 'Promotion Summary Report.pdf',
+      meta: one ? [['Batch Number', one.no], ['Signal Code', one.signal || '-'], ['Status', one.status === 'open' ? 'Open' : 'Closed'], ['Current Rank', one.rank === 'All' ? 'All' : one.rank], ['Date Closed', one.closed ? fmt(one.closed) : '-'], ['Promoted', `${reportedN(one)} of ${liveN(one)}`]]
+        : [['Batches', String(list.length)], ['Officers', String(list.reduce((n, b) => n + liveN(b), 0))], ['Promoted', String(list.reduce((n, b) => n + reportedN(b), 0))]],
+      cols: ['Service No', 'Name', 'Specialisation', 'Old Rank', 'New Rank', 'Date Promoted', 'Remarks'], rows, sign: ['Personnel Officer', 'Chief of Naval Personnel'] });
+  }
+
+  // ---- Excel Upload (decision 16): Navpers's 12 headers, keyed by svcno; New_rank must be the next rank ----
+  const LD2_UP_COLS = ['id', 'Name', 'svcno', 'fromdate', 'Old_rank', 'New_rank', 'sex', 'decoration', 'signal', 'Appointment', 'doj', 'Remark'];
+  const ld2UpPool = () => current().filter((r) => r !== me && r.rank !== RANKS[RANKS.length - 1] && !inOpenBatch('DOA', r.sn) && r.rankSince < TODAY);
+  function ld2UpIssues() {
+    const p = ld2UpPool(); const rr = (i) => p[i % p.length]; const sn = (i) => rr(i).sn;
+    const gone = officers.find((r) => r.status !== 'current'); const batch = openBatches('DOA').find((b) => liveN(b)); const inB = batch ? batch.rows.find((x) => !x.rejected).sn : sn(20);
+    const ix = (r) => RANKS.indexOf(r.rank); const wrong = (r) => RANKS[(ix(r) + 3) % (RANKS.length - 1)]; const skip = (r) => RANKS[ix(r) + 2] || r.rank;
+    const last = record(me).promotion.slice().sort((a, b) => b.date - a.date)[0];
+    return [[2, sn(1), 'Name', `The file says "${rr(1).surname.toUpperCase()} ${rr(1).first}"; the record says "${upperName(rr(1))}". The record is kept`, 'warning'],
+      [3, 'NN/9999', 'svcno', 'NN/9999 is not on the roll', 'error'],
+      [5, gone.sn, 'svcno', 'The officer has left the service; only a current officer is promoted', 'error'],
+      [6, sn(2), 'Old_rank', `Old_rank is ${short(wrong(rr(2)))}; the record says ${short(rr(2).rank)}`, 'error'],
+      [7, sn(3), 'New_rank', `${short(skip(rr(3)))} is not the next rank after ${short(rr(3).rank)}: it must be ${short(nextRanks(rr(3).rank)[0])}`, 'error'],
+      [9, sn(4), 'fromdate', '31/02/2026 is not a date', 'error'],
+      [10, sn(5), 'fromdate', `${fmt(addMonths(rr(5).rankSince, -3))} is before the officer's Seniority Date (${fmt(rr(5).rankSince)})`, 'error'],
+      [11, sn(6), 'signal', 'signal is empty: give the Signal Code', 'error'],
+      [12, inB, 'svcno', `In open promotion batch ${batch ? batch.no : ''}: promote the officer through the batch, or take the officer out of it first`, 'error'],
+      [14, sn(7), 'sex', `The file says ${rr(7).gender === 'Female' ? 'M' : 'F'}; the record says ${rr(7).gender === 'Female' ? 'F' : 'M'}. The record is kept`, 'warning'],
+      [15, sn(8), 'Appointment', `The file says ${SHIP_NAMES.find((s) => s !== rr(8).ship)}; the record says ${rr(8).ship}. The record is kept`, 'warning'],
+      [16, sn(9), 'doj', `The file says ${fmt(addMonths(rr(9).shipSince, -2))}; the record says ${fmt(rr(9).shipSince)}. The record is kept`, 'warning'],
+      [18, sn(10), 'fromdate', `${fmt(addDays(TODAY, 20))} is in the future`, 'error'],
+      [19, sn(1), 'svcno', 'The officer appears twice in this file; the first row is kept', 'skipped'],
+      [21, me.sn, 'svcno', `Already promoted to ${short(last.to)} on ${fmt(last.date)}${last.signal ? ` under ${last.signal}` : ''}`, 'skipped']];
+  }
+  const ld2UpFiles = () => { const is = ld2UpIssues(); const n = (k) => is.filter((i) => i[4] === k).length;
+    return [{ id: 'ok', name: 'promotions-dec-2026.xlsx', size: '38 KB', note: '30 rows, some with problems', rows: 30, ready: 30 - n('error') - n('skipped'), warn: n('warning'), skipped: n('skipped'), errors: n('error') },
+      { id: 'empty', name: 'promotions-empty.xlsx', size: '9 KB', note: 'Headers only, no rows', error: 'The workbook has no rows under the headings. Add the rows and choose the file again.' },
+      { id: 'header', name: 'promotions-2024.xlsx', size: '31 KB', note: 'An older sheet (Service No, Old Rank, New Rank, Effective Date ...)', error: 'Columns svcno, Old_rank, New_rank and fromdate were not found in row 1. Download the template and copy the rows into it.' },
+      { id: 'type', name: 'promotions.csv', size: '12 KB', note: 'A CSV file', error: 'Only .xlsx workbooks are accepted. Save the file as an Excel workbook and try again.' }]; };
+  function ld2Upload() {
+    const us = S.up.ld2 || { step: 0 }; const file = ld2UpFiles().find((f) => f.id === us.file); const st = us.step; const ok = file && !file.error;
+    const stepHead = (n, title, on, done) => `<div class="flex items-center gap-3"><span class="flex h-8 w-8 flex-none items-center justify-center rounded-full text-sm font-semibold ${done ? 'bg-primary text-primary-foreground' : on ? 'bg-brand text-brand-foreground' : 'bg-muted text-muted-foreground'}">${done ? ic('check') : n}</span><h2 class="text-sm font-semibold">${title}</h2></div>`;
+    const tiles = ok && st >= 1 ? `<div class="grid grid-cols-2 gap-2 text-center">${[[st === 2 ? us.made : file.ready, st === 2 ? 'Imported' : 'Ready', 'bg-success-soft text-success'], [file.warn, 'With Warnings', 'bg-warning-soft text-warning'], [file.skipped, 'Skipped', 'bg-muted text-muted-foreground'], [file.errors, 'Errors', 'bg-error-soft text-error']].map(([v, l, c]) => `<div class="rounded-ctl ${c} p-2"><b class="block text-lg">${v}</b><span class="text-2xs">${l}</span></div>`).join('')}</div>
+        <button type="button" data-ld2="up-import" ${st === 2 ? 'disabled' : ''} class="${btn.primary} w-full disabled:opacity-50">${ic('check')}${st === 2 ? 'Imported' : `Import ${file.ready} Promotions`}</button>`
+      : '<p class="text-sm text-muted-foreground">Choose a workbook to see what will be imported.</p>';
+    const issues = ld2UpIssues().slice().sort((a, b) => a[0] - b[0]);
+    return pageHeader('Excel Upload', 'Load promotions from Navpers\'s workbook')
+      + `<div class="grid grid-cols-3 gap-4 phone:grid-cols-1">
+        <section class="${CARD} space-y-3 p-4">${stepHead(1, 'Download Template', st === 0, st > 0)}<p class="text-sm text-muted-foreground">Navpers's sheet, one row for each promotion, found by svcno. New_rank must be the next rank after the record's. Name, sex, Appointment and doj are checked against the record and only warn.</p>
+          <div class="flex flex-wrap gap-1.5">${LD2_UP_COLS.map((c) => `<span class="${c === 'svcno' ? pill.info : pill.neutral}">${esc(c)}</span>`).join('')}</div>
+          <button type="button" data-d1="up-template" class="${btn.blue}">${ic('file-spreadsheet')}Download Template</button></section>
+        <section class="${CARD} space-y-3 p-4">${stepHead(2, 'Choose File', st <= 1, st > 1)}
+          <button type="button" data-ld2="up-choose" class="flex w-full flex-col items-center gap-2 rounded-card border-2 border-dashed border-input bg-subtle px-4 py-6 text-center text-sm text-muted-foreground transition-colors hover:border-ring">${ic('file-up', 'icon h-7 w-7')}${file ? `<b class="text-foreground">${esc(file.name)}</b>${file.error ? 'Could not be read' : `${file.rows} rows read`}` : '<b class="text-foreground">Choose a Workbook</b>.xlsx only'}</button></section>
+        <section class="${CARD} space-y-3 p-4">${stepHead(3, 'Review and Import', st === 1, st > 1)}${tiles}</section></div>`
+      + (file && file.error ? `<div class="mt-4">${notice('error', 'circle-alert', `<b>${esc(file.name)} was not read.</b> ${esc(file.error)}`)}</div>` : '')
+      + (st === 2 ? `<div class="mt-4">${notice('success', 'circle-check', `<b>${us.made} promotions imported on ${esc(us.signal)}.</b> ${file.warn} came with warnings and kept the record's details; ${file.skipped} were skipped and ${file.errors} not imported because of errors. Each officer's Promotion tab has the new line, and New_rank is the officer's rank from fromdate.`)}</div>` : '')
+      + (ok && st >= 1 ? `<div class="mt-4"><div class="mb-2 flex items-center gap-3"><h2 class="text-sm font-semibold">Rows to Check</h2><span class="${pill.neutral}">${issues.length}</span><button type="button" data-d1="excel" class="${btn.ghost} ml-auto">${ic('download')}Download These Rows</button></div>`
+        + d1Table('ld2up', issues, {
+          cols: [['Row', (i) => i[0]], ['svcno', (i) => esc(i[1])], ['Problem', (i) => esc(i[3]) + subl(esc(i[2])), 'whitespace-normal'], ['Result', (i) => `<span class="${UP_RES[i[4]][1]}">${UP_RES[i[4]][0]}</span>`]],
+          title: (i) => `Row ${i[0]} · ${i[1]}`, all: (i) => [['Row', i[0]], ['svcno', esc(i[1])], ['Column', esc(i[2])], ['Result', `<span class="${UP_RES[i[4]][1]}">${UP_RES[i[4]][0]}</span>`], ['Problem', esc(i[3])]], size: 'md',
+          card: (i) => ({ t: `Row ${i[0]} · ${esc(i[1])}`, s: esc(i[2]), r: `<span class="${UP_RES[i[4]][1]}">${UP_RES[i[4]][0]}</span>`, body: esc(i[3]) }) }) + '</div>' : '');
+  }
+  LD2ACT['up-choose'] = () => {
+    const was = (S.up.ld2 || {}).file || 'ok';
+    d1Form({ title: 'Choose File', size: 'md', submit: 'Check File', icon: 'file-up',
+      body: `<p class="text-sm text-muted-foreground">Demo files: each one shows a different result.</p><div class="grid gap-2" role="radiogroup">${ld2UpFiles().map((f) => `<label class="flex cursor-pointer items-center gap-3 rounded-card border border-border p-3 hover:bg-subtle"><input type="radio" name="upfile" value="${f.id}" ${f.id === was ? 'checked' : ''} class="h-4 w-4 accent-primary" /><span class="min-w-0 flex-1"><b class="block truncate text-sm">${esc(f.name)}</b><span class="block text-xs text-muted-foreground">${esc(f.size)} · ${esc(f.note)}</span></span></label>`).join('')}</div>`,
+      onSubmit: () => { const picked = document.querySelector('#dialog input[name="upfile"]:checked'); const id = picked ? picked.value : 'ok'; S.up.ld2 = { file: id, step: 1 }; state.pages.ld2up = 1; return ld2UpFiles().find((f) => f.id === id).error ? { done: 'The file could not be read.', tone: 'error' } : { done: 'File checked.' }; } });
+  };
+  LD2ACT['up-import'] = () => { const file = ld2UpFiles().find((f) => f.id === S.up.ld2.file);
+    d1Form({ title: 'Import Promotions', size: 'sm', submit: `Import ${file.ready}`, icon: 'check',
+      body: `<p class="text-sm">Import <b>${file.ready}</b> promotions? ${file.skipped} skipped rows and ${file.errors} rows with errors are left out.</p>${notice('warning', 'triangle-alert', `${file.warn} rows have details that differ from the record. They are imported and the record's details are kept.`)}${notice('info', 'info', 'Each promotion adds a line to the officer\'s Promotion tab and makes New_rank the officer\'s rank from fromdate.')}`,
+      onSubmit: () => {
+        const is = ld2UpIssues(); const bad = new Set(is.filter((i) => i[4] !== 'warning').map((i) => i[1])); const first = is.filter((i) => i[4] === 'warning').map((i) => i[1]);
+        const pool = ld2UpPool().filter((r) => !bad.has(r.sn)).sort((a, b) => (first.includes(b.sn) ? 1 : 0) - (first.includes(a.sn) ? 1 : 0)).slice(0, file.ready);
+        const signal = 'NHQ/NP/PROM/061/2026'; const on = d(2026, 11, 2);
+        pool.forEach((r, i) => { const to = nextRanks(r.rank)[0]; const date = r.rankSince < on ? on : TODAY;
+          record(r).promotion.push({ from: r.rank, to, date, signal, decoration: i % 6 ? '' : 'Forces Service Star', remark: '' }); r.rank = to; r.rankSince = date; });
+        Object.assign(S.up.ld2, { step: 2, made: pool.length, signal });
+        return { done: `${pool.length} promotions imported.` };
+      } }); };
+
+  // ---- the record's Promotion tab (decision 17): the rank history, edited by hand under the audit trail ----
+  const ld2Owner = (rec) => officers.find((o) => RECORDS[o.sn] === rec);
+  // the rank on Basic Details and the Seniority Date follow the latest line
+  function ld2Follow(r, rec) {
+    rec.promotion.sort((a, b) => a.date - b.date);
+    const last = rec.promotion[rec.promotion.length - 1];
+    if (last) { r.rank = last.to; r.rankSince = last.date; }
+  }
+  SD1.TABDEF.promotion = {
+    noun: 'Promotion', add: 'Add Promotion', icon: 'trending-up', empty: 'No Promotion Recorded', list: 'promotion',
+    title: (x) => `${short(x.from)} to ${short(x.to)}`,
+    cols: [['To Rank', (x) => `<b class="font-medium">${esc(x.to)}</b>` + subl(`from ${esc(short(x.from))}`)], ['Effective Date', (x) => fmt(x.date)], ['Signal Code', (x) => esc(x.signal || '-')]],
+    card: (x) => ({ t: esc(x.to), s: `${fmt(x.date)} · ${esc(x.signal || 'No Signal Code')}`, r: x.decoration ? `<span class="${pill.info}">${esc(x.decoration)}</span>` : '' }),
+    details: (x) => [['From Rank', esc(x.from)], ['To Rank', esc(x.to)], ['Effective Date', fmt(x.date)], ['Signal Code', esc(x.signal || '')], ['Decoration/Award', esc(x.decoration || '')], ['Remark', esc(x.remark || '')]],
+    form: (x) => grid2(SD1.rf('To Rank', sel('to', RANKS.slice(1), x.to), 'to', { req: true, hint: 'From Rank is the rank before it' }) + SD1.rf('Effective Date', SD1.dt('date', x.date), 'date', { req: true })
+      + SD1.rf('Signal Code', inp('signal', x.signal || '', 'e.g. NHQ/NP/PROM/052/2026'), 'signal') + SD1.rf('Decoration/Award', inp('decoration', x.decoration || ''), 'decoration', { hint: 'Up to 50 characters' })
+      + wide(SD1.rf('Remark', inp('remark', x.remark || ''), 'remark', { hint: 'Up to 100 characters' }))
+      + wide(`<p class="text-xs text-muted-foreground">The rank on Basic Details and the Seniority Date follow the latest line. The audit trail keeps every change.</p>`)),
+    check: (e, x, rec) => {
+      const r = ld2Owner(rec); SD1.ox(r); const to = dv('to'); const start = r.commissionDate || r.enlisted;
+      if (!to) e.to = 'To Rank is required.';
+      const date = SD1.dateErr(e, 'date', 'Effective Date', dv('date'), { required: true, notBefore: start, notBeforeLabel: 'Commission Date' });
+      if (dv('decoration').length > 50) e.decoration = `Decoration/Award can have at most 50 characters (${dv('decoration').length} now).`;
+      if (dv('remark').length > 100) e.remark = `Remark can have at most 100 characters (${dv('remark').length} now).`;
+      const others = rec.promotion.filter((p) => p !== x);
+      const twin = to && others.find((p) => p.to === to);
+      if (twin) e.to = `This record already has a promotion to ${short(to)} (${fmt(twin.date)}).`;
+      else if (to && date) {
+        const t = RANKS.indexOf(to);
+        const late = others.find((p) => RANKS.indexOf(p.to) < t && p.date >= date); const early = others.find((p) => RANKS.indexOf(p.to) > t && p.date <= date);
+        if (late) e.date = `The promotion to ${short(late.to)} is dated ${fmt(late.date)}. The promotion to ${short(to)} must come after it.`;
+        else if (early) e.date = `The promotion to ${short(early.to)} is dated ${fmt(early.date)}. The promotion to ${short(to)} must come before it.`;
+      }
+      return { date };
+    },
+    save: (x, v) => Object.assign(x, { from: RANKS[RANKS.indexOf(dv('to')) - 1], to: dv('to'), date: v.date, signal: dv('signal'), decoration: dv('decoration'), remark: dv('remark') }),
+    after: (r, rec) => ld2Follow(r, rec),
+  };
+
+  // ---- Appraisal Input (decision 19): the open period's officers, appraised or still to appraise ----
+  const ld2InputPeriod = () => { const open = openPeriods().slice().sort((a, b) => b.start - a.start); return open.find((x) => String(x.id) === String(S.pick.ld2Period)) || open[0] || null; };
+  function ld2AtTime(r, p, a) {
+    const at = ld2At(p); SD1.rx(r); const post = ld2PostingAt(r, at);
+    const rows = [['Rank at the Time', short(a ? a.rank : ld2RankAt(r, at))], ['Appointed As at the Time', (a ? ld2ApAs(a) : post && post.appointedAs) || 'N/A'], ['Ship at the Time', a ? a.ship : post ? post.ship : r.ship]];
+    return `<dl class="mt-2 grid grid-cols-3 gap-x-4 gap-y-2 rounded-card border border-border/70 p-3 text-sm phone:grid-cols-1">${rows.map(([k, v]) => `<div class="min-w-0"><dt class="text-2xs font-semibold uppercase tracking-wider text-muted-foreground">${esc(k)}</dt><dd class="mt-0.5 break-words">${esc(v)}</dd></div>`).join('')}</dl>`;
+  }
+  function ld2Input() {
+    const open = openPeriods().slice().sort((a, b) => b.start - a.start); const p = ld2InputPeriod();
+    const head = pageHeader('Appraisal Input', 'Record each officer\'s appraisal for an open period: Character, Efficiency, Remark and CO\'s Name', p ? `<button type="button" data-d3="ap-new" data-id="" class="${btn.primary}">${ic('plus')}Record Appraisal</button>` : '');
+    if (!p) return head + `<div class="${CARD}">${emptyBox('calendar', 'No Period Is Open', 'Appraisals are recorded in an open period. Add one on Appraisal Period Setup.', lbtn('career/periods', 'Appraisal Period Setup', 'calendar'))}</div>`;
+    const f = S.f.ld2in || {}; const q = (f.q || '').trim().toLowerCase();
+    const all = current().map((r) => ({ r, a: apFor(r.sn, p.id) })); const done = all.filter((o) => o.a).length;
+    const rows = all.filter((o) => qMatch(o.r, q) && (!f.status || (f.status === 'Appraised') === !!o.a)).sort((x, y) => (x.a ? 1 : 0) - (y.a ? 1 : 0) || x.r.sn.localeCompare(y.r.sn));
+    const picker = `<div class="mb-4 desk:w-96"><span class="${LABEL}">Open Period</span><select name="ld2-period" aria-label="Open Period">${open.map((x) => `<option value="${x.id}"${x.id === p.id ? ' selected' : ''}>${esc(`${x.name} · ${periodRange(x)}`)}</option>`).join('')}</select></div>`;
+    return head + picker
+      + `<div class="${CARD} mb-4 flex items-center gap-3 px-4 py-3"><div class="navalpers-progress-track flex-1"><div class="navalpers-progress-bar ${fraction(all.length ? done / all.length : 0)}" data-level="${all.length && done === all.length ? 'high' : done ? 'mid' : 'low'}"></div></div><span class="text-xs text-muted-foreground"><b class="text-foreground">${done}</b> of ${all.length} current officers appraised</span></div>`
+      + d1Filters('ld2in', [{ name: 'q', label: 'Service No or Name', type: 'text', ph: 'e.g. NN/0005 or Okafor', w: 'w-60' }, { name: 'status', label: 'Status', list: ['To Appraise', 'Appraised'], ph: 'All', w: 'w-44' }])
+      + d1Table('ld2in', rows, {
+        cols: [['Service No', (o) => o.r.sn], ['Name', (o) => nameSub(o.r, esc(o.r.ship))], ['Appointed As', (o) => esc(ld2AsNow(o.r) || '-')], ['Appraisal', (o) => (o.a ? `${gradePill(o.a.char)} ${gradePill(o.a.eff, 'Efficiency')}` : `<span class="${pill.warning}">To appraise</span>`)]],
+        open: (o) => (o.a ? apDialog(o.a) : apForm(o.r, null, p)),
+        card: (o) => ({ t: esc(fullName(o.r)), s: `${o.r.sn} · ${esc(short(o.r.rank))}`, r: o.a ? `<span class="${pill.success}">Appraised</span>` : `<span class="${pill.warning}">To appraise</span>`, body: o.a ? `Character ${o.a.char} · Efficiency ${o.a.eff}` : esc(ld2AsNow(o.r) || '') }),
+        empty: ['clipboard-check', 'Nobody Matches', 'No officer matches these filters.', `<button type="button" data-d1="reset" data-key="ld2in" class="${btn.outline}">${ic('rotate-ccw')}Reset Filters</button>`],
+      });
+  }
+
+  // ---- demo data: Signal Codes on the record's lines, and an officer added to a batch by hand ----
+  (function ld2Seed() {
+    signalBatches('DOA').forEach((b) => b.rows.filter((x) => x.date && !x.rejected).forEach((x) => { const r = bySn(x.sn); const l = r && record(r).promotion.find((p) => p.to === x.to && +p.date === +x.date); if (l && !l.signal) l.signal = b.signal; }));
+    const a1 = openBatches('DOA').find((b) => b.rank === 'Sub-Lieutenant (SLT)');
+    const pick = a1 && current().find((r) => r.rank === a1.rank && rankMo(r) < ld2Due(r.rank) && !inOpenBatch('DOA', r.sn));
+    if (pick) a1.rows.splice(Math.max(a1.rows.length - 1, 0), 0, { sn: pick.sn, from: pick.rank, to: nextRanks(pick.rank)[0], reason: 'Outstanding', remark: 'Commended by the Fleet Commander after the fleet exercise', date: null });
+  })();
+  // ==== LD2 END ====
 
   // ==========================================================================
   // Session lock (password only): after the idle limit, or from the account menu.

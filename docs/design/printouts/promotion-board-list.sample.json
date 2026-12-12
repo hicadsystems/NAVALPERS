@@ -1,0 +1,265 @@
+{
+  "generatedBy": "LCDR OKONKWO Chukwuemeka",
+  "generatedAt": "2026-11-19T10:42:00",
+  "title": "PROMOTION BOARD LIST",
+  "ref": "APPTP-ALL-ALL-LT-000001",
+  "facts": [
+    {
+      "label": "Batch Number",
+      "value": "APPTP-ALL-ALL-LT-000001",
+      "kind": "code"
+    },
+    {
+      "label": "Current Rank",
+      "value": "Lieutenant (LT)"
+    },
+    {
+      "label": "Branch",
+      "value": "All"
+    },
+    {
+      "label": "Initiated By",
+      "value": "LCDR OKONKWO Chukwuemeka"
+    },
+    {
+      "label": "Date",
+      "value": "2026-11-10",
+      "kind": "date"
+    },
+    {
+      "label": "Officers",
+      "value": "13"
+    }
+  ],
+  "table": {
+    "columns": [
+      {
+        "label": "Service No",
+        "key": "sn",
+        "kind": "code",
+        "w": "8%"
+      },
+      {
+        "label": "Name",
+        "key": "name",
+        "kind": "name",
+        "w": "17%"
+      },
+      {
+        "label": "Specialisation",
+        "key": "dept",
+        "w": "12%"
+      },
+      {
+        "label": "Current Rank",
+        "key": "rank",
+        "w": "7%"
+      },
+      {
+        "label": "Seniority Date",
+        "key": "since",
+        "kind": "date",
+        "w": "9%"
+      },
+      {
+        "label": "Months",
+        "key": "mo",
+        "kind": "num",
+        "w": "6%"
+      },
+      {
+        "label": "New Rank",
+        "key": "to",
+        "w": "9%"
+      },
+      {
+        "label": "Reason",
+        "key": "reason",
+        "w": "12%"
+      },
+      {
+        "label": "Remarks",
+        "key": "remark"
+      }
+    ],
+    "rows": [
+      {
+        "sn": "NN/0410",
+        "name": "OKAFOR Uduak Kemi",
+        "dept": "Navigation",
+        "rank": "LT",
+        "since": "2022-11-01",
+        "mo": 48,
+        "to": "LCDR",
+        "reason": "Due",
+        "remark": "Outstanding performance",
+        "struck": false
+      },
+      {
+        "sn": "NN/0419",
+        "name": "IBRAHIM Bola Amaka",
+        "dept": "Catering",
+        "rank": "LT",
+        "since": "2022-06-01",
+        "mo": 53,
+        "to": "LCDR",
+        "reason": "Due",
+        "remark": "",
+        "struck": false
+      },
+      {
+        "sn": "NN/0428",
+        "name": "EFFIONG Amaka Peter",
+        "dept": "Medical Assistant",
+        "rank": "LT",
+        "since": "2022-01-01",
+        "mo": 58,
+        "to": "LCDR",
+        "reason": "Due",
+        "remark": "",
+        "struck": false
+      },
+      {
+        "sn": "NN/0437",
+        "name": "NDUKWE Ngozi Segun",
+        "dept": "Regulating",
+        "rank": "LT",
+        "since": "2022-11-01",
+        "mo": 48,
+        "to": "LCDR",
+        "reason": "Due",
+        "remark": "",
+        "struck": false
+      },
+      {
+        "sn": "NN/0446",
+        "name": "ADEBAYO Ebere Kelechi",
+        "dept": "Marine Propulsion",
+        "rank": "LT",
+        "since": "2022-06-01",
+        "mo": 53,
+        "to": "LCDR",
+        "reason": "Due",
+        "remark": "",
+        "struck": false
+      },
+      {
+        "sn": "NN/0455",
+        "name": "BELLO Danladi Ebere",
+        "dept": "Hull Maintenance",
+        "rank": "LT",
+        "since": "2022-01-01",
+        "mo": 58,
+        "to": "LCDR",
+        "reason": "Due",
+        "remark": "",
+        "struck": false
+      },
+      {
+        "sn": "NN/0464",
+        "name": "OGUNLEYE Ifeanyi Grace",
+        "dept": "Communications",
+        "rank": "LT",
+        "since": "2022-11-01",
+        "mo": 48,
+        "to": "LCDR",
+        "reason": "Due",
+        "remark": "",
+        "struck": false
+      },
+      {
+        "sn": "NN/0473",
+        "name": "ETIM Peter Samson",
+        "dept": "Supply",
+        "rank": "LT",
+        "since": "2022-06-01",
+        "mo": 53,
+        "to": "LCDR",
+        "reason": "Due",
+        "remark": "",
+        "struck": false
+      },
+      {
+        "sn": "NN/0482",
+        "name": "OLATUNJI Chinedu Bola",
+        "dept": "Navigation",
+        "rank": "LT",
+        "since": "2022-01-01",
+        "mo": 58,
+        "to": "LCDR",
+        "reason": "Due",
+        "remark": "",
+        "struck": false
+      },
+      {
+        "sn": "NN/0491",
+        "name": "DANJUMA Grace Ifeanyi",
+        "dept": "Catering",
+        "rank": "LT",
+        "since": "2022-11-01",
+        "mo": 48,
+        "to": "LCDR",
+        "reason": "Due",
+        "remark": "",
+        "struck": false
+      },
+      {
+        "sn": "NN/0500",
+        "name": "EZE Bashir Ese",
+        "dept": "Medical Assistant",
+        "rank": "LT",
+        "since": "2022-06-01",
+        "mo": 53,
+        "to": "LCDR",
+        "reason": "Due",
+        "remark": "",
+        "struck": false
+      },
+      {
+        "sn": "NN/0509",
+        "name": "LAWAL Ese Tosin",
+        "dept": "Regulating",
+        "rank": "LT",
+        "since": "2023-07-01",
+        "mo": 40,
+        "to": "LCDR",
+        "reason": "Outstanding",
+        "remark": "Commended by the Fleet Commander after the fleet exercise",
+        "struck": false
+      },
+      {
+        "sn": "NN/0518",
+        "name": "BASSEY Segun Ngozi",
+        "dept": "Marine Propulsion",
+        "rank": "LT",
+        "since": "2023-08-01",
+        "mo": 39,
+        "to": "LCDR",
+        "reason": "Special Request",
+        "remark": "",
+        "struck": false
+      },
+      {
+        "sn": "NN/0527",
+        "name": "NWACHUKWU Yemi Chinedu",
+        "dept": "Hull Maintenance",
+        "rank": "LT",
+        "since": "2022-06-01",
+        "mo": 53,
+        "to": "LCDR",
+        "reason": "Not Recommended",
+        "remark": "Disciplinary action pending",
+        "struck": true
+      }
+    ]
+  },
+  "note": "Each officer goes to the next rank once the board approves it. Officers added to the batch carry their reason; officers struck out are not recommended.",
+  "signatures": [
+    {
+      "role": "Personnel Officer"
+    },
+    {
+      "role": "Chief of Naval Personnel"
+    }
+  ]
+}

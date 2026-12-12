@@ -1,0 +1,257 @@
+{
+  "generatedBy": "LCDR OKONKWO Chukwuemeka",
+  "generatedAt": "2026-11-19T10:42:00",
+  "title": "PROMOTION SUMMARY REPORT",
+  "subtitle": "5 batches",
+  "facts": [
+    {
+      "label": "Batches",
+      "value": "5"
+    },
+    {
+      "label": "Officers",
+      "value": "19"
+    },
+    {
+      "label": "Promoted",
+      "value": "8"
+    }
+  ],
+  "table": {
+    "columns": [
+      {
+        "label": "Service No",
+        "key": "sn",
+        "kind": "code",
+        "w": "11%"
+      },
+      {
+        "label": "Name",
+        "key": "name",
+        "kind": "name",
+        "w": "25%"
+      },
+      {
+        "label": "Specialisation",
+        "key": "dept",
+        "w": "16%"
+      },
+      {
+        "label": "Old Rank",
+        "key": "from",
+        "w": "9%"
+      },
+      {
+        "label": "New Rank",
+        "key": "to",
+        "w": "9%"
+      },
+      {
+        "label": "Date Promoted",
+        "key": "date",
+        "w": "12%"
+      },
+      {
+        "label": "Remarks",
+        "key": "remark"
+      }
+    ],
+    "rows": [
+      {
+        "group": "APPTP-ALL-ALL-LT-000001 \u00b7 Open: no Signal Code yet \u00b7 0 of 5 promoted"
+      },
+      {
+        "sn": "NN/0419",
+        "name": "EFFIONG Amaka Peter",
+        "dept": "Navigation",
+        "from": "LT",
+        "to": "LCDR",
+        "date": "Pending",
+        "remark": "Outstanding performance"
+      },
+      {
+        "sn": "NN/0428",
+        "name": "NDUKWE Ngozi Segun",
+        "dept": "Catering",
+        "from": "LT",
+        "to": "LCDR",
+        "date": "Pending",
+        "remark": ""
+      },
+      {
+        "sn": "NN/0437",
+        "name": "ADEBAYO Ebere Kelechi",
+        "dept": "Medical Assistant",
+        "from": "LT",
+        "to": "LCDR",
+        "date": "Pending",
+        "remark": ""
+      },
+      {
+        "sn": "NN/0446",
+        "name": "BELLO Danladi Ebere",
+        "dept": "Regulating",
+        "from": "LT",
+        "to": "LCDR",
+        "date": "Pending",
+        "remark": ""
+      },
+      {
+        "sn": "NN/0455",
+        "name": "OGUNLEYE Ifeanyi Grace",
+        "dept": "Marine Propulsion",
+        "from": "LT",
+        "to": "LCDR",
+        "date": "Pending",
+        "remark": ""
+      },
+      {
+        "group": "APPTP-ALL-ALL-SLT-000001 \u00b7 Open: no Signal Code yet \u00b7 0 of 3 promoted"
+      },
+      {
+        "sn": "NN/0464",
+        "name": "ETIM Peter Samson",
+        "dept": "Hull Maintenance",
+        "from": "SLT",
+        "to": "LT",
+        "date": "Pending",
+        "remark": ""
+      },
+      {
+        "sn": "NN/0473",
+        "name": "OLATUNJI Chinedu Bola",
+        "dept": "Communications",
+        "from": "SLT",
+        "to": "LT",
+        "date": "Pending",
+        "remark": ""
+      },
+      {
+        "sn": "NN/0482",
+        "name": "DANJUMA Grace Ifeanyi",
+        "dept": "Supply",
+        "from": "SLT",
+        "to": "LT",
+        "date": "Pending",
+        "remark": ""
+      },
+      {
+        "group": "APPTP-ALL-ALL-LCDR-000001 \u00b7 Signal Code NHQ/NP/PROM/052/2026, closed 05/11/2026 \u00b7 0 of 3 promoted"
+      },
+      {
+        "sn": "NN/0491",
+        "name": "EZE Bashir Ese",
+        "dept": "Navigation",
+        "from": "LCDR",
+        "to": "CDR",
+        "date": "Pending",
+        "remark": ""
+      },
+      {
+        "sn": "NN/0500",
+        "name": "LAWAL Ese Tosin",
+        "dept": "Catering",
+        "from": "LCDR",
+        "to": "CDR",
+        "date": "Pending",
+        "remark": ""
+      },
+      {
+        "sn": "NN/0509",
+        "name": "BASSEY Segun Ngozi",
+        "dept": "Medical Assistant",
+        "from": "LCDR",
+        "to": "CDR",
+        "date": "Pending",
+        "remark": ""
+      },
+      {
+        "group": "APPTP-ALL-ALL-MID-000001 \u00b7 Signal Code NHQ/NP/PROM/041/2026, closed 15/09/2026 \u00b7 2 of 2 promoted"
+      },
+      {
+        "sn": "NN/0518",
+        "name": "NWACHUKWU Yemi Chinedu",
+        "dept": "Regulating",
+        "from": "MID",
+        "to": "SLT",
+        "date": "01/10/2026",
+        "remark": ""
+      },
+      {
+        "sn": "NN/0527",
+        "name": "ABUBAKAR Samson Yemi",
+        "dept": "Marine Propulsion",
+        "from": "MID",
+        "to": "SLT",
+        "date": "01/10/2026",
+        "remark": ""
+      },
+      {
+        "group": "APPTP-ALL-ALL-ALL-000018 \u00b7 Signal Code NHQ/NP/PROM/30/2026, closed 02/03/2026 \u00b7 6 of 6 promoted"
+      },
+      {
+        "sn": "NN/0536",
+        "name": "ADEWALE Kemi Uduak",
+        "dept": "Hull Maintenance",
+        "from": "SLT",
+        "to": "LT",
+        "date": "23/03/2026",
+        "remark": ""
+      },
+      {
+        "sn": "NN/0545",
+        "name": "OKEKE Tosin Danladi",
+        "dept": "Communications",
+        "from": "LT",
+        "to": "LCDR",
+        "date": "23/03/2026",
+        "remark": ""
+      },
+      {
+        "sn": "NN/0554",
+        "name": "MUSA Kelechi Bashir",
+        "dept": "Supply",
+        "from": "LCDR",
+        "to": "CDR",
+        "date": "30/03/2026",
+        "remark": ""
+      },
+      {
+        "sn": "NN/0563",
+        "name": "OKAFOR Uduak Kemi",
+        "dept": "Navigation",
+        "from": "CDR",
+        "to": "CAPT",
+        "date": "06/04/2026",
+        "remark": ""
+      },
+      {
+        "sn": "NN/0572",
+        "name": "IBRAHIM Bola Amaka",
+        "dept": "Catering",
+        "from": "LT",
+        "to": "LCDR",
+        "date": "06/04/2026",
+        "remark": ""
+      },
+      {
+        "sn": "NN/0581",
+        "name": "EFFIONG Amaka Peter",
+        "dept": "Medical Assistant",
+        "from": "SLT",
+        "to": "LT",
+        "date": "13/04/2026",
+        "remark": ""
+      }
+    ]
+  },
+  "note": "Each batch heads its officers. Date Promoted is the board approval date entered on Report For Board.",
+  "signatures": [
+    {
+      "role": "Personnel Officer"
+    },
+    {
+      "role": "Chief of Naval Personnel"
+    }
+  ]
+}

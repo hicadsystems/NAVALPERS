@@ -738,6 +738,148 @@ The officer card's *Enlisted*, the record's and the edit form's **Date Enlisted*
 **Entry Mode** list (Direct Entry, Recruit, Transfer), the demo document *Enlistment Form.pdf*, Exit / Retirement's **Date
 Employed** and *Recruitment board*, and D1's **Department** labels: they belong to SD1's, D2's and D1's screens.
 
+## Promotion and Career & Advancement (package LD2)
+
+Promotion and Career & Advancement after PLAN section 9a, decisions 1, 2 and 13 to 20 (`docs/waves/wave-2-lead-design.md`, LD2),
+built into the same demo: new code between `==== LD2 BEGIN` and `==== LD2 END` markers (after SD2's block), D1's, D3's, LD1's and
+SD1's lines changed line by line (listed below). Open the sidebar items **Promotion** and **Career & Advancement**, an officer's
+record (**Promotion** tab), **System Administration > Settings** for months in rank, and **Static Tables > Appraisal Ratings**. Words
+follow the officers' terms: **Signal Code** (was Authority), **Seniority Date** (the date of the last promotion), batch codes **APPTP-**
+(were DOA-), signals `NHQ/NP/PROM/n/yyyy`. No new demo officers were needed (NN/1050 to NN/1099 stay free).
+
+**Behaviour of the demo.** As before, nothing saves and a reload brings the data back. Make a batch on *List Of Officers Due*; on
+*Update of List* every officer already has the next rank, more officers are added with a reason, any can be marked Not Recommended; approve
+the departments on *Approval*; then **Close Batch** on *Update of List* with a Signal Code and a close date. The batch moves to *Report For
+Board*, where the board approval date makes the new rank the officer's rank from that date and adds a line, with the Signal Code, to the
+record's Promotion tab. The record's tab can also be edited by hand: the rank on Basic Details and the Seniority Date follow its latest line.
+
+**Demo data.** Each base demo officer's Promotion tab now holds the whole rank history, from Midshipman to the present rank: the last line
+is on the Seniority Date and the earlier ones are spread after the Commission Date, so no promotion is dated before commissioning and the
+historic batches, the record and the lists agree. The historic batches carry `NHQ/NP/PROM/` signals and their lines carry them too. The open
+Sub-Lieutenant batch has one officer added before being due (reason *Outstanding*).
+
+### Promotion (6 pages; was 7)
+
+| Page | What it became | Decisions |
+|---|---|---|
+| List Of Officers Due | Branch, Specialisation, Current Rank; officers due by **their rank's own months in rank** (48 for each until Hicad gives the rules, H1), counted from the Seniority Date; the months pill coloured by the Settings bands, no colour below the rank's due months; a short legend above the list with a link to Settings; **Create Promotion Batch** | 1, 13 |
+| Update of List | batch picker; progress; the **Close Batch** box (what is missing, or ready, and the button; it says closing needs the *Close Promotion Batch* privilege); the list with the New Rank (always the next rank) and *Added: reason* under it for officers added by hand; a row opens the officer with **Edit Remarks**, **Not Recommended**, Remove; **Add Personnel** (the officer search select listing only officers who fit the batch, the officer's strip with months in rank and the new rank, a not-yet-due notice, **Reason**: Outstanding, Special Request or Other, **Remarks** required for Other); **Print Board List**; Clear Batch | 14, 15 |
+| Report For Board | title *Returns From Promotion Board*; batch picker (closed batches); Signal Code fact; per-row **Set Date** and **Set Date for Batch**; a date cannot be before the batch was closed nor before the officer's Seniority Date | 15 |
+| Update New Promotions | *Promotion Summary Report*: filters Branch, Rank, Signal Code, **Batch No or Code**; the batch list; **Print Summary Report**; a batch opens with Old Rank, New Rank, Date Promoted and its own **Print Summary Report** | 15, 17; Signal Code and batch number or code match **exactly**, as LD1 decided for Appointment |
+| Excel Upload | three steps; Navpers's **12 headers** as pills (`svcno` marked as the key); figures for rows ready, with warnings, skipped, errors; **Rows to Check** (row, svcno, the problem with its column, the result); Import | 16 |
+| Approval | as D1 | 15 |
+
+**Close** is no longer a tab: it is inside Update of List (decision 15).
+
+**Excel Upload's rules.** Rows are found by `svcno`. `Name`, `sex`, `Appointment` and `doj` only warn when they differ from the record
+(the record is kept). An unknown svcno, a former officer, an `Old_rank` that is not the record's rank, a `New_rank` that is not the next
+rank, a bad, future or earlier-than-Seniority-Date `fromdate`, an empty `signal`, or an officer in an open batch is an error; an officer
+twice in the file, or already promoted to that rank, is skipped. An imported row adds a line (rank, date, signal, decoration, remark) to
+the officer's Promotion tab and makes `New_rank` the officer's rank from `fromdate`. The demo file has 30 rows: 19 ready (4 with
+warnings), 2 skipped, 9 errors; three more demo files show an empty workbook, an older sheet's headings and a CSV.
+
+### The officer's record: the Promotion tab (decision 17)
+
+The tab is SD1's editable list: To Rank, Effective Date, Signal Code (a row opens From Rank, To Rank, Effective Date, Signal Code,
+Decoration/Award, Remark with **Edit** and **Delete**); **Add Promotion**. To Rank is required (From Rank is the rank before it), the
+Effective Date is required, not in the future and not before the Commission Date, and the lines keep the rank order (a lower rank cannot
+be dated after a higher one; one line per rank). Decoration/Award up to 50 characters, Remark up to 100. After a save or a delete the
+rank on Basic Details and the Seniority Date follow the latest line. The appraisals stay under the tab, as D3 placed them.
+
+### Career & Advancement (4 pages; was 3)
+
+| Page | What it became | Decisions |
+|---|---|---|
+| Appraisal Input | the open period picker (no card around it); progress *n of m current officers appraised*; filters Service No or Name, Status (To Appraise, Appraised); every current officer with Appointed As and the two grades, or *To appraise*; a row opens the appraisal, or the form for that officer and period; **Record Appraisal** | 19 |
+| Appraisal Review | was D3's Appraisal Input list: every appraisal; filters Service No or Name, Period, Ship, Rank at the Time, **Character**, **Efficiency**; a row opens the appraisal with Edit and Cancel while its period is open | 19 |
+| Appraisal Report | filters Period, Ship, Rank, Branch, Character, Efficiency; figures; **two count tables**, one per scale; the list; **Print PDF** | 18, 20 |
+| Appraisal Period Setup | unchanged; *View Appraisals* opens Appraisal Review | 20 |
+
+**The appraisal** (form and dialog): the officer search select (or the officer already chosen), with **Rank at the Time**, **Appointed As
+at the Time** and **Ship at the Time** shown under it; Period (open periods only); **Character** (A to F) and **Efficiency** (A to D) from
+Appraisal Ratings; Remark; CO's Name. No Director's name or date and no score. The appraisal keeps the rank and the posting the officer
+held at the period's end (or today, when the period is still running): the rank from the record's Promotion lines, the ship and Appointed
+As from its Appointment lines.
+
+**Appraisal Ratings** (Static Tables) gains a **Scale** column (Character or Efficiency, a choice in its form) and loses the score range:
+Character A V, B V(*), C Good, D Fair, E Indifferent, F Bad; Efficiency A Superior, B Satisfactory, C Moderate, D Inferior (decision 18;
+Hicad may correct them, H4). The pills: Character A and B green, C blue, D amber, E and F red; Efficiency A green, B blue, C amber, D red.
+
+### System Administration > Settings
+
+A **Promotion** card under LD1's Appointment card (LD1's card is unchanged): *Months in rank before an officer is due*, one value per rank
+from Midshipman to Vice Admiral (48 each, placeholders; an Admiral has no next rank) with **Edit** (whole months, 1 to 120), and the
+**bands** of the months in rank (green up to 50, amber up to 54, red over) with **Edit** (amber must end after green). Each save asks first
+and lands in the card's own **Changes** log. The Exit / Retirement card stays as LD1 left it (decisions 2 and 13).
+
+### Printouts
+
+| Template | Opens from | What it shows |
+|---|---|---|
+| `promotion-board-list.hbs` (replaces `promotion-form`) | Update of List, *Print Board List* | batch facts; service no, name, specialisation, current rank, Seniority Date, months, new rank, reason (*Due* for officers made from the due list), remarks; not-recommended lines struck; landscape |
+| `promotion-summary-report.hbs` (replaces `promotion-batch-summary` and `promotion-report`) | Update New Promotions, *Print Summary Report* (the batches listed), and a batch's *Print Summary Report* (that batch) | each batch a group heading with its APPTP- code, Signal Code and promoted count, over its officers: old rank, new rank, date promoted (*Pending* until Report For Board), remarks |
+| `report-on-appraisal.hbs` | Appraisal Report, *Print PDF* | the filters; counts per grade on each scale; rank and Appointed As at the time, ship, period, Character, Efficiency, CO's name; no director |
+
+### Choices LD2 made where nothing was decided (the owner can change any)
+
+- **Exact matching** of Signal Code and batch number or code on Update New Promotions, as LD1 decided for Appointment (LD1 left Promotion
+  on D1's partial match until LD2).
+- **One Signal Code, one use** across both flows: a Signal Code used by an appointment batch or by provisional appointments cannot close
+  a promotion batch, and the other way round.
+- Every row of a promotion batch carries the next rank from the start, so *Set New Rank* became **Edit Remarks** (and the reason, for an
+  officer added by hand). Officers made from the due list have no reason (*Due* on the board list).
+- **Add Personnel** lists only officers who fit the batch (its rank, branch and specialisation); an officer in another open batch is
+  refused. An officer not yet due can be added, with a notice; the reason goes on the board list.
+- A board approval date cannot be before the batch's close date.
+- **Appraisal Input** is the period's list of officers (who is still to be appraised); the old list of every appraisal became
+  **Appraisal Review** (decision 19 and the wave file name both pages). The dashboard's *this month* link opens Appraisal Review.
+- Months-in-rank bands: green up to 50, amber up to 54, red over (D1's colours, now settings).
+- *Approval* stays last in Promotion's tab strip, as D1 placed it.
+
+### Privileges the build maps
+
+- **Close Promotion Batch**: its own privilege (`promotion.close`, edit), as LD1 did for Appointment; the Close Batch box sits on Update
+  of List. The `promotion.close` screen no longer has a page.
+- **Appraisal Review**: `career.review` under `CharacterAssessmentEfficiency` (view, edit, delete cancels); Appraisal Input keeps
+  `career.grading` (view, add).
+- Settings (months in rank) = System Administration, as LD1's.
+
+### Shared lines LD2 touched (all in `demo-src.html` unless named; nothing outside `docs/design/`)
+
+- **Core**: the Appraisal Ratings static table (Scale column, the two scales) and its form's choices (`Scale`); the dashboard's
+  Appraisals tile link; the record's Promotion tab (now SD1's editable list).
+- **D1 shared**: `rankPill` (band from Settings), `makeBatch` (`APPTP-`), `applyBoard` (writes the Signal Code on the record's line),
+  `history` (calls the rank history first; `PROM` signals), `thisCycle` (due by Settings, every row the next rank, `PROM` signals),
+  `d1Pdf` (group heading rows), `createBatchDialog` (code and the next rank on each new row), the close dialog (Signal Code for both
+  flows, one use across both), `batchList` (exact match for both flows), `batchListTable`'s card, `list-pdf` and `detail-pdf` (Promotion
+  prints the Summary Report), `viewBatchDetail` (Signal Code words, *Print Summary Report*).
+- **D1 Promotion**: the tab list (no Close), `duePromotions`, `viewAdvDue` (legend), `viewAdvReview` (close box, New Rank cell, Edit
+  Remarks, subtitle, empty text, *Print Board List*), `doa-edit`, `doa-add`, `doa-print`, `boardCheck` and the two date dialogs
+  (not before closing; the Signal Code), `viewAdvBoard` (Signal Code words, empty state), `viewAdvPromoted` (words, filters), `UP` (no
+  promotion entry), the Promotion routes. `viewClose`, `viewImport` and `addPersonnel` are left in place, now unused by Promotion.
+- **LD1**: one line in `ld1Settings`, the Promotion card in place of the muted *later* card.
+- **D3**: `GRADES` and its helpers (scale), `makeAp` (rank and ship at the time; no director), the seed (the two scales; no director),
+  `apRows`, `gradeCols`, the tab list, *View Appraisals*, `gradingRows` and `viewGrading` (now Appraisal Review), `apForm` (rewritten),
+  `ap-find` (removed), `apCancel`'s line, `countBy`, `viewAppReport` and `ar-pdf`, `recordAppraisals`, `D3.view`.
+- **SD1**: `entryForm` and the delete action call a tab's `after` hook; the object it returns also gives `TABDEF`, `rf`, `dt` and
+  `dateErr`.
+- **Printouts**: `report-on-appraisal.hbs` (two headings); the Promotion History of the `personnel-details` and
+  `personnel-dossier` samples (Decoration/Award, Signal Code and Remark, the record's Promotion tab, in place of Authority
+  and GCB No.), and their Commission Date (16/09/2002, the date employed, so that no promotion or appointment line comes before it).
+
+### For LB2 (the build)
+
+- The settings of decision 13 are rows in a settings table (per rank: months in rank; bands: green, amber), read by the due list and the
+  pills; a change is audited. Time in rank counts from the Seniority Date (decision 1).
+- Batch codes `APPTP-`; Promotion's close takes a **Signal Code**, unique across both flows and provisional appointments.
+- Excel Upload reads Navpers's 12 columns by header name.
+- The record's Promotion lines are the rank history: Basic Details' rank and the Seniority Date follow the latest line.
+- The app's own templates (`src/templates/printouts`) still hold `promotion-form`, `promotion-batch-summary` and `promotion-report`, used
+  by `promotion.documents.js`, and the old `report-on-appraisal` used by `career.documents.js`: LB2 replaces them with
+  `promotion-board-list`, `promotion-summary-report` and the new `report-on-appraisal` from here.
+- The user manual (`docs/manual/advancement.md`, `assessment.md`, `static-tables.md`) still opens `#promotion/close` and describes the
+  score ranges and the Director; it is updated with the build.
+
 ## Printouts (package D4)
 
 Every printout is a Handlebars template in `docs/design/printouts/`, turned into a PDF by Chromium. `npm run printouts:render`
@@ -777,7 +919,7 @@ Data shape for the table-style printouts: `title`, `ref`, `subtitle`, `generated
 `facts: [{label, value, kind}]`, `table: { columns: [{label, key, kind, w}], rows, totals, dense, heading }`, `note`, `signatures: [{role, name}]`. A column `kind` is one of
 `text`, `code`, `name`, `num`, `date`, `ctr`, `yesno`, `flag`, `index`, `check`, `fill`. A row with `group` is a group heading; `struck: true` strikes the row.
 
-### The printouts (26 since SD2)
+### The printouts (25 since LD2)
 
 | Template (`docs/design/printouts/`) | Opens from | Page | Sections and fields | Wired by |
 |---|---|---|---|---|
@@ -794,9 +936,8 @@ Data shape for the table-style printouts: `title`, `ref`, `subtitle`, `generated
 | `appointment-report-batch.hbs` | a batch on Batch/Signal Content, *Print Batch Content* | landscape | batch facts with the Signal Code; service no, name, rank, old and New Ship, Appointed As, date reported; signatures | WP7a |
 | `appointment-report-all.hbs` | Report, *Print Report* | landscape | period, signal; batch (or Provisional), name, rank, sex, service no, present ship, DOJ, signal code, appointed to, appointed as, WEF (LD1, decision 11) | WP7b |
 | `appointment-history.hbs` | Appointment History, *Print PDF* | portrait | officer; batch (or Provisional), signal code, old ship, New Ship, Appointed As, date reported | WP7b |
-| `promotion-form.hbs` | Promotion, *Print Promotion Form* | portrait | batch facts; in-rank months, new rank, remarks, not-recommended lines struck; signatures | WP8 |
-| `promotion-batch-summary.hbs` | Promotion batches, *Print List* | portrait | batches; signal code ... promoted, closed; totals | WP8 |
-| `promotion-report.hbs` | a closed promotion batch, *Print Report* | portrait | batch facts; service no, name, old rank, new rank, date promoted; signatures | WP8 |
+| `promotion-board-list.hbs` | Update of List, *Print Board List* | landscape | batch facts; service no, name, specialisation, current rank, Seniority Date, months, new rank, reason, remarks; not-recommended lines struck; signatures (LD2, was `promotion-form`) | WP8 |
+| `promotion-summary-report.hbs` | Update New Promotions, *Print Summary Report*, and a batch's *Print Summary Report* | portrait | batches, officers, promoted; each batch a group heading (APPTP- code, Signal Code, promoted count) over its officers: service no, name, specialisation, old rank, new rank, date promoted, remarks; signatures (LD2, replaces `promotion-batch-summary` and `promotion-report`) | WP8 |
 | `personnel-details.hbs` | Print Service Details; the officer card's *Print Profile* | portrait | the Nigerian Navy Officers Profile (SD1): identity; service and personal details; children, next of kin, education, appointment history, promotion history, training; signatures | WP5 |
 | `re-engagement-verification.hbs` | Verification Forms (and the Discharge Report's dialog) | portrait | particulars, a verified tick per line; three signatures. D2's content until the owner supplies the real form | WP5 |
 | `retirement-routine.hbs` | Verification Forms | portrait | particulars, clearance table (section, tick, cleared by, date); three signatures. D2's content until the real form | WP5 |
@@ -806,7 +947,7 @@ Data shape for the table-style printouts: `title`, `ref`, `subtitle`, `generated
 | `disposition-report.hbs` | Reports, Disposition Report, *Print PDF* | landscape | command, area office, specialisation, as at; ships as groups; service no ... specialisation, ship/establishment, area office, date joined (SD2); signatures | WP9 |
 | `ten-appointments-report.hbs` | Reports, Ten Appointments Report, *Print PDF* | landscape | branch, command, rank; a band per branch; each officer's facts on one line and the latest ten appointments numbered beneath (SD2); signatures | SB4 |
 | `appointment-letter.hbs` | Provisional Appointment, *Appointment Letter* | landscape | the provisional appointments on one Signal Code: service no ... appointed to, appointed as, deployment/vice, WEF; signatures (LD1, replaces the two provisional printouts) | WP11 |
-| `report-on-appraisal.hbs` | Appraisal Report, *Print PDF* | landscape | filters; grade counts for both grades; the list; signatures | WP12 |
+| `report-on-appraisal.hbs` | Appraisal Report, *Print PDF* | landscape | filters; counts on the Character scale (A to F) and the Efficiency scale (A to D); service no, name, rank and Appointed As at the time, ship, period, Character, Efficiency, CO's name; signatures (LD2: no director, no score) | WP12 |
 
 Three printouts were added after D4 and are not in the 26: `ship-history`, `nominal-roll` and `retirement-forecast` (WP9 and the Ship History PDF), in the same style. Posting types TY and DW stay as codes. The three verification forms keep D2's content until the owner supplies the real forms.
 

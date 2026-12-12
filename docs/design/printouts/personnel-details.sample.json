@@ -51,7 +51,7 @@
     },
     {
       "label": "Commission Date",
-      "value": "2005-09-16",
+      "value": "2002-09-16",
       "kind": "date"
     },
     {
@@ -387,20 +387,19 @@
         "w": "14%"
       },
       {
-        "label": "Decoration",
+        "label": "Decoration/Award",
         "key": "dec",
         "w": "24%"
       },
       {
-        "label": "Authority",
-        "key": "auth",
+        "label": "Signal Code",
+        "key": "sig",
         "kind": "code",
         "w": "22%"
       },
       {
-        "label": "GCB No.",
-        "key": "gcb",
-        "kind": "code"
+        "label": "Remark",
+        "key": "remark"
       }
     ],
     "rows": [
@@ -408,41 +407,41 @@
         "rank": "MID",
         "start": "2002-09-16",
         "end": "2004-06-30",
-        "dec": "Initial entry",
-        "auth": "NHQ/DOP/AR/41/02",
-        "gcb": "G0218"
+        "dec": "",
+        "sig": "NHQ/NP/PROM/041/2002",
+        "remark": "Commissioned"
       },
       {
         "rank": "SLT",
         "start": "2004-07-01",
         "end": "2007-12-31",
         "dec": "",
-        "auth": "NHQ/DOP/AR/19/04",
-        "gcb": "G0644"
+        "sig": "NHQ/NP/PROM/019/2004",
+        "remark": ""
       },
       {
         "rank": "LT",
         "start": "2008-01-01",
         "end": "2012-12-31",
         "dec": "Forces Service Star",
-        "auth": "NHQ/DOP/AR/02/08",
-        "gcb": "G1107"
+        "sig": "NHQ/NP/PROM/002/2008",
+        "remark": ""
       },
       {
         "rank": "LCDR",
         "start": "2013-01-01",
         "end": "2019-06-30",
         "dec": "",
-        "auth": "NHQ/DOP/AR/03/13",
-        "gcb": "G1590"
+        "sig": "NHQ/NP/PROM/003/2013",
+        "remark": ""
       },
       {
         "rank": "CDR",
         "start": "2019-07-01",
         "end": "Present",
         "dec": "Distinguished Service Star",
-        "auth": "NHQ/DOP/AR/27/19",
-        "gcb": "G2214"
+        "sig": "NHQ/NP/PROM/027/2019",
+        "remark": "Promotion board of June 2019"
       }
     ]
   },
