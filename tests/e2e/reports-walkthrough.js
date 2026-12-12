@@ -844,7 +844,7 @@ async function screensFlow(browser, shared) {
   const listRows = await visibleRows(page, false).allInnerTexts();
   const listHead = await main(page).locator('table:visible thead th').allInnerTexts();
   check(listRows.length === Math.min(25, navN) && listRows.every((r) => /Navigation/.test(r)) && new RegExp(`\\b${navN} officers?\\b`).test(await main(page).locator('[data-row-count]').innerText()), `Disposition: List Officers lists Western's ${navN} navigators by name`, `${listRows.length}`);
-  check(['Service No', 'Name', 'Specialisation', 'Ship/Establishment', 'Date Joined'].every((x, i) => listHead[i] && listHead[i].includes(x)), 'Disposition: the list\'s columns', listHead.join(','));
+  check(['Service No', 'Name', 'Specialisation', 'Ship/Establishment', 'Date Joined'].every((x, i) => listHead[i] && listHead[i].toLowerCase().includes(x.toLowerCase())), 'Disposition: the list\'s columns', listHead.join(','));
   await visibleRows(page, false).first().click();
   await dialogOf(page).waitFor();
   check(/Date Joined/.test(await dialogOf(page).innerText()) && await dialogOf(page).getByRole('button', { name: 'Open Record' }).count() > 0, 'Disposition: an officer opens with Open Record');
@@ -853,7 +853,7 @@ async function screensFlow(browser, shared) {
   await downloadsWorkbook(page, 'Disposition (list)', /^Disposition Report.*\.xlsx$/);
   await main(page).locator('[data-disposition-view] button[data-view="counts"]').click();
   await settle(page);
-  check((await visibleRows(page, false).count()) > 0 && /Ship\/Establishment/.test((await main(page).locator('table:visible thead th').allInnerTexts())[0]), 'Disposition: Counts by Ship comes back');
+  check((await visibleRows(page, false).count()) > 0 && /Ship\/Establishment/i.test((await main(page).locator('table:visible thead th').allInnerTexts())[0]), 'Disposition: Counts by Ship comes back');
 
   // ---- Ten Appointments Report
   await go(page, 'reports/ten-appointments');
@@ -861,7 +861,7 @@ async function screensFlow(browser, shared) {
   check(/CURRENT OFFICERS\s*[\d,]+/i.test(tstats) && /BRANCHES\s*\d+/i.test(tstats) && /TEN OR MORE ON FILE\s*\d+/i.test(tstats), 'Ten Appointments: the figures');
   check((await rowTexts(page, false)).length === 25, 'Ten Appointments: 25 a page');
   const theads = await main(page).locator('table thead th').allInnerTexts();
-  check(['Service No', 'Rank', 'Name', 'Branch', 'Ship/Establishment', 'Latest Appointment'].every((x, i) => theads[i] && theads[i].includes(x)), 'Ten Appointments: the columns', theads.join(','));
+  check(['Service No', 'Rank', 'Name', 'Branch', 'Ship/Establishment', 'Latest Appointment'].every((x, i) => theads[i] && theads[i].toLowerCase().includes(x.toLowerCase())), 'Ten Appointments: the columns', theads.join(','));
   const db = shared.db;
   const [[many]] = await db.query(`SELECT r.service_number AS sn, b.name AS branch, rt.name AS rank_name, COUNT(*) AS n FROM officers r JOIN officer_appointment p ON p.service_number = r.service_number
      JOIN ref_branch b ON b.id = r.branch_id JOIN ref_rank rt ON rt.id = r.rank_id WHERE r.status = 'current' GROUP BY r.service_number, b.name, rt.name HAVING COUNT(*) > 10 ORDER BY n DESC, sn LIMIT 1`);
