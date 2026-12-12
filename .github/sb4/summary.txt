@@ -1,0 +1,20 @@
+RESULT access-walkthrough: passed in 93 s
+RESULT appointment-reports-walkthrough: passed in 55 s
+RESULT appointment-walkthrough: passed in 68 s
+RESULT career-walkthrough: passed in 37 s
+RESULT demo-walkthrough: passed in 50 s
+RESULT disciplinary-walkthrough: passed in 60 s
+RESULT installable-walkthrough: FAILED (exit 1) in 50 s
+RESULT installable-walkthrough~2: FAILED (exit 1) in 44 s
+RESULT installable-walkthrough~3: FAILED (exit 1) in 73 s
+RESULT officers-documents-walkthrough: passed in 41 s
+RESULT officers-record-fields-walkthrough: passed in 45 s
+RESULT promotion-walkthrough: passed in 50 s
+RESULT provisional-appointment-walkthrough: passed in 36 s
+RESULT record-fields-walkthrough: passed in 35 s
+RESULT reports-walkthrough: FAILED (exit 1) in 46 s
+RESULT retirement-walkthrough: passed in 117 s
+RESULT service-number-walkthrough: passed in 37 s
+RESULT smoke: passed in 126 s
+RESULT static-tables-walkthrough: passed in 155 s
+RESULT system-admin-walkthrough: passed in 86 s

@@ -1,0 +1,77 @@
+
+Administrator: the screens at 1440 px, light
+  ok    Reports: the menu item has lost its Soon badge
+  FAIL  Reports: the seven tabs in the live order: All Personnel, Disposition Report, Ten Appointments Report, Ship History, Nominal Roll, Manning State, Retirement Forecast, All Personnel, Disposition Report, Ten Appointments Report, Ship History, Nominal Roll, Manning State, Retirement Forecast
+  ok    Ctrl K finds and opens Nominal Roll
+  ok    Ctrl K finds and opens Manning State
+  ok    Ctrl K finds and opens Retirement Forecast
+  ok    Ctrl K finds and opens Ship History
+  ok    Ctrl K finds and opens All Personnel
+  ok    Ctrl K finds and opens Disposition
+  ok    Ctrl K finds and opens Ten Appointments
+  ok    Ship History: without a ship it asks for one
+  ok    Ship History: Export Excel is off until a ship is picked
+  ok    Ship History: Print PDF is off until a ship is picked
+  ok    Ship History: the figures (postings, aboard now, average tour) and the list
+  ok    Ship History: an open posting says Aboard
+  ok    Ship History: a From after To shows an error and switches the workbook off
+  ok    Ship History: a row opens with the posting and Open Record
+  ok    Ship History: opens in the preview with its pages (3 pages)
+  ok    Ship History: no browser PDF viewer
+  ok    Ship History: Export Excel downloads a workbook
+  ok    All Personnel: the figures (personnel, current, RTD)
+  ok    All Personnel: 25 a page
+  ok    All Personnel: the status says All, spelled properly
+  ok    All Personnel: Exit Type is hidden until RTD is chosen
+  ok    All Personnel: Status RTD lists the officers who have left, marked RTD
+  ok    All Personnel: Exit Type shows with RTD
+  ok    All Personnel: Exit Type RETIRED lists its 5
+  ok    All Personnel: Exit Type hides again (and clears) without RTD
+  ok    All Personnel: Command and Status together
+  ok    All Personnel: a row opens the officer's details as label and value rows
+  ok    All Personnel: Local Government waits for a State
+  ok    All Personnel: a State opens its Local Governments
+  ok    All Personnel: Local Government lists only that State's
+  FAIL  All Personnel: Apapa lists its 2: 1 officer
+  ok    All Personnel: a Rank From above Rank To says so and lists nothing
+locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('#app-main').getByRole('button', { name: 'Print PDF' })
+    - locator resolved to <button disabled type="button" class="inline-flex h-control items-center justify-center gap-1.5 whitespace-nowrap rounded-ctl px-3.5 text-sm font-medium transition-all active:translate-y-px focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 phone:h-tap bg-gradient-to-b from-secondary to-secondary-hover text-secondary-foreground shadow-btn hover:brightness-105 focus-visible:ring-4 focus-visible:ring-secondary/25">…</button>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is not enabled
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is not enabled
+    - retrying click action
+      - waiting 100ms
+    58 × waiting for element to be visible, enabled and stable
+       - element is not enabled
+     - retrying click action
+       - waiting 500ms
+
+    at printPreview (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/reports-walkthrough.js:196:62)
+    at screensFlow (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/reports-walkthrough.js:811:9)
+    at async main_ (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/reports-walkthrough.js:1054:5) {
+  log: [
+    "  - waiting for locator('#app-main').getByRole('button', { name: 'Print PDF' })",
+    '    - locator resolved to <button disabled type="button" class="inline-flex h-control items-center justify-center gap-1.5 whitespace-nowrap rounded-ctl px-3.5 text-sm font-medium transition-all active:translate-y-px focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 phone:h-tap bg-gradient-to-b from-secondary to-secondary-hover text-secondary-foreground shadow-btn hover:brightness-105 focus-visible:ring-4 focus-visible:ring-secondary/25">…</button>',
+    '  - attempting click action',
+    '    2 × waiting for element to be visible, enabled and stable',
+    '      - element is not enabled',
+    '    - retrying click action',
+    '    - waiting 20ms',
+    '    2 × waiting for element to be visible, enabled and stable',
+    '      - element is not enabled',
+    '    - retrying click action',
+    '      - waiting 100ms',
+    '    58 × waiting for element to be visible, enabled and stable',
+    '       - element is not enabled',
+    '     - retrying click action',
+    '       - waiting 500ms'
+  ],
+  name: 'TimeoutError'
+}
+RESULT reports-walkthrough: FAILED (exit 1) in 46 s
