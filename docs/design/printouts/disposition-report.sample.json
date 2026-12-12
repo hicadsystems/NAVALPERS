@@ -5,7 +5,15 @@
   "subtitle": "As at 19/11/2026",
   "facts": [
     {
+      "label": "Command",
+      "value": "All"
+    },
+    {
       "label": "Area Office",
+      "value": "All"
+    },
+    {
+      "label": "Specialisation",
       "value": "All"
     },
     {
@@ -31,12 +39,12 @@
         "label": "Surname",
         "key": "surname",
         "kind": "name",
-        "w": "14%"
+        "w": "13%"
       },
       {
         "label": "First Name",
         "key": "first",
-        "w": "14%"
+        "w": "12%"
       },
       {
         "label": "Rank",
@@ -50,25 +58,25 @@
         "w": "5%"
       },
       {
-        "label": "Trade",
+        "label": "Specialisation",
         "key": "spec",
-        "w": "12%"
+        "w": "15%"
       },
       {
-        "label": "Ship or Unit",
+        "label": "Ship/Establishment",
         "key": "ship",
-        "w": "13%"
+        "w": "14%"
       },
       {
         "label": "Area Office",
-        "key": "cmd",
-        "w": "17%"
+        "key": "area",
+        "w": "15%"
       },
       {
-        "label": "WEF",
+        "label": "Date Joined",
         "key": "wef",
         "kind": "date",
-        "w": "9%"
+        "w": "11%"
       }
     ],
     "rows": [
@@ -81,20 +89,20 @@
         "first": "Bright",
         "rank": "SLT",
         "sex": "M",
-        "spec": "Cook",
+        "spec": "Navigation",
         "ship": "NNS ARADU",
-        "cmd": "Western NC",
+        "area": "Apapa Area Office",
         "wef": "2024-07-20"
       },
       {
-        "sn": "C0665",
+        "sn": "NN/0665",
         "surname": "IBRAHIM",
         "first": "Emeka",
         "rank": "MID",
         "sex": "M",
-        "spec": "Signals",
+        "spec": "Communications",
         "ship": "NNS ARADU",
-        "cmd": "Western NC",
+        "area": "Apapa Area Office",
         "wef": "2025-06-10"
       },
       {
@@ -103,9 +111,9 @@
         "first": "Musa",
         "rank": "CDR",
         "sex": "M",
-        "spec": "Electrician",
+        "spec": "Radar Plotter",
         "ship": "NNS ARADU",
-        "cmd": "Naval Headquarters",
+        "area": "Oghara Area Office",
         "wef": "2025-05-26"
       },
       {
@@ -117,42 +125,42 @@
         "first": "Chidi",
         "rank": "LT",
         "sex": "M",
-        "spec": "Cook",
+        "spec": "Hull Maintenance",
         "ship": "NNS BEECROFT",
-        "cmd": "Western NC",
+        "area": "Apapa Area Office",
         "wef": "2023-04-11"
       },
       {
-        "sn": "C0538",
+        "sn": "NN/0538",
         "surname": "YAKUBU",
         "first": "Peter",
         "rank": "LT",
         "sex": "M",
-        "spec": "Cook",
+        "spec": "Electrical / Weapon Systems",
         "ship": "NNS BEECROFT",
-        "cmd": "Naval Training Command",
+        "area": "Ojo Area Office",
         "wef": "2024-07-05"
       },
       {
-        "sn": "C0754",
+        "sn": "NN/0754",
         "surname": "DANJUMA",
         "first": "Chukwuemeka",
         "rank": "MID",
         "sex": "M",
-        "spec": "Signals",
+        "spec": "Stores & Supply",
         "ship": "NNS BEECROFT",
-        "cmd": "Eastern NC",
+        "area": "Calabar Area Office",
         "wef": "2024-03-08"
       },
       {
-        "sn": "A0959",
+        "sn": "NN/0959",
         "surname": "NWACHUKWU",
         "first": "Emeka",
         "rank": "CDR",
         "sex": "M",
-        "spec": "Nursing",
+        "spec": "Catering",
         "ship": "NNS BEECROFT",
-        "cmd": "Western NC",
+        "area": "Apapa Area Office",
         "wef": "2024-05-25"
       },
       {
@@ -164,9 +172,9 @@
         "first": "Kehinde",
         "rank": "CDRE",
         "sex": "M",
-        "spec": "Steward",
+        "spec": "ICT / Cyber",
         "ship": "NNS DELTA",
-        "cmd": "Central NC",
+        "area": "Yenagoa Area Office",
         "wef": "2024-10-18"
       },
       {
@@ -175,9 +183,9 @@
         "first": "Chidi",
         "rank": "MID",
         "sex": "F",
-        "spec": "Clerical",
+        "spec": "Writer (Admin)",
         "ship": "NNS DELTA",
-        "cmd": "Central NC",
+        "area": "Yenagoa Area Office",
         "wef": "2025-02-16"
       },
       {
@@ -186,9 +194,9 @@
         "first": "Aminu",
         "rank": "LT",
         "sex": "F",
-        "spec": "Steward",
+        "spec": "Regulating (Provost)",
         "ship": "NNS DELTA",
-        "cmd": "Eastern NC",
+        "area": "Calabar Area Office",
         "wef": "2024-01-09"
       },
       {
@@ -199,7 +207,7 @@
         "sex": "M",
         "spec": "Gunnery",
         "ship": "NNS DELTA",
-        "cmd": "Naval Training Command",
+        "area": "Ojo Area Office",
         "wef": "2026-08-25"
       },
       {
@@ -208,9 +216,9 @@
         "first": "Effiong",
         "rank": "CDRE",
         "sex": "M",
-        "spec": "Signals",
+        "spec": "Navigation",
         "ship": "NNS DELTA",
-        "cmd": "Western NC",
+        "area": "Apapa Area Office",
         "wef": "2026-10-18"
       },
       {
@@ -219,20 +227,20 @@
         "first": "Musa",
         "rank": "CDR",
         "sex": "F",
-        "spec": "Cook",
+        "spec": "Communications",
         "ship": "NNS DELTA",
-        "cmd": "Eastern NC",
+        "area": "Calabar Area Office",
         "wef": "2023-01-18"
       },
       {
-        "sn": "A0957",
+        "sn": "NN/0957",
         "surname": "OBI",
         "first": "Tunde",
         "rank": "MID",
         "sex": "F",
-        "spec": "Signals",
+        "spec": "Radar Plotter",
         "ship": "NNS DELTA",
-        "cmd": "Western NC",
+        "area": "Apapa Area Office",
         "wef": "2024-03-20"
       },
       {
@@ -241,9 +249,9 @@
         "first": "Umar",
         "rank": "LCDR",
         "sex": "M",
-        "spec": "Gunnery",
+        "spec": "Marine Propulsion",
         "ship": "NNS DELTA",
-        "cmd": "Eastern NC",
+        "area": "Calabar Area Office",
         "wef": "2025-09-24"
       },
       {
@@ -252,34 +260,34 @@
         "first": "Musa",
         "rank": "LCDR",
         "sex": "M",
-        "spec": "Nursing",
+        "spec": "Hull Maintenance",
         "ship": "NNS DELTA",
-        "cmd": "Western NC",
+        "area": "Apapa Area Office",
         "wef": "2023-12-28"
       },
       {
         "group": "NNS KADA  (4 officers)"
       },
       {
-        "sn": "A0359",
+        "sn": "NN/0359",
         "surname": "OLADIPO",
         "first": "Blessing",
         "rank": "SLT",
         "sex": "M",
-        "spec": "Survey",
+        "spec": "Stores & Supply",
         "ship": "NNS KADA",
-        "cmd": "Central NC",
+        "area": "Yenagoa Area Office",
         "wef": "2025-08-23"
       },
       {
-        "sn": "C0418",
+        "sn": "NN/0418",
         "surname": "AFOLABI",
         "first": "Peter",
         "rank": "CDRE",
         "sex": "M",
-        "spec": "Gunnery",
+        "spec": "Catering",
         "ship": "NNS KADA",
-        "cmd": "Western NC",
+        "area": "Apapa Area Office",
         "wef": "2025-06-14"
       },
       {
@@ -288,9 +296,9 @@
         "first": "Peter",
         "rank": "CAPT",
         "sex": "F",
-        "spec": "Survey",
+        "spec": "Medical Assistant",
         "ship": "NNS KADA",
-        "cmd": "Central NC",
+        "area": "Yenagoa Area Office",
         "wef": "2024-12-23"
       },
       {
@@ -299,34 +307,34 @@
         "first": "Segun",
         "rank": "CDR",
         "sex": "M",
-        "spec": "Propulsion",
+        "spec": "ICT / Cyber",
         "ship": "NNS KADA",
-        "cmd": "Naval Headquarters",
+        "area": "Oghara Area Office",
         "wef": "2023-10-27"
       },
       {
         "group": "NNS LANA  (8 officers)"
       },
       {
-        "sn": "A0337",
+        "sn": "NN/0337",
         "surname": "OBI",
         "first": "Danladi",
         "rank": "LCDR",
         "sex": "F",
-        "spec": "Steward",
+        "spec": "Regulating (Provost)",
         "ship": "NNS LANA",
-        "cmd": "Western NC",
+        "area": "Apapa Area Office",
         "wef": "2026-01-16"
       },
       {
-        "sn": "A0450",
+        "sn": "NN/0450",
         "surname": "OGUNLEYE",
         "first": "Effiong",
         "rank": "CDR",
         "sex": "M",
-        "spec": "Electrician",
+        "spec": "Gunnery",
         "ship": "NNS LANA",
-        "cmd": "Naval Training Command",
+        "area": "Ojo Area Office",
         "wef": "2024-09-02"
       },
       {
@@ -335,9 +343,9 @@
         "first": "Grace",
         "rank": "SLT",
         "sex": "M",
-        "spec": "Propulsion",
+        "spec": "Navigation",
         "ship": "NNS LANA",
-        "cmd": "Naval Training Command",
+        "area": "Ojo Area Office",
         "wef": "2024-01-02"
       },
       {
@@ -346,9 +354,9 @@
         "first": "Umar",
         "rank": "CDRE",
         "sex": "M",
-        "spec": "Nursing",
+        "spec": "Communications",
         "ship": "NNS LANA",
-        "cmd": "Naval Headquarters",
+        "area": "Oghara Area Office",
         "wef": "2025-12-21"
       },
       {
@@ -357,20 +365,20 @@
         "first": "Aminu",
         "rank": "SLT",
         "sex": "M",
-        "spec": "Steward",
+        "spec": "Radar Plotter",
         "ship": "NNS LANA",
-        "cmd": "Naval Headquarters",
+        "area": "Oghara Area Office",
         "wef": "2025-10-02"
       },
       {
-        "sn": "A0857",
+        "sn": "NN/0857",
         "surname": "ONYEKACHI",
         "first": "Grace",
         "rank": "CDRE",
         "sex": "M",
-        "spec": "Survey",
+        "spec": "Marine Propulsion",
         "ship": "NNS LANA",
-        "cmd": "Naval Training Command",
+        "area": "Ojo Area Office",
         "wef": "2023-12-02"
       },
       {
@@ -379,20 +387,20 @@
         "first": "Taiwo",
         "rank": "CDRE",
         "sex": "M",
-        "spec": "Nursing",
+        "spec": "Hull Maintenance",
         "ship": "NNS LANA",
-        "cmd": "Eastern NC",
+        "area": "Calabar Area Office",
         "wef": "2026-05-03"
       },
       {
-        "sn": "C0909",
+        "sn": "NN/0909",
         "surname": "OKONKWO",
         "first": "Ime",
         "rank": "LT",
         "sex": "M",
-        "spec": "Cook",
+        "spec": "Electrical / Weapon Systems",
         "ship": "NNS LANA",
-        "cmd": "Western NC",
+        "area": "Apapa Area Office",
         "wef": "2026-08-05"
       },
       {
@@ -404,20 +412,20 @@
         "first": "Ifeanyi",
         "rank": "SLT",
         "sex": "M",
-        "spec": "Electrician",
+        "spec": "Catering",
         "ship": "NNS NGURU",
-        "cmd": "Western NC",
+        "area": "Apapa Area Office",
         "wef": "2025-05-27"
       },
       {
-        "sn": "C0743",
+        "sn": "NN/0743",
         "surname": "AFOLABI",
         "first": "Ifeanyi",
         "rank": "MID",
         "sex": "F",
-        "spec": "Radar",
+        "spec": "Medical Assistant",
         "ship": "NNS NGURU",
-        "cmd": "Naval Training Command",
+        "area": "Ojo Area Office",
         "wef": "2026-10-19"
       },
       {
@@ -426,23 +434,23 @@
         "first": "Kehinde",
         "rank": "CAPT",
         "sex": "M",
-        "spec": "Signals",
+        "spec": "ICT / Cyber",
         "ship": "NNS NGURU",
-        "cmd": "Western NC",
+        "area": "Apapa Area Office",
         "wef": "2024-04-05"
       },
       {
         "group": "NNS OKPABANA  (6 officers)"
       },
       {
-        "sn": "A0323",
+        "sn": "NN/0323",
         "surname": "EZE",
         "first": "Ime",
         "rank": "LCDR",
         "sex": "M",
-        "spec": "Cook",
+        "spec": "Regulating (Provost)",
         "ship": "NNS OKPABANA",
-        "cmd": "Eastern NC",
+        "area": "Calabar Area Office",
         "wef": "2025-07-02"
       },
       {
@@ -451,20 +459,20 @@
         "first": "Umar",
         "rank": "LT",
         "sex": "M",
-        "spec": "Clerical",
+        "spec": "Gunnery",
         "ship": "NNS OKPABANA",
-        "cmd": "Eastern NC",
+        "area": "Calabar Area Office",
         "wef": "2023-01-07"
       },
       {
-        "sn": "A0592",
+        "sn": "NN/0592",
         "surname": "IGWE",
         "first": "Segun",
         "rank": "CDRE",
         "sex": "M",
-        "spec": "Electrician",
+        "spec": "Navigation",
         "ship": "NNS OKPABANA",
-        "cmd": "Western NC",
+        "area": "Apapa Area Office",
         "wef": "2023-07-25"
       },
       {
@@ -473,9 +481,9 @@
         "first": "Kehinde",
         "rank": "SLT",
         "sex": "F",
-        "spec": "Electrician",
+        "spec": "Communications",
         "ship": "NNS OKPABANA",
-        "cmd": "Naval Training Command",
+        "area": "Ojo Area Office",
         "wef": "2023-04-01"
       },
       {
@@ -484,9 +492,9 @@
         "first": "Blessing",
         "rank": "CDR",
         "sex": "F",
-        "spec": "Gunnery",
+        "spec": "Radar Plotter",
         "ship": "NNS OKPABANA",
-        "cmd": "Western NC",
+        "area": "Apapa Area Office",
         "wef": "2023-09-18"
       },
       {
@@ -495,45 +503,45 @@
         "first": "Effiong",
         "rank": "CDR",
         "sex": "F",
-        "spec": "Propulsion",
+        "spec": "Marine Propulsion",
         "ship": "NNS OKPABANA",
-        "cmd": "Western NC",
+        "area": "Apapa Area Office",
         "wef": "2023-07-25"
       },
       {
         "group": "NNS PATHFINDER  (7 officers)"
       },
       {
-        "sn": "A0374",
+        "sn": "NN/0374",
         "surname": "UDOH",
         "first": "Tunde",
         "rank": "LT",
         "sex": "M",
-        "spec": "Propulsion",
+        "spec": "Electrical / Weapon Systems",
         "ship": "NNS PATHFINDER",
-        "cmd": "Central NC",
+        "area": "Yenagoa Area Office",
         "wef": "2024-02-08"
       },
       {
-        "sn": "C0392",
+        "sn": "NN/0392",
         "surname": "MOHAMMED",
         "first": "Grace",
         "rank": "CAPT",
         "sex": "F",
-        "spec": "Cook",
+        "spec": "Stores & Supply",
         "ship": "NNS PATHFINDER",
-        "cmd": "Naval Headquarters",
+        "area": "Oghara Area Office",
         "wef": "2023-06-06"
       },
       {
-        "sn": "A0435",
+        "sn": "NN/0435",
         "surname": "ETIM",
         "first": "Aminu",
         "rank": "CDR",
         "sex": "F",
-        "spec": "Radar",
+        "spec": "Catering",
         "ship": "NNS PATHFINDER",
-        "cmd": "Naval Headquarters",
+        "area": "Oghara Area Office",
         "wef": "2024-05-02"
       },
       {
@@ -542,20 +550,20 @@
         "first": "Effiong",
         "rank": "LCDR",
         "sex": "M",
-        "spec": "Steward",
+        "spec": "Medical Assistant",
         "ship": "NNS PATHFINDER",
-        "cmd": "Western NC",
+        "area": "Apapa Area Office",
         "wef": "2025-08-03"
       },
       {
-        "sn": "C0640",
+        "sn": "NN/0640",
         "surname": "ADEYEMI",
         "first": "Emeka",
         "rank": "CAPT",
         "sex": "M",
-        "spec": "Propulsion",
+        "spec": "ICT / Cyber",
         "ship": "NNS PATHFINDER",
-        "cmd": "Naval Training Command",
+        "area": "Ojo Area Office",
         "wef": "2025-10-07"
       },
       {
@@ -564,9 +572,9 @@
         "first": "Chinedu",
         "rank": "CDRE",
         "sex": "M",
-        "spec": "Steward",
+        "spec": "Writer (Admin)",
         "ship": "NNS PATHFINDER",
-        "cmd": "Eastern NC",
+        "area": "Calabar Area Office",
         "wef": "2024-08-05"
       },
       {
@@ -575,9 +583,9 @@
         "first": "Victor",
         "rank": "CDR",
         "sex": "F",
-        "spec": "Radar",
+        "spec": "Regulating (Provost)",
         "ship": "NNS PATHFINDER",
-        "cmd": "Western NC",
+        "area": "Apapa Area Office",
         "wef": "2023-05-26"
       },
       {
@@ -589,42 +597,42 @@
         "first": "Victor",
         "rank": "MID",
         "sex": "F",
-        "spec": "Steward",
+        "spec": "Navigation",
         "ship": "NNS QUORRA",
-        "cmd": "Central NC",
+        "area": "Yenagoa Area Office",
         "wef": "2023-04-22"
       },
       {
-        "sn": "C0460",
+        "sn": "NN/0460",
         "surname": "SANI",
         "first": "Ime",
         "rank": "MID",
         "sex": "M",
-        "spec": "Propulsion",
+        "spec": "Communications",
         "ship": "NNS QUORRA",
-        "cmd": "Naval Headquarters",
+        "area": "Oghara Area Office",
         "wef": "2024-06-27"
       },
       {
-        "sn": "C0782",
+        "sn": "NN/0782",
         "surname": "OGUNLEYE",
         "first": "Chinedu",
         "rank": "CDRE",
         "sex": "F",
-        "spec": "Radar",
+        "spec": "Radar Plotter",
         "ship": "NNS QUORRA",
-        "cmd": "Central NC",
+        "area": "Yenagoa Area Office",
         "wef": "2026-04-21"
       },
       {
-        "sn": "C0799",
+        "sn": "NN/0799",
         "surname": "SANI",
         "first": "Danladi",
         "rank": "CAPT",
         "sex": "F",
-        "spec": "Nursing",
+        "spec": "Marine Propulsion",
         "ship": "NNS QUORRA",
-        "cmd": "Naval Training Command",
+        "area": "Ojo Area Office",
         "wef": "2024-10-05"
       },
       {
@@ -633,20 +641,20 @@
         "first": "Ayodele",
         "rank": "MID",
         "sex": "M",
-        "spec": "Gunnery",
+        "spec": "Hull Maintenance",
         "ship": "NNS QUORRA",
-        "cmd": "Western NC",
+        "area": "Apapa Area Office",
         "wef": "2026-07-02"
       },
       {
-        "sn": "C0938",
+        "sn": "NN/0938",
         "surname": "BELLO",
         "first": "Samuel",
         "rank": "SLT",
         "sex": "F",
-        "spec": "Steward",
+        "spec": "Electrical / Weapon Systems",
         "ship": "NNS QUORRA",
-        "cmd": "Naval Headquarters",
+        "area": "Oghara Area Office",
         "wef": "2026-10-12"
       },
       {
@@ -658,42 +666,42 @@
         "first": "Grace",
         "rank": "LT",
         "sex": "M",
-        "spec": "Gunnery",
+        "spec": "Catering",
         "ship": "NNS SAPELE",
-        "cmd": "Western NC",
+        "area": "Apapa Area Office",
         "wef": "2023-12-28"
       },
       {
-        "sn": "C0523",
+        "sn": "NN/0523",
         "surname": "AMADI",
         "first": "Chidi",
         "rank": "CDR",
         "sex": "M",
-        "spec": "Gunnery",
+        "spec": "Medical Assistant",
         "ship": "NNS SAPELE",
-        "cmd": "Naval Headquarters",
+        "area": "Oghara Area Office",
         "wef": "2024-07-24"
       },
       {
-        "sn": "A0716",
+        "sn": "NN/0716",
         "surname": "UDOH",
         "first": "Peter",
         "rank": "SLT",
         "sex": "M",
-        "spec": "Radar",
+        "spec": "ICT / Cyber",
         "ship": "NNS SAPELE",
-        "cmd": "Naval Headquarters",
+        "area": "Oghara Area Office",
         "wef": "2026-07-15"
       },
       {
-        "sn": "A0834",
+        "sn": "NN/0834",
         "surname": "BASSEY",
         "first": "Tunde",
         "rank": "LT",
         "sex": "M",
-        "spec": "Nursing",
+        "spec": "Writer (Admin)",
         "ship": "NNS SAPELE",
-        "cmd": "Western NC",
+        "area": "Apapa Area Office",
         "wef": "2025-12-05"
       },
       {
@@ -702,23 +710,23 @@
         "first": "Joseph",
         "rank": "CDRE",
         "sex": "M",
-        "spec": "Survey",
+        "spec": "Regulating (Provost)",
         "ship": "NNS SAPELE",
-        "cmd": "Naval Headquarters",
+        "area": "Oghara Area Office",
         "wef": "2024-12-12"
       },
       {
         "group": "NNS THUNDER  (7 officers)"
       },
       {
-        "sn": "C0406",
+        "sn": "NN/0406",
         "surname": "CHUKWU",
         "first": "Victor",
         "rank": "SLT",
         "sex": "M",
-        "spec": "Propulsion",
+        "spec": "Navigation",
         "ship": "NNS THUNDER",
-        "cmd": "Naval Headquarters",
+        "area": "Oghara Area Office",
         "wef": "2026-05-13"
       },
       {
@@ -727,20 +735,20 @@
         "first": "Joseph",
         "rank": "LT",
         "sex": "F",
-        "spec": "Steward",
+        "spec": "Communications",
         "ship": "NNS THUNDER",
-        "cmd": "Central NC",
+        "area": "Yenagoa Area Office",
         "wef": "2026-10-28"
       },
       {
-        "sn": "C0670",
+        "sn": "NN/0670",
         "surname": "OBI",
         "first": "Joseph",
         "rank": "LT",
         "sex": "M",
-        "spec": "Clerical",
+        "spec": "Radar Plotter",
         "ship": "NNS THUNDER",
-        "cmd": "Central NC",
+        "area": "Yenagoa Area Office",
         "wef": "2023-11-18"
       },
       {
@@ -749,67 +757,67 @@
         "first": "Chinedu",
         "rank": "CDR",
         "sex": "M",
-        "spec": "Radar",
+        "spec": "Marine Propulsion",
         "ship": "NNS THUNDER",
-        "cmd": "Naval Training Command",
+        "area": "Ojo Area Office",
         "wef": "2023-03-23"
       },
       {
-        "sn": "C0855",
+        "sn": "NN/0855",
         "surname": "YAKUBU",
         "first": "Chukwuemeka",
         "rank": "LCDR",
         "sex": "M",
-        "spec": "Cook",
+        "spec": "Hull Maintenance",
         "ship": "NNS THUNDER",
-        "cmd": "Naval Headquarters",
+        "area": "Oghara Area Office",
         "wef": "2026-05-07"
       },
       {
-        "sn": "A0874",
+        "sn": "NN/0874",
         "surname": "FASHOLA",
         "first": "Tunde",
         "rank": "CDRE",
         "sex": "F",
-        "spec": "Clerical",
+        "spec": "Electrical / Weapon Systems",
         "ship": "NNS THUNDER",
-        "cmd": "Central NC",
+        "area": "Yenagoa Area Office",
         "wef": "2025-05-15"
       },
       {
-        "sn": "A0905",
+        "sn": "NN/0905",
         "surname": "JOSEPH",
         "first": "Grace",
         "rank": "MID",
         "sex": "F",
-        "spec": "Radar",
+        "spec": "Stores & Supply",
         "ship": "NNS THUNDER",
-        "cmd": "Eastern NC",
+        "area": "Calabar Area Office",
         "wef": "2024-01-18"
       },
       {
         "group": "NNS UNITY  (8 officers)"
       },
       {
-        "sn": "C0311",
+        "sn": "NN/0311",
         "surname": "OKONKWO",
         "first": "Danladi",
         "rank": "SLT",
         "sex": "M",
-        "spec": "Gunnery",
+        "spec": "Medical Assistant",
         "ship": "NNS UNITY",
-        "cmd": "Western NC",
+        "area": "Apapa Area Office",
         "wef": "2026-04-23"
       },
       {
-        "sn": "C0340",
+        "sn": "NN/0340",
         "surname": "NWACHUKWU",
         "first": "Kehinde",
         "rank": "CDR",
         "sex": "M",
-        "spec": "Steward",
+        "spec": "ICT / Cyber",
         "ship": "NNS UNITY",
-        "cmd": "Naval Training Command",
+        "area": "Ojo Area Office",
         "wef": "2023-03-09"
       },
       {
@@ -818,9 +826,9 @@
         "first": "Danladi",
         "rank": "LCDR",
         "sex": "M",
-        "spec": "Propulsion",
+        "spec": "Writer (Admin)",
         "ship": "NNS UNITY",
-        "cmd": "Naval Headquarters",
+        "area": "Oghara Area Office",
         "wef": "2025-12-28"
       },
       {
@@ -829,9 +837,9 @@
         "first": "Samuel",
         "rank": "MID",
         "sex": "M",
-        "spec": "Cook",
+        "spec": "Regulating (Provost)",
         "ship": "NNS UNITY",
-        "cmd": "Western NC",
+        "area": "Apapa Area Office",
         "wef": "2024-03-20"
       },
       {
@@ -842,18 +850,18 @@
         "sex": "M",
         "spec": "Gunnery",
         "ship": "NNS UNITY",
-        "cmd": "Central NC",
+        "area": "Yenagoa Area Office",
         "wef": "2024-06-03"
       },
       {
-        "sn": "A0555",
+        "sn": "NN/0555",
         "surname": "ONYEKACHI",
         "first": "Tunde",
         "rank": "CDRE",
         "sex": "M",
-        "spec": "Clerical",
+        "spec": "Navigation",
         "ship": "NNS UNITY",
-        "cmd": "Naval Training Command",
+        "area": "Ojo Area Office",
         "wef": "2026-05-11"
       },
       {
@@ -862,20 +870,20 @@
         "first": "Umar",
         "rank": "LT",
         "sex": "M",
-        "spec": "Survey",
+        "spec": "Communications",
         "ship": "NNS UNITY",
-        "cmd": "Western NC",
+        "area": "Apapa Area Office",
         "wef": "2023-12-09"
       },
       {
-        "sn": "A0678",
+        "sn": "NN/0678",
         "surname": "NWACHUKWU",
         "first": "Chukwuemeka",
         "rank": "LT",
         "sex": "M",
-        "spec": "Electrician",
+        "spec": "Radar Plotter",
         "ship": "NNS UNITY",
-        "cmd": "Western NC",
+        "area": "Apapa Area Office",
         "wef": "2026-01-20"
       }
     ]

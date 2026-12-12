@@ -35,7 +35,7 @@
     },
     {
       "label": "Offence",
-      "value": "Absence without leave"
+      "value": "Loss of service property"
     },
     {
       "label": "Incident date",
@@ -44,7 +44,7 @@
     },
     {
       "label": "What happened",
-      "value": "Failed to return to the ship after weekend leave and was absent for three days before reporting to the Naval Provost."
+      "value": "The half-yearly muster of the main store found 46 sets of foul-weather clothing and two portable radios short against the ledger, for which the officer was the accounting officer.\n\nNo loss or transfer had been reported, and the issue vouchers for August and September 2026 were incomplete."
     },
     {
       "label": "Reported by",
@@ -64,15 +64,15 @@
     },
     {
       "label": "Sanction",
-      "value": "14 days stoppage of leave"
+      "value": "Forfeiture of seniority"
     },
     {
       "label": "Decision",
-      "value": "Charge proved. Sanction awarded after summary trial, with the Commanding Officer's remarks entered on the record."
+      "value": "Found guilty of the charge. The board of inquiry found no evidence of theft, but found that the officer did not keep the issue vouchers as the stores regulations require and did not report the shortage when it was first noticed in August 2026.\n\nSentence: forfeiture of twelve months' seniority in the present rank, with effect from the date of this decision. The cost of the missing items is not recovered from the officer, as the shortage arose from poor records and not from personal gain.\n\nThe officer is to complete the stores accounting course before taking another accounting appointment. The Commanding Officer is to report on the state of the main store in three months."
     },
     {
       "label": "Authority",
-      "value": "CO NNS THUNDER"
+      "value": "FOCWNC"
     }
   ],
   "corrections": {
@@ -115,7 +115,7 @@
     },
     {
       "role": "Authority",
-      "name": "CO NNS THUNDER"
+      "name": "FOCWNC"
     },
     {
       "role": "Director of Personnel (Navy)"

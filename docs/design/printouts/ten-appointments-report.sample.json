@@ -1,0 +1,550 @@
+{
+  "title": "TEN APPOINTMENTS REPORT",
+  "generatedBy": "LCDR OKONKWO Chukwuemeka",
+  "generatedAt": "2026-11-19T10:42:00",
+  "subtitle": "Current officers, latest ten appointments, newest first",
+  "facts": [
+    {
+      "label": "Branch",
+      "value": "All"
+    },
+    {
+      "label": "Command",
+      "value": "All"
+    },
+    {
+      "label": "Rank",
+      "value": "All"
+    },
+    {
+      "label": "Officers",
+      "value": "8"
+    }
+  ],
+  "groups": [
+    {
+      "branch": "Seaman",
+      "officers": [
+        {
+          "branch": "Seaman",
+          "sn": "NN/1550",
+          "rank": "CDR",
+          "name": "ADEBAYO Tunde Olumide",
+          "command": "Western Naval Command",
+          "ship": "NNS ARADU",
+          "seniority": "2024-01-12",
+          "onFile": 13,
+          "appointments": [
+            {
+              "as": "Commanding Officer",
+              "ship": "NNS ARADU",
+              "from": "2025-01-05"
+            },
+            {
+              "as": "Principal Staff Officer",
+              "ship": "Naval Headquarters",
+              "from": "2023-04-12"
+            },
+            {
+              "as": "Executive Officer",
+              "ship": "NNS KADA",
+              "from": "2021-07-17"
+            },
+            {
+              "as": "Executive Officer",
+              "ship": "NNS LANA",
+              "from": "2019-10-22"
+            },
+            {
+              "as": "Executive Officer",
+              "ship": "NAVTRAC EBUTE-ERO",
+              "from": "2018-01-26"
+            },
+            {
+              "as": "Principal Staff Officer",
+              "ship": "Naval Headquarters",
+              "from": "2016-05-02"
+            },
+            {
+              "as": "Navigating Officer",
+              "ship": "NNS PATHFINDER",
+              "from": "2014-08-08"
+            },
+            {
+              "as": "Gunnery Officer",
+              "ship": "NNS DELTA",
+              "from": "2012-11-12"
+            },
+            {
+              "as": "Gunnery Officer",
+              "ship": "NNS BEECROFT",
+              "from": "2011-02-17"
+            },
+            {
+              "as": "Staff Officer",
+              "ship": "Naval Headquarters",
+              "from": "2009-05-24"
+            }
+          ]
+        },
+        {
+          "branch": "Seaman",
+          "sn": "NN/1551",
+          "rank": "LCDR",
+          "name": "EKPO Inyang Bassey",
+          "command": "Eastern Naval Command",
+          "ship": "NNS UNITY",
+          "seniority": "2023-07-01",
+          "onFile": 11,
+          "appointments": [
+            {
+              "as": "Commanding Officer",
+              "ship": "NNS UNITY",
+              "from": "2025-04-05"
+            },
+            {
+              "as": "Commanding Officer",
+              "ship": "NNS ARADU",
+              "from": "2023-04-06"
+            },
+            {
+              "as": "Executive Officer",
+              "ship": "NNS SAPELE",
+              "from": "2021-04-06"
+            },
+            {
+              "as": "Principal Staff Officer",
+              "ship": "Naval Headquarters",
+              "from": "2019-04-07"
+            },
+            {
+              "as": "Navigating Officer",
+              "ship": "NNS LANA",
+              "from": "2017-04-07"
+            },
+            {
+              "as": "Navigating Officer",
+              "ship": "NAVTRAC EBUTE-ERO",
+              "from": "2015-04-08"
+            },
+            {
+              "as": "Gunnery Officer",
+              "ship": "NNS QUORRA",
+              "from": "2013-04-08"
+            },
+            {
+              "as": "Staff Officer",
+              "ship": "Naval Headquarters",
+              "from": "2011-04-09"
+            },
+            {
+              "as": "Training Officer",
+              "ship": "NNS DELTA",
+              "from": "2009-04-09"
+            },
+            {
+              "as": "Training Officer",
+              "ship": "NNS BEECROFT",
+              "from": "2007-04-10"
+            }
+          ]
+        },
+        {
+          "branch": "Seaman",
+          "sn": "NN/1561",
+          "rank": "CAPT",
+          "name": "GARBA Musa Ibrahim",
+          "command": "Naval Training Command",
+          "ship": "NNS QUORRA",
+          "seniority": "2022-10-01",
+          "onFile": 14,
+          "appointments": [
+            {
+              "as": "Commanding Officer",
+              "ship": "NNS QUORRA",
+              "from": "2025-07-05"
+            },
+            {
+              "as": "Commanding Officer",
+              "ship": "NNS PATHFINDER",
+              "from": "2024-01-13"
+            },
+            {
+              "as": "Principal Staff Officer",
+              "ship": "Naval Headquarters",
+              "from": "2022-07-24"
+            },
+            {
+              "as": "Executive Officer",
+              "ship": "NNS BEECROFT",
+              "from": "2021-02-01"
+            },
+            {
+              "as": "Executive Officer",
+              "ship": "NNS OKPABANA",
+              "from": "2019-08-13"
+            },
+            {
+              "as": "Navigating Officer",
+              "ship": "NNS THUNDER",
+              "from": "2018-02-21"
+            },
+            {
+              "as": "Principal Staff Officer",
+              "ship": "Naval Headquarters",
+              "from": "2016-09-01"
+            },
+            {
+              "as": "Navigating Officer",
+              "ship": "NNS ARADU",
+              "from": "2015-03-12"
+            },
+            {
+              "as": "Gunnery Officer",
+              "ship": "NNS SAPELE",
+              "from": "2013-09-20"
+            },
+            {
+              "as": "Gunnery Officer",
+              "ship": "NNS KADA",
+              "from": "2012-03-31"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "branch": "Marine Engineering",
+      "officers": [
+        {
+          "branch": "Marine Engineering",
+          "sn": "NN/1553",
+          "rank": "CDR",
+          "name": "NWOSU Chinedu Kelechi",
+          "command": "Logistics Command",
+          "ship": "NNS PATHFINDER",
+          "seniority": "2024-04-01",
+          "onFile": 10,
+          "appointments": [
+            {
+              "as": "Executive Officer",
+              "ship": "NNS PATHFINDER",
+              "from": "2025-10-05"
+            },
+            {
+              "as": "Executive Officer",
+              "ship": "NNS DELTA",
+              "from": "2023-09-22"
+            },
+            {
+              "as": "Principal Staff Officer",
+              "ship": "Naval Headquarters",
+              "from": "2021-09-08"
+            },
+            {
+              "as": "Staff Officer",
+              "ship": "NNS OKPABANA",
+              "from": "2019-08-27"
+            },
+            {
+              "as": "Staff Officer",
+              "ship": "NNS THUNDER",
+              "from": "2017-08-13"
+            },
+            {
+              "as": "Staff Officer",
+              "ship": "NNS UNITY",
+              "from": "2015-08-01"
+            },
+            {
+              "as": "Staff Officer",
+              "ship": "Naval Headquarters",
+              "from": "2013-07-18"
+            },
+            {
+              "as": "Training Officer",
+              "ship": "NNS SAPELE",
+              "from": "2011-07-06"
+            },
+            {
+              "as": "Training Officer",
+              "ship": "NNS KADA",
+              "from": "2009-06-22"
+            },
+            {
+              "as": "",
+              "ship": "NNS LANA",
+              "from": "2007-06-10"
+            }
+          ]
+        },
+        {
+          "branch": "Marine Engineering",
+          "sn": "NN/1555",
+          "rank": "LCDR",
+          "name": "OYELARAN Funmilayo Adeola",
+          "command": "Western Naval Command",
+          "ship": "Naval Headquarters",
+          "seniority": "2023-01-15",
+          "onFile": 12,
+          "appointments": [
+            {
+              "as": "Principal Staff Officer",
+              "ship": "Naval Headquarters",
+              "from": "2025-01-05"
+            },
+            {
+              "as": "Executive Officer",
+              "ship": "NNS KADA",
+              "from": "2023-07-07"
+            },
+            {
+              "as": "Executive Officer",
+              "ship": "NNS LANA",
+              "from": "2022-01-05"
+            },
+            {
+              "as": "Executive Officer",
+              "ship": "NAVTRAC EBUTE-ERO",
+              "from": "2020-07-07"
+            },
+            {
+              "as": "Principal Staff Officer",
+              "ship": "Naval Headquarters",
+              "from": "2019-01-06"
+            },
+            {
+              "as": "Staff Officer",
+              "ship": "NNS PATHFINDER",
+              "from": "2017-07-08"
+            },
+            {
+              "as": "Staff Officer",
+              "ship": "NNS DELTA",
+              "from": "2016-01-07"
+            },
+            {
+              "as": "Staff Officer",
+              "ship": "NNS BEECROFT",
+              "from": "2014-07-09"
+            },
+            {
+              "as": "Staff Officer",
+              "ship": "Naval Headquarters",
+              "from": "2013-01-07"
+            },
+            {
+              "as": "Training Officer",
+              "ship": "NNS THUNDER",
+              "from": "2011-07-10"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "branch": "Logistics",
+      "officers": [
+        {
+          "branch": "Logistics",
+          "sn": "NN/1557",
+          "rank": "LCDR",
+          "name": "DANJUMA Ibrahim Sule",
+          "command": "Central Naval Command",
+          "ship": "NNS ARADU",
+          "seniority": "2021-07-01",
+          "onFile": 10,
+          "appointments": [
+            {
+              "as": "Staff Officer",
+              "ship": "NNS ARADU",
+              "from": "2025-04-05"
+            },
+            {
+              "as": "Staff Officer",
+              "ship": "NNS SAPELE",
+              "from": "2023-07-09"
+            },
+            {
+              "as": "Principal Staff Officer",
+              "ship": "Naval Headquarters",
+              "from": "2021-10-12"
+            },
+            {
+              "as": "Logistics Officer",
+              "ship": "NNS LANA",
+              "from": "2020-01-16"
+            },
+            {
+              "as": "Logistics Officer",
+              "ship": "NAVTRAC EBUTE-ERO",
+              "from": "2018-04-21"
+            },
+            {
+              "as": "Logistics Officer",
+              "ship": "NNS QUORRA",
+              "from": "2016-07-24"
+            },
+            {
+              "as": "Staff Officer",
+              "ship": "Naval Headquarters",
+              "from": "2014-10-28"
+            },
+            {
+              "as": "Training Officer",
+              "ship": "NNS DELTA",
+              "from": "2013-01-31"
+            },
+            {
+              "as": "Training Officer",
+              "ship": "NNS BEECROFT",
+              "from": "2011-05-07"
+            },
+            {
+              "as": "",
+              "ship": "NNS OKPABANA",
+              "from": "2009-08-10"
+            }
+          ]
+        },
+        {
+          "branch": "Logistics",
+          "sn": "NN/1565",
+          "rank": "CDR",
+          "name": "ETIM Ekaette Okon",
+          "command": "Eastern Naval Command",
+          "ship": "NNS BEECROFT",
+          "seniority": "2025-01-02",
+          "onFile": 11,
+          "appointments": [
+            {
+              "as": "Staff Officer",
+              "ship": "NNS BEECROFT",
+              "from": "2025-07-05"
+            },
+            {
+              "as": "Staff Officer",
+              "ship": "NNS OKPABANA",
+              "from": "2024-01-10"
+            },
+            {
+              "as": "Staff Officer",
+              "ship": "NNS THUNDER",
+              "from": "2022-07-18"
+            },
+            {
+              "as": "Principal Staff Officer",
+              "ship": "Naval Headquarters",
+              "from": "2021-01-23"
+            },
+            {
+              "as": "Logistics Officer",
+              "ship": "NNS ARADU",
+              "from": "2019-08-01"
+            },
+            {
+              "as": "Logistics Officer",
+              "ship": "NNS SAPELE",
+              "from": "2018-02-06"
+            },
+            {
+              "as": "Logistics Officer",
+              "ship": "NNS KADA",
+              "from": "2016-08-13"
+            },
+            {
+              "as": "Staff Officer",
+              "ship": "Naval Headquarters",
+              "from": "2015-02-19"
+            },
+            {
+              "as": "Training Officer",
+              "ship": "NAVTRAC EBUTE-ERO",
+              "from": "2013-08-27"
+            },
+            {
+              "as": "",
+              "ship": "NNS QUORRA",
+              "from": "2012-03-04"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "branch": "Medical",
+      "officers": [
+        {
+          "branch": "Medical",
+          "sn": "NN/1563",
+          "rank": "CDR",
+          "name": "BELLO Hadiza Aminu",
+          "command": "Central Naval Command",
+          "ship": "NNS PATHFINDER",
+          "seniority": "2024-07-01",
+          "onFile": 10,
+          "appointments": [
+            {
+              "as": "Staff Officer",
+              "ship": "NNS PATHFINDER",
+              "from": "2025-10-05"
+            },
+            {
+              "as": "Staff Officer",
+              "ship": "NNS DELTA",
+              "from": "2024-03-16"
+            },
+            {
+              "as": "Principal Staff Officer",
+              "ship": "Naval Headquarters",
+              "from": "2022-08-26"
+            },
+            {
+              "as": "Staff Officer",
+              "ship": "NNS OKPABANA",
+              "from": "2021-02-05"
+            },
+            {
+              "as": "Staff Officer",
+              "ship": "NNS THUNDER",
+              "from": "2019-07-18"
+            },
+            {
+              "as": "Training Officer",
+              "ship": "NNS UNITY",
+              "from": "2017-12-27"
+            },
+            {
+              "as": "Staff Officer",
+              "ship": "Naval Headquarters",
+              "from": "2016-06-08"
+            },
+            {
+              "as": "Training Officer",
+              "ship": "NNS SAPELE",
+              "from": "2014-11-18"
+            },
+            {
+              "as": "Training Officer",
+              "ship": "NNS KADA",
+              "from": "2013-04-29"
+            },
+            {
+              "as": "Training Officer",
+              "ship": "NNS LANA",
+              "from": "2011-10-10"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "signatures": [
+    {
+      "role": "Prepared By"
+    },
+    {
+      "role": "Director of Personnel (Navy)"
+    }
+  ]
+}
