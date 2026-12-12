@@ -358,8 +358,8 @@
   // ==========================================================================
   const state = {
     collapsed: false, list: { current: { page: 1, picked: null }, former: { page: 1, picked: null } },
-    pages: {}, qs: {}, report: { ship: 'NNS ARADU', status: 'all', rank: '', branch: '', command: '' }, userPicked: null, role: 'Records Officer', audit: { action: '', table: '', by: '', key: '' }, auditPicked: null,
-    q: '', rank: '', ship: '', recordTab: 'details', step: 1, upload: 0, docSn: 'NN/0005', docCat: 'ALL', docPicked: null,
+    pages: {}, qs: {}, report: { ship: 'NNS ARADU', status: 'all', rank: '', branch: '', command: '' }, userPicked: null, role: 'Records Officer', audit: { action: '', table: '', by: '', key: '', officer: '' }, auditPicked: null,
+    q: '', rank: '', ship: '', branch: '', recordTab: 'details', step: 1, upload: 0, docSn: 'NN/0005', docCat: 'ALL', docPicked: null,
   };
   const PAGE_SIZE = 25;
   const $ = (s, root = document) => root.querySelector(s);
@@ -699,23 +699,24 @@
         <div class="relative mt-2 flex gap-4 border-t border-border/70 pt-2.5 text-xs text-muted-foreground">${foot}</div></div>`;
     const byRank = RANKS.map((rank) => [rank, current.filter((r) => r.rank === rank).length]).filter(([, n]) => n);
     const max = Math.max(...byRank.map(([, n]) => n));
-    const recent = officers.slice().sort((a, b) => b.enlisted - a.enlisted).slice(0, 5);
+    const recent = SD2.recentlyCommissioned();
     const d2s = D2.stats();
     const d3s = D3.stats();
     return pageHeader('Dashboard', 'Officers at a glance', `<button type="button" data-act="new-officer" class="${btn.primary}">${ic('user-plus')}New Officer</button>`) + `
       <div class="grid grid-cols-6 gap-4 phone:grid-cols-2 phone:gap-3">
-        ${tile('Members', officers.length, 'users', ['from-primary to-primary-hover shadow-primary/30', 'bg-primary/10'], `<a href="#officers/current" class="hover:text-foreground"><b class="text-foreground">${current.length}</b> current</a><a href="#officers/former" class="hover:text-foreground"><b class="text-foreground">${former}</b> former</a>`, 'col-span-2 phone:col-span-1')}
+        ${tile('Officers', officers.length, 'users', ['from-primary to-primary-hover shadow-primary/30', 'bg-primary/10'], `<a href="#officers/current" data-sd2="branch" data-branch="" class="hover:text-foreground"><b class="text-foreground">${current.length}</b> current</a><a href="#officers/former" class="hover:text-foreground"><b class="text-foreground">${former}</b> RTD</a>`, 'col-span-2 phone:col-span-1')}
         ${tile('Appointment', d2s.appointed, 'briefcase', ['from-destructive to-destructive-hover shadow-destructive/30', 'bg-destructive/10'], `<a href="#appointment/report" class="hover:text-foreground"><b class="text-foreground">${d2s.appointed}</b> this year</a><a href="#appointment/review" class="hover:text-foreground"><b class="text-foreground">${d2s.openAppointment}</b> open</a>`, 'col-span-2 phone:col-span-1')}
         ${tile('Disciplinary', d2s.pending, 'gavel', ['from-brand-fill to-brand-deep shadow-brand-fill/30', 'bg-brand/10'], `<a href="#disciplinary/pending" class="hover:text-foreground"><b class="text-foreground">${d2s.pending}</b> pending</a><a href="#disciplinary/concluded" class="hover:text-foreground"><b class="text-foreground">${d2s.decided}</b> concluded this year</a>`, 'col-span-2 phone:col-span-1')}
         ${tile('Retirement', d2s.retired, 'door-open', ['from-secondary to-secondary-hover shadow-secondary/30', 'bg-secondary/10'], `<a href="#retirement/report" class="hover:text-foreground"><b class="text-foreground">${d2s.retired}</b> this year</a><a href="#retirement/process" class="hover:text-foreground"><b class="text-foreground">${d2s.proposed}</b> proposed</a>`, 'col-span-3 phone:col-span-1')}
         ${tile('Appraisals', d3s.month, 'clipboard-check', ['from-brand-fill to-brand-deep shadow-brand-fill/30', 'bg-brand/10'], `<a href="#career/grading" class="hover:text-foreground"><b class="text-foreground">${d3s.month}</b> this month</a><a href="#career/periods" class="hover:text-foreground"><b class="text-foreground">${d3s.open}</b> open ${d3s.open === 1 ? 'period' : 'periods'}</a>`, 'col-span-3 phone:col-span-2')}
       </div>
+      ${SD2.branchTiles(current)}
       <div class="mt-4 grid grid-cols-5 gap-4 phone:grid-cols-1">
         <section class="${CARD} col-span-3 phone:col-span-1">
-          <div class="flex items-center justify-between border-b border-border px-4 py-3"><h2 class="text-sm font-semibold">Recently Enlisted</h2><a href="#officers/current" class="${btn.ghost}">View All</a></div>
+          <div class="flex items-center justify-between border-b border-border px-4 py-3"><h2 class="text-sm font-semibold">Recently Commissioned</h2><a href="#officers/current" class="${btn.ghost}">View All</a></div>
           <ul>${recent.map((r) => `<li><a href="#officers/edit/${encodeURIComponent(r.sn)}" class="flex items-center gap-3 border-b border-border/70 px-4 py-2.5 transition-colors last:border-0 hover:bg-subtle">${avatar(r, 'h-9 w-9 text-xs')}
             <span class="min-w-0 flex-1"><b class="block truncate text-sm font-medium">${esc(fullName(r))}</b><span class="block truncate text-xs text-muted-foreground">${esc(r.sn)} · ${esc(r.ship)}</span></span>
-            <span class="text-xs text-muted-foreground">${fmt(r.enlisted)}</span></a></li>`).join('')}</ul>
+            <span class="text-xs text-muted-foreground">${fmt(r.commissionDate)}</span></a></li>`).join('')}</ul>
         </section>
         <section class="${CARD} col-span-2 phone:col-span-1">
           <div class="border-b border-border px-4 py-3"><h2 class="text-sm font-semibold">Current Officers by Rank</h2></div>
@@ -729,7 +730,7 @@
     const q = state.q.trim().toLowerCase();
     return officers.filter((r) => r.status === status
       && (!q || r.sn.toLowerCase().includes(q) || `${r.surname} ${r.first} ${r.middle}`.toLowerCase().includes(q))
-      && (!state.rank || r.rank === state.rank) && (!state.ship || r.ship === state.ship));
+      && (!state.rank || r.rank === state.rank) && (!state.ship || r.ship === state.ship) && (!state.branch || r.branch === state.branch));
   }
 
   function officerCard(r, { inSheet = false } = {}) {
@@ -779,8 +780,9 @@
           <input id="list-q" type="search" value="${esc(state.q)}" placeholder="Service No or name" class="${INPUT} pl-9" /></label>
         <div class="w-56 phone:hidden"><select name="rank-filter" aria-label="Rank">${options(RANKS, state.rank, 'All Ranks')}</select></div>
         <div class="w-48 phone:hidden"><select name="ship-filter" aria-label="Ship">${options(SHIPS, state.ship, 'All Ships')}</select></div>
+        <div class="w-52 phone:hidden"><select name="branch-filter" aria-label="Branch">${options(BRANCHES, state.branch, 'All Branches')}</select></div>
         <button type="button" data-act="export-sheet" class="${btn.outline} w-tap px-0 desk:hidden" aria-label="Export">${ic('download')}</button>
-        <button type="button" data-act="filters" class="${btn.outline} desk:hidden">${ic('funnel')}Filter${state.rank || state.ship ? ` <span class="${pill.info}">${(state.rank ? 1 : 0) + (state.ship ? 1 : 0)}</span>` : ''}</button>
+        <button type="button" data-act="filters" class="${btn.outline} desk:hidden">${ic('funnel')}Filter${state.rank || state.ship || state.branch ? ` <span class="${pill.info}">${(state.rank ? 1 : 0) + (state.ship ? 1 : 0) + (state.branch ? 1 : 0)}</span>` : ''}</button>
         <span class="ml-auto text-sm text-muted-foreground phone:hidden">${rows.length} ${rows.length === 1 ? 'officer' : 'officers'}</span>
       </div>`;
 
@@ -1022,15 +1024,16 @@
     T('training', 'Training', 'Training Courses', 'Course', ['Course', 'Code', 'Institution', 'Qualification'], [['Basic Seamanship', 'BSEA', 'NAVTRAC Ebute-Ero', 'Basic Seamanship Certificate'], ['Junior Staff Course', 'JSC', 'NNS Quorra', 'Junior Staff Course Certificate'], ['Lieutenant Commander Course', 'LCC', 'NNS Quorra', 'Lieutenant Commander Course Certificate'], ['Marine Engineering Artificer', 'MEA', 'Naval Engineering College', ''], ['Gunnery Course', 'GUN', 'NNS Quorra', 'Gunnery Specialist Certificate'], ['Damage Control and Firefighting', 'DCF', 'NNS Quorra', ''], ['Navigation Basic', 'NAVB', 'NNS Quorra', ''], ['ICT Fundamentals', 'ICT', 'NAVTRAC Ebute-Ero', '']], { opt: [1, 2, 3] }),
     T('exit-type', 'Exit Type', 'Exit Types', 'Exit Type', ['Exit Type'], ['Discharged', 'Retired', 'Voluntary Discharge', 'Medical Discharge', 'Dismissed', 'Deceased']),
     T('entry-mode', 'Entry Mode', 'Entry Modes', 'Entry Mode', ['Entry Mode', 'Display Order'], ['Regular Recruitment', 'Specialist Enlistment', 'Direct Intake', 'Sportsmen Enlistment'].map((x, i) => [x, String(i + 1)]), { off: ['Sportsmen Enlistment'] }),
-    T('offences', 'Disciplinary Offence', 'Disciplinary Offences', 'Offence', ['Offence', 'Code', 'Category'], [['Absence without leave', 'OF01', 'Discipline'], ['Insubordination', 'OF02', 'Conduct'], ['Drunkenness on duty', 'OF03', 'Conduct'], ['Negligent performance of duty', 'OF04', 'Duty'], ['Disobedience to standing orders', 'OF05', 'Discipline'], ['Loss of service property', 'OF06', 'Property'], ['Sleeping on watch', 'OF07', 'Duty'], ['Conduct prejudicial to good order', 'OF08', 'Conduct']], { opt: [1, 2] }),
-    T('sanctions', 'Disciplinary Sanction', 'Disciplinary Sanctions', 'Sanction', ['Sanction', 'Severity'], [['Reprimand', 'Minor'], ['Severe reprimand', 'Minor'], ['Extra duties', 'Minor'], ['Stoppage of leave', 'Minor'], ['Fine', 'Major'], ['Detention', 'Major'], ['Reduction in rank', 'Major'], ['Dismissal', 'Major']], { opt: [1] }),
+    T('offences', 'Disciplinary Offence', 'Disciplinary Offences', 'Offence', ['Offence', 'Code', 'Category'], [['Absence without leave', 'OF01', 'Discipline'], ['Conduct unbecoming an officer', 'OF02', 'Conduct'], ['Drunkenness on duty', 'OF03', 'Conduct'], ['Negligent performance of duty', 'OF04', 'Duty'], ['Disobedience of lawful orders', 'OF05', 'Discipline'], ['Loss of service property', 'OF06', 'Property'], ['Hazarding a ship', 'OF07', 'Duty'], ['Conduct to the prejudice of good order and naval discipline', 'OF08', 'Conduct']], { opt: [1, 2] }),
+    T('sanctions', 'Disciplinary Sanction', 'Disciplinary Sanctions', 'Sanction', ['Sanction', 'Severity'], [['Reprimand', 'Minor'], ['Severe reprimand', 'Minor'], ['Stoppage of leave', 'Minor'], ['Fine', 'Major'], ['Forfeiture of seniority', 'Major'], ['Dismissal from the service', 'Major']], { opt: [1] }),
     T('languages', 'Languages', 'Languages', 'Language', ['Language'], ['English', 'Hausa', 'Igbo', 'Yoruba', 'French', 'Arabic', 'Nigerian Pidgin', 'Efik', 'Ijaw', 'Kanuri', 'Tiv']),
     T('relationship', 'Relationship', 'Relationships', 'Relationship', ['Relationship'], ['Spouse', 'Father', 'Mother', 'Son', 'Daughter', 'Brother', 'Sister', 'Uncle', 'Aunt', 'Cousin', 'Guardian']),
     T('appraisal-ratings', 'Appraisal Ratings', 'Appraisal Ratings', 'Grade', ['Grade', 'Code', 'Score Range'], [['Outstanding', 'A', '90 - 100'], ['Very Good', 'B', '75 - 89'], ['Good', 'C', '60 - 74'], ['Fair', 'D', '45 - 59'], ['Poor', 'E', '0 - 44']]),
   ];
   const REPORTS = [
     { slug: 'all-personnel', tab: 'All Personnel', title: 'All Personnel', sub: 'The nominal roll, filtered your way' },
-    { slug: 'disposition', tab: 'Disposition', title: 'Disposition Report', sub: 'Where officers serve, by rank' },
+    { slug: 'disposition', tab: 'Disposition Report', title: 'Disposition Report', sub: 'Where officers serve, by rank; or one specialisation, by name' },
+    { slug: 'ten-appointments', tab: 'Ten Appointments Report', title: 'Ten Appointments Report', sub: "Each current officer's latest ten appointments, by branch" },
     { slug: 'ship-history', tab: 'Ship History', title: 'Ship History Report', sub: 'Officers posted to a ship over time' },
   ];
   const ADMIN_TABS = [
@@ -1113,34 +1116,9 @@
           card: ({ x, p }) => ({ t: esc(fullName(x)), s: `${x.sn} · ${fmt(p.from)} to ${p.to ? fmt(p.to) : 'date'}`, r: p.to ? '' : `<span class="${pill.success}">Aboard</span>`, body: `Tour ${since(p.from)}` }),
           empty: ['ship', 'No Postings Found', 'No officer has been posted to this ship.'] }));
     }
-    if (slug === 'all-personnel') {
-      const rows = officers.filter((x) => (st.status === 'all' || !st.status || x.status === st.status) && (!st.rank || x.rank === st.rank) && (!st.branch || x.branch === st.branch) && (!st.command || x.command === st.command));
-      const sp = (x) => `<span class="${x.status === 'current' ? pill.success : pill.neutral}">${x.status === 'current' ? 'Current' : 'Former'}</span>`;
-      return reportShell(r, repSelect('status', 'Status', ['all', 'current', 'former'], st.status, 'All', 'w-36') + repSelect('rank', 'Rank', RANKS, st.rank, 'All Ranks') + repSelect('branch', 'Branch', BRANCHES, st.branch, 'All Branches', 'w-48') + repSelect('command', 'Command', COMMANDS, st.command, 'All Commands'),
-        `<div class="mb-4 grid grid-cols-3 gap-4 phone:gap-2">${stat('Personnel', rows.length)}${stat('Current', rows.filter((x) => x.status === 'current').length, 'text-primary-hover')}${stat('Former', rows.filter((x) => x.status === 'former').length, 'text-muted-foreground')}</div>`
-        + d1Table('repAll', rows, {
-          cols: [['Service No', (x) => x.sn], ['Name', (x) => nameB(x) + subl(esc(short(x.rank)))], ['Ship', (x) => (x.status === 'current' ? esc(x.ship) : '-')], ['Status', (x) => sp(x)]],
-          title: fullName, all: (x) => [['Service No', x.sn], ['Name', esc(fullName(x))], ['Rank', esc(x.rank)], ['Status', sp(x)], ['Branch', esc(x.branch)], ['Specialisation', esc(x.spec || '-')], ['Ship', esc(x.status === 'current' ? x.ship : '-')], ['Command', esc(x.command)], ['Date of Birth', fmt(x.dob)], ['Date Joined', fmt(x.enlisted)]],
-          acts: (x) => link(x.sn),
-          card: (x) => ({ t: esc(fullName(x)), s: `${x.sn} · ${esc(x.branch)}`, r: sp(x), body: esc(x.status === 'current' ? x.ship : `Left ${fmt(x.exitDate)}`) }),
-          empty: ['users', 'No Officers Match', 'Change the filters and run the report again.'] }));
-    }
-    // disposition: current officers by ship and rank
-    const cols = ['MID', 'SLT', 'LT', 'LCDR', 'CDR', 'CAPT+'];
-    const bucket = (x) => { const s2 = short(x.rank); return ['CAPT', 'CDRE', 'RADM', 'VADM', 'ADM'].includes(s2) ? 'CAPT+' : s2; };
-    const current = officers.filter((x) => x.status === 'current' && (!st.command || x.command === st.command));
-    const ships = [...new Set(current.map((x) => x.ship))].sort();
-    const grid = ships.map((sh) => { const on = current.filter((x) => x.ship === sh); return { sh, n: cols.map((c) => on.filter((x) => bucket(x) === c).length), total: on.length }; });
-    const max = Math.max(1, ...grid.map((g) => g.total));
-    return reportShell(r, repSelect('command', 'Command', COMMANDS, st.command, 'All Commands') + repText('As At', fmt(TODAY)),
-      `<div class="mb-4 grid grid-cols-3 gap-4 phone:gap-2">${stat('Ships and Units', grid.length)}${stat('Current Officers', current.length, 'text-primary-hover')}${stat('Largest', grid.length ? `<span class="text-base">${esc(grid.slice().sort((a, b) => b.total - a.total)[0].sh)}</span>` : '-')}</div>`
-      + `<div class="${CARD} mb-4 flex flex-wrap gap-x-5 gap-y-1 px-4 py-3 text-sm">${cols.map((c, i) => `<span class="text-muted-foreground">${c} <b class="text-foreground">${grid.reduce((a, g) => a + g.n[i], 0)}</b></span>`).join('')}</div>`
-      + d1Table('repDisp', grid, {
-        cols: [['Ship or Unit', (g) => `<b class="font-medium">${esc(g.sh)}</b>`], ['Officers', (g) => `<b>${g.total}</b>`, 'w-24'], ['Share', (g) => `<div class="h-2 rounded-full bg-muted"><div class="h-2 rounded-full bg-gradient-to-r from-brand-fill to-secondary ${fraction(g.total / max)}"></div></div>`, 'w-1/3']],
-        title: (g) => g.sh, all: (g) => [['Ship or Unit', esc(g.sh)], ['Officers', `<b>${g.total}</b>`]].concat(cols.map((c, i) => [c, String(g.n[i])])),
-        acts: () => `<a href="#officers/current" class="${btn.outline}">${ic('users')}Current Officers</a>`,
-        card: (g) => ({ t: esc(g.sh), s: cols.map((c, i) => (g.n[i] ? `${c} ${g.n[i]}` : '')).filter(Boolean).join(' · '), r: `<span class="${pill.info}">${g.total}</span>` }),
-        empty: ['ship', 'No Ships Found', 'No current officer matches this command.'] }));
+    if (slug === 'all-personnel') return SD2.allPersonnel(r);
+    if (slug === 'ten-appointments') return SD2.ten(r);
+    return SD2.disposition(r);
   }
 
   // ---- System Administration
@@ -1245,25 +1223,26 @@
     }
     // audit trail
     const a = state.audit;
-    const rows = AUDIT.filter((e) => (!a.action || e.action === a.action) && (!a.table || e.table === a.table) && (!a.by || e.by.toLowerCase().includes(a.by.toLowerCase())) && (!a.key || e.key.toLowerCase().includes(a.key.toLowerCase())));
+    const rows = AUDIT.filter((e) => (!a.action || e.action === a.action) && (!a.table || e.table === a.table) && (!a.by || e.by.toLowerCase().includes(a.by.toLowerCase())) && (!a.key || e.key.toLowerCase().includes(a.key.toLowerCase())) && (!a.officer || e.officer === a.officer));
     const pg = paged('audit', rows);
     const txt = (name, label, value, ph) => `<label class="min-w-0"><span class="${LABEL}">${label}</span><input type="text" name="${name}" value="${esc(value)}" placeholder="${esc(ph)}" class="${INPUT}" /></label>`;
     return pageHeader('Audit Trail', 'Every action and change, newest first') + `
       <section class="${CARD} mb-4 p-4"><div class="mb-3 text-2xs font-semibold uppercase tracking-widest text-muted-foreground">Filters</div>
-        <div class="grid grid-cols-6 gap-3 phone:grid-cols-2">
+        <div class="grid grid-cols-4 gap-3 phone:grid-cols-2">
           <div><span class="${LABEL}">Action</span><select name="audit-action">${options(Object.keys(ACTION_TONE), a.action, 'All Actions')}</select></div>
           <div><span class="${LABEL}">Table</span><select name="audit-table">${options([...new Set(AUDIT.map((e) => e.table))].sort(), a.table, 'All Tables')}</select></div>
+          <div class="col-span-2"><span class="${LABEL}">Officer</span>${ld1OfficerSel('audit-officer', officers, a.officer)}</div>
           ${txt('audit-by', 'Performed By', a.by, 'Username')}${txt('audit-key', 'Record Key', a.key, 'e.g. NN/0005')}${txt('audit-from', 'From', '', 'dd/mm/yyyy')}${txt('audit-to', 'To', '', 'dd/mm/yyyy')}
         </div>
         <div class="mt-4 flex flex-wrap items-center gap-2"><button type="button" data-act="audit-search" class="${btn.primary}">${ic('search')}Search</button><button type="button" data-act="audit-reset" class="${btn.outline}">${ic('rotate-ccw')}Reset</button>
           <span class="ml-auto text-sm text-muted-foreground">${rows.length.toLocaleString()} records</span></div></section>
-      <div class="${CARD} overflow-hidden phone:hidden"><div class="overflow-x-auto"><table class="w-full text-sm"><thead class="text-left"><tr>${['Time', 'Action', 'Table', 'Record', 'By', 'IP', 'Changes'].map((h) => `<th class="${TH}">${h}</th>`).join('')}</tr></thead>
+      <div class="${CARD} overflow-hidden phone:hidden"><div class="overflow-x-auto"><table class="w-full text-sm"><thead class="text-left"><tr>${['Time', 'Action', 'Table', 'Record', 'Officer', 'By', 'IP', 'Changes'].map((h) => `<th class="${TH}">${h}</th>`).join('')}</tr></thead>
         <tbody>${pg.shown.map((e) => `<tr class="border-t border-border/70 transition-colors hover:bg-subtle/70"><td class="whitespace-nowrap px-4 py-2.5 text-muted-foreground">${stamp(e.time)}</td><td class="px-4 py-2.5"><span class="${ACTION_TONE[e.action]}">${e.action}</span></td>
-          <td class="px-4 py-2.5 font-mono text-xs">${e.table}</td><td class="px-4 py-2.5 font-semibold">${esc(e.key)}</td><td class="px-4 py-2.5">${e.by}</td><td class="px-4 py-2.5 font-mono text-xs text-muted-foreground">${e.ip}</td>
-          <td class="px-4 py-2"><button type="button" data-act="audit-view" data-i="${e.i}" class="${btn.ghost}">${ic('eye')}View</button></td></tr>`).join('') || `<tr><td colspan="7">${empty('history', 'No Records Match')}</td></tr>`}</tbody></table></div>
+          <td class="px-4 py-2.5 font-mono text-xs">${e.table}</td><td class="px-4 py-2.5 font-semibold">${esc(e.key)}</td><td class="whitespace-nowrap px-4 py-2.5">${SD2.auditOfficer(e)}</td><td class="px-4 py-2.5">${e.by}</td><td class="px-4 py-2.5 font-mono text-xs text-muted-foreground">${e.ip}</td>
+          <td class="px-4 py-2"><button type="button" data-act="audit-view" data-i="${e.i}" class="${btn.ghost}">${ic('eye')}View</button></td></tr>`).join('') || `<tr><td colspan="8">${empty('history', 'No Records Match')}</td></tr>`}</tbody></table></div>
         ${pager(pg.page, pg.pages, pg.from, pg.to, rows.length, 'audit')}</div>
       <div class="space-y-2 desk:hidden">${pg.shown.map((e) => `<button type="button" data-act="audit-view" data-i="${e.i}" class="${CARD} flex w-full items-center gap-3 p-3 text-left"><span class="${ACTION_TONE[e.action]}">${e.action}</span>
-          <span class="min-w-0 flex-1"><b class="block truncate text-sm">${esc(e.key)} <span class="font-mono text-xs font-normal text-muted-foreground">${e.table}</span></b><span class="block text-xs text-muted-foreground">${stamp(e.time)} · ${e.by}</span></span>${ic('chevron-right', 'icon text-muted-foreground')}</button>`).join('')}
+          <span class="min-w-0 flex-1"><b class="block truncate text-sm">${esc(e.key)} <span class="font-mono text-xs font-normal text-muted-foreground">${e.table}</span></b><span class="block text-xs text-muted-foreground">${stamp(e.time)} · ${e.by}${e.officer ? ` · Officer ${esc(e.officer)}` : ''}</span></span>${ic('chevron-right', 'icon text-muted-foreground')}</button>`).join('')}
         <div class="${CARD}">${pager(pg.page, pg.pages, pg.from, pg.to, rows.length, 'audit')}</div></div>`;
   }
   function userCard(u) {
@@ -1568,7 +1547,7 @@
           <div class="text-right text-muted-foreground">Printed ${fmt(TODAY)}<br />Page ${n} of ${chunks.length}</div></div>
         ${n === 1 && meta.length ? `<dl class="mt-3 grid grid-cols-3 gap-x-4 gap-y-1.5">${meta.map(([k, v]) => `<div><dt class="text-muted-foreground">${esc(k)}</dt><dd class="font-semibold">${esc(v)}</dd></div>`).join('')}</dl>` : ''}
         <table class="mt-3 w-full border-collapse"><thead><tr>${cols.map((c) => `<th class="border border-border bg-subtle px-1.5 py-1 text-left font-semibold">${esc(c)}</th>`).join('')}</tr></thead>
-        <tbody>${chunk.map((r) => `<tr class="${r.struck ? 'text-muted-foreground line-through' : ''}">${r.map((c) => `<td class="border border-border px-1.5 py-1">${esc(c)}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${cols.length}" class="border border-border px-1.5 py-3 text-center text-muted-foreground">No rows</td></tr>`}</tbody></table>
+        <tbody>${chunk.map((r) => `<tr class="${r.struck ? 'text-muted-foreground line-through' : ''}">${r.map((c) => `<td class="whitespace-pre-line border border-border px-1.5 py-1">${esc(c)}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${cols.length}" class="border border-border px-1.5 py-3 text-center text-muted-foreground">No rows</td></tr>`}</tbody></table>
         ${n === chunks.length && note ? `<p class="mt-3 text-muted-foreground">${esc(note)}</p>` : ''}
         ${n === chunks.length && sign.length ? `<div class="mt-8 grid grid-cols-${sign.length} gap-6">${sign.map((s) => `<div class="border-t border-foreground/60 pt-1">${esc(s)}</div>`).join('')}</div>` : ''}
         <div class="mt-5 flex justify-between border-t border-border pt-2 text-muted-foreground"><span>${esc(file)}</span><span>NAVALPERS · HICO001</span></div></div></div>`;
@@ -2214,20 +2193,20 @@
     const specs = [];
     const add = (r, o) => specs.push([r, o]);
     if (held) add(bySn(held.sn), { opened: d(2026, 10, 28), incident: d(2026, 10, 27), offence: 'Absence without leave', what: 'Absent from the ship from 0800 on 26/10/2026 until 1730 on 27/10/2026 without leave.', reportedBy: w(0) });
-    add(cur[0], { opened: d(2026, 11, 3), incident: d(2026, 11, 2), offence: 'Negligent performance of duty', what: 'Left the engine room switchboard unattended during the evening watch.', reportedBy: w(1), openedBy: 'NAVPERS02' });
-    add(cur[3], { opened: d(2026, 11, 10), incident: d(2026, 11, 9), offence: 'Insubordination', what: 'Refused a lawful order from the Divisional Officer during Colours.', reportedBy: w(0) });
-    add(cur[8], { opened: d(2026, 11, 13), incident: d(2026, 11, 12), offence: 'Drunkenness on duty', what: 'Reported for the forenoon watch under the influence of alcohol.', reportedBy: w(2) });
-    add(cur[13], { opened: d(2026, 11, 15), incident: d(2026, 11, 14), offence: 'Sleeping on watch', what: 'Found asleep at the gangway by the Officer of the Watch at 0215.', reportedBy: w(2), openedBy: 'NAVPERS02' });
-    add(cur[15], { opened: d(2026, 10, 21), incident: d(2026, 10, 19), offence: 'Loss of service property', what: 'Lost a ship-issue night-vision monocular during the shore patrol.', reportedBy: w(3) });
+    add(cur[0], { opened: d(2026, 11, 3), incident: d(2026, 11, 2), offence: 'Negligent performance of duty', what: 'Left the machinery control room unattended while engineer officer of the watch.', reportedBy: w(1), openedBy: 'NAVPERS02' });
+    add(cur[3], { opened: d(2026, 11, 10), incident: d(2026, 11, 9), offence: 'Disobedience of lawful orders', what: 'Refused a lawful order from the Executive Officer to take the ship\'s boat party ashore.', reportedBy: w(0) });
+    add(cur[8], { opened: d(2026, 11, 13), incident: d(2026, 11, 12), offence: 'Drunkenness on duty', what: 'Took over the forenoon watch on the bridge under the influence of alcohol.', reportedBy: w(2) });
+    add(cur[13], { opened: d(2026, 11, 15), incident: d(2026, 11, 14), offence: 'Negligent performance of duty', what: 'Found asleep in the operations room at 0215 while the officer in charge of the middle watch.', reportedBy: w(2), openedBy: 'NAVPERS02' });
+    add(cur[15], { opened: d(2026, 10, 21), incident: d(2026, 10, 19), offence: 'Loss of service property', what: 'Lost a ship-issue night-vision monocular while in charge of the shore patrol.', reportedBy: w(3) });
     const done = (r, o, by = 'HICO001') => add(r, Object.assign({ status: 'concluded', concludedBy: by }, o));
-    done(cur[16], { opened: d(2026, 8, 15), incident: d(2026, 8, 14), offence: 'Conduct prejudicial to good order', what: 'Took part in a quarrel in the mess that disturbed the watch below.', reportedBy: w(4), decisionDate: d(2026, 9, 2), concludedOn: d(2026, 9, 3), sanction: 'Severe reprimand', decision: 'Found guilty. Severe reprimand, entered on the service record.', authority: AUTHORITIES[0] });
+    done(cur[16], { opened: d(2026, 8, 15), incident: d(2026, 8, 14), offence: 'Conduct unbecoming an officer', what: 'Took part in a loud quarrel in the wardroom in front of guests.', reportedBy: w(4), decisionDate: d(2026, 9, 2), concludedOn: d(2026, 9, 3), sanction: 'Severe reprimand', decision: 'Found guilty. Severe reprimand, entered on the service record.', authority: AUTHORITIES[0] });
     done(cur[17], { opened: d(2026, 6, 4), incident: d(2026, 6, 3), offence: 'Absence without leave', what: 'Overstayed leave by three days without a signal.', reportedBy: w(0), decisionDate: d(2026, 6, 19), concludedOn: d(2026, 6, 19), sanction: 'Stoppage of leave', decision: 'Found guilty. Leave stopped for 14 days.', authority: AUTHORITIES[1] });
-    done(cur[18], { opened: d(2026, 3, 10), incident: d(2026, 3, 9), offence: 'Disobedience to standing orders', what: 'Left the ship in civilian clothes against the standing order on dress ashore.', reportedBy: w(1), decisionDate: d(2026, 3, 24), concludedOn: d(2026, 3, 25), sanction: 'Reprimand', decision: 'Found guilty. Reprimanded.', authority: AUTHORITIES[0] });
-    done(cur[19], { opened: d(2025, 11, 21), incident: d(2025, 11, 20), offence: 'Negligent performance of duty', what: 'Failed to secure the magazine after the evening rounds.', reportedBy: w(3), decisionDate: d(2025, 12, 8), concludedOn: d(2025, 12, 9), sanction: 'Extra duties', decision: 'Found guilty. Seven days of extra duties.', authority: AUTHORITIES[2] });
+    done(cur[18], { opened: d(2026, 3, 10), incident: d(2026, 3, 9), offence: 'Disobedience of lawful orders', what: 'Took the ship\'s vehicle ashore against the Commanding Officer\'s written order.', reportedBy: w(1), decisionDate: d(2026, 3, 24), concludedOn: d(2026, 3, 25), sanction: 'Reprimand', decision: 'Found guilty. Reprimanded.', authority: AUTHORITIES[0] });
+    done(cur[19], { opened: d(2025, 11, 21), incident: d(2025, 11, 20), offence: 'Negligent performance of duty', what: 'Failed to secure the magazine after the evening rounds.', reportedBy: w(3), decisionDate: d(2025, 12, 8), concludedOn: d(2025, 12, 9), sanction: 'Forfeiture of seniority', decision: 'Found guilty. Forfeits six months\' seniority in the present rank.', authority: AUTHORITIES[2] });
     done(cur[20], { opened: d(2025, 8, 3), incident: d(2025, 8, 2), offence: 'Drunkenness on duty', what: 'Unfit for duty after returning from shore leave.', reportedBy: w(2), decisionDate: d(2025, 8, 21), concludedOn: d(2025, 8, 22), sanction: 'Fine', decision: 'Found guilty. Fined seven days pay.', authority: AUTHORITIES[1], openedBy: 'NAVPERS02' });
     done(cur[21], { opened: d(2025, 5, 7), incident: d(2025, 5, 6), offence: 'Loss of service property', what: 'Lost a ship-issue radio handset.', reportedBy: w(4), decisionDate: d(2025, 5, 30), concludedOn: d(2025, 5, 30), sanction: 'Fine', decision: 'Found guilty. Fined the cost of the handset.', authority: AUTHORITIES[0] });
-    done(formers[1], { opened: d(2023, 2, 12), incident: d(2023, 2, 11), offence: 'Insubordination', what: 'Used abusive language to a Lieutenant Commander in front of the watch.', reportedBy: w(1), decisionDate: d(2023, 2, 27), concludedOn: d(2023, 2, 28), sanction: 'Reduction in rank', decision: 'Found guilty. Reduced one rank.', authority: AUTHORITIES[3], ship: 'NNS THUNDER' });
-    add(cur[2], { opened: d(2026, 11, 5), incident: d(2026, 11, 4), offence: 'Sleeping on watch', what: 'Opened against the wrong officer.', reportedBy: w(2), status: 'cancelled', cancel: { reason: 'Opened against the wrong officer; refiled under the correct Service No.', by: 'NAVPERS01', on: d(2026, 11, 6) } });
+    done(formers[1], { opened: d(2023, 2, 12), incident: d(2023, 2, 11), offence: 'Conduct unbecoming an officer', what: 'Used abusive language to a senior officer in front of the ship\'s company.', reportedBy: w(1), decisionDate: d(2023, 2, 27), concludedOn: d(2023, 2, 28), sanction: 'Dismissal from the service', decision: 'Found guilty by court martial. Dismissed from the service.', authority: AUTHORITIES[3], ship: 'NNS THUNDER' });
+    add(cur[2], { opened: d(2026, 11, 5), incident: d(2026, 11, 4), offence: 'Negligent performance of duty', what: 'Opened against the wrong officer.', reportedBy: w(2), status: 'cancelled', cancel: { reason: 'Opened against the wrong officer; refiled under the correct Service No.', by: 'NAVPERS01', on: d(2026, 11, 6) } });
     add(cur[22], { opened: d(2026, 9, 9), incident: d(2026, 9, 8), offence: 'Absence without leave', what: 'Reported absent at muster; found to be on an approved course.', reportedBy: w(0), status: 'cancelled', cancel: { reason: 'The officer was on an approved course; there was no absence.', by: 'HICO001', on: d(2026, 9, 10) } });
     specs.sort((a, b) => a[1].opened - b[1].opened).forEach(([r, o]) => makeCase(r, o));
     // one concluded case that was corrected afterwards, with its reason on the record
@@ -2319,8 +2298,8 @@
   const caseRows = (c) => {
     const r = bySn(c.sn);
     const rows = [['Case Number', `<b>${esc(c.no)}</b>`], ['Status', casePill(c)], ['Service No', c.sn], ['Name', esc(fullName(r))], ['Rank at the Time', esc(c.rank)], ['Ship at the Time', esc(c.ship)],
-      ['Offence', esc(c.offence)], ['Incident Date', fmt(c.incident)], ['Reported By', esc(c.reportedBy)], ['Opened', `${fmt(c.opened)} by ${esc(c.openedBy)}`], ['What Happened', esc(c.what), true]];
-    if (c.status === 'concluded') rows.push(['Decision Date', fmt(c.decisionDate)], ['Sanction', esc(c.sanction)], ['Authority', esc(c.authority)], ['Concluded', `${fmt(c.concludedOn)} by ${esc(c.concludedBy)}`], ['Decision', esc(c.decision), true]);
+      ['Offence', esc(c.offence)], ['Incident Date', fmt(c.incident)], ['Reported By', esc(c.reportedBy)], ['Opened', `${fmt(c.opened)} by ${esc(c.openedBy)}`], ['What Happened', SD2.multi(c.what), true]];
+    if (c.status === 'concluded') rows.push(['Decision Date', fmt(c.decisionDate)], ['Sanction', esc(c.sanction)], ['Authority', esc(c.authority)], ['Concluded', `${fmt(c.concludedOn)} by ${esc(c.concludedBy)}`], ['Decision', SD2.multi(c.decision), true]);
     return rows;
   };
   // the record dialog of a case. mode: 'pending' (Conclude, Cancel), 'concluded' (Correct) or 'view' (read only)
@@ -2351,7 +2330,7 @@
     else body = `<div class="mb-3 text-sm text-muted-foreground"><b class="text-foreground">${rows.length}</b> current ${rows.length === 1 ? 'officer' : 'officers'} found. Choose one to open a case.</div>` + d1Table('dcFind', rows, {
       cols: [['Service No', (r) => r.sn], ['Name', (r) => nameSub(r)], ['Current Ship', (r) => esc(r.ship)], ['Cases', (r) => (pendingOf(r.sn).length ? caseFlag(r.sn) : `<span class="text-muted-foreground">-</span>`)]],
       open: (r) => d2Dialog({ title: fullName(r), size: 'md', alert: pendingOf(r.sn).length ? `<div class="mb-4">${notice('warning', 'triangle-alert', `${esc(fullName(r))} already has ${pendingOf(r.sn).length === 1 ? 'a pending case' : `${pendingOf(r.sn).length} pending cases`} (${pendingOf(r.sn).map((c) => esc(c.no)).join(', ')}). A new incident opens a separate case.`)}</div>` : '',
-        rows: [['Service No', r.sn], ['Rank', esc(r.rank)], ['Branch', esc(r.branch)], ['Current Ship', esc(r.ship)], ['Command', esc(r.command)], ['Date Enlisted', fmt(r.enlisted)], ['Cases on File', `${casesOfSn(r.sn).length}`]],
+        rows: [['Service No', r.sn], ['Rank', esc(r.rank)], ['Branch', esc(r.branch)], ['Current Ship', esc(r.ship)], ['Command', esc(r.command)], ['Commission Date', SD1.ox(r).commissionDate ? fmt(r.commissionDate) : 'N/A'], ['Cases on File', `${casesOfSn(r.sn).length}`]],
         acts: lbtn(`officers/edit/${encodeURIComponent(r.sn)}`, 'Open Record', 'id-card') + d2b('case-new', r.sn, 'Open Case', 'gavel', 'primary') }),
       card: (r) => ({ t: esc(fullName(r)), s: `${r.sn} · ${esc(r.ship)}`, r: caseFlag(r.sn), body: esc(r.rank) }),
     });
@@ -2363,7 +2342,7 @@
     d2Form({ title: 'Initiate Incident', size: 'lg', submit: 'Open Case', icon: 'gavel',
       body: officerStrip(r, caseFlag(r.sn)) + grid2(
         fld('Incident Date', inp('date', '', 'dd/mm/yyyy'), 'date') + fld('Offence', sel('offence', OFFENCES, '', '-- Select Offence --'), 'offence')
-        + wide(fld('What Happened', ta('what', '', 'Describe the incident: where, when and what was done', 250), 'what', { hint: 'Up to 250 characters.' }))
+        + wide(fld('What Happened', ta('what', '', 'Describe the incident: where, when and what was done', 4000), 'what', { hint: 'Up to 4,000 characters. Line breaks are kept.' }))
         + wide(fld('Reported By', inp('by', '', 'e.g. Lt Cdr A. Eze (Divisional Officer)'), 'by')))
         + notice('info', 'info', 'The case opens as <b>Pending</b>. Concluding it, with the sanction, is a separate step on Pending Cases.'),
       onSubmit: () => {
@@ -2385,7 +2364,7 @@
     const f = S.f.dcPending || {}; const q = (f.q || '').trim().toLowerCase();
     return pendingCases().filter((c) => qMatch(bySn(c.sn), q) && (!f.offence || c.offence === f.offence)).sort((a, b) => b.opened - a.opened || b.no.localeCompare(a.no));
   }
-  const caseCols = (last) => [['Service No', (c) => c.sn], ['Name', (c) => nameSub(bySn(c.sn), esc(c.no))], ['Offence', (c) => esc(c.offence), 'whitespace-normal'], last];
+  const caseCols = (last) => [['Service No', (c) => c.sn], ['Name', (c) => nameSub(bySn(c.sn), esc(c.no))], ['Offence', (c) => esc(c.offence) + subl(esc(SD2.firstLine(c.what))), 'whitespace-normal'], last];
   function viewPending() {
     const rows = pendingRows();
     return pageHeader('Pending Cases', 'Incidents waiting for a decision', `<button type="button" data-d2="pending-pdf" ${rows.length ? '' : 'disabled'} class="${btn.blue} disabled:opacity-50">${ic('printer')}Print List</button>`)
@@ -2394,7 +2373,7 @@
       + d1Table('dcPending', rows, {
         cols: caseCols(['Incident', (c) => fmt(c.incident)]),
         open: (c) => caseDialog(c, 'pending'),
-        card: (c) => ({ t: esc(fullName(bySn(c.sn))), s: `${c.sn} · ${esc(c.no)}`, r: casePill(c), body: `${esc(c.offence)} · incident ${fmt(c.incident)}` }),
+        card: (c) => ({ t: esc(fullName(bySn(c.sn))), s: `${c.sn} · ${esc(c.no)}`, r: casePill(c), body: `${esc(c.offence)} · incident ${fmt(c.incident)}${subl(esc(SD2.firstLine(c.what)))}` }),
         empty: ['gavel', 'No Pending Cases', 'Every case has a decision, or none matches these filters.', `<button type="button" data-d1="reset" data-key="dcPending" class="${btn.outline}">${ic('rotate-ccw')}Reset Filters</button>`],
       });
   }
@@ -2405,9 +2384,9 @@
   function concludeDialog(c) {
     const r = bySn(c.sn);
     d2Form({ title: 'Conclude Case', size: 'lg', submit: 'Conclude Case', icon: 'gavel',
-      body: officerStrip(r, casePill(c)) + `<div class="rounded-card border border-border bg-subtle/60 p-3 text-sm"><b>${esc(c.offence)}</b> · incident ${fmt(c.incident)}<span class="mt-1 block text-muted-foreground">${esc(c.what)}</span></div>`
+      body: officerStrip(r, casePill(c)) + `<div class="rounded-card border border-border bg-subtle/60 p-3 text-sm"><b>${esc(c.offence)}</b> · incident ${fmt(c.incident)}<span class="mt-1 block max-h-40 overflow-y-auto whitespace-pre-line text-muted-foreground">${esc(c.what)}</span></div>`
         + grid2(fld('Decision Date', inp('date', '', 'dd/mm/yyyy'), 'date') + fld('Sanction', sel('sanction', SANCTIONS, '', '-- Select Sanction --'), 'sanction')
-          + wide(fld('Decision', ta('decision', '', 'The finding and what was awarded', 250), 'decision', { hint: 'Up to 250 characters.' })) + wide(fld('Authority', inp('authority', '', 'e.g. Commanding Officer'), 'authority')))
+          + wide(fld('Decision', ta('decision', '', 'The finding and what was awarded', 4000), 'decision', { hint: 'Up to 4,000 characters. Line breaks are kept.' })) + wide(fld('Authority', inp('authority', '', 'e.g. Commanding Officer'), 'authority')))
         + notice('warning', 'triangle-alert', 'Concluding is final. A later change is made with <b>Correct</b> on Concluded Cases, which needs a reason and is recorded in the audit trail.'),
       onSubmit: () => {
         const err = {}; const date = parseDate(dv('date'));
@@ -2436,8 +2415,8 @@
     return concludedCases().filter((c) => { const r = bySn(c.sn); return qMatch(r, q) && (!f.offence || c.offence === f.offence) && (!f.sanction || c.sanction === f.sanction) && (!f.ship || c.ship === f.ship) && (!f.rank || c.rank === f.rank) && (!from || c.decisionDate >= from) && (!to || c.decisionDate <= to); })
       .sort((a, b) => b.decisionDate - a.decisionDate || b.no.localeCompare(a.no));
   }
-  const decidedCols = () => [['Service No', (c) => c.sn], ['Name', (c) => nameSub(bySn(c.sn), esc(c.no))], ['Offence', (c) => esc(c.offence) + subl(esc(c.sanction)), 'whitespace-normal'], ['Decided', (c) => fmt(c.decisionDate)]];
-  const decidedCard = (c) => ({ t: esc(fullName(bySn(c.sn))), s: `${c.sn} · ${esc(c.no)}`, r: `<span class="${pill.success}">${fmt(c.decisionDate)}</span>`, body: `${esc(c.offence)} · ${esc(c.sanction)}` });
+  const decidedCols = () => [['Service No', (c) => c.sn], ['Name', (c) => nameSub(bySn(c.sn), esc(c.no))], ['Offence', (c) => esc(c.offence) + subl(`${esc(c.sanction)}: ${esc(SD2.firstLine(c.decision))}`), 'whitespace-normal'], ['Decided', (c) => fmt(c.decisionDate)]];
+  const decidedCard = (c) => ({ t: esc(fullName(bySn(c.sn))), s: `${c.sn} · ${esc(c.no)}`, r: `<span class="${pill.success}">${fmt(c.decisionDate)}</span>`, body: `${esc(c.offence)} · ${esc(c.sanction)}${subl(esc(SD2.firstLine(c.decision)))}` });
   function viewConcluded() {
     const f = S.f.dcConcluded || {}; const rg = rangeOf(f);
     const rows = rg.bad ? [] : concludedRows(f, rg);
@@ -2456,9 +2435,9 @@
     d2Form({ title: `Correct ${c.no}`, size: 'xl', submit: 'Save Correction', icon: 'check',
       body: officerStrip(r, casePill(c)) + grid2(
         fld('Offence', sel('offence', OFFENCES, c.offence), 'offence') + fld('Incident Date', inp('incident', fmt(c.incident), 'dd/mm/yyyy'), 'incident')
-        + wide(fld('What Happened', ta('what', c.what, '', 250), 'what')) + wide(fld('Reported By', inp('reportedBy', c.reportedBy), 'reportedBy'))
+        + wide(fld('What Happened', ta('what', c.what, '', 4000), 'what', { hint: 'Up to 4,000 characters.' })) + wide(fld('Reported By', inp('reportedBy', c.reportedBy), 'reportedBy'))
         + fld('Decision Date', inp('decisionDate', fmt(c.decisionDate), 'dd/mm/yyyy'), 'decisionDate') + fld('Sanction', sel('sanction', SANCTIONS, c.sanction), 'sanction')
-        + wide(fld('Decision', ta('decision', c.decision, '', 250), 'decision')) + wide(fld('Authority', inp('authority', c.authority), 'authority'))
+        + wide(fld('Decision', ta('decision', c.decision, '', 4000), 'decision', { hint: 'Up to 4,000 characters.' })) + wide(fld('Authority', inp('authority', c.authority), 'authority'))
         + wide(fld('Reason for the Correction', ta('reason', '', 'What was wrong and what the record should say', 200), 'reason', { hint: 'Required. It is kept with the case and in the audit trail.' }))),
       onSubmit: () => {
         const err = {}; const inc = parseDate(dv('incident')); const dec = parseDate(dv('decisionDate'));
@@ -2786,16 +2765,9 @@
 
   // ---- the Report menu's two PDFs and the Static Tables list printout (the old pages loaded these Crystal reports) ----
   D2ACT['report-pdf'] = (el) => {
-    const slug = el.dataset.id; const st = state.report;
-    if (slug === 'all-personnel') {
-      const rows = officers.filter((x) => (st.status === 'all' || !st.status || x.status === st.status) && (!st.rank || x.rank === st.rank) && (!st.branch || x.branch === st.branch) && (!st.command || x.command === st.command));
-      d1Pdf({ title: 'Officers Report', file: 'Personel.pdf', meta: [['Status', st.status && st.status !== 'all' ? (st.status === 'current' ? 'Current' : 'Former') : 'All'], ['Rank', st.rank ? short(st.rank) : 'All'], ['Branch', st.branch || 'All'], ['Command', st.command || 'All'], ['Officers', String(rows.length)]],
-        cols: ['Service No', 'Rank', 'Surname', 'First Name', 'Branch', 'Specialisation', 'Ship', 'Command', 'Date of Birth', 'Date Joined'], rows: rows.map((x) => [x.sn, short(x.rank), x.surname.toUpperCase(), `${x.first} ${x.middle}`, x.branch, x.spec || '-', x.status === 'current' ? x.ship : '-', x.command, fmt(x.dob), fmt(x.enlisted)]), sign: ['Prepared By', 'Director of Personnel (Navy)'] });
-    } else if (slug === 'disposition') {
-      const rows = current().filter((x) => !st.command || x.command === st.command).sort((a, b) => a.ship.localeCompare(b.ship) || RANKS.indexOf(b.rank) - RANKS.indexOf(a.rank));
-      d1Pdf({ title: 'Disposition Report', file: 'Disposition Report.pdf', meta: [['Area Office', st.command || 'All'], ['As At', fmt(TODAY)], ['Current Officers', String(rows.length)]],
-        cols: ['Service No', 'Surname', 'First Name', 'Rank', 'Sex', 'Trade', 'Ship or Unit', 'Area Office', 'WEF'], rows: rows.map((x) => [x.sn, x.surname.toUpperCase(), x.first, short(x.rank), x.gender === 'Female' ? 'F' : 'M', x.spec || '-', x.ship, x.command, fmt(x.shipSince)]), sign: ['Prepared By', 'Director of Personnel (Navy)'] });
-    } else toast('Demo only: the Ship History Report is an Excel workbook; use Export Excel.');
+    const slug = el.dataset.id;
+    if (slug === 'all-personnel' || slug === 'disposition' || slug === 'ten-appointments') SD2.pdf(slug);
+    else toast('Demo only: the Ship History Report is an Excel workbook; use Export Excel.');
   };
   // one generic list printout for every Static Tables page
   D2ACT['table-print'] = () => {
@@ -3849,6 +3821,292 @@
   })();
   // ==== SD1 END ====
 
+  // ==== SD2 BEGIN: Reports, the dashboard, System Administration and Disciplinary Action for officers (wave 2s, decisions 1 to 8) ====
+  // The Ten Appointments Report (a new Report tab), All Personnel's new filters and Sort By, the Disposition Report's list of
+  // officers for one specialisation, the dashboard's Officers figures and branch tiles, the Audit Trail's Officer column and
+  // filter, and a disciplinary case's What Happened and Decision of up to 4,000 characters. Area Offices are stand-in rows
+  // until Hicad sends the live ones (H3). Demo officers NN/1550 to NN/1565 carry appointment histories with Appointed As
+  // (several with ten or more), and two of them have a case with long text.
+  const SD2 = (() => {
+  const S2 = {
+    ten: { branch: '', command: '', rank: '' },
+    ap: { status: '', exit: '', rankFrom: '', rankTo: '', branch: '', command: '', courseFrom: '', courseTo: '', staff: '', state: '', lga: '', sort: 'Service Number' },
+    dp: { command: '', area: '', spec: '', view: 'counts' },
+  };
+  const tbl = (slug) => TABLES.find((t) => t.slug === slug);
+  const activeNames = (slug) => { const t = tbl(slug); return t.rows.map((r) => r[0]).filter((x) => !(t.off || []).includes(x)); };
+  const BRANCH_ORDER = activeNames('branch');
+  const STAFF_BRANCHES = activeNames('staff-branch');
+  const EXIT_TYPES = activeNames('exit-type');
+  const COURSES = tbl('entry-mode').rows.slice().sort((a, b) => +a[1] - +b[1]).map((r) => r[0]);
+  const STATE_NAMES = tbl('states').rows.map((r) => r[0]);
+  const LGA_ROWS = tbl('local-government').rows;
+  const lgasOf = (st) => LGA_ROWS.filter((r) => r[1] === st).map((r) => r[0]);
+  const APPOINTED = tbl('appointment').rows.map((r) => r[0]);
+  const AREA_OF = { 'Western Naval Command': 'Apapa Area Office', 'Eastern Naval Command': 'Calabar Area Office', 'Central Naval Command': 'Yenagoa Area Office', 'Naval Training Command': 'Ojo Area Office', 'Logistics Command': 'Oghara Area Office' };
+  const AREA_NAMES = Object.values(AREA_OF);
+  const areaOf = (r) => AREA_OF[r.command] || '';
+  const rankIx = (rank) => RANKS.indexOf(rank);
+  const appts = (r) => SD1.rx(r).appointment.slice().sort((a, b) => b.from - a.from);
+  const staffOf = (r) => (appts(r)[0] || {}).staffBranch || '';
+  const apptText = (p) => `${p.appointedAs ? `${p.appointedAs}, ` : ''}${p.ship}, from ${fmt(p.from)}`;
+  const initialsOf = (r) => [r.first, r.middle].filter(Boolean).map((x) => `${x[0]}.`).join('');
+  const nameOnly = (r) => `${r.surname.toUpperCase()} ${r.first}${r.middle ? ` ${r.middle[0]}.` : ''}`;
+  const statusOf = (r) => (r.status === 'current' ? 'Current' : 'RTD');
+  const statusPill = (r) => `<span class="${r.status === 'current' ? pill.success : pill.neutral}">${statusOf(r)}</span>`;
+  const firstLine = (t) => { const l = String(t || '').split('\n').map((x) => x.trim()).filter(Boolean)[0] || ''; return l.length > 96 ? `${l.slice(0, 93).trimEnd()}...` : l; };
+  const multi = (t) => `<span class="whitespace-pre-line">${esc(t)}</span>`;
+
+  // ---- demo officers NN/1550 to NN/1565: two in each branch, with appointment histories of 2 to 14 entries ----
+  (function sd2Officers() {
+    const POOL = ['NNS ARADU', 'NNS THUNDER', 'NNS OKPABANA', 'NNS CENTENARY', 'NNS UNITY', 'NNS PROSPERITY', 'NNS KADA', 'NNS BEECROFT', 'NNS PATHFINDER', 'NNS VICTORY', 'NNS DELTA', 'NNS JUBILEE'];
+    const DUTIES = { Seaman: ['Training Officer', 'Gunnery Officer', 'Navigating Officer', 'Executive Officer', 'Staff Officer', 'Commanding Officer', 'Principal Staff Officer'],
+      Logistics: ['Training Officer', 'Logistics Officer', 'Staff Officer', 'Principal Staff Officer'] };
+    const dutiesOf = (b) => DUTIES[b] || ['Training Officer', 'Staff Officer', 'Executive Officer', 'Principal Staff Officer'];
+    [
+      ['NN/1550', 'Oyelaran', 'Olumide', 'Tunde', 'Commodore (CDRE)', 'Seaman', 'Western Naval Command', 'Oyo', d(1997, 9, 15), d(1974, 2, 11), 'Male', 13, 2],
+      ['NN/1551', 'Nwachukwu', 'Chiamaka', 'Adaora', 'Captain (CAPT)', 'Seaman', 'Eastern Naval Command', 'Imo', d(2000, 9, 18), d(1977, 6, 3), 'Female', 11, 1],
+      ['NN/1552', 'Bakare', 'Yusuf', 'Olatunde', 'Lieutenant Commander (LCDR)', 'Seaman', 'Central Naval Command', 'Ondo', d(2010, 9, 13), d(1987, 11, 22), 'Male', 6, 0],
+      ['NN/1553', 'Odu', 'Ebiere', 'Tari', 'Commander (CDR)', 'Marine Engineering', 'Logistics Command', 'Bayelsa', d(2004, 9, 20), d(1981, 4, 9), 'Female', 10, 1],
+      ['NN/1554', 'Mohammed', 'Aminu', 'Sani', 'Lieutenant (LT)', 'Marine Engineering', 'Western Naval Command', 'Kano', d(2017, 9, 11), d(1994, 1, 30), 'Male', 3, 0],
+      ['NN/1555', 'Eyo', 'Okon', 'Bassey', 'Captain (CAPT)', 'Weapon Engineering', 'Eastern Naval Command', 'Cross River', d(1999, 9, 13), d(1976, 8, 14), 'Male', 12, 2],
+      ['NN/1556', 'Ikpeme', 'Imaobong', 'Ekaete', 'Lieutenant Commander (LCDR)', 'Weapon Engineering', 'Naval Training Command', 'Lagos', d(2009, 9, 14), d(1986, 5, 7), 'Female', 8, 0],
+      ['NN/1557', 'Olawale', 'Bukola', 'Funke', 'Commander (CDR)', 'Logistics', 'Logistics Command', 'Lagos', d(2003, 9, 15), d(1980, 5, 5), 'Female', 10, 0],
+      ['NN/1558', 'Shehu', 'Ibrahim', 'Garba', 'Sub-Lieutenant (SLT)', 'Logistics', 'Central Naval Command', 'Kaduna', d(2021, 9, 13), d(1998, 7, 19), 'Male', 2, 0],
+      ['NN/1559', 'Anyanwu', 'Kelechi', 'Uche', 'Commander (CDR)', 'Medical', 'Naval Training Command', 'Imo', d(2002, 3, 4), d(1978, 10, 1), 'Male', 9, 1],
+      ['NN/1560', 'Ogunbiyi', 'Folake', 'Adunni', 'Lieutenant (LT)', 'Medical', 'Western Naval Command', 'Oyo', d(2016, 3, 7), d(1990, 12, 12), 'Female', 4, 0],
+      ['NN/1561', 'Iroegbu', 'Chukwudi', 'Obinna', 'Captain (CAPT)', 'Information Technology', 'Western Naval Command', 'Enugu', d(2001, 9, 17), d(1978, 3, 28), 'Male', 14, 3],
+      ['NN/1562', 'Fashola', 'Damilola', 'Ayo', 'Lieutenant Commander (LCDR)', 'Information Technology', 'Eastern Naval Command', 'Lagos', d(2011, 9, 12), d(1988, 9, 9), 'Female', 7, 0],
+      ['NN/1563', 'Ndubuisi', 'Ifeoma', 'Chinwe', 'Commander (CDR)', 'Education', 'Naval Training Command', 'Anambra', d(2005, 9, 19), d(1982, 2, 2), 'Female', 10, 1],
+      ['NN/1564', 'Kolawole', 'Adebisi', 'Femi', 'Lieutenant (LT)', 'Naval Police', 'Western Naval Command', 'Ondo', d(2018, 9, 10), d(1995, 6, 24), 'Male', 3, 0],
+      ['NN/1565', 'Dangana', 'Musa', 'Idris', 'Commander (CDR)', 'Naval Police', 'Central Naval Command', 'Kaduna', d(2004, 3, 8), d(1981, 1, 17), 'Male', 11, 1],
+    ].forEach(([sn, surname, first, middle, rank, branch, command, st, enlisted, dob, gender, n, blanks], k) => {
+      const top = rankIx(rank);
+      const last = addMonths(TODAY, -(4 + ((k * 7) % 30)));
+      const span = (last - enlisted) / Math.max(1, n - 1);
+      const duties = dutiesOf(branch);
+      const appointment = Array.from({ length: n }, (_, i) => {
+        const from = i === 0 ? enlisted : i === n - 1 ? last : new Date(enlisted.getTime() + span * i);
+        const at = new Date(from.getFullYear(), from.getMonth(), Math.min(from.getDate(), 28));
+        const ship = i === 0 ? 'NNS QUORRA' : i === n - 1 ? POOL[(k * 5) % POOL.length] : i % 4 === 2 ? 'Naval Headquarters' : POOL[(k * 3 + i * 5) % POOL.length];
+        const duty = duties[Math.min(duties.length - 1, Math.floor((i * duties.length) / n))];
+        return { ship, from: at, to: null, appointedAs: i < blanks ? '' : ship === 'Naval Headquarters' ? (i * 2 >= n ? 'Principal Staff Officer' : 'Staff Officer') : duty,
+          staffBranch: STAFF_BRANCHES[(k + i) % STAFF_BRANCHES.length], state: STATES[(k * 3 + i) % STATES.length], command: i === n - 1 ? command : i === 0 ? 'Naval Training Command' : COMMANDS[(k + i) % COMMANDS.length],
+          branch, rank: RANKS[Math.round((top * i) / Math.max(1, n - 1))], authority: `NHQ/DOP/AP/${pad(10 + ((k * 7 + i) % 80))}/${String(at.getFullYear()).slice(2)}`, decoration: '', remarks: '', sd1: true };
+      });
+      appointment.forEach((p, i) => { if (appointment[i + 1]) p.to = new Date(appointment[i + 1].from.getTime() - 7 * 86400000); });
+      const rankSince = addMonths(TODAY, -(14 + ((k * 5) % 36)));
+      const promotion = RANKS.slice(0, top).map((from, i) => ({ from, to: RANKS[i + 1], date: i === top - 1 ? rankSince : new Date(enlisted.getTime() + ((rankSince - enlisted) * (i + 1)) / top) }));
+      RECORDS[sn] = { nok: [], spouse: [], children: [], promotion, appointment, training: [], education: [], language: [{ language: 'English', read: true, write: true, speak: true }], documents: [] };
+      const lgas = lgasOf(st);
+      officers.push({ sn, surname, first, middle, rank, ship: appointment[n - 1].ship, shipSince: appointment[n - 1].from, branch, command, state: st, enlisted, dob, phone: `0807 ${sn.slice(4, 7)} ${pad(5200 + k * 37, 4)}`, gender,
+        status: 'current', exitDate: null, exitReason: null, spec: SPEC_OF[branch][k % SPEC_OF[branch].length], rankSince, entry: ENTRY_MODES[k % ENTRY_MODES.length],
+        sd1x: { nationality: 'Nigerian', commissionType: SD1.COMMISSION_TYPES[k % SD1.COMMISSION_TYPES.length], commissionDate: enlisted, awards: k % 4 === 0 ? 'Forces Service Star' : '', officeAddress: `Headquarters ${command}`, lga: lgas[k % lgas.length] || '', email: `${first.toLowerCase()}.${surname.toLowerCase()}@navalpers.example` } });
+    });
+    // every officer's Local Government is one of the Local Government table's rows for the officer's state
+    officers.forEach((r, i) => { SD1.ox(r); const l = lgasOf(r.state); if (l.length && !l.includes(r.lga)) r.lga = l[i % l.length]; });
+  })();
+
+  // ---- two cases with long text: one pending (What Happened in three paragraphs), one concluded (a long Decision) ----
+  (function sd2Cases() {
+    makeCase(bySn('NN/1552'), { opened: d(2026, 11, 16), incident: d(2026, 11, 14), offence: 'Absence without leave', reportedBy: 'CDR S. Ogunleye (Executive Officer)', openedBy: 'NAVPERS01',
+      what: ['At about 2140 on 14/11/2026 the officer, keeping the first watch as Officer of the Watch, left the bridge without being relieved and went ashore. The quartermaster logged the absence at 2205 and informed the Executive Officer, who could not reach the officer by telephone.',
+        'The officer returned on board at 0115 on 15/11/2026 and stated that a family emergency had made the departure necessary. No request for leave had been made, and the bridge was without an officer for more than three hours while the ship was at short notice for sea.',
+        'Statements were taken from the quartermaster, the duty officer and the Executive Officer. The officer has been told of the charge and of the right to call witnesses.'].join('\n\n') });
+    makeCase(bySn('NN/1557'), { opened: d(2025, 12, 2), incident: d(2025, 11, 28), offence: 'Loss of service property', reportedBy: 'Lt Cdr I. Danladi (Executive Officer)', openedBy: 'NAVPERS02',
+      what: ['The half-yearly muster of the main store found 46 sets of foul-weather clothing and two portable radios short against the ledger, for which the officer was the accounting officer.',
+        'No loss or transfer had been reported, and the issue vouchers for October and November 2025 were incomplete.'].join('\n\n'),
+      status: 'concluded', decisionDate: d(2026, 1, 20), concludedOn: d(2026, 1, 21), concludedBy: 'HICO001', sanction: 'Forfeiture of seniority', authority: 'Flag Officer Commanding Western Naval Command',
+      decision: ['Found guilty of the charge. The board of inquiry found no evidence of theft, but found that the officer did not keep the issue vouchers as the stores regulations require and did not report the shortage when it was first noticed in October 2025.',
+        'Sentence: forfeiture of twelve months\' seniority in the present rank, with effect from the date of this decision. The cost of the missing items is not recovered from the officer, as the shortage arose from poor records and not from personal gain.',
+        'The officer is to complete the stores accounting course before taking another accounting appointment. The Commanding Officer is to report on the state of the main store in three months.'].join('\n\n') });
+  })();
+
+  // ---- the audit trail: the officer affected, for rows that belong to an officer; rows written before the change stay empty ----
+  const AUDIT_FROM = new Date(2026, 10, 18);
+  AUDIT.forEach((e) => { const sn = /^officer/.test(e.table) && /^NN\/\d+/.exec(e.key); e.officer = sn && e.time >= AUDIT_FROM ? sn[0] : ''; });
+  const auditOfficer = (e) => (e.officer ? esc(e.officer) : '<span class="text-muted-foreground">-</span>');
+
+  // ---- report filters: a select whose name starts sd2<report>- keeps its value in S2 ----
+  const fsel = (rep, key, label, list, ph, w = 'w-52') => `<div class="${w}"><span class="${LABEL}">${esc(label)}</span><select name="sd2${rep}-${key}">${options(list, S2[rep][key], ph)}</select></div>`;
+  const HALF = 'phone:w-[calc(50%-0.375rem)]';
+  const FULL = 'phone:w-full';
+  const between = (list, v, from, to) => { const i = list.indexOf(v); return (!from || i >= list.indexOf(from)) && (!to || i <= list.indexOf(to)); };
+  const rangeBad = (list, from, to, label) => (from && to && list.indexOf(from) > list.indexOf(to) ? `${label} From comes after ${label} To. Swap them.` : '');
+
+  // ---- 1. Ten Appointments Report (decision 1) ----
+  function tenRows() {
+    const f = S2.ten;
+    return current().filter((r) => (!f.branch || r.branch === f.branch) && (!f.command || r.command === f.command) && (!f.rank || r.rank === f.rank))
+      .sort((a, b) => (BRANCH_ORDER.indexOf(a.branch) - BRANCH_ORDER.indexOf(b.branch)) || (rankIx(b.rank) - rankIx(a.rank)) || (a.rankSince - b.rankSince) || a.sn.localeCompare(b.sn));
+  }
+  const tenOf = (r) => appts(r).slice(0, 10);
+  const tenFacts = (r) => { SD1.ox(r); return [['Service Number', r.sn], ['Rank', esc(r.rank)], ['Initials', esc(initialsOf(r))], ['Name', esc(upperName(r))], ['Command', esc(r.command)], ['Branch', esc(r.branch)], ['Ship/Establishment', esc(r.ship)], ['Telephone', esc(r.phone)],
+    ['Date of Birth', fmt(r.dob)], ['Specialisation', esc(r.spec || '')], ['Seniority Date', fmt(r.rankSince)], ['Commission Date', r.commissionDate ? fmt(r.commissionDate) : ''], ['Years in Service', String(years(r.enlisted))], ['State', esc(r.state)], ['LGA', esc(r.lga || '')]]; };
+  const tenList = (r) => { const l = tenOf(r); return `<ol class="divide-y divide-border/70 rounded-card border border-border">${l.map((p, i) => `<li class="flex gap-3 px-3 py-2 text-sm"><span class="w-5 flex-none text-right font-semibold text-muted-foreground">${i + 1}</span><span class="min-w-0">${esc(apptText(p))}</span></li>`).join('')}</ol>`; };
+  function tenDialog(r) {
+    const n = tenOf(r).length;
+    openDialog({ title: fullName(r), size: 'lg',
+      body: `<dl class="grid grid-cols-3 gap-x-4 gap-y-3 text-sm phone:grid-cols-2">${tenFacts(r).map(([k, v]) => `<div class="min-w-0"><dt class="text-2xs font-semibold uppercase tracking-wider text-muted-foreground">${esc(k)}</dt><dd class="mt-0.5 break-words">${v === '' || v == null ? 'N/A' : v}</dd></div>`).join('')}</dl>
+        <div class="mb-2 mt-5 flex items-baseline justify-between gap-3"><h3 class="text-sm font-semibold">${n < 10 ? `Appointments (${n} on file)` : 'Latest Ten Appointments'}</h3><span class="text-xs text-muted-foreground">Newest first</span></div>${tenList(r)}`,
+      foot: `<button type="button" data-act="close" class="${btn.outline}">Close</button>${lbtn(`officers/edit/${encodeURIComponent(r.sn)}`, 'Open Record', 'id-card', 'data-act="close"')}` });
+  }
+  function ten(rep) {
+    const rows = tenRows();
+    const f = S2.ten;
+    return reportShell(rep, fsel('ten', 'branch', 'Branch', BRANCH_ORDER, 'All Branches', `w-52 ${FULL}`) + fsel('ten', 'command', 'Command', COMMANDS, 'All Commands', `w-56 ${FULL}`) + fsel('ten', 'rank', 'Rank', RANKS, 'All Ranks', `w-56 ${FULL}`),
+      stat3([['Current Officers', rows.length], ['Branches', new Set(rows.map((r) => r.branch)).size], ['Ten or More on File', rows.filter((r) => appts(r).length >= 10).length, 'text-primary-hover']])
+      + d1Table('sd2Ten', rows, {
+        cols: [['Service No', (r) => r.sn], ['Rank', (r) => esc(short(r.rank))], ['Name', (r) => `<b class="font-medium">${esc(nameOnly(r))}</b>`], ['Branch', (r) => esc(r.branch)], ['Ship/Establishment', (r) => esc(r.ship)],
+          ['Latest Appointment', (r) => { const p = appts(r)[0]; return (p ? esc(apptText(p)) : '-') + subl(`${appts(r).length} on file`); }, 'whitespace-normal min-w-[14rem]']],
+        open: tenDialog,
+        card: (r) => ({ t: esc(fullName(r)), s: `${r.sn} · ${esc(r.branch)}`, r: `<span class="${pill.info}">${Math.min(10, appts(r).length)}</span>`, body: esc(appts(r)[0] ? apptText(appts(r)[0]) : '') }),
+        empty: ['briefcase', 'No Officers Match', f.branch || f.command || f.rank ? 'No current officer matches these filters. Widen them and run the report again.' : 'No current officer is on file.'] }));
+  }
+  // the printout: landscape, grouped by branch, each officer a compact block with the appointments numbered beneath
+  function paper({ title, file, meta, pages }) {
+    const sheet = (inner, n) => `<div class="mx-auto mb-4 max-w-5xl overflow-x-auto rounded-md bg-card shadow-pop last:mb-0"><div class="min-w-[46rem] p-7 text-2xs leading-snug text-foreground">
+        <div class="flex items-center gap-3 border-b border-border pb-3"><img src="__CREST__" alt="" class="h-12 w-12 object-contain" /><div class="flex-1 text-center"><div class="text-xs font-bold tracking-[0.2em]">NIGERIAN NAVY</div><div class="text-sm font-semibold">${esc(title)}</div></div>
+          <div class="text-right text-muted-foreground">Printed ${fmt(TODAY)}<br />Page ${n} of ${pages.length}</div></div>
+        ${n === 1 ? `<dl class="mt-3 grid grid-cols-4 gap-x-4 gap-y-1.5">${meta.map(([k, v]) => `<div><dt class="text-muted-foreground">${esc(k)}</dt><dd class="font-semibold">${esc(v)}</dd></div>`).join('')}</dl>` : ''}
+        <div class="mt-3">${inner}</div>
+        ${n === pages.length ? `<div class="mt-8 grid grid-cols-2 gap-6"><div class="border-t border-foreground/60 pt-1">Prepared By</div><div class="border-t border-foreground/60 pt-1">Director of Personnel (Navy)</div></div>` : ''}
+        <div class="mt-5 flex justify-between border-t border-border pt-2 text-muted-foreground"><span>${esc(file)}</span><span>NAVALPERS · HICO001</span></div></div></div>`;
+    openDialog({ title: `${title} (PDF)`, size: '2xl', body: `<div class="-mx-5 -my-4 bg-muted p-4 phone:p-2">${pages.map((p, i) => sheet(p, i + 1)).join('')}</div>`,
+      foot: `<span class="mr-auto self-center text-xs text-muted-foreground phone:hidden">${esc(file)} · ${pages.length} ${pages.length === 1 ? 'page' : 'pages'}</span><button type="button" data-act="close" class="${btn.outline}">Close</button><button type="button" data-d1="print-pdf" class="${btn.outline}">${ic('printer')}Print</button><button type="button" data-d1="download-pdf" class="${btn.blue}">${ic('download')}Download PDF</button>` });
+  }
+  function tenPdf() {
+    const rows = tenRows(); const f = S2.ten;
+    const block = (r) => { SD1.ox(r); return `<div class="border-b border-border/70 py-2 last:border-0"><div class="flex flex-wrap gap-x-3"><b>${esc(r.sn)}</b><b>${esc(short(r.rank))}</b><b>${esc(upperName(r))}</b><span class="text-muted-foreground">${esc([r.command, r.ship, `Seniority ${fmt(r.rankSince)}`, `Commissioned ${r.commissionDate ? fmt(r.commissionDate) : 'N/A'}`, `${years(r.enlisted)} yrs`, `${r.state}, ${r.lga || 'N/A'}`, r.phone].join(' · '))}</span></div>
+      <ol class="mt-1 columns-2 gap-x-8">${tenOf(r).map((p, i) => `<li class="flex gap-1.5 break-inside-avoid"><span class="w-4 flex-none text-right text-muted-foreground">${i + 1}.</span><span>${esc(apptText(p))}</span></li>`).join('')}</ol></div>`; };
+    const pages = []; let page = ''; let n = 0;
+    BRANCH_ORDER.forEach((b) => {
+      const l = rows.filter((r) => r.branch === b); if (!l.length) return;
+      l.forEach((r, i) => {
+        if (n >= 5) { pages.push(page); page = ''; n = 0; }
+        if (i === 0 || !page) page += `<div class="mt-2 bg-subtle px-1.5 py-1 font-semibold first:mt-0">${esc(b.toUpperCase())} (${l.length} ${l.length === 1 ? 'officer' : 'officers'})${i ? ', continued' : ''}</div>`;
+        page += block(r); n += 1;
+      });
+    });
+    pages.push(page || '<p class="py-3 text-center text-muted-foreground">No officers</p>');
+    paper({ title: 'Ten Appointments Report', file: 'Ten Appointments Report.pdf', meta: [['Branch', f.branch || 'All'], ['Command', f.command || 'All'], ['Rank', f.rank ? short(f.rank) : 'All'], ['Officers', String(rows.length)]], pages });
+  }
+
+  // ---- 2. All Personnel (decision 2): rank and course ranges, Staff Branch, Local Government by State, Sort By ----
+  const SORTS = {
+    'Service Number': () => 0, Name: (a, b) => `${a.surname} ${a.first}`.localeCompare(`${b.surname} ${b.first}`), 'Rank (senior first)': (a, b) => rankIx(b.rank) - rankIx(a.rank),
+    'Seniority Date': (a, b) => a.rankSince - b.rankSince, 'Date of Birth': (a, b) => a.dob - b.dob, Branch: (a, b) => BRANCH_ORDER.indexOf(a.branch) - BRANCH_ORDER.indexOf(b.branch),
+    Command: (a, b) => a.command.localeCompare(b.command), 'Ship/Establishment': (a, b) => a.ship.localeCompare(b.ship), Course: (a, b) => COURSES.indexOf(a.entry) - COURSES.indexOf(b.entry), State: (a, b) => a.state.localeCompare(b.state),
+  };
+  const apBad = () => rangeBad(RANKS, S2.ap.rankFrom, S2.ap.rankTo, 'Rank') || rangeBad(COURSES, S2.ap.courseFrom, S2.ap.courseTo, 'Course');
+  function apRows() {
+    const f = S2.ap;
+    if (apBad()) return [];
+    const sort = SORTS[f.sort] || SORTS['Service Number'];
+    return officers.filter((x) => { SD1.ox(x); return (!f.status || statusOf(x) === f.status) && (f.status !== 'RTD' || !f.exit || SD1.exitTypeOf(x) === f.exit) && between(RANKS, x.rank, f.rankFrom, f.rankTo)
+      && (!f.branch || x.branch === f.branch) && (!f.command || x.command === f.command) && between(COURSES, x.entry, f.courseFrom, f.courseTo)
+      && (!f.staff || staffOf(x) === f.staff) && (!f.state || x.state === f.state) && (!f.lga || x.lga === f.lga); })
+      .sort((a, b) => sort(a, b) || a.sn.localeCompare(b.sn));
+  }
+  const apFacts = (x) => [['Service No', x.sn], ['Name', esc(fullName(x))], ['Rank', esc(x.rank)], ['Status', statusPill(x)]].concat(x.status === 'current' ? [] : [['Exit Type', esc(SD1.exitTypeOf(x) || 'N/A')]],
+    [['Branch', esc(x.branch)], ['Specialisation', esc(x.spec || '-')], ['Staff Branch', esc(staffOf(x) || '-')], ['Ship/Establishment', esc(x.status === 'current' ? x.ship : '-')], ['Command', esc(x.command)], ['Course', esc(x.entry || '-')],
+      ['State', esc(x.state)], ['Local Government', esc(x.lga || '-')], ['Date of Birth', fmt(x.dob)], ['Seniority Date', fmt(x.rankSince)], ['Commission Date', x.commissionDate ? fmt(x.commissionDate) : 'N/A']]);
+  function allPersonnel(rep) {
+    const f = S2.ap; const rows = apRows(); const bad = apBad();
+    const filters = fsel('ap', 'status', 'Status', ['Current', 'RTD'], 'All', `w-36 ${HALF}`) + (f.status === 'RTD' ? fsel('ap', 'exit', 'Exit Type', EXIT_TYPES, 'All Exit Types', `w-48 ${HALF}`) : '')
+      + fsel('ap', 'rankFrom', 'Rank From', RANKS, 'Lowest', `w-56 ${HALF}`) + fsel('ap', 'rankTo', 'Rank To', RANKS, 'Highest', `w-56 ${HALF}`)
+      + fsel('ap', 'branch', 'Branch', BRANCH_ORDER, 'All Branches', `w-48 ${HALF}`) + fsel('ap', 'command', 'Command', COMMANDS, 'All Commands', `w-56 ${HALF}`)
+      + fsel('ap', 'courseFrom', 'Course From', COURSES, 'First', `w-48 ${HALF}`) + fsel('ap', 'courseTo', 'Course To', COURSES, 'Last', `w-48 ${HALF}`)
+      + fsel('ap', 'staff', 'Staff Branch', STAFF_BRANCHES, 'All Staff Branches', `w-52 ${FULL}`) + fsel('ap', 'state', 'State', STATE_NAMES, 'All States', `w-44 ${HALF}`)
+      + fsel('ap', 'lga', 'Local Government', f.state ? lgasOf(f.state) : [], f.state ? 'All' : 'Choose a State first', `w-52 ${HALF}`) + fsel('ap', 'sort', 'Sort By', Object.keys(SORTS), 'Service Number', `w-52 ${FULL}`);
+    return reportShell(rep, filters, (bad ? `<div class="mb-4">${notice('error', 'circle-alert', esc(bad))}</div>` : '')
+      + stat3([['Personnel', rows.length], ['Current', rows.filter((x) => x.status === 'current').length, 'text-primary-hover'], ['RTD', rows.filter((x) => x.status !== 'current').length, 'text-muted-foreground']])
+      + d1Table('repAll', rows, {
+        cols: [['Service No', (x) => x.sn], ['Name', (x) => nameB(x) + subl(esc(short(x.rank)))], ['Branch', (x) => esc(x.branch) + subl(esc(x.spec || ''))], ['Ship/Establishment', (x) => (x.status === 'current' ? esc(x.ship) : '-')], ['Status', (x) => statusPill(x)]],
+        title: fullName, all: apFacts, acts: (x) => lbtn(`officers/edit/${encodeURIComponent(x.sn)}`, 'Open Record', 'id-card'),
+        card: (x) => ({ t: esc(fullName(x)), s: `${x.sn} · ${esc(x.branch)}`, r: statusPill(x), body: esc(x.status === 'current' ? x.ship : `Left ${fmt(x.exitDate)}`) }),
+        empty: ['users', bad ? 'Check the Ranges' : 'No Officers Match', bad ? 'Fix the From and To above to see the officers.' : 'Change the filters and run the report again.'] }));
+  }
+  function apPdf() {
+    const f = S2.ap; const rows = apRows(); const rk = (v, all) => (v ? short(v) : all);
+    d1Pdf({ title: 'Officers Report (All Personnel)', file: 'Officers Report.pdf',
+      meta: [['Status', f.status || 'All']].concat(f.status === 'RTD' ? [['Exit Type', f.exit || 'All']] : [], [['Rank', `${rk(f.rankFrom, 'Lowest')} to ${rk(f.rankTo, 'Highest')}`], ['Branch', f.branch || 'All'], ['Command', f.command || 'All'], ['Course', `${f.courseFrom || 'First'} to ${f.courseTo || 'Last'}`],
+        ['Staff Branch', f.staff || 'All'], ['State', f.state || 'All'], ['Local Government', f.lga || 'All'], ['Sort By', f.sort || 'Service Number'], ['Officers', String(rows.length)]]),
+      cols: ['Service No', 'Rank', 'Surname', 'First Name', 'Branch', 'Specialisation', 'Ship/Establishment', 'Command', 'Course', 'State', 'Date of Birth'],
+      rows: rows.map((x) => [x.sn, short(x.rank), x.surname.toUpperCase(), `${x.first} ${x.middle}`, x.branch, x.spec || '-', x.status === 'current' ? x.ship : '-', x.command, x.entry || '-', x.state, fmt(x.dob)]), sign: ['Prepared By', 'Director of Personnel (Navy)'] });
+  }
+
+  // ---- 3. Disposition Report (decision 3): counts by ship and rank, and with a Specialisation chosen, the list of officers ----
+  const BUCKETS = ['MID', 'SLT', 'LT', 'LCDR', 'CDR', 'CAPT+'];
+  const bucket = (x) => { const s2 = short(x.rank); return ['CAPT', 'CDRE', 'RADM', 'VADM', 'ADM'].includes(s2) ? 'CAPT+' : s2; };
+  const dpRows = () => { const f = S2.dp; return current().filter((x) => (!f.command || x.command === f.command) && (!f.area || areaOf(x) === f.area) && (!f.spec || x.spec === f.spec))
+    .sort((a, b) => a.ship.localeCompare(b.ship) || rankIx(b.rank) - rankIx(a.rank) || a.sn.localeCompare(b.sn)); };
+  function disposition(rep) {
+    const f = S2.dp; const on = dpRows(); const list = !!f.spec && f.view === 'list';
+    const filters = fsel('dp', 'command', 'Command', COMMANDS, 'All Commands', `w-56 ${FULL}`) + fsel('dp', 'area', 'Area Office', AREA_NAMES, 'All Area Offices', `w-52 ${FULL}`)
+      + fsel('dp', 'spec', 'Specialisation', SPEC_NAMES, 'All Specialisations', `w-56 ${FULL}`) + repText('As At', fmt(TODAY));
+    const seg = (v, label, iconName) => `<button type="button" data-sd2="disp-view" data-v="${v}" aria-pressed="${f.view === v}" class="inline-flex items-center gap-1.5 rounded-ctl px-3 py-1.5 text-sm font-medium transition-colors phone:h-tap phone:flex-1 phone:justify-center ${f.view === v ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}">${ic(iconName)}${label}</button>`;
+    const views = f.spec ? `<div class="mb-4 inline-flex gap-1 rounded-card bg-muted p-1 phone:flex">${seg('counts', 'Counts by Ship', 'chart-column')}${seg('list', 'List Officers', 'list')}</div>`
+      : `<div class="mb-4">${notice('info', 'info', 'Choose a <b>Specialisation</b> to list its officers by name.')}</div>`;
+    if (list) {
+      return reportShell(rep, filters, views + stat3([['Officers', on.length], ['Ships and Units', new Set(on.map((x) => x.ship)).size], ['Specialisation', `<span class="text-base">${esc(f.spec)}</span>`]])
+        + d1Table('sd2DispList', on, {
+          cols: [['Service No', (x) => x.sn], ['Name', (x) => `<b class="font-medium">${esc(nameOnly(x))}</b>`], ['Rank', (x) => esc(short(x.rank))], ['Specialisation', (x) => esc(x.spec)], ['Ship/Establishment', (x) => esc(x.ship)], ['Date Joined', (x) => fmt(x.shipSince)]],
+          title: fullName, all: (x) => [['Service No', x.sn], ['Name', esc(fullName(x))], ['Rank', esc(x.rank)], ['Specialisation', esc(x.spec)], ['Ship/Establishment', esc(x.ship)], ['Date Joined', fmt(x.shipSince)], ['Command', esc(x.command)], ['Area Office', esc(areaOf(x) || '-')]],
+          acts: (x) => lbtn(`officers/edit/${encodeURIComponent(x.sn)}`, 'Open Record', 'id-card'),
+          card: (x) => ({ t: esc(fullName(x)), s: `${x.sn} · ${esc(x.spec)}`, r: '', body: `${esc(x.ship)} since ${fmt(x.shipSince)}` }),
+          empty: ['users', 'No Officers Found', 'No current officer has this specialisation under these filters.'] }));
+    }
+    const ships = [...new Set(on.map((x) => x.ship))].sort();
+    const grid = ships.map((sh) => { const at = on.filter((x) => x.ship === sh); return { sh, n: BUCKETS.map((c) => at.filter((x) => bucket(x) === c).length), total: at.length }; });
+    const max = Math.max(1, ...grid.map((g) => g.total));
+    return reportShell(rep, filters, views
+      + stat3([['Ships and Units', grid.length], ['Current Officers', on.length, 'text-primary-hover'], ['Largest', grid.length ? `<span class="text-base">${esc(grid.slice().sort((a, b) => b.total - a.total)[0].sh)}</span>` : '-']])
+      + `<div class="${CARD} mb-4 flex flex-wrap gap-x-5 gap-y-1 px-4 py-3 text-sm">${BUCKETS.map((c, i) => `<span class="text-muted-foreground">${c} <b class="text-foreground">${grid.reduce((a, g) => a + g.n[i], 0)}</b></span>`).join('')}</div>`
+      + d1Table('repDisp', grid, {
+        cols: [['Ship or Unit', (g) => `<b class="font-medium">${esc(g.sh)}</b>`], ['Officers', (g) => `<b>${g.total}</b>`, 'w-24'], ['Share', (g) => `<div class="h-2 rounded-full bg-muted"><div class="h-2 rounded-full bg-gradient-to-r from-brand-fill to-secondary ${fraction(g.total / max)}"></div></div>`, 'w-1/3']],
+        title: (g) => g.sh, all: (g) => [['Ship or Unit', esc(g.sh)], ['Officers', `<b>${g.total}</b>`]].concat(BUCKETS.map((c, i) => [c, String(g.n[i])])),
+        acts: () => `<a href="#officers/current" class="${btn.outline}">${ic('users')}Current Officers</a>`,
+        card: (g) => ({ t: esc(g.sh), s: BUCKETS.map((c, i) => (g.n[i] ? `${c} ${g.n[i]}` : '')).filter(Boolean).join(' · '), r: `<span class="${pill.info}">${g.total}</span>` }),
+        empty: ['ship', 'No Ships Found', 'No current officer matches these filters.'] }));
+  }
+  function dpPdf() {
+    const f = S2.dp; const rows = dpRows();
+    d1Pdf({ title: f.spec ? `Disposition Report: ${f.spec}` : 'Disposition Report', file: 'Disposition Report.pdf',
+      meta: [['Command', f.command || 'All'], ['Area Office', f.area || 'All'], ['Specialisation', f.spec || 'All'], ['As At', fmt(TODAY)], ['Current Officers', String(rows.length)]],
+      cols: ['Service No', 'Surname', 'First Name', 'Rank', 'Sex', 'Specialisation', 'Ship/Establishment', 'Area Office', 'Date Joined'],
+      rows: rows.map((x) => [x.sn, x.surname.toUpperCase(), x.first, short(x.rank), x.gender === 'Female' ? 'F' : 'M', x.spec || '-', x.ship, areaOf(x) || '-', fmt(x.shipSince)]), sign: ['Prepared By', 'Director of Personnel (Navy)'] });
+  }
+
+  // ---- 5. the dashboard (decision 5): one tile per active branch, in the Branch table's order ----
+  function branchTiles(cur) {
+    return `<section class="${CARD} mt-4"><div class="flex items-center justify-between border-b border-border px-4 py-3"><h2 class="text-sm font-semibold">Current Officers by Branch</h2><a href="#officers/current" data-sd2="branch" data-branch="" class="${btn.ghost}">View All</a></div>
+      <div class="grid grid-cols-5 gap-3 p-4 phone:grid-cols-2 phone:gap-2 phone:p-3">${BRANCH_ORDER.map((b) => { const n = cur.filter((r) => r.branch === b).length; return `<a href="#officers/current" data-sd2="branch" data-branch="${esc(b)}" class="group min-w-0 rounded-card border border-border/70 bg-subtle/40 p-3 transition-all hover:-translate-y-0.5 hover:bg-subtle hover:shadow-card-hover">
+        <div class="truncate text-2xs font-semibold uppercase tracking-wider text-muted-foreground">${esc(b)}</div><div class="mt-1 text-2xl font-bold tracking-tight ${n ? '' : 'text-muted-foreground'}">${n}</div>
+        <div class="flex items-center justify-between text-xs text-muted-foreground"><span>${n === 1 ? 'current officer' : 'current officers'}</span>${ic('chevron-right', 'icon h-3.5 w-3.5 opacity-0 transition-opacity group-hover:opacity-100')}</div></a>`; }).join('')}</div></section>`;
+  }
+  const recentlyCommissioned = () => current().map(SD1.ox).filter((r) => r.commissionDate).sort((a, b) => b.commissionDate - a.commissionDate).slice(0, 5);
+
+  // ---- events ----
+  document.addEventListener('click', (e) => {
+    const el = e.target.closest('[data-sd2]'); if (!el) return;
+    if (el.dataset.sd2 === 'branch') { state.branch = el.dataset.branch; state.rank = ''; state.ship = ''; state.q = ''; Object.values(state.list).forEach((l) => { l.page = 1; l.picked = null; }); if (route === 'officers/current') render(); }
+    if (el.dataset.sd2 === 'disp-view') { S2.dp.view = el.dataset.v; render(); }
+  });
+  document.addEventListener('change', (e) => {
+    const m = /^sd2(ten|ap|dp)-(.+)$/.exec((e.target.getAttribute && e.target.getAttribute('name')) || ''); if (!m) return;
+    const f = S2[m[1]]; f[m[2]] = e.target.value;
+    if (m[1] === 'ap' && m[2] === 'state') f.lga = '';
+    if (m[1] === 'ap' && m[2] === 'status' && f.status !== 'RTD') f.exit = '';
+    if (m[1] === 'dp' && m[2] === 'spec' && !f.spec) f.view = 'counts';
+    ['sd2Ten', 'repAll', 'repDisp', 'sd2DispList'].forEach((k) => { state.pages[k] = 1; });
+    if (['ap:state', 'ap:status', 'dp:spec'].includes(`${m[1]}:${m[2]}`)) setTimeout(render, 0);
+  });
+  const pdf = (slug) => ({ 'all-personnel': apPdf, disposition: dpPdf, 'ten-appointments': tenPdf }[slug] || (() => {}))();
+  return { ten, allPersonnel, disposition, pdf, branchTiles, recentlyCommissioned, auditOfficer, firstLine, multi };
+  })();
+  // ==== SD2 END ====
+
   // ==========================================================================
   // Session lock (password only): after the idle limit, or from the account menu.
   // The screen underneath stays exactly as it was; every open tab locks together.
@@ -4042,9 +4300,9 @@
       'export-sheet': () => openDialog({ title: 'Export', size: 'sm', body: `<div class="flex flex-col gap-2">${[['copy', 'Copy Rows'], ['file-spreadsheet', 'Excel'], ['file-text', 'PDF'], ['file-text', 'CSV']].map(([i, l]) => `<button type="button" data-act="exported" class="${btn.outline} justify-start">${ic(i)}${l}</button>`).join('')}</div>` }),
       exported: () => { const m = $('#export-menu'); if (m) m.classList.add('hidden'); closeDialog(); toast('Demo only: no file was made.'); },
       page: () => { const k = el.dataset.list; if (state.list[k]) state.list[k].page = Number(el.dataset.to); else state.pages[k] = Number(el.dataset.to); render(); $('#page').scrollTop = 0; },
-      filters: () => openDialog({ title: 'Filter', body: `<div class="space-y-4">${field('Rank', `<select name="rank-filter">${options(RANKS, state.rank, 'All Ranks')}</select>`)}${field('Ship', `<select name="ship-filter">${options(SHIPS, state.ship, 'All Ships')}</select>`)}</div>`,
+      filters: () => openDialog({ title: 'Filter', body: `<div class="space-y-4">${field('Rank', `<select name="rank-filter">${options(RANKS, state.rank, 'All Ranks')}</select>`)}${field('Ship', `<select name="ship-filter">${options(SHIPS, state.ship, 'All Ships')}</select>`)}${field('Branch', `<select name="branch-filter">${options(BRANCHES, state.branch, 'All Branches')}</select>`)}</div>`,
         foot: `<button type="button" data-act="clear-filters" class="${btn.outline}">Clear</button><button type="button" data-act="close" class="${btn.primary}">Show Officers</button>`, size: 'sm' }),
-      'clear-filters': () => { state.rank = ''; state.ship = ''; closeDialog(); render(); },
+      'clear-filters': () => { state.rank = ''; state.ship = ''; state.branch = ''; closeDialog(); render(); },
       'record-tab': () => { state.recordTab = el.dataset.tab; state.docPicked = null; render(); },
       edit: () => editForm(el.dataset.what), saved: () => demoSave(),
       print: () => toast('Demo only: the PDF is made by the server.'),
@@ -4074,9 +4332,9 @@
       perm: () => { perms[state.role][el.dataset.key] = !perms[state.role][el.dataset.key]; render(); },
       'pw-save': () => { if (!$('#pw-current').value) { toast('Enter your current password.', 'error'); return; } if (!pwCheck()) { toast('The new password needs every check.', 'error'); return; } toast('Demo only: the password is unchanged.'); },
       eye: () => { const i = document.getElementById(el.dataset.for); const show = i.type === 'password'; i.type = show ? 'text' : 'password'; el.innerHTML = ic(show ? 'eye-off' : 'eye'); el.setAttribute('aria-label', show ? 'Hide Password' : 'Show Password'); },
-      'audit-search': () => { const v = (n) => { const x = document.querySelector(`[name="${n}"]`); return x ? x.value : ''; }; state.audit = { action: v('audit-action'), table: v('audit-table'), by: v('audit-by'), key: v('audit-key') }; state.pages.audit = 1; render(); },
-      'audit-reset': () => { state.audit = { action: '', table: '', by: '', key: '' }; state.pages.audit = 1; render(); },
-      'audit-view': () => { const e = AUDIT[Number(el.dataset.i)]; openDialog({ title: `${e.action} · ${e.key}`, size: 'lg', body: `<div class="mb-4">${dl([['Time', stamp(e.time)], ['Table', e.table], ['Performed By', e.by], ['IP Address', e.ip]])}</div>
+      'audit-search': () => { const v = (n) => { const x = document.querySelector(`[name="${n}"]`); return x ? x.value : ''; }; state.audit = { action: v('audit-action'), table: v('audit-table'), by: v('audit-by'), key: v('audit-key'), officer: v('audit-officer') }; state.pages.audit = 1; render(); },
+      'audit-reset': () => { state.audit = { action: '', table: '', by: '', key: '', officer: '' }; state.pages.audit = 1; render(); },
+      'audit-view': () => { const e = AUDIT[Number(el.dataset.i)]; openDialog({ title: `${e.action} · ${e.key}`, size: 'lg', body: `<div class="mb-4">${dl([['Time', stamp(e.time)], ['Table', e.table], ['Officer', e.officer || '-'], ['Performed By', e.by], ['IP Address', e.ip]])}</div>
           <div class="overflow-hidden rounded-card border border-border/70"><table class="w-full text-sm"><thead class="text-left"><tr><th class="${TH}">Field</th><th class="${TH}">Before</th><th class="${TH}">After</th></tr></thead>
           <tbody>${auditChanges(e).map(([f, b, a]) => `<tr class="border-t border-border/70"><td class="px-4 py-2.5 font-medium">${esc(f)}</td><td class="px-4 py-2.5">${b === '-' ? '<span class="text-muted-foreground">-</span>' : `<span class="rounded bg-error-soft px-1.5 py-0.5 text-error line-through decoration-error/50">${esc(b)}</span>`}</td><td class="px-4 py-2.5">${a === '-' ? '<span class="text-muted-foreground">-</span>' : `<span class="rounded bg-success-soft px-1.5 py-0.5 text-success">${esc(a)}</span>`}</td></tr>`).join('')}</tbody></table></div>` }); },
       lock: () => { closeDialog(); const m = $('#account-menu'); if (m) m.classList.add('hidden'); lockScreen('manual'); },
@@ -4105,8 +4363,8 @@
   });
   document.addEventListener('change', (e) => {
     const name = e.target.getAttribute && e.target.getAttribute('name');
-    if (name === 'rank-filter' || name === 'ship-filter') {
-      state[name === 'rank-filter' ? 'rank' : 'ship'] = e.target.value;
+    if (name === 'rank-filter' || name === 'ship-filter' || name === 'branch-filter') {
+      state[{ 'rank-filter': 'rank', 'ship-filter': 'ship', 'branch-filter': 'branch' }[name]] = e.target.value;
       Object.values(state.list).forEach((l) => { l.page = 1; l.picked = null; });
       if ($('#overlay').classList.contains('hidden')) render(); else setTimeout(render, 0);
     } else if (name && name.startsWith('rep-')) {
