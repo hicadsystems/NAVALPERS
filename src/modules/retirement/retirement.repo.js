@@ -19,9 +19,51 @@ async function exitType(id, conn = null) {
   return r[0] || null;
 }
 
-const DUE_SELECT = `
-  SELECT r.service_number, r.surname, r.first_name, r.middle_name, r.date_of_birth,
-         r.date_employed, r.status, r.exit_type_id, r.exit_date,
+// Years of service count from the Date of Commission (PLAN 9a decision 1); a record without one counts from the Date
+// Enlisted (date_employed), and the pages mark it "From enlistment".
+const SERVICE_FROM = 'COALESCE(r.commission_date, r.date_employed)';
+
+/**
+ * The rank's value of the due rule as an SQL expression (LB3, decision 22): one pair per rank, age and years of
+ * service, from Settings. `rule` is retirement.service's rule(): { age, service, ranks: [{ rankId, age, service }] }; a rank
+ * without its own pair takes the default (retirement.age_due, retirement.service_due).
+ */
+function rankValue(rule, kind) {
+  const ranks = (rule && rule.ranks) || [];
+  const fallback = rule ? rule[kind] : null;
+  if (!ranks.length) return { sql: 'CAST(? AS SIGNED)', params: [fallback] };
+  return {
+    sql: `(CASE r.rank_id ${ranks.map(() => 'WHEN ? THEN ?').join(' ')} ELSE ? END)`,
+    params: [...ranks.flatMap((x) => [x.rankId, x[kind]]), fallback],
+  };
+}
+
+/**
+ * The due rule, as one fragment: the rank's age, or the rank's years of service from the Date of Commission, reached on
+ * `f.today`. List Of Officers Due and Reports' Retirement Forecast both read it, and who it never lists (DUE_EXCLUSIONS):
+ * an officer re-engaged until later, or one with a closed or scheduled retirement.
+ */
+function dueRule(f) {
+  const age = rankValue(f.rule, 'age');
+  const svc = rankValue(f.rule, 'service');
+  return {
+    sql: `(TIMESTAMPDIFF(YEAR, r.date_of_birth, ?) >= ${age.sql} OR TIMESTAMPDIFF(YEAR, ${SERVICE_FROM}, ?) >= ${svc.sql})`,
+    params: [f.today, ...age.params, f.today, ...svc.params],
+  };
+}
+const DUE_EXCLUSIONS = [
+  'NOT EXISTS (SELECT 1 FROM retirement_reengagements x WHERE x.service_number = r.service_number AND x.until_date >= ?)',
+  "NOT EXISTS (SELECT 1 FROM retirement_rows d WHERE d.service_number = r.service_number AND d.status IN ('closed','scheduled'))",
+];
+const dueExclusionParams = (f) => [f.today];
+
+function dueSelect(f) {
+  const age = rankValue(f.rule, 'age');
+  const svc = rankValue(f.rule, 'service');
+  return {
+    sql: `
+  SELECT r.service_number, r.surname, r.first_name, r.middle_name, r.date_of_birth, r.rank_id,
+         r.date_employed, r.commission_date, r.status, r.exit_type_id, r.exit_date,
          rt.name AS rank_name, rt.code AS rank_code, br.name AS branch_name, em.name AS entry_mode_name,
          (SELECT sh.name FROM officer_appointment d JOIN ref_ship sh ON sh.id = d.ship_id
            WHERE d.service_number = r.service_number AND d.end_date IS NULL ORDER BY d.id DESC LIMIT 1) AS current_ship_name,
@@ -33,29 +75,23 @@ const DUE_SELECT = `
          (SELECT x.period_months FROM retirement_reengagements x WHERE x.service_number=r.service_number ORDER BY x.reengage_date DESC,x.id DESC LIMIT 1) AS last_reengagement_period,
          (SELECT x.until_date FROM retirement_reengagements x WHERE x.service_number=r.service_number ORDER BY x.reengage_date DESC,x.id DESC LIMIT 1) AS last_reengagement_until,
          TIMESTAMPDIFF(YEAR, r.date_of_birth, ?) AS age,
-         TIMESTAMPDIFF(YEAR, r.date_employed, ?) AS years_service,
+         TIMESTAMPDIFF(YEAR, ${SERVICE_FROM}, ?) AS years_service,
+         ${age.sql} AS age_due, ${svc.sql} AS service_due,
          (SELECT COUNT(*) FROM discipline_cases c WHERE c.service_number = r.service_number AND c.status = 'pending') AS pending_cases,
          (SELECT COUNT(*) FROM retirement_reengagements x WHERE x.service_number = r.service_number
             AND x.until_date >= ?) AS reengaged
     FROM officers r
     LEFT JOIN ref_rank rt ON rt.id = r.rank_id
     LEFT JOIN ref_branch br ON br.id = r.branch_id
-    LEFT JOIN ref_entry_mode em ON em.id = r.entry_mode_id`;
-
-// The due rule, as one fragment: the age or the years of service reached on `today` (the settings
-// retirement.age_due and retirement.service_due), and who it never lists: an officer re-engaged until later, or one with a
-// closed or scheduled retirement. List Of Officers Due and Reports' Retirement Forecast both read these.
-const DUE_RULE = '(TIMESTAMPDIFF(YEAR, r.date_of_birth, ?) >= ? OR TIMESTAMPDIFF(YEAR, r.date_employed, ?) >= ?)';
-const dueRuleParams = (f) => [f.today, f.ageDue, f.today, f.serviceDue];
-const DUE_EXCLUSIONS = [
-  'NOT EXISTS (SELECT 1 FROM retirement_reengagements x WHERE x.service_number = r.service_number AND x.until_date >= ?)',
-  "NOT EXISTS (SELECT 1 FROM retirement_rows d WHERE d.service_number = r.service_number AND d.status IN ('closed','scheduled'))",
-];
-const dueExclusionParams = (f) => [f.today];
+    LEFT JOIN ref_entry_mode em ON em.id = r.entry_mode_id`,
+    params: [f.today, f.today, ...age.params, ...svc.params, f.today],
+  };
+}
 
 function dueWhere(f) {
-  const sql = ["r.status = 'current'", DUE_RULE];
-  const params = dueRuleParams(f);
+  const rule = dueRule(f);
+  const sql = ["r.status = 'current'", rule.sql];
+  const params = [...rule.params];
   if (f.branchId) { sql.push('r.branch_id = ?'); params.push(f.branchId); }
   if (f.rankId) { sql.push('r.rank_id = ?'); params.push(f.rankId); }
   if (f.entryModeId) { sql.push('r.entry_mode_id = ?'); params.push(f.entryModeId); }
@@ -71,32 +107,41 @@ function dueWhere(f) {
 
 async function listDue(f, { page = 1, pageSize = 25 } = {}, conn = null) {
   const w = dueWhere(f);
-  const dueSql = w.sql;
-  const wParams = w.params;
-  const [{ total }] = await db.query(`SELECT COUNT(*) AS total FROM officers r ${dueSql}`, wParams, conn);
+  const [{ total }] = await db.query(`SELECT COUNT(*) AS total FROM officers r ${w.sql}`, w.params, conn);
   const [{ inProposal }] = await db.query(
-    `SELECT COUNT(DISTINCT r.service_number) AS inProposal FROM officers r ${dueSql}
+    `SELECT COUNT(DISTINCT r.service_number) AS inProposal FROM officers r ${w.sql}
        AND EXISTS (SELECT 1 FROM retirement_rows d WHERE d.service_number = r.service_number AND d.status = 'pending')`,
-    wParams, conn);
+    w.params, conn);
+  const sel = dueSelect(f);
   const items = await db.query(
-    `${DUE_SELECT} ${dueSql}
-     ORDER BY TIMESTAMPDIFF(YEAR, r.date_employed, ?) DESC, TIMESTAMPDIFF(YEAR, r.date_of_birth, ?) DESC, r.service_number
+    `${sel.sql} ${w.sql}
+     ORDER BY TIMESTAMPDIFF(YEAR, ${SERVICE_FROM}, ?) DESC, TIMESTAMPDIFF(YEAR, r.date_of_birth, ?) DESC, r.service_number
      LIMIT ? OFFSET ?`,
-    [f.today, f.today, f.today, ...wParams, f.today, f.today, pageSize, (page - 1) * pageSize], conn);
+    [...sel.params, ...w.params, f.today, f.today, pageSize, (page - 1) * pageSize], conn);
   return { items, total: Number(total), inProposal: Number(inProposal) };
+}
+
+/** The ranks in rank order: the pairs of the due rule are one per rank (Settings). */
+async function ranks(conn = null) {
+  return db.query("SELECT id, code, name, sort_order FROM ref_rank WHERE code IS NOT NULL AND code <> '' ORDER BY sort_order, name", [], conn);
 }
 
 async function officerBasic(serviceNumber, conn = null) {
   const r = await db.query(
     `SELECT r.service_number, r.status, r.surname, r.first_name, r.middle_name, r.date_of_birth, r.date_employed,
+            r.commission_date, r.rank_id, r.entry_mode_id, r.gender_id,
             r.exit_type_id, r.exit_date, r.exit_reason, rt.name AS rank_name, rt.code AS rank_code,
             br.name AS branch_name, em.name AS entry_mode_name, e.name AS exit_type_name,
             (SELECT sh.name FROM officer_appointment d JOIN ref_ship sh ON sh.id=d.ship_id
               WHERE d.service_number=r.service_number AND d.end_date IS NULL ORDER BY d.id DESC LIMIT 1) AS current_ship_name,
             TIMESTAMPDIFF(YEAR, r.date_of_birth, IF(r.status = 'former', COALESCE(r.exit_date, CURDATE()), CURDATE())) AS age,
-            TIMESTAMPDIFF(YEAR, r.date_employed, IF(r.status = 'former', COALESCE(r.exit_date, CURDATE()), CURDATE())) AS years_service,
+            TIMESTAMPDIFF(YEAR, ${SERVICE_FROM}, IF(r.status = 'former', COALESCE(r.exit_date, CURDATE()), CURDATE())) AS years_service,
+            (SELECT d.ship_id FROM officer_appointment d WHERE d.service_number=r.service_number AND d.end_date IS NULL ORDER BY d.id DESC LIMIT 1) AS current_ship_id,
+            (SELECT d.start_date FROM officer_appointment d WHERE d.service_number=r.service_number AND d.end_date IS NULL ORDER BY d.id DESC LIMIT 1) AS current_ship_since,
+            g.name AS gender_name,
             (SELECT COUNT(*) FROM discipline_cases c WHERE c.service_number = r.service_number AND c.status = 'pending') AS pending_cases
        FROM officers r LEFT JOIN ref_rank rt ON rt.id = r.rank_id LEFT JOIN ref_branch br ON br.id = r.branch_id
+       LEFT JOIN ref_gender g ON g.id = r.gender_id
        LEFT JOIN ref_entry_mode em ON em.id = r.entry_mode_id LEFT JOIN ref_exit_type e ON e.id = r.exit_type_id
        WHERE r.service_number = ?`, [serviceNumber], conn);
   return r[0] || null;
@@ -104,8 +149,10 @@ async function officerBasic(serviceNumber, conn = null) {
 
 async function proposalCandidate(serviceNumber, conn = null) {
   const rows = await db.query(
-    `SELECT r.service_number, r.status, r.surname, r.first_name, r.middle_name,
-            rt.name AS rank_name, rt.code AS rank_code, br.name AS branch_name,
+    `SELECT r.service_number, r.status, r.surname, r.first_name, r.middle_name, r.rank_id, r.date_of_birth,
+            r.commission_date, r.date_employed, rt.name AS rank_name, rt.code AS rank_code, br.name AS branch_name,
+            TIMESTAMPDIFF(YEAR, r.date_of_birth, CURDATE()) AS age,
+            TIMESTAMPDIFF(YEAR, ${SERVICE_FROM}, CURDATE()) AS years_service,
             (SELECT COUNT(*) FROM discipline_cases c WHERE c.service_number=r.service_number AND c.status='pending') AS pending_cases,
             (SELECT p.proposal_number FROM retirement_rows d JOIN retirement_proposals p ON p.id=d.proposal_id
               WHERE d.service_number=r.service_number AND d.status='pending' ORDER BY p.proposed_at DESC,p.id DESC LIMIT 1) AS proposal_number,
@@ -179,7 +226,7 @@ async function hasExistingProposalRow(serviceNumber, conn = null) {
 
 async function listRows(proposalId, conn = null) {
   return db.query(
-    `SELECT d.*, r.surname, r.first_name, r.middle_name, r.status AS officer_status, r.date_employed,
+    `SELECT d.*, r.surname, r.first_name, r.middle_name, r.status AS officer_status, r.date_employed, r.commission_date,
             rt.name AS rank_name, rt.code AS rank_code, e.name AS exit_type_name, e.keeps_current AS keepsCurrent, e.is_death AS isDeath,
             u.username AS closed_by_name,
             (SELECT COUNT(*) FROM discipline_cases c WHERE c.service_number = d.service_number AND c.status = 'pending') AS pending_cases
@@ -198,14 +245,14 @@ async function pendingProposalRows(proposalId, { page = 1, pageSize = 25 } = {},
     params, conn);
   const items = await db.query(
     `SELECT d.*, r.surname, r.first_name, r.middle_name, r.status AS officer_status,
-            r.date_of_birth, r.date_employed,
+            r.date_of_birth, r.date_employed, r.commission_date, r.rank_id,
             rt.name AS rank_name, rt.code AS rank_code, br.name AS branch_name,
             em.name AS entry_mode_name, e.name AS exit_type_name, p.proposal_number, p.proposed_at,
             u.username AS proposed_by_name,
             (SELECT sh.name FROM officer_appointment rd JOIN ref_ship sh ON sh.id = rd.ship_id
               WHERE rd.service_number = r.service_number AND rd.end_date IS NULL ORDER BY rd.id DESC LIMIT 1) AS current_ship_name,
             TIMESTAMPDIFF(YEAR, r.date_of_birth, CURDATE()) AS age,
-            TIMESTAMPDIFF(YEAR, r.date_employed, CURDATE()) AS years_service,
+            TIMESTAMPDIFF(YEAR, ${SERVICE_FROM}, CURDATE()) AS years_service,
             (SELECT COUNT(*) FROM discipline_cases c WHERE c.service_number = d.service_number AND c.status = 'pending') AS pending_cases,
             (SELECT x.reengage_date FROM retirement_reengagements x WHERE x.service_number = d.service_number ORDER BY x.reengage_date DESC, x.id DESC LIMIT 1) AS last_reengagement_date,
             (SELECT x.period_months FROM retirement_reengagements x WHERE x.service_number = d.service_number ORDER BY x.reengage_date DESC, x.id DESC LIMIT 1) AS last_reengagement_period,
@@ -393,8 +440,8 @@ async function report(filters, { page = 1, pageSize = 25, all = false } = {}, co
 
   const retirementSelect = `SELECT d.id, 'retirement' AS type, d.status, d.service_number, d.proposal_id, p.proposal_number,
       d.closed_at AS recorded_at, u.username AS recorded_by_name,
-      r.surname, r.first_name, r.middle_name, r.date_employed,
-      TIMESTAMPDIFF(YEAR, r.date_employed, d.exit_date) AS years_service,
+      r.surname, r.first_name, r.middle_name, r.date_employed, r.commission_date,
+      TIMESTAMPDIFF(YEAR, ${SERVICE_FROM}, d.exit_date) AS years_service,
       rt.name AS rank_name, rt.code AS rank_code, br.name AS branch_name,
       e.name AS exit_type_name, d.exit_date, d.exit_reason, d.approved_by, d.comment,
       d.death_certificate, d.condolence_letter, d.dependent_fund_evidence, d.sworn_affidavit,
@@ -402,8 +449,8 @@ async function report(filters, { page = 1, pageSize = 25, all = false } = {}, co
     ${retirementFrom} ${disWhereSql}`;
   const reengagementSelect = `SELECT x.id, 'reengagement' AS type, 'reengagement' AS status, x.service_number, x.proposal_id, p.proposal_number,
       x.created_at AS recorded_at, u.username AS recorded_by_name,
-      r.surname, r.first_name, r.middle_name, r.date_employed,
-      TIMESTAMPDIFF(YEAR, r.date_employed, x.reengage_date) AS years_service,
+      r.surname, r.first_name, r.middle_name, r.date_employed, r.commission_date,
+      TIMESTAMPDIFF(YEAR, ${SERVICE_FROM}, x.reengage_date) AS years_service,
       rt.name AS rank_name, rt.code AS rank_code, br.name AS branch_name,
       'Re-engagement' AS exit_type_name, x.reengage_date AS exit_date, NULL AS exit_reason, x.approved_by, NULL AS comment,
       0 AS death_certificate, 0 AS condolence_letter, 0 AS dependent_fund_evidence, 0 AS sworn_affidavit,
@@ -424,10 +471,91 @@ async function report(filters, { page = 1, pageSize = 25, all = false } = {}, co
   };
 }
 
+// ---- Retirement List (LB3, decision 21): every officer processed from a proposal or an upload ----
+// A row is Processed (exit type set, still pending), Scheduled (closed, leaves on a later exit date), Closed (a former
+// officer), or Re-engaged (a re-engagement; the officer stays current).
+const LIST_STATUS = "CASE d.status WHEN 'pending' THEN 'processed' ELSE d.status END";
+const LIST_ORDER = "FIELD(list_status, 'processed', 'scheduled', 'reengaged', 'closed')";
+
+function retirementList(f) {
+  const rows = ["(d.status IN ('closed','scheduled') OR (d.status = 'pending' AND d.exit_type_id IS NOT NULL))"];
+  const rowParams = [];
+  const re = [];
+  const reParams = [];
+  const both = (sql, ...params) => { rows.push(sql); rowParams.push(...params); re.push(sql); reParams.push(...params); };
+  if (f.q) {
+    const term = like(f.q);
+    both("(r.service_number LIKE ? OR CONCAT_WS(' ', r.surname, r.first_name, r.middle_name) LIKE ? OR CONCAT_WS(' ', r.first_name, r.middle_name, r.surname) LIKE ?)", term, term, term);
+  }
+  if (f.proposalId) {
+    rows.push('d.proposal_id = ?'); rowParams.push(f.proposalId);
+    re.push('x.proposal_id = ?'); reParams.push(f.proposalId);
+  }
+  if (f.rankId) both('r.rank_id = ?', f.rankId);
+  if (f.status) {
+    if (f.status === 'reengaged') rows.push('1=0');
+    else { rows.push(`${LIST_STATUS} = ?`); rowParams.push(f.status); re.push('1=0'); }
+  }
+  if (f.reengagementOnly) rows.push('1=0');
+  else if (f.exitTypeId) { rows.push('d.exit_type_id = ?'); rowParams.push(f.exitTypeId); re.push('1=0'); }
+  const common = `r.surname, r.first_name, r.middle_name, r.date_employed, r.commission_date, r.rank_id,
+      rt.name AS rank_name, rt.code AS rank_code, p.proposal_number,
+      (SELECT COUNT(*) FROM discipline_cases c WHERE c.service_number = r.service_number AND c.status = 'pending') AS pending_cases`;
+  const sql = `
+    SELECT d.id, 'retirement' AS type, ${LIST_STATUS} AS list_status, d.service_number, d.proposal_id, ${common},
+           e.name AS exit_type_name, d.exit_type_id, d.exit_date, d.exit_reason, d.approved_by, d.closed_at,
+           u.username AS closed_by_name, NULL AS period_months, NULL AS until_date,
+           TIMESTAMPDIFF(YEAR, ${SERVICE_FROM}, LEAST(COALESCE(d.exit_date, CURDATE()), CURDATE())) AS years_service
+      FROM retirement_rows d JOIN officers r ON r.service_number = d.service_number
+      LEFT JOIN ref_rank rt ON rt.id = r.rank_id LEFT JOIN retirement_proposals p ON p.id = d.proposal_id
+      LEFT JOIN ref_exit_type e ON e.id = d.exit_type_id LEFT JOIN users u ON u.id = d.closed_by
+     WHERE ${rows.join(' AND ')}
+    UNION ALL
+    SELECT x.id, 'reengagement' AS type, 'reengaged' AS list_status, x.service_number, x.proposal_id, ${common},
+           'Re-engagement' AS exit_type_name, NULL AS exit_type_id, x.reengage_date AS exit_date, NULL AS exit_reason, x.approved_by,
+           x.created_at AS closed_at, u.username AS closed_by_name, x.period_months, x.until_date,
+           TIMESTAMPDIFF(YEAR, ${SERVICE_FROM}, LEAST(x.reengage_date, CURDATE())) AS years_service
+      FROM retirement_reengagements x JOIN officers r ON r.service_number = x.service_number
+      LEFT JOIN ref_rank rt ON rt.id = r.rank_id LEFT JOIN retirement_proposals p ON p.id = x.proposal_id
+      LEFT JOIN users u ON u.id = x.created_by
+     ${re.length ? `WHERE ${re.join(' AND ')}` : ''}`;
+  return { sql, params: [...rowParams, ...reParams] };
+}
+
+async function listAll(f, { page = 1, pageSize = 25, all = false } = {}, conn = null) {
+  const q = retirementList(f);
+  const [{ total }] = await db.query(`SELECT COUNT(*) AS total FROM (${q.sql}) t`, q.params, conn);
+  const items = await db.query(
+    `SELECT * FROM (${q.sql}) t ORDER BY ${LIST_ORDER}, exit_date IS NULL, exit_date DESC, service_number, id LIMIT ? OFFSET ?`,
+    [...q.params, all ? 5000 : pageSize, all ? 0 : (page - 1) * pageSize], conn);
+  const every = retirementList({});
+  const [n] = await db.query(
+    `SELECT COALESCE(SUM(list_status = 'processed'), 0) AS processed, COALESCE(SUM(list_status IN ('closed','scheduled')), 0) AS retired,
+            COALESCE(SUM(list_status = 'reengaged'), 0) AS reengaged FROM (${every.sql}) t`, every.params, conn);
+  const proposals = await db.query(
+    `SELECT DISTINCT p.id, p.proposal_number FROM retirement_proposals p
+      WHERE EXISTS (SELECT 1 FROM retirement_rows d WHERE d.proposal_id = p.id AND (d.status <> 'pending' OR d.exit_type_id IS NOT NULL))
+         OR EXISTS (SELECT 1 FROM retirement_reengagements x WHERE x.proposal_id = p.id)
+      ORDER BY p.proposal_number DESC`, [], conn);
+  return { items, total: Number(total), figures: { processed: Number(n.processed), retired: Number(n.retired), reengaged: Number(n.reengaged) }, proposals };
+}
+
+/** The ranks below a rank (rank order), for the first line of the Rank History. */
+async function rankBelow(rankId, conn = null) {
+  const r = await db.query(
+    `SELECT b.name, b.code FROM ref_rank a JOIN ref_rank b ON b.sort_order < a.sort_order
+      WHERE a.id = ? ORDER BY b.sort_order DESC, b.id DESC LIMIT 1`, [rankId], conn);
+  return r[0] || null;
+}
+
 async function serviceDetails(serviceNumber, conn = null) {
   const r = await db.query(
     `SELECT r.service_number, r.status, r.surname, r.first_name, r.middle_name, r.date_of_birth, r.phone,
-            r.date_employed, r.exit_date, r.exit_reason,
+            r.date_employed, r.commission_date, r.exit_date, r.exit_reason, r.rank_id,
+            TIMESTAMPDIFF(YEAR, r.date_of_birth, IF(r.status = 'former', COALESCE(r.exit_date, CURDATE()), CURDATE())) AS age,
+            TIMESTAMPDIFF(YEAR, ${SERVICE_FROM}, IF(r.status = 'former', COALESCE(r.exit_date, CURDATE()), CURDATE())) AS years_service,
+            (SELECT c.effective_date FROM scheduled_changes c WHERE c.service_number = r.service_number AND c.kind = 'retirement'
+              AND c.status = 'scheduled' ORDER BY c.effective_date LIMIT 1) AS leaves_on,
             rt.name AS rank_name, rt.code AS rank_code, br.name AS branch_name, e.name AS exit_type_name,
             (SELECT sh.name FROM officer_appointment d JOIN ref_ship sh ON sh.id=d.ship_id
               WHERE d.service_number=r.service_number AND d.end_date IS NULL ORDER BY d.id DESC LIMIT 1) AS current_ship_name
@@ -436,8 +564,8 @@ async function serviceDetails(serviceNumber, conn = null) {
     [serviceNumber], conn);
   if (!r[0]) return null;
   const rankHistory = await db.query(
-    `SELECT rt.name AS \`rank\`, a.start_date AS start, a.end_date AS end,
-            a.decoration, a.authority, a.gcbno
+    `SELECT a.rank_id, rt.name AS \`rank\`, rt.code AS rank_code, rt.sort_order AS rank_order, a.start_date AS start, a.end_date AS end,
+            a.decoration, a.authority, a.gcbno, a.remark
        FROM officer_promotion a LEFT JOIN ref_rank rt ON rt.id = a.rank_id
        WHERE a.service_number = ? ORDER BY a.start_date, a.id`,
     [serviceNumber], conn);
@@ -457,9 +585,9 @@ async function uploadRaw(id, conn = null) {
 }
 
 module.exports = {
-  DUE_RULE, dueRuleParams, DUE_EXCLUSIONS, dueExclusionParams, dueWhere,
+  SERVICE_FROM, rankValue, dueRule, DUE_EXCLUSIONS, dueExclusionParams, dueWhere, ranks,
   options, exitType, listDue, officerBasic, proposalCandidate, nextProposalNumber, insertProposal, proposalRaw, proposals,
   insertRow, rowRaw, rowByProposal, hasExistingProposalRow, listRows, pendingProposalRows, updateRow, setScheduled, rowByScheduledChange, reopenRow, removeRow,
-  insertReengagement, reengagementRaw, runningReengagement, officerExitRaw, setFormer, openPostings, postingRaw, endPosting, accountOf, deactivateAccount, reengagementRow, reengagementHistory, verificationRetirement, report, serviceDetails,
+  insertReengagement, reengagementRaw, runningReengagement, officerExitRaw, setFormer, openPostings, postingRaw, endPosting, accountOf, deactivateAccount, reengagementRow, reengagementHistory, verificationRetirement, report, serviceDetails, listAll, rankBelow,
   insertUpload, uploadRaw,
 };

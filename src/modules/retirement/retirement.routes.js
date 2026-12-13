@@ -13,7 +13,7 @@ const router = express.Router();
 router.use(requireAuth);
 
 const ANY = requireAnyPrivilege([
-  ['retirement.process', 'view'], ['retirement.service', 'view'], ['retirement.forms', 'view'],
+  ['retirement.due', 'view'], ['retirement.process', 'view'], ['retirement.list', 'view'], ['retirement.service', 'view'], ['retirement.forms', 'view'],
   ['retirement.report', 'view'], ['retirement.upload', 'view'],
 ]);
 
@@ -31,7 +31,7 @@ router.get('/options', ANY, asyncHandler(async (req, res) => {
   res.json({ data });
 }));
 
-router.get('/due', requirePrivilege('retirement.process', 'view'), asyncHandler(async (req, res) => {
+router.get('/due', requirePrivilege('retirement.due', 'view'), asyncHandler(async (req, res) => {
   res.json({ data: await service.due(req.query) });
 }));
 router.get('/officers/:serviceNumber/candidate', requirePrivilege('retirement.process', 'view'), asyncHandler(async (req, res) => {
@@ -44,7 +44,8 @@ router.get('/proposals', requirePrivilege('retirement.process', 'view'), asyncHa
 router.get('/proposals/rows', requirePrivilege('retirement.process', 'view'), asyncHandler(async (req, res) => {
   res.json({ data: await service.proposalRows(req.query) });
 }));
-router.post('/proposals', requirePrivilege('retirement.process', 'add'), asyncHandler(async (req, res) => {
+// a proposal is made from List Of Officers Due (retirement.due add), or by Add Officer's "New proposal" (retirement.process add)
+router.post('/proposals', requireAnyPrivilege([['retirement.due', 'add'], ['retirement.process', 'add']]), asyncHandler(async (req, res) => {
   res.status(201).json({ data: await service.createProposal(req.body || {}, req.actor) });
 }));
 router.get('/proposals/:id', requirePrivilege('retirement.process', 'view'), asyncHandler(async (req, res) => {
@@ -63,6 +64,14 @@ router.delete('/proposals/:id/officers/:serviceNumber', requirePrivilege('retire
   res.json({ data: await service.removeRow(Number.parseInt(req.params.id, 10) || 0, req.params.serviceNumber, req.actor) });
 }));
 
+// Retirement List: every processed officer, and its Excel export
+router.get('/list', requirePrivilege('retirement.list', 'view'), asyncHandler(async (req, res) => {
+  res.json({ data: await service.list(req.query) });
+}));
+router.get('/list/excel', requirePrivilege('retirement.list', 'view'), asyncHandler(async (req, res) => {
+  send(res, await documents.listExcel(await service.list(req.query, { all: true }), who(req)), true);
+}));
+
 // the record's header: Leaves dd/mm/yyyy and Re-engaged to dd/mm/yyyy (the officer's own record too)
 const ownRecord = (req) => req.can('officers.my-details', 'view')
   && !!req.user.serviceNumber
@@ -76,6 +85,10 @@ router.get('/service-details/:serviceNumber', requirePrivilege('retirement.servi
 }));
 router.get('/service-details/:serviceNumber/pdf', requirePrivilege('retirement.service', 'view'), asyncHandler(async (req, res) => {
   send(res, await documents.servicePdf(await service.serviceDetails(req.params.serviceNumber), who(req)), false);
+}));
+
+router.get('/service-details/:serviceNumber/profile/pdf', requirePrivilege('retirement.service', 'view'), asyncHandler(async (req, res) => {
+  send(res, await documents.profilePdf(await service.serviceDetails(req.params.serviceNumber), who(req)), false);
 }));
 
 router.get('/verification/:serviceNumber', requirePrivilege('retirement.forms', 'view'), asyncHandler(async (req, res) => {

@@ -336,9 +336,17 @@ function manningLines(f) {
 
 // ---- 6. Retirement Forecast --------------------------------------------------------------------
 
-// the dates an officer reaches the age and the years of service of Retirement's rule (the setting values are
-// whole numbers, read through settings.numbers): the soonest is the date it becomes due
-const DUE_COLUMNS = `DATE_ADD(r.date_of_birth, INTERVAL ? YEAR) AS age_due_on, DATE_ADD(r.date_employed, INTERVAL ? YEAR) AS service_due_on`;
+// the dates an officer reaches the age and the years of service of Retirement's rule: the rank's own pair (LB3, Settings),
+// the years from the Date of Commission (the Date Enlisted when there is none); the soonest is the date it becomes due
+function dueColumns(f) {
+  const age = retirement.rankValue(f.rule, 'age');
+  const svc = retirement.rankValue(f.rule, 'service');
+  return {
+    sql: `DATE_ADD(r.date_of_birth, INTERVAL ${age.sql} YEAR) AS age_due_on, DATE_ADD(${retirement.SERVICE_FROM}, INTERVAL ${svc.sql} YEAR) AS service_due_on,
+             ${age.sql} AS age_due, ${svc.sql} AS service_due`,
+    params: [...age.params, ...svc.params, ...age.params, ...svc.params],
+  };
+}
 const DUE_ON = 'LEAST(COALESCE(x.age_due_on, x.service_due_on), COALESCE(x.service_due_on, x.age_due_on))';
 const PENDING_PROPOSAL = "NOT EXISTS (SELECT 1 FROM retirement_rows d WHERE d.service_number = r.service_number AND d.status = 'pending')";
 
@@ -347,14 +355,16 @@ const PENDING_PROPOSAL = "NOT EXISTS (SELECT 1 FROM retirement_rows d WHERE d.se
  * retirement, or waiting proposal already covers; the outer keeps the ones whose date falls on or before the horizon.
  */
 function forecastQuery(f) {
-  const inner = ["r.status = 'current'", `COALESCE(${retirement.DUE_RULE}, 0) = 0`, ...retirement.DUE_EXCLUSIONS, PENDING_PROPOSAL];
-  const params = [f.ageDue, f.serviceDue, ...retirement.dueRuleParams(f), ...retirement.dueExclusionParams(f)];
+  const rule = retirement.dueRule(f);
+  const cols = dueColumns(f);
+  const inner = ["r.status = 'current'", `COALESCE(${rule.sql}, 0) = 0`, ...retirement.DUE_EXCLUSIONS, PENDING_PROPOSAL];
+  const params = [...cols.params, ...rule.params, ...retirement.dueExclusionParams(f)];
   if (f.branchId) { inner.push('r.branch_id = ?'); params.push(f.branchId); }
   if (f.rankId) { inner.push('r.rank_id = ?'); params.push(f.rankId); }
   if (f.shipId) { inner.push('cur.ship_id = ?'); params.push(f.shipId); }
   const from = `FROM (
       SELECT r.service_number, r.surname, r.first_name, r.middle_name, r.date_of_birth, r.date_employed, rt.name AS rank_name,
-             rt.code AS rank_code, rt.sort_order AS rank_order, sh.name AS ship_name, ${DUE_COLUMNS}
+             r.commission_date, rt.code AS rank_code, rt.sort_order AS rank_order, sh.name AS ship_name, ${cols.sql}
         FROM officers r ${CUR_LEFT}
         LEFT JOIN ref_ship sh ON sh.id = cur.ship_id
         LEFT JOIN ref_rank rt ON rt.id = r.rank_id
@@ -382,7 +392,7 @@ async function forecast(f, { page = 1, pageSize = 25 } = {}) {
 
 /** How many officers List Of Officers Due already lists as due today (the same rule and filters). */
 async function dueToday(f) {
-  const w = retirement.dueWhere({ today: f.today, ageDue: f.ageDue, serviceDue: f.serviceDue, branchId: f.branchId, rankId: f.rankId });
+  const w = retirement.dueWhere({ today: f.today, rule: f.rule, branchId: f.branchId, rankId: f.rankId });
   const ship = f.shipId ? ' AND cur.ship_id = ?' : '';
   const [t] = await db.query(`SELECT COUNT(*) AS n FROM officers r ${CUR_LEFT} ${w.sql}${ship}`, [...w.params, ...(f.shipId ? [f.shipId] : [])]);
   return Number(t.n);

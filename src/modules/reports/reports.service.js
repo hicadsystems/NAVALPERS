@@ -562,8 +562,10 @@ async function forecastFilters(q) {
   const months = q.months === undefined || q.months === '' ? 12 : Number.parseInt(q.months, 10);
   if (!PERIODS.includes(months)) throw validationError('Choose 6, 12 or 24 months.', { months: 'Choose 6, 12 or 24 months.' });
   const rule = await retirementService.rule();
+  // the rule in words: one value when every rank has the same, else the span ("45 to 55"); the rows say each rank's own
+  const span = (k) => { const v = rule.ranks.map((x) => x[k]); const lo = Math.min(...v); const hi = Math.max(...v); return lo === hi ? `${lo}` : `${lo} to ${hi}`; };
   return {
-    months, today: todayIso(), ageDue: rule['retirement.age_due'], serviceDue: rule['retirement.service_due'],
+    months, today: todayIso(), rule, ageDue: rule.ranks.length ? span('age') : String(rule.age), serviceDue: rule.ranks.length ? span('service') : String(rule.service),
     branchId: idOrNull(q.branchId), rankId: idOrNull(q.rankId), shipId: idOrNull(q.shipId),
   };
 }
@@ -575,7 +577,9 @@ function shapeForecast(x, f) {
   const byAge = !!age && age === due;
   const byService = !!service && service === due;
   const why = byAge && byService ? 'both' : byAge ? 'age' : 'service';
-  const whyText = why === 'both' ? `Age ${f.ageDue} and ${f.serviceDue} years of service` : why === 'age' ? `Age ${f.ageDue}` : `${f.serviceDue} years of service`;
+  const a = Number(x.age_due);
+  const y = Number(x.service_due);
+  const whyText = why === 'both' ? `Age ${a} and ${y} years of service` : why === 'age' ? `Age ${a}` : `${y} years of service`;
   return {
     serviceNumber: x.service_number,
     name: nameOf(x),
@@ -589,6 +593,8 @@ function shapeForecast(x, f) {
     serviceDueOn: service,
     dateOfBirth: x.date_of_birth || '',
     dateEmployed: x.date_employed || '',
+    dateOfCommission: x.commission_date || x.date_employed || '',
+    fromEnlistment: !x.commission_date,
   };
 }
 

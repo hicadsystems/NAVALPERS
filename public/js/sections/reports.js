@@ -721,7 +721,7 @@ export async function mountRetirementForecast(outlet, { info } = {}) {
     detailsDialog({
       title: nameLine(x),
       panels: [
-        { title: 'Officer', rows: [['Service No', x.serviceNumber], ['Name', x.name], ['Rank', x.rank], ['Ship or Unit', x.ship], ['Date of Birth', fmt(x.dateOfBirth)], ['Date Joined', fmt(x.dateEmployed)]] },
+        { title: 'Officer', rows: [['Service No', x.serviceNumber], ['Name', x.name], ['Rank', x.rank], ['Ship or Unit', x.ship], ['Date of Birth', fmt(x.dateOfBirth)], ['Date of Commission', `${fmt(x.dateOfCommission)}${x.fromEnlistment ? ' (from enlistment)' : ''}`]] },
         { title: 'Becomes Due', rows: [['Becomes Due', h('b', { text: fmt(x.dueOn) })], ['Why', whyPill(x)], ['Rule', x.whyText], ['Age Reached On', fmt(x.ageDueOn)], ['Service Reached On', fmt(x.serviceDueOn)]] },
       ],
       actions: [openRecordButton(x.serviceNumber)],
