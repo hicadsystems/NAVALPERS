@@ -5,7 +5,7 @@ const db = require('../../db');
 
 async function officer(serviceNumber, conn = null, lock = false) {
   const rows = await db.query(
-    `SELECT r.service_number, r.status, r.rank_id, r.branch_id, r.surname, r.first_name, r.middle_name, rt.name AS rank_name
+    `SELECT r.service_number, r.status, r.rank_id, r.branch_id, r.commission_date, r.surname, r.first_name, r.middle_name, rt.name AS rank_name
        FROM officers r LEFT JOIN ref_rank rt ON rt.id = r.rank_id
       WHERE r.service_number = ?${lock ? ' FOR UPDATE' : ''}`, [serviceNumber], conn);
   return rows[0] || null;
@@ -32,11 +32,15 @@ async function endPosting(id, endDate, conn) {
   await db.query('UPDATE officer_appointment SET end_date = ? WHERE id = ?', [endDate, id], conn);
 }
 
+async function setAppointment(id, appointmentId, conn) {
+  await db.query('UPDATE officer_appointment SET appointment_id = ? WHERE id = ?', [appointmentId, id], conn);
+}
+
 async function insertPosting(p, conn) {
   const res = await db.query(
-    `INSERT INTO officer_appointment (service_number, ship_id, rank_id, branch_id, start_date, end_date, authority, command_id, exit_type_id, remarks, created_by)
-     VALUES (?, ?, ?, ?, ?, NULL, ?, ?, ?, ?, ?)`,
-    [p.serviceNumber, p.shipId, p.rankId || null, p.branchId || null, p.startDate, p.authority || null, p.commandId || null,
+    `INSERT INTO officer_appointment (service_number, ship_id, rank_id, appointment_id, branch_id, start_date, end_date, authority, command_id, exit_type_id, remarks, created_by)
+     VALUES (?, ?, ?, ?, ?, ?, NULL, ?, ?, ?, ?, ?)`,
+    [p.serviceNumber, p.shipId, p.rankId || null, p.appointmentId || null, p.branchId || null, p.startDate, p.authority || null, p.commandId || null,
       p.exitTypeId || null, p.remarks || null, p.userId || null], conn);
   return res.insertId;
 }
@@ -53,4 +57,10 @@ async function shipNames(ids, conn = null) {
   return new Map(rows.map((r) => [r.id, r.name]));
 }
 
-module.exports = { officer, ship, openPostings, postingRaw, endPosting, insertPosting, activeExitTypeId, shipNames };
+async function appointmentNames(ids, conn = null) {
+  if (!ids.length) return new Map();
+  const rows = await db.query('SELECT id, name FROM ref_appointment WHERE id IN (?)', [ids], conn);
+  return new Map(rows.map((r) => [r.id, r.name]));
+}
+
+module.exports = { officer, ship, openPostings, postingRaw, endPosting, setAppointment, insertPosting, activeExitTypeId, shipNames, appointmentNames };

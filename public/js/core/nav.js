@@ -88,7 +88,8 @@ export const AREAS = [
         icon: 'briefcase',
         href: 'appointment/proposal',
         // the live Navpers menu's pages (the appointment cycle of WP7a, its reports of WP7b, and the provisional
-        // appointments of WP11 outside the batch cycle), then the pages Navpers lacks or hides
+        // appointments of WP11 outside the batch cycle), then the pages Navpers lacks or hides; LB1 closes a batch on
+        // Movement Of Officers and prints the Appointment Letter on Provisional Appointment
         tabs: [
           { route: 'appointment/proposal', label: 'List Of Officers Due', icon: 'users', screen: 'appointment.proposal' },
           { route: 'appointment/review', label: 'Movement Of Officers', icon: 'list', screen: 'appointment.review' },
@@ -97,10 +98,8 @@ export const AREAS = [
           { route: 'appointment/upload', label: 'Excel Upload', icon: 'file-up', screen: 'appointment.upload' },
           { route: 'appointment/batches', label: 'Batch/Signal Content', icon: 'file-text', screen: 'appointment.batches' },
           { route: 'appointment/report', label: 'Report', icon: 'clipboard-check', screen: 'appointment.report' },
-          { route: 'appointment/provisional-report', label: 'Provisional Appointment Report', icon: 'printer', screen: 'appointment.provisional-report' },
           { route: 'appointment/manning', label: 'Update Manning Requirement', icon: 'ship', screen: 'appointment.manning' },
           { route: 'appointment/approval', label: 'Approval', icon: 'shield-check', screen: 'appointment.approval' },
-          { route: 'appointment/close', label: 'Close', icon: 'lock', screen: 'appointment.close' },
           { route: 'appointment/history', label: 'Appointment History', icon: 'history', screen: 'appointment.history' },
         ],
       },
@@ -275,15 +274,14 @@ export const PAGES = [
   // Appointment (WP7a): the appointment cycle, each page needs view
   { pattern: 'appointment/manning', module: 'appointment', tab: 'appointment/manning', title: 'Update Manning Requirement', subtitle: 'What each ship or unit needs, and who is aboard now. It advises; it never blocks an appointment', short: 'Manning', screen: 'appointment.manning', view: { file: 'appointment.js', mount: 'mountManning' } },
   { pattern: 'appointment/proposal', module: 'appointment', tab: 'appointment/proposal', title: 'List Of Officers Due', subtitle: 'Officers due for an appointment; make a batch of them for review', short: 'Officers Due', screen: 'appointment.proposal', view: { file: 'appointment.js', mount: 'mountProposal' } },
-  { pattern: 'appointment/review', module: 'appointment', tab: 'appointment/review', title: 'Movement Of Officers', subtitle: 'Choose where each officer is appointed to', short: 'Movement', screen: 'appointment.review', view: { file: 'appointment.js', mount: 'mountReview' } },
+  { pattern: 'appointment/review', module: 'appointment', tab: 'appointment/review', title: 'Movement Of Officers', subtitle: 'Give each officer a New Ship and Appointed As, then close the batch once it is approved', short: 'Movement', screen: 'appointment.review', view: { file: 'appointment.js', mount: 'mountReview' } },
   { pattern: 'appointment/approval', module: 'appointment', tab: 'appointment/approval', title: 'Approval', subtitle: 'Approve each department\u2019s appointment before its batch is closed', short: 'Approval', screen: 'appointment.approval', view: { file: 'appointment.js', mount: 'mountApproval' } },
-  { pattern: 'appointment/close', module: 'appointment', tab: 'appointment/close', title: 'Close', subtitle: 'Close a reviewed and approved appointment batch with its authority', short: 'Close', screen: 'appointment.close', view: { file: 'appointment.js', mount: 'mountClose' } },
   { pattern: 'appointment/wef', module: 'appointment', tab: 'appointment/wef', title: 'Update New Appointment', subtitle: 'Date each posting: the officer moves to the new ship from that date', short: 'Update New Appointment', screen: 'appointment.wef', view: { file: 'appointment.js', mount: 'mountWef' } },
   // Appointment reports (WP7b): read-only, each page needs view
-  { pattern: 'appointment/batches', module: 'appointment', tab: 'appointment/batches', title: 'Batch/Signal Content', subtitle: 'Every appointment batch, its authority and how many have reported', short: 'Batches', screen: 'appointment.batches', view: { file: 'appointment-reports.js', mount: 'mountBatches' } },
+  { pattern: 'appointment/batches', module: 'appointment', tab: 'appointment/batches', title: 'Batch/Signal Content', subtitle: 'Every appointment batch, its Signal Code and how many have reported', short: 'Batches', screen: 'appointment.batches', view: { file: 'appointment-reports.js', mount: 'mountBatches' } },
   { pattern: 'appointment/batches/:id', module: 'appointment', tab: 'appointment/batches', title: 'Batch Contents', subtitle: 'The officers in one appointment batch', short: 'Batch', back: 'appointment/batches', screen: 'appointment.batches', view: { file: 'appointment-reports.js', mount: 'mountBatchContent' } },
   { pattern: 'appointment/history', module: 'appointment', tab: 'appointment/history', title: 'Appointment History', subtitle: 'Every appointment an officer has been through', short: 'History', screen: 'appointment.history', view: { file: 'appointment-reports.js', mount: 'mountHistory' } },
-  { pattern: 'appointment/report', module: 'appointment', tab: 'appointment/report', title: 'Appointment Report', subtitle: 'Every posting that has reported, by WEF', short: 'Appointment Report', screen: 'appointment.report', view: { file: 'appointment-reports.js', mount: 'mountAppointmentReport' } },
+  { pattern: 'appointment/report', module: 'appointment', tab: 'appointment/report', title: 'Report', subtitle: 'Every appointment with its WEF in the dates: batches and provisional appointments', short: 'Report', screen: 'appointment.report', view: { file: 'appointment-reports.js', mount: 'mountAppointmentReport' } },
   // Promotion (WP8): the promotion cycle, each page needs view
   { pattern: 'promotion/due', module: 'promotion', tab: 'promotion/due', title: 'List Of Officers Due', subtitle: 'Officers due for the next rank; make a batch of them for review', short: 'Officers Due', screen: 'promotion.due', view: { file: 'promotion.js', mount: 'mountDue' } },
   { pattern: 'promotion/review', module: 'promotion', tab: 'promotion/review', title: 'Update of List', subtitle: 'Set each officer\u2019s next rank, or mark it not recommended', short: 'Review', screen: 'promotion.review', view: { file: 'promotion.js', mount: 'mountReview' } },
@@ -305,9 +303,8 @@ export const PAGES = [
   { pattern: 'retirement/report', module: 'retirement', tab: 'retirement/report', title: 'Discharge Report', subtitle: 'Closed retirements and re-engagements by date, exit type, rank and branch', short: 'Report', screen: 'retirement.report', view: { file: 'retirement.js', mount: 'mountReport' } },
   { pattern: 'retirement/upload', module: 'retirement', tab: 'retirement/upload', title: 'Upload RTD Officers', subtitle: 'Check and import retirement rows from an Excel workbook', short: 'Upload', screen: 'retirement.upload', view: { file: 'retirement.js', mount: 'mountUpload' } },
   // Provisional Appointment, under Appointment (WP11): appointments outside the batch cycle, each page needs view
-  { pattern: 'appointment/provisional', module: 'appointment', tab: 'appointment/provisional', title: 'Provisional Appointment', subtitle: 'Appoint one officer outside the batch cycle, on a signal’s authority', short: 'Provisional', screen: 'appointment.provisional', view: { file: 'provisional-appointment.js', mount: 'mountProposal' } },
-  { pattern: 'appointment/provisional-report', module: 'appointment', tab: 'appointment/provisional-report', title: 'Provisional Appointment Report', subtitle: 'Print the waiting appointments of a posting type on one form, and the forms already printed', short: 'Provisional Report', screen: 'appointment.provisional-report', view: { file: 'provisional-appointment.js', mount: 'mountReport' } },
-  { pattern: 'appointment/upload', module: 'appointment', tab: 'appointment/upload', title: 'Excel Upload', subtitle: 'Load provisional appointments for many officers from a workbook', short: 'Upload', screen: 'appointment.upload', view: { file: 'provisional-appointment.js', mount: 'mountUpload' } },
+  { pattern: 'appointment/provisional', module: 'appointment', tab: 'appointment/provisional', title: 'Provisional Appointment', subtitle: 'Post one officer on a signal, outside the batch cycle', short: 'Provisional', screen: 'appointment.provisional', view: { file: 'provisional-appointment.js', mount: 'mountProposal' } },
+  { pattern: 'appointment/upload', module: 'appointment', tab: 'appointment/upload', title: 'Excel Upload', subtitle: 'Load provisional appointments from NAVPERS\u2019s workbook', short: 'Upload', screen: 'appointment.upload', view: { file: 'provisional-appointment.js', mount: 'mountUpload' } },
   // Career & Advancement (WP12): each page needs view
   { pattern: 'career/grading', module: 'career', tab: 'career/grading', title: 'Appraisal Input', subtitle: 'Character and efficiency grades, one appraisal for each officer and period', short: 'Grading', screen: 'career.grading', view: { file: 'career.js', mount: 'mountGrading' } },
   { pattern: 'career/report', module: 'career', tab: 'career/report', title: 'Appraisal Report', subtitle: 'The appraisals of a period, with the grade counts', short: 'Report', screen: 'career.report', view: { file: 'career.js', mount: 'mountReport' } },

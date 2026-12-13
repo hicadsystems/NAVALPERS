@@ -1158,58 +1158,65 @@ async function settingsSuite(browser, viewport, theme, full) {
   const main = page.locator('#app-main');
   check(/Stand-in rules|stand-in rules/.test(await main.innerText()), 'Settings: the note about stand-in rules');
   for (const g of ['Appointment', 'Promotion', 'Retirement']) check((await main.locator(`[data-group="${g.toLowerCase()}"]`).count()) === 1, `Settings: a card for ${g}`);
-  check((await main.locator('[data-setting]').count()) === 14 && (await main.locator('[data-legend]').count()) === 3, 'Settings: all 14 settings are listed');
-  check(/Due for an appointment after \(months on a ship\)/.test(await main.innerText()) && /18 months/.test(await main.innerText()), 'Settings: plain label, value with its unit');
+  const ranks = (await api(page, 'GET', '/api/settings')).body.data.find((g) => g.key === 'appointment').perRank.ranks;
+  const lt = ranks.find((r) => r.code === 'LT');
+  check(ranks.length >= 10 && !!lt && ranks.every((r) => Number(r.value) === 18), 'Settings: Appointment has 18 months for every rank', `${ranks.length}`);
+  check((await main.locator('[data-setting]').count()) === 11 && (await main.locator('[data-legend]').count()) === 2, 'Settings: Promotion and Retirement list their 11 settings');
+  check((await main.locator('[data-per-rank] tbody tr').count()) === ranks.length && /Months on a ship before an officer is due/i.test(await main.innerText()), 'Settings: Appointment lists a value for each rank');
+  check((await main.locator('[data-bands] li').count()) === 3 && /Changes/i.test(await main.locator('[data-group="appointment"]').innerText()), 'Settings: Appointment shows the three colour bands and the Changes log');
   check(await noSideScroll(page), 'Settings: no sideways scroll');
   await shot(page, `settings-${phone ? 'phone' : 'desktop'}-${theme}`);
-  const editAppointment = main.getByRole('button', { name: 'Edit Appointment settings' });
-  await editAppointment.click();
+  await main.getByRole('button', { name: 'Edit Months on a ship before an officer is due' }).click();
   let dlg = dialogOf(page);
   await dlg.waitFor();
   await shot(page, `settings-dialog-${phone ? 'phone' : 'desktop'}-${theme}`);
   const input = (name) => dlg.locator(`[name="${name}"]`);
   if (!full) {
-    check((await dlg.locator('input').count()) === 3, 'Settings: the dialog has the group’s three numbers');
+    check((await dlg.locator('input').count()) === ranks.length, 'Settings: the dialog has a number for each rank');
     await footBtn(dlg, 'Cancel').click();
     check(ctx.errors.length === 0, 'no browser errors', ctx.errors.join(' | '));
     await ctx.context.close();
     return;
   }
   // refusals in the dialog (the browser) and on the server
-  await input('appointment.due_months').fill('1.5');
+  await input(lt.key).fill('1.5');
   await footBtn(dlg, 'Save').click();
   await dlg.getByText('Enter a whole number.').waitFor();
   check(true, 'Settings: a decimal is refused under the field');
-  await input('appointment.due_months').fill('12');
-  await input('appointment.band_green_to').fill('11');
-  await input('appointment.band_amber_to').fill('30');
+  await input(lt.key).fill('12');
   await footBtn(dlg, 'Save').click();
-  const confirm = dialogOf(page);
-  await confirm.getByText('Due for an appointment after (months on a ship): 18 months to 12 months').waitFor();
-  check(/Shown green up to/.test(await confirm.innerText()), 'Settings: the confirmation states what changes');
-  await footBtn(confirm, 'Change').click();
-  await dlg.getByText(/Must not be below the due value \(12\)/).waitFor();
-  check(true, 'Settings: a green band below the due month is refused by the server, under its field');
-  const stillLive = (await api(page, 'GET', '/api/settings')).body.data.find((g) => g.key === 'appointment').items.find((i) => i.key === 'appointment.due_months').value;
-  check(stillLive === '18', 'Settings: a refused save changes nothing', stillLive);
+  let confirm = dialogOf(page);
+  await confirm.getByText(`${lt.name}: 18 months to 12 months`).waitFor();
+  check(true, 'Settings: the confirmation states what changes');
   const auditBefore = (await api(page, 'GET', '/api/audit?table=settings')).body.meta.total;
-  await input('appointment.band_green_to').fill('20');
-  await footBtn(dlg, 'Save').click();
-  await footBtn(dialogOf(page), 'Change').click();
+  await footBtn(confirm, 'Change').click();
   check(/Appointment settings saved/.test(await toastText(page, /Appointment settings saved/)), 'Settings: a toast follows the save');
   await dlg.waitFor({ state: 'detached' });
-  check(/12 months/.test(await main.locator('[data-setting="appointment.due_months"]').innerText()), 'Settings: the page shows the new value');
+  check(/^12$/.test((await main.locator(`[data-rank="${lt.code}"] [data-value]`).innerText()).trim()), 'Settings: the page shows the new value for the rank');
+  check(/18 months/.test(await main.locator('[data-changes]').innerText()) && /12 months/.test(await main.locator('[data-changes]').innerText()), 'Settings: the Changes log shows the change');
+  // the bands: amber not above green is refused by the server, under its field
+  await main.getByRole('button', { name: 'Edit the bands' }).click();
+  dlg = dialogOf(page);
+  await dlg.waitFor();
+  await input('appointment.band_green_to').fill('30');
+  await footBtn(dlg, 'Save').click();
+  await footBtn(dialogOf(page), 'Change').click();
+  await dlg.getByText(/Must be above the one before it \(30\)/).waitFor();
+  check(true, 'Settings: an amber band not above the green band is refused by the server, under its field');
+  const stillLive = (await api(page, 'GET', '/api/settings')).body.data.find((g) => g.key === 'appointment').items.find((i) => i.key === 'appointment.band_green_to').value;
+  check(stillLive === '20', 'Settings: a refused save changes nothing', stillLive);
+  await footBtn(dlg, 'Cancel').click();
   // the rules, through the API
   const put = (group, values) => api(page, 'PUT', `/api/settings/${group}`, { values });
   let r = await put('appointment', { 'appointment.nope': 1 });
   check(r.status === 422 && r.body.error.fields['appointment.nope'], 'Settings: an unknown key is refused', JSON.stringify(r.body));
   r = await put('appointment', { 'promotion.due_months': 12 });
   check(r.status === 422, 'Settings: a key of another group is refused');
-  r = await put('nothing', { 'appointment.due_months': 12 });
+  r = await put('nothing', { [lt.key]: 12 });
   check(r.status === 404, 'Settings: an unknown group is 404');
-  for (const [v, why] of [[0, 'below 1'], [601, 'above 600'], ['abc', 'text'], ['', 'empty'], [-3, 'negative']]) {
-    r = await put('appointment', { 'appointment.due_months': v });
-    check(r.status === 422 && r.body.error.fields['appointment.due_months'], `Settings: months ${why} is refused`, `${r.status}`);
+  for (const [v, why] of [[0, 'below 1'], [121, 'above 120'], ['abc', 'text'], ['', 'empty'], [-3, 'negative']]) {
+    r = await put('appointment', { [lt.key]: v });
+    check(r.status === 422 && r.body.error.fields[lt.key], `Settings: months ${why} is refused`, `${r.status}`);
   }
   r = await put('appointment', { 'appointment.band_amber_to': 20 });
   check(r.status === 422 && r.body.error.fields['appointment.band_amber_to'], 'Settings: an amber band not above the green band is refused');
@@ -1229,18 +1236,19 @@ async function settingsSuite(browser, viewport, theme, full) {
   check(r.status === 422 && dis.find((i) => i.key === 'retirement.age_due').value === '50', 'Settings: one bad value saves none of the others');
   // the audit row: before and after
   const trail = (await api(page, 'GET', '/api/audit?table=settings&pageSize=25')).body;
-  const row = trail.data.find((e) => e.recordId === 'appointment.due_months');
+  const row = trail.data.find((e) => e.recordId === lt.key);
   const entry = row ? (await api(page, 'GET', `/api/audit/${row.id}`)).body.data : null;
-  check(trail.meta.total === auditBefore + 2 && !!entry && entry.action === 'UPDATE' && entry.changes.some((c) => c.from === '18' && c.to === '12'), 'Settings: the audit trail holds before and after for each changed key', JSON.stringify(entry && entry.changes));
+  check(trail.meta.total === auditBefore + 1 && !!entry && entry.action === 'UPDATE' && entry.changes.some((c) => c.from === '18' && c.to === '12'), 'Settings: the audit trail holds before and after for each changed key', JSON.stringify(entry && entry.changes));
   // the change reaches Appointment's due list at once
   const dueTotal = async () => (await api(page, 'GET', '/api/appointment/due?pageSize=100')).body.meta.total;
-  r = await put('appointment', { 'appointment.due_months': 18, 'appointment.band_green_to': 20, 'appointment.band_amber_to': 24 });
+  const every = (v) => Object.fromEntries(ranks.map((x) => [x.key, v]));
+  r = await put('appointment', every(18));
   const dueAt18 = await dueTotal();
-  await put('appointment', { 'appointment.due_months': 30, 'appointment.band_green_to': 40, 'appointment.band_amber_to': 50 });
-  const dueAt30 = await dueTotal();
-  check(dueAt18 > 0 && dueAt30 < dueAt18, 'Settings: changing appointment.due_months changes the due list at once', `${dueAt18} then ${dueAt30}`);
+  await put('appointment', { ...every(60), 'appointment.band_green_to': 70, 'appointment.band_amber_to': 80 });
+  const dueAt60 = await dueTotal();
+  check(dueAt18 > 0 && dueAt60 < dueAt18, "Settings: changing the ranks' months changes the due list at once", `${dueAt18} then ${dueAt60}`);
   // put the stand-in numbers back
-  r = await put('appointment', { 'appointment.due_months': 18, 'appointment.band_green_to': 20, 'appointment.band_amber_to': 24 });
+  r = await put('appointment', { ...every(18), 'appointment.band_green_to': 20, 'appointment.band_amber_to': 24 });
   check(r.status === 200, 'Settings: the stand-in numbers are put back');
   // the Settings tab comes after Audit Trail, and Ctrl K finds the page
   await page.keyboard.press('Control+k');
@@ -1262,9 +1270,9 @@ async function settingsWithoutGrant(browser) {
   check(/You Do Not Have Access/.test(await page.locator('#app-main').innerText()), 'Settings: the page shows the not-allowed state');
   let r = await api(page, 'GET', '/api/settings');
   check(r.status === 403 && r.body.error.code === 'FORBIDDEN', 'GET /api/settings: 403', `${r.status}`);
-  r = await api(page, 'PUT', '/api/settings/appointment', { values: { 'appointment.due_months': 12 } });
+  r = await api(page, 'PUT', '/api/settings/appointment', { values: { 'appointment.due_months.LT': 12 } });
   check(r.status === 403, 'PUT /api/settings/appointment: 403', `${r.status}`);
-  const kept = await dbConn.query("SELECT value FROM settings WHERE setting_key = 'appointment.due_months'");
+  const kept = await dbConn.query("SELECT value FROM settings WHERE setting_key = 'appointment.due_months.LT'");
   check(kept[0][0].value === '18', 'Settings: the refused write changed nothing');
   check(ctx.errors.length === 0, 'no browser errors', ctx.errors.join(' | '));
   await ctx.context.close();

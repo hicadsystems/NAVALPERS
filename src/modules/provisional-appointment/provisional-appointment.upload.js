@@ -1,18 +1,22 @@
 'use strict';
 
 /*
- * Excel Upload (moved here from Appointment by the owner; PLAN 9e decision 4; docs/legacy/appointment.md section 6).
- * One row per provisional appointment, keyed by service number:
+ * Excel Upload (LB1, PLAN 9a decision 10; LD1's design). The Navpers sheet as it is, read by header name (any order,
+ * any case), one row per provisional appointment, keyed by Svc_No:
  *
- *   Service No | Appointed To | Authority | WEF | Posting Type | Deployment/Vice | Remark
+ *   SN | Name | Rank | Sex | Svc_No | Present_Appt | DOJ | Authority | New_Appt | WEF | REMARKS
  *
- * The whole file is read and every row checked before anything is written (check); importing runs the same checks
- * again inside one transaction and adds the ready rows as appointments not yet printed (an appointment moves nothing until its form
- * is printed). A row is an error when the service number is not on the roll or has left, the ship is not in the
- * Ships table (Static Tables) or is not active, the posting type is not Complement, Vice, TY or DW, the date is not
- * a date, is more than a year ahead or is not after the day the officer joined its ship, the authority is empty, or a
- * Vice appointment has no Deployment/Vice. An officer that already has an appointment not finished, or that appears twice in the
- * file, is skipped. The old Appointment6 sheet (SER, Svc_No, Present_Ship ...) is refused with a message that says so.
+ * SN is the sheet's own row number and is not read. Name, Rank, Sex, Present_Appt and DOJ repeat what the record holds:
+ * they only warn when they differ from it. An error (the row is not imported): Svc_No empty or not on the roll, a former
+ * officer, New_Appt empty or not a ship or unit in Static Tables (Ships) or the ship the officer is on, WEF not a date
+ * (or before the day the officer joined its ship, before its Date of Commission, or more than a year ahead), Authority
+ * empty or already used by a batch. Skipped: an officer in an appointment batch that is not finished, an officer whose
+ * provisional appointment is still to come, an officer twice in the file (the first row counts).
+ *
+ * The whole file is read and every row checked before anything is written (check); importing runs the same checks again
+ * inside one transaction, adds each ready row as a provisional appointment with an empty Appointed As (the sheet has no
+ * such column; Set Appointed As fills it) and moves the officer on its WEF, as the form does. An empty file, a file
+ * without these headings and a file that is not .xlsx are refused.
  */
 const ExcelJS = require('exceljs');
 const db = require('../../db');
@@ -20,25 +24,29 @@ const audit = require('../../shared/audit');
 const { badRequest } = require('../../shared/errors');
 const { EXCEL_BAND } = require('../../shared/excel');
 const { parseIsoDate } = require('../../shared/dates');
-const { dmy, todayIso } = require('../appointment/appointment.format');
+const { dmy, isoDay, todayIso } = require('../appointment/appointment.format');
+const appointmentRepo = require('../appointment/appointment.repo');
 const service = require('./provisional-appointment.service');
 const repo = require('./provisional-appointment.repo');
 
 const COLUMNS = [
-  { key: 'sn', header: 'Service No', width: 16 },
-  { key: 'appointedTo', header: 'Appointed To', width: 26 },
-  { key: 'authority', header: 'Authority', width: 28 },
-  { key: 'wef', header: 'WEF', width: 14 },
-  { key: 'postingType', header: 'Posting Type', width: 16 },
-  { key: 'vice', header: 'Deployment/Vice', width: 28 },
-  { key: 'remark', header: 'Remark', width: 34 },
+  { key: 'sn', header: 'SN', width: 6 },
+  { key: 'name', header: 'Name', width: 30 },
+  { key: 'rank', header: 'Rank', width: 10 },
+  { key: 'sex', header: 'Sex', width: 6 },
+  { key: 'svcNo', header: 'Svc_No', width: 14 },
+  { key: 'presentAppt', header: 'Present_Appt', width: 26 },
+  { key: 'doj', header: 'DOJ', width: 12 },
+  { key: 'authority', header: 'Authority', width: 26 },
+  { key: 'newAppt', header: 'New_Appt', width: 26 },
+  { key: 'wef', header: 'WEF', width: 12 },
+  { key: 'remarks', header: 'REMARKS', width: 34 },
 ];
-const OLD_SHEET = ['svc_no', 'present_ship', 'doj'];
 const MAX_ROWS = 2000;
-const TEAL = EXCEL_BAND;
 const PAPER = 'FFF5F7F9';
 
 const norm = (s) => String(s || '').replace(/\*/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+const loose = (s) => norm(s).replace(/[^a-z0-9]/g, '');
 const pad = (n) => String(n).padStart(2, '0');
 
 /** A cell's value as text; a date cell as YYYY-MM-DD. */
@@ -67,7 +75,7 @@ function dateOf(raw) {
   return p.valid && p.value ? p.value : null;
 }
 
-/** Reads the first sheet: its headings in row 1 and every row under them. Refuses a workbook it cannot use. */
+/** Reads the first sheet: its headings in row 1 (by name) and every row under them. Refuses a workbook it cannot use. */
 async function readWorkbook(buffer) {
   const wb = new ExcelJS.Workbook();
   try { await wb.xlsx.load(buffer); } catch (_) {
@@ -76,19 +84,17 @@ async function readWorkbook(buffer) {
   const ws = wb.worksheets[0];
   if (!ws) throw badRequest('The workbook has no sheet.', 'WORKBOOK_EMPTY');
   const head = {};
-  ws.getRow(1).eachCell({ includeEmpty: false }, (cell, col) => { head[norm(cellText(cell.value))] = col; });
-  if (OLD_SHEET.every((k) => head[k]) || (head.ser && head.svc_no)) {
-    throw badRequest('This is the old Appointment6 sheet (SER, Name, Rank, Svc_No, Present_Ship ...), which is no longer used. Download the template: it needs only Service No, Appointed To, Authority, WEF, Posting Type, Deployment/Vice and Remark.', 'WORKBOOK_OLD_FORMAT');
-  }
-  for (const c of COLUMNS) {
-    if (!head[norm(c.header)]) throw badRequest(`Column "${c.header}" was not found in row 1. Download the template and copy the rows into it.`, 'WORKBOOK_HEADINGS');
+  ws.getRow(1).eachCell({ includeEmpty: false }, (cell, col) => { head[loose(cellText(cell.value))] = col; });
+  const missing = COLUMNS.filter((c) => c.key !== 'sn' && !head[loose(c.header)]).map((c) => c.header);
+  if (missing.length) {
+    throw badRequest(`${missing.length === 1 ? 'Column' : 'Columns'} ${missing.map((h) => `"${h}"`).join(', ')} ${missing.length === 1 ? 'was' : 'were'} not found in row 1. The sheet needs the Navpers headings: ${COLUMNS.map((c) => c.header).join(', ')}. Download the template.`, 'WORKBOOK_HEADINGS');
   }
   const rows = [];
   for (let i = 2; i <= ws.rowCount; i += 1) {
     const row = ws.getRow(i);
     const x = { row: i };
-    for (const c of COLUMNS) x[c.key] = cellText(row.getCell(head[norm(c.header)]).value);
-    if (COLUMNS.every((c) => !x[c.key])) continue;
+    for (const c of COLUMNS) x[c.key] = head[loose(c.header)] ? cellText(row.getCell(head[loose(c.header)]).value) : '';
+    if (COLUMNS.every((c) => c.key === 'sn' || !x[c.key])) continue;
     rows.push(x);
     if (rows.length > MAX_ROWS) throw badRequest(`The workbook has more than ${MAX_ROWS} rows. Split it into smaller files.`, 'WORKBOOK_TOO_LARGE');
   }
@@ -96,49 +102,65 @@ async function readWorkbook(buffer) {
   return rows;
 }
 
-const FIELD_HEADER = { serviceNumber: 'Service No', postingType: 'Posting Type', shipId: 'Appointed To', authority: 'Authority', wef: 'WEF', vice: 'Deployment/Vice', remark: 'Remark' };
+const FIELD_HEADER = { serviceNumber: 'Svc_No', shipId: 'New_Appt', authority: 'Authority', wef: 'WEF', vice: 'REMARKS', remark: 'REMARKS' };
+
+/** The warnings for the columns that repeat the record (Name, Rank, Sex, Present_Appt, DOJ). */
+function warningsFor(x, officer) {
+  const out = [];
+  if (x.name && officer.surname && !norm(x.name).includes(norm(officer.surname))) out.push(['Name', `"${x.name}" does not match the record (${service.nameOf(officer)})`]);
+  if (x.rank && ![officer.rank_code, officer.rank_name].filter(Boolean).some((r) => loose(r) === loose(x.rank))) out.push(['Rank', `"${x.rank}" does not match the record (${officer.rank_code || officer.rank_name || 'no rank'})`]);
+  if (x.sex && officer.gender && loose(x.sex)[0] !== loose(officer.gender)[0]) out.push(['Sex', `"${x.sex}" does not match the record (${service.sexOf(officer.gender)})`]);
+  if (x.presentAppt && loose(x.presentAppt) !== loose(officer.current_ship_name)) out.push(['Present_Appt', `"${x.presentAppt}" does not match the record (${officer.current_ship_name || 'no current ship'})`]);
+  if (x.doj) {
+    const d = dateOf(x.doj);
+    if (!d) out.push(['DOJ', `${x.doj} is not a date`]);
+    else if (d !== isoDay(officer.joined_on)) out.push(['DOJ', `${dmy(d)} does not match the record (${dmy(officer.joined_on) || 'no date joined'})`]);
+  }
+  return out;
+}
 
 /** Checks every row against the database and the rows above it; returns the ready rows and the issues. */
 async function review(rows, conn = null) {
   const today = todayIso();
   const shipList = await repo.ships(conn);
-  const shipOf = (t) => { const k = norm(t); return k ? shipList.find((s) => norm(s.name) === k) || null : null; };
-  const sns = [...new Set(rows.map((x) => x.sn.toUpperCase()).filter(Boolean))];
+  const shipOf = (t) => { const k = loose(t); return k ? shipList.find((s) => loose(s.name) === k) || null : null; };
+  const sns = [...new Set(rows.map((x) => x.svcNo.toUpperCase()).filter(Boolean))];
   const found = new Map((await repo.officersForUpload(sns, today, conn)).map((r) => [r.service_number.toUpperCase(), r]));
-  const open = new Map((await repo.openAppointmentsOf(sns, conn)).map((d) => [d.service_number.toUpperCase(), d]));
+  const usedSignals = new Map();
   const seen = new Set();
   const ready = [];
   const issues = [];
 
   for (const x of rows) {
-    const sn = x.sn.toUpperCase();
-    const issue = (field, problem, result = 'error') => issues.push({ row: x.row, serviceNumber: x.sn || '', field, problem, result });
-    if (!sn) { issue('Service No', 'The service number is empty'); continue; }
+    const sn = x.svcNo.toUpperCase();
+    const issue = (field, problem, result = 'error') => issues.push({ row: x.row, serviceNumber: x.svcNo || '', field, problem, result });
+    if (!sn) { issue('Svc_No', 'Svc_No is empty'); continue; }
     const officer = found.get(sn);
-    if (!officer) { issue('Service No', `${x.sn} is not on the roll`); continue; }
-    if (officer.status !== 'current') { issue('Service No', `${officer.service_number} has left the service`); continue; }
-    if (open.has(sn)) { issue('Duplicate', `${officer.service_number} already has a provisional appointment ${open.get(sn).status === 'scheduled' ? 'whose move is still to come' : 'not yet printed'}`, 'skipped'); continue; }
+    if (!officer) { issue('Svc_No', `${x.svcNo} is not on the roll`); continue; }
+    if (officer.status !== 'current') { issue('Svc_No', `${officer.service_number} has left the service`); continue; }
 
-    const postingType = service.postingTypeOf(x.postingType);
-    if (!x.postingType) { issue('Posting Type', 'The posting type is empty'); continue; }
-    if (!postingType) { issue('Posting Type', `"${x.postingType}" is not a posting type (Complement, Vice, TY or DW)`); continue; }
-    if (!x.appointedTo) { issue('Appointed To', 'Appointed To is empty'); continue; }
-    const ship = shipOf(x.appointedTo);
-    if (!ship) { issue('Appointed To', `"${x.appointedTo}" is not a ship or unit in Static Tables (Ships)`); continue; }
+    if (!x.newAppt) { issue('New_Appt', 'New_Appt is empty'); continue; }
+    const ship = shipOf(x.newAppt);
+    if (!ship) { issue('New_Appt', `"${x.newAppt}" is not a ship or unit in Static Tables (Ships)`); continue; }
     let wef = '';
     if (x.wef) {
       wef = dateOf(x.wef);
       if (!wef) { issue('WEF', `${x.wef} is not a date`); continue; }
     }
-    const input = { serviceNumber: sn, postingType, shipId: ship.id, authority: x.authority, wef: wef || '', vice: x.vice, remark: x.remark };
-    const card = { ...officer, rank_name: '', rank_code: '' };
-    const problem = service.problemsWith(input, { card, ship, today })[0];
-    if (problem) { issue(FIELD_HEADER[problem.field] || problem.field, problem.message); continue; }
+    const input = { serviceNumber: sn, shipId: ship.id, appointmentId: null, authority: x.authority, wef: wef || '', vice: '', remark: x.remarks };
+    const problem = service.problemsWith(input, { card: officer, ship, today, needAppointedAs: false })[0];
+    if (problem) { issue(FIELD_HEADER[problem.field] || problem.field, problem.message.replace(/\.$/, '')); continue; }
+    const key = x.authority.toLowerCase();
+    if (!usedSignals.has(key)) usedSignals.set(key, await service.signalUsedByBatch(x.authority, conn));
+    if (usedSignals.get(key)) { issue('Authority', usedSignals.get(key).replace(/ Use a different Signal Code\.$/, '')); continue; }
 
-    if (seen.has(sn)) { issue('Duplicate', `${officer.service_number} appears more than once in the file; only the first row is imported`, 'skipped'); continue; }
+    const busy = service.busyMessage(officer, await appointmentRepo.pendingAppointmentOf(officer.service_number, conn));
+    if (busy) { issue('Svc_No', busy.replace(/\.$/, ''), 'skipped'); continue; }
+    if (seen.has(sn)) { issue('Svc_No', `${officer.service_number} appears more than once in the file; only the first row is imported`, 'skipped'); continue; }
     seen.add(sn);
+    warningsFor(x, officer).forEach(([field, m]) => issue(field, m, 'warning'));
     ready.push({
-      row: x.row, serviceNumber: officer.service_number, shipId: ship.id, appointedTo: ship.name, authority: x.authority, wef, postingType, vice: x.vice, remark: x.remark,
+      row: x.row, serviceNumber: officer.service_number, shipId: ship.id, appointedTo: ship.name, authority: x.authority, wef, remark: x.remarks,
       rankId: officer.rank_id, currentShipId: officer.current_ship_id, joinedOn: officer.joined_on, months: officer.months === null || officer.months === undefined ? null : Number(officer.months),
     });
   }
@@ -147,7 +169,9 @@ async function review(rows, conn = null) {
 
 const summary = (rows, r) => ({
   totalRows: rows.length, ready: r.ready.length,
-  skipped: r.issues.filter((i) => i.result === 'skipped').length, errors: r.issues.filter((i) => i.result === 'error').length,
+  warnings: r.issues.filter((i) => i.result === 'warning').length,
+  skipped: r.issues.filter((i) => i.result === 'skipped').length,
+  errors: r.issues.filter((i) => i.result === 'error').length,
   issues: r.issues.sort((a, b) => a.row - b.row),
 });
 
@@ -158,25 +182,29 @@ async function check(buffer) {
 
 async function importFile(buffer, fileName, actor) {
   const rows = await readWorkbook(buffer);
+  const today = todayIso();
   return db.transaction(async (tx) => {
     const conn = tx.connection;
     // the officers are locked first, so an appointment made in the meantime is seen by the check below
-    await repo.lockOfficers([...new Set(rows.map((x) => x.sn.toUpperCase()).filter(Boolean))], conn);
+    await repo.lockOfficers([...new Set(rows.map((x) => x.svcNo.toUpperCase()).filter(Boolean))], conn);
     const r = await review(rows, conn);
     const added = [];
+    let moved = 0;
     for (const x of r.ready) {
       const id = await repo.insertAppointment({ ...x, source: 'upload', fileName: String(fileName || '').slice(0, 255), sheetRow: x.row, userId: actor.userId }, conn);
+      const status = await service.moveFor(tx, actor, id, today);
+      if (status === 'moved') moved += 1;
       await audit.record(tx, actor, { action: 'INSERT', table: 'provisional_appointments', recordId: `${x.serviceNumber}:${id}`, after: await repo.appointmentRaw(id, conn) });
-      added.push({ row: x.row, serviceNumber: x.serviceNumber, appointedTo: x.appointedTo, wef: x.wef });
+      added.push({ row: x.row, serviceNumber: x.serviceNumber, appointedTo: x.appointedTo, authority: x.authority, wef: x.wef, status });
     }
-    return { ...summary(rows, r), imported: r.ready.length, appointments: added };
+    return { ...summary(rows, r), imported: r.ready.length, moved, scheduled: r.ready.length - moved, appointments: added };
   });
 }
 
 function styleHead(row) {
   row.eachCell((cell) => {
     cell.font = { bold: true, color: { argb: PAPER } };
-    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: TEAL } };
+    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: EXCEL_BAND } };
   });
 }
 
@@ -184,42 +212,43 @@ async function template() {
   const shipList = await repo.ships();
   const wb = new ExcelJS.Workbook();
   wb.creator = 'NAVPERS';
-  const ws = wb.addWorksheet('Provisional Appointments');
+  const ws = wb.addWorksheet('Navpers');
   ws.columns = COLUMNS.map((c) => ({ header: c.header, key: c.key, width: c.width }));
   styleHead(ws.getRow(1));
-  ws.getColumn(4).numFmt = 'dd/mm/yyyy';
+  ws.getColumn(7).numFmt = 'dd/mm/yyyy';
+  ws.getColumn(10).numFmt = 'dd/mm/yyyy';
   ws.views = [{ state: 'frozen', ySplit: 1 }];
   const info = wb.addWorksheet('Instructions');
-  info.columns = [{ width: 22 }, { width: 90 }];
+  info.columns = [{ width: 16 }, { width: 96 }];
   [
-    ['Service No', 'Required. The officer\'s service number, as on the roll (a current officer).'],
-    ['Appointed To', 'Required. The ship or unit, written as in the Ships sheet.'],
-    ['Authority', 'Required. The signal that authorises the appointment (up to 150 characters).'],
-    ['WEF', 'Required. dd/mm/yyyy: the day the officer moves. After the day the officer joined its ship, and not more than a year ahead.'],
-    ['Posting Type', 'Required. Complement, Vice, TY or DW.'],
-    ['Deployment/Vice', 'Required when the posting type is Vice (up to 150 characters); optional otherwise.'],
-    ['Remark', 'Optional (up to 250 characters).'],
-    ['', 'An officer that already has a provisional appointment not yet printed, or that is in the file twice, is skipped. Rows with errors are listed and not imported; the rest are imported together as appointments not yet printed.'],
+    ['SN', 'Optional. The row number on the sheet; it is not read.'],
+    ['Name, Rank, Sex', 'Optional. As on the record; a difference is shown as a warning and the row is still imported.'],
+    ['Svc_No', 'Required. The officer\'s service number, as on the roll (a current officer). Each officer once.'],
+    ['Present_Appt, DOJ', 'Optional. The ship the officer is on and the date it joined it (dd/mm/yyyy); a difference is a warning.'],
+    ['Authority', 'Required. The Signal Code (up to 100 characters). A Signal Code a batch already used is refused.'],
+    ['New_Appt', 'Required. The ship or unit appointed to, written as in the Ships sheet; not the ship the officer is on.'],
+    ['WEF', 'Required. dd/mm/yyyy: after the day the officer joined its ship, not before its Date of Commission, and not more than a year ahead. Today or earlier moves the officer at once; a later date is scheduled.'],
+    ['REMARKS', 'Optional (up to 250 characters).'],
+    ['', 'Appointed As is not on the sheet: each imported appointment gets it with Set Appointed As on Provisional Appointment.'],
+    ['', 'An officer in an appointment batch that is not finished, with a provisional appointment still to come, or in the file twice, is skipped. Rows with errors are listed and not imported; the rest are imported together.'],
   ].forEach((r) => info.addRow(r));
   info.getColumn(1).font = { bold: true };
   const sh = wb.addWorksheet('Ships');
   sh.columns = [{ header: 'Ship or Unit', width: 40 }];
   styleHead(sh.getRow(1));
   shipList.filter((s) => s.is_active).forEach((s) => sh.addRow([s.name]));
-  const pt = wb.addWorksheet('Posting Types');
-  pt.columns = [{ header: 'Posting Type', width: 20 }];
-  styleHead(pt.getRow(1));
-  service.POSTING_TYPES.forEach((t) => pt.addRow([t.code]));
   return Buffer.from(await wb.xlsx.writeBuffer());
 }
+
+const RESULT = { error: 'Error', warning: 'Warning', skipped: 'Skipped' };
 
 async function errorsWorkbook(result) {
   const wb = new ExcelJS.Workbook();
   wb.creator = 'NAVPERS';
-  const ws = wb.addWorksheet('Rows Not Ready');
-  ws.columns = [{ header: 'Row', width: 8 }, { header: 'Service No', width: 14 }, { header: 'Field', width: 16 }, { header: 'Result', width: 10 }, { header: 'Problem', width: 70 }];
+  const ws = wb.addWorksheet('Rows To Check');
+  ws.columns = [{ header: 'Row', width: 8 }, { header: 'Svc_No', width: 14 }, { header: 'Column', width: 16 }, { header: 'Result', width: 10 }, { header: 'Problem', width: 80 }];
   styleHead(ws.getRow(1));
-  result.issues.forEach((i) => ws.addRow([i.row, i.serviceNumber, i.field, i.result === 'error' ? 'Error' : 'Skipped', i.problem]));
+  result.issues.forEach((i) => ws.addRow([i.row, i.serviceNumber, i.field, RESULT[i.result] || i.result, i.problem]));
   return Buffer.from(await wb.xlsx.writeBuffer());
 }
 

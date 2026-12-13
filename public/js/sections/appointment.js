@@ -1,12 +1,13 @@
 /*
- * Appointment: the appointment cycle's six screens (the page's `view` in core/nav.js).
+ * Appointment: the appointment cycle's five screens (the page's `view` in core/nav.js).
  *
  *   mountManning    Update Manning Requirement: filters, required / aboard / difference, Add, Edit, Delete, Print
- *   mountProposal   List Of Officers Due: who is due (reads only), Create Appointment Batch in a confirming dialog
- *   mountReview     Movement Of Officers: an open batch's officers; Edit Posting, Not Recommended, Remove, Add Personnel,
- *                   Print Appointment (the Appointment Form), Export Excel, Clear Appointment
+ *   mountProposal   List Of Officers Due: who is due (reads only; the legend of the due rule from Settings), Create
+ *                   Appointment Batch in a confirming dialog
+ *   mountReview     Movement Of Officers: an open batch's officers; Edit Posting (New Ship, Appointed As, Remark), Not
+ *                   Recommended, Remove, Add Personnel, Print Movement List, Export Excel, Clear Batch, and the Close
+ *                   Batch box (its own privilege, appointment.close edit) with the Signal Code
  *   mountApproval   Approval: one row per department; its list and Approve Department
- *   mountClose      Close Appointment: the open batches with their readiness; Close one batch (final)
  *   mountWef        Update New Appointment: closed batches; Set WEF per officer or for a department (the officer moves, or is scheduled)
  *
  * Lists are 25 a page from the server with about four key columns; a row opens its full record in a dialog
@@ -145,6 +146,7 @@ export async function mountProposal(outlet, { info } = {}) {
   ].filter(Boolean);
   const bar = filterBar({ fields, onChange: () => lv.reload({ resetPage: true }) });
   const count = h('div', { className: 'mb-3 text-sm text-muted-foreground', dataset: { dueCount: '' } });
+  const legend = dueLegend(o.rule);
   const create = can('appointment.proposal', 'add') ? button({ label: 'Create Appointment Batch', icon: 'plus', variant: 'primary', disabled: true, onClick: () => createDialog() }) : null;
   const lv = list({
     columns: [
@@ -171,7 +173,7 @@ export async function mountProposal(outlet, { info } = {}) {
       title: fullName(r),
       panels: [
         { title: 'Officer', rows: [['Service No', r.serviceNumber], ['Name', r.name], ['Rank', r.rank], ['Sex', r.sex], ['Branch', r.branch], ['Specialisation', r.specialisation]] },
-        { title: 'Posting', rows: [['Current Ship', r.ship], ['DOJ Ship', fmt(r.joinedOn)], ['On Ship', monthsPill(r)], ['Last Ship 1', r.lastShip1], ['Last Ship 2', r.lastShip2], ['Authority', r.authority], ['Batch', r.inBatch]] },
+        { title: 'Posting', rows: [['Current Ship', r.ship], ['DOJ Ship', fmt(r.joinedOn)], ['On Ship', monthsPill(r)], ['Last Ship 1', r.lastShip1], ['Last Ship 2', r.lastShip2], ['Signal Code', r.authority], ['Batch', r.inBatch]] },
       ],
       actions: [
         r.inBatch && can('appointment.review', 'view') ? button({ label: 'Go to Review', icon: 'list', variant: 'outline', onClick: () => { dlg.close(); navigate(`#appointment/review?batch=${r.inBatchId}`); } }) : null,
@@ -207,8 +209,22 @@ export async function mountProposal(outlet, { info } = {}) {
   outlet.replaceChildren(...[
     header(info, 'List Of Officers Due', '', create ? [create] : []),
     dept ? h('div', { className: 'mb-3' }, notice('info', 'info', ['You appointment for your department: ', h('b', { text: deptLabel(o) }), '.'])) : null,
-    bar.el, count, lv.el,
+    bar.el, legend, count, lv.el,
   ].filter(Boolean));
+}
+
+// the due rule in one line: the months (one number, or "set per rank"), the bands, a link to Settings
+function dueLegend(rl) {
+  if (!rl) return null;
+  const months = [...new Set((rl.byRank || []).map((x) => x.months))];
+  const due = months.length > 1 ? `Due after the months set for each rank (${Math.min(...months)} to ${Math.max(...months)})` : `Due after ${months.length ? months[0] : rl.dueMonths} months`;
+  return h('div', { className: 'mb-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted-foreground', dataset: { dueLegend: '' } }, [
+    h('span', { text: `${due};` }),
+    h('span', { className: 'inline-flex items-center gap-1.5' }, [pill('Green', 'success'), `to ${rl.greenTo}`]),
+    h('span', { className: 'inline-flex items-center gap-1.5' }, [pill('Amber', 'warning'), `${rl.greenTo + 1} to ${rl.amberTo}`]),
+    h('span', { className: 'inline-flex items-center gap-1.5' }, [pill('Red', 'error'), `over ${rl.amberTo}`]),
+    can('admin.settings', 'view') ? h('a', { href: '#admin/settings', className: 'font-medium text-primary underline-offset-2 hover:underline', text: 'Settings' }) : null,
+  ]);
 }
 
 // =====================================================================================================
@@ -247,9 +263,9 @@ export async function mountReview(outlet, { info, query = {} } = {}) {
     const r = b.readiness;
     const actions = [
       can('appointment.review', 'add') ? button({ label: 'Add Personnel', icon: 'user-plus', variant: 'primary', onClick: () => addPersonnel(b) }) : null,
-      button({ label: 'Print Appointment', icon: 'printer', variant: 'blue', onClick: () => previewPdf(`${BASE}/batches/${b.id}/pdf`, `Appointment Form ${b.batchNumber}`, `Appointment ${b.batchNumber}.pdf`) }),
-      button({ label: 'Export Excel', icon: 'file-spreadsheet', variant: 'outline', onClick: () => download(`${BASE}/batches/${b.id}/excel`, `Appointment ${b.batchNumber}.xlsx`) }),
-      can('appointment.review', 'delete') ? button({ label: 'Clear Appointment', icon: 'trash-2', variant: 'outline', className: 'text-destructive', onClick: () => clearAppointment(b) }) : null,
+      button({ label: 'Print Movement List', icon: 'printer', variant: 'blue', onClick: () => previewPdf(`${BASE}/batches/${b.id}/pdf`, `Movement List ${b.batchNumber}`, `Movement List ${b.batchNumber}.pdf`) }),
+      button({ label: 'Export Excel', icon: 'file-spreadsheet', variant: 'outline', onClick: () => download(`${BASE}/batches/${b.id}/excel`, `Movement List ${b.batchNumber}.xlsx`) }),
+      can('appointment.review', 'delete') ? button({ label: 'Clear Batch', icon: 'trash-2', variant: 'outline', className: 'text-destructive', onClick: () => clearAppointment(b) }) : null,
     ].filter(Boolean);
     headSlot.replaceChildren(header(info, 'Movement Of Officers', '', actions));
     const pct = r.live ? Math.round((r.withTarget / r.live) * 100) : 0;
@@ -257,33 +273,70 @@ export async function mountReview(outlet, { info, query = {} } = {}) {
     fillBar.style.width = `${pct}%`;
     const progress = h('div', { className: cx(CARD, 'mb-4 flex items-center gap-3 px-4 py-3') }, [
       h('div', { className: 'navalpers-progress-track flex-1' }, fillBar),
-      h('span', { className: 'whitespace-nowrap text-xs text-muted-foreground', dataset: { progress: '' } }, [h('b', { className: 'text-foreground', text: String(r.withTarget) }), ` of ${r.live} have a proposed ship`]),
+      h('span', { className: 'whitespace-nowrap text-xs text-muted-foreground', dataset: { progress: '' } }, [h('b', { className: 'text-foreground', text: String(r.withTarget) }), ` of ${r.live} have a New Ship and Appointed As`]),
     ]);
     const lv = list({
       columns: [
         { key: 'serviceNumber', label: 'Service No', render: (x) => x.serviceNumber },
         { key: 'name', label: 'Name', render: (x) => (x.notRecommended ? two(h('s', { className: 'text-muted-foreground', text: fullName(x) }), x.currentShip) : two(fullName(x), x.currentShip)) },
         { key: 'months', label: 'On Ship', render: (x) => monthsPill(x) },
-        { key: 'proposedShip', label: 'Proposed Ship', render: (x) => proposedCell(x) },
+        { key: 'proposedShip', label: 'New Ship', render: (x) => proposedCell(x) },
       ],
       load: ({ page }) => api.get(`${BASE}/batches/${b.id}/rows?page=${page}`),
       onPick: (x) => rowRecord(b, x),
       card: {
         title: (x) => (x.notRecommended ? h('s', { className: 'text-muted-foreground', text: fullName(x) }) : fullName(x)),
-        subtitle: (x) => `${x.serviceNumber} · ${x.notRecommended ? x.notRecommended.reason : x.proposedShip ? `to ${x.proposedShip}` : 'no proposed ship'}`,
-        aside: (x) => (x.notRecommended ? pill('Not Recommended', 'error') : x.proposedShip ? (manningPill(x.manning) || monthsPill(x)) : pill('Not set', 'warning')),
+        subtitle: (x) => `${x.serviceNumber} · ${x.notRecommended ? x.notRecommended.reason : x.proposedShip ? `to ${x.proposedShip}${x.appointedAs ? ` as ${x.appointedAs}` : ''}` : 'no New Ship'}`,
+        aside: (x) => (x.notRecommended ? pill('Not Recommended', 'error') : x.proposedShip && x.appointedAs ? (manningPill(x.manning) || monthsPill(x)) : pill('Not set', 'warning')),
       },
       empty: { icon: 'users', title: 'This Batch Is Empty', text: 'Add personnel, or make a new proposal.' },
     });
     const nr = (batches.find((x) => x.id === b.id) || {}).notRecommended || 0;
-    body.replaceChildren(batchFacts(b, [['Proposed Ships', `${r.withTarget} of ${r.live}`], ['Not Recommended', String(nr)]]), progress, lv.el);
+    body.replaceChildren(batchFacts(b, [['New Ships', `${r.withTarget} of ${r.live}`], ['Not Recommended', String(nr)]]), progress, closeBox(b), lv.el);
+  }
+
+  // Close Batch (decision 6): what is still missing, or ready; the button needs appointment.close edit
+  function closeBox(b) {
+    const r = b.readiness;
+    const mayClose = can('appointment.close', 'edit');
+    const state = r.ready
+      ? h('p', { className: 'text-sm' }, [h('b', { className: 'text-success', text: 'Ready to close. ' }), 'Every officer has a New Ship and an Appointed As, and every department has approved.'])
+      : h('ul', { className: 'list-disc space-y-0.5 pl-5 text-sm text-muted-foreground' }, r.problems.map((t) => h('li', { text: t })));
+    return h('section', { className: cx(CARD, 'mb-4 flex flex-wrap items-center gap-3 px-4 py-3 phone:flex-col phone:items-stretch'), dataset: { closeBox: r.ready ? 'ready' : 'waiting' } }, [
+      h('div', { className: 'min-w-0 flex-1' }, [h('h2', { className: 'mb-1 text-sm font-semibold', text: 'Close Batch' }), state,
+        mayClose ? null : h('p', { className: 'mt-1 text-xs text-muted-foreground', text: 'Closing a batch needs the Close Batch privilege.' })]),
+      mayClose ? button({ label: 'Close Batch', icon: 'lock', variant: 'primary', disabled: !r.ready, onClick: () => closeForm(b) }) : null,
+    ]);
+  }
+
+  function closeForm(b) {
+    const r = b.readiness;
+    const today = new Date();
+    const todayText = `${String(today.getDate()).padStart(2, '0')}/${String(today.getMonth() + 1).padStart(2, '0')}/${today.getFullYear()}`;
+    formDialog({
+      title: `Close ${b.batchNumber}`, submitLabel: 'Close Batch', submitIcon: 'lock', disabled: !r.ready,
+      children: [
+        facts([['Officers', String(r.live)], ['Departments', String(r.departments.length)], ['Initiated', fmt(b.initiatedAt)]]),
+        r.ready ? null : notice('error', 'circle-alert', [h('b', { text: 'This batch cannot be closed yet. ' }), r.problems.join(' ')]),
+        field({ label: 'Signal Code', control: textInput({ name: 'authority', placeholder: 'e.g. NHQ/NP/APPT/135/2026', maxlength: '100' }), hint: 'The signal that authorises it. A Signal Code is used once, by one batch or by provisional appointments.' }),
+        field({ label: 'Close Date', control: dateInput('closeDate', ''), hint: 'dd/mm/yyyy; not in the future, not before the batch began.' }),
+        notice('warning', 'triangle-alert', 'A closed batch is final and is never reopened. A correction is made on the officer\'s record, and the audit trail records it.'),
+      ].filter(Boolean),
+      save: (form) => api.post(`${BASE}/batches/${b.id}/close`, { authority: val(form, 'authority'), closeDate: isoOf(form, 'closeDate') }),
+      done: (d) => { toast(`${d.batch.batchNumber} closed under ${d.batch.authority}.`); navigate(can('appointment.wef', 'view') ? `#appointment/wef?batch=${d.batch.id}` : '#appointment/review'); },
+    });
+    setTimeout(() => { const el = document.querySelector('#overlay-root [name="closeDate"]'); if (el && !el.value) el.value = todayText; }, 0);
   }
 
   function proposedCell(x) {
     if (x.notRecommended) return h('span', { className: 'block' }, [pill('Not Recommended', 'error'), h('span', { className: 'block truncate text-xs text-muted-foreground', text: x.notRecommended.reason })]);
-    if (!x.proposedShip) return pill('Not set', 'warning');
+    if (!x.proposedShip && !x.appointedAs) return pill('Not set', 'warning');
     const mp = manningPill(x.manning);
-    return h('span', { className: 'block' }, [h('b', { className: 'font-medium', text: x.proposedShip }), mp ? h('span', { className: 'mt-0.5 block' }, mp) : null]);
+    return h('span', { className: 'block' }, [
+      x.proposedShip ? h('b', { className: 'block truncate font-medium', text: x.proposedShip }) : pill('No New Ship', 'warning'),
+      x.appointedAs ? h('span', { className: 'block truncate text-xs text-muted-foreground', text: x.appointedAs }) : h('span', { className: 'mt-0.5 block' }, pill('No Appointed As', 'warning')),
+      mp ? h('span', { className: 'mt-0.5 block' }, mp) : null,
+    ]);
   }
 
   function rowRecord(b, x) {
@@ -295,9 +348,10 @@ export async function mountReview(outlet, { info, query = {} } = {}) {
         { title: 'Officer', rows: [['Service No', x.serviceNumber], ['Name', x.name], ['Rank', x.rank], ['Sex', x.sex], ['Specialisation', x.specialisation], ['Request', x.request]] },
         { title: 'Posting', rows: [
           ['Current Ship', x.currentShip], ['DOJ Ship', fmt(x.joinedOn)], ['On Ship', monthsPill(x)],
-          ['Proposed Ship', x.notRecommended ? pill('Not Recommended', 'error') : x.proposedShip || pill('Not set', 'warning')],
-          ['Manning at the Proposed Ship', m ? h('span', {}, [`Needs ${m.required}, will have ${m.will} `, manningPill(m)]) : ''],
-          ['Vice/Deployment', x.vice], ['Remark', x.remark],
+          ['New Ship', x.notRecommended ? pill('Not Recommended', 'error') : x.proposedShip || pill('Not set', 'warning')],
+          ['Appointed As', x.notRecommended ? '' : x.appointedAs || pill('Not set', 'warning')],
+          ['Manning at the New Ship', m ? h('span', {}, [`Needs ${m.required}, will have ${m.will} `, manningPill(m)]) : ''],
+          ['Remark', x.remark],
           ['Approval', x.approval ? `${x.approval.rank} ${x.approval.name}, ${fmt(x.approval.approvedAt)}` : ''],
         ] },
       ],
@@ -315,12 +369,12 @@ export async function mountReview(outlet, { info, query = {} } = {}) {
       title: 'Appointment Posting', submitLabel: 'Save Posting',
       children: [
         officerStrip(fullName(x), `${x.serviceNumber} · on ${x.nowShip || x.currentShip} since ${fmt(x.joinedOn)}`, monthsPill(x)),
-        x.approval ? notice('warning', 'triangle-alert', `${x.specialisation} has approved this appointment. Changing the ship means the department must approve again.`) : null,
-        field({ label: 'Proposed Ship', control: selectInput({ name: 'shipId', options: shipOptions(o, x.nowShipId || x.currentShipId), value: x.proposedShipId || '', placeholder: '-- Select Ship --' }) }),
-        field({ label: 'Vice/Deployment', optional: true, control: textInput({ name: 'vice', value: x.vice, placeholder: 'e.g. Vice SLT OKORO, or Deployment', maxlength: '150' }) }),
+        x.approval ? notice('warning', 'triangle-alert', `${x.specialisation} has approved this appointment. Changing the New Ship or the Appointed As means the department must approve again.`) : null,
+        field({ label: 'New Ship', control: selectInput({ name: 'shipId', options: shipOptions(o, x.nowShipId || x.currentShipId), value: x.proposedShipId || '', placeholder: '-- Select Ship --' }) }),
+        field({ label: 'Appointed As', control: selectInput({ name: 'appointmentId', options: choicesOf(o.appointments, x.appointmentId), value: x.appointmentId || '', placeholder: '-- Select Appointment --' }) }),
         field({ label: 'Remark', optional: true, control: textInput({ name: 'remark', value: x.remark, maxlength: '250' }) }),
       ].filter(Boolean),
-      save: (form) => api.put(`${BASE}/batches/${b.id}/rows/${x.id}`, { shipId: val(form, 'shipId'), vice: val(form, 'vice'), remark: val(form, 'remark') }),
+      save: (form) => api.put(`${BASE}/batches/${b.id}/rows/${x.id}`, { shipId: val(form, 'shipId'), appointmentId: val(form, 'appointmentId'), remark: val(form, 'remark') }),
       done: (d) => { toast(d.reapprove ? 'Posting saved. The department must approve again.' : 'Posting saved.'); draw(); },
     });
   }
@@ -331,7 +385,7 @@ export async function mountReview(outlet, { info, query = {} } = {}) {
       children: [
         officerStrip(fullName(x), `${x.serviceNumber} · ${b.batchNumber}`),
         field({ label: 'Reason', control: textInput({ name: 'reason', placeholder: 'Why the officer is not recommended', maxlength: '250' }) }),
-        notice('info', 'info', 'The officer is taken out of the batch and shown struck out with this reason, on the Appointment Form too. It returns to the due list next time.'),
+        notice('info', 'info', 'The officer is taken out of the batch and shown struck out with this reason, on the Movement List too. It returns to the due list next time.'),
       ],
       save: (form) => api.post(`${BASE}/batches/${b.id}/rows/${x.id}/not-recommended`, { reason: val(form, 'reason') }),
       done: () => { toast(`${fullName(x)} is not recommended.`); draw(); },
@@ -350,13 +404,13 @@ export async function mountReview(outlet, { info, query = {} } = {}) {
   }
 
   async function clearAppointment(b) {
-    const ok = await confirmDialog({ title: 'Clear Appointment', message: `Remove every officer from ${b.batchNumber}? The batch stays open and empty, and every proposed ship is lost.`, confirmLabel: 'Clear Appointment', danger: true });
+    const ok = await confirmDialog({ title: 'Clear Batch', message: `Remove every officer from ${b.batchNumber}? The batch stays open and empty, and every New Ship and Appointed As is lost.`, confirmLabel: 'Clear Batch', danger: true });
     if (!ok) return;
     try {
       const res = await api.del(`${BASE}/batches/${b.id}/rows`);
-      toast(`Appointment cleared: ${plural(res.data.removed, 'officer')} removed.`);
+      toast(`Batch cleared: ${plural(res.data.removed, 'officer')} removed.`);
       draw();
-    } catch (err) { toast(err.message || 'Could not clear the appointment.', 'error'); }
+    } catch (err) { toast(err.message || 'Could not clear the batch.', 'error'); }
   }
 
   function addPersonnel(b) {
@@ -421,7 +475,7 @@ export async function mountApproval(outlet, { info } = {}) {
         facts([['Department', d.department], ['Total', h('b', { text: String(d.total) })], ['Status', statusPill(d)]]),
         h('div', {}, [h('div', { className: 'mb-1.5 text-sm font-semibold text-brand', text: 'By Rank' }), rankGroups(d)]),
         d.approval ? notice('success', 'circle-check', ['Approved by ', h('b', { text: `${d.approval.rank} ${d.approval.name}` }), `, ${d.approval.appointment}, on ${fmt(d.approval.approvedAt)}.`, d.waiting ? ` ${plural(d.waiting, 'officer was', 'officers were')} added or changed since.` : '']) : null,
-        d.missing ? notice('warning', 'circle-alert', `${plural(d.missing, 'officer has', 'officers have')} no proposed ship. Finish the review before approving.`) : null,
+        d.missing ? notice('warning', 'circle-alert', `${plural(d.missing, 'officer has', 'officers have')} no New Ship or Appointed As. Finish Movement Of Officers before approving.`) : null,
         h('div', { className: 'text-sm font-semibold text-brand', text: 'Officers' }),
         rowsBox,
       ]),
@@ -435,9 +489,9 @@ export async function mountApproval(outlet, { info } = {}) {
       rowsBox.replaceChildren(...res.data.map((x) => h('div', { className: 'flex items-center gap-3 rounded-card border border-border px-3 py-2', dataset: { deptRow: x.serviceNumber } }, [
         h('div', { className: 'min-w-0 flex-1' }, [
           h('b', { className: 'block truncate text-sm', text: fullName(x) }),
-          h('span', { className: 'block truncate text-xs text-muted-foreground', text: `${x.serviceNumber} · ${x.currentShip} to ${x.proposedShip || '?'} · ${x.batchNumber}` }),
+          h('span', { className: 'block truncate text-xs text-muted-foreground', text: `${x.serviceNumber} · ${x.currentShip} to ${x.proposedShip || '?'}${x.appointedAs ? ` as ${x.appointedAs}` : ''} · ${x.batchNumber}` }),
         ]),
-        x.proposedShip ? (x.approval ? pill('Approved', 'success') : pill('Waiting', 'warning')) : pill('Not set', 'warning'),
+        x.proposedShip && x.appointedAs ? (x.approval ? pill('Approved', 'success') : pill('Waiting', 'warning')) : pill('Not set', 'warning'),
       ])), ...(res.meta.total > res.data.length ? [h('p', { className: 'text-xs text-muted-foreground', text: `The first ${res.data.length} of ${res.meta.total}; Export Excel has them all.` })] : []));
     } catch (err) { rowsBox.replaceChildren(notice('error', 'circle-alert', err.message || 'Could not load the officers.')); }
   }
@@ -446,7 +500,7 @@ export async function mountApproval(outlet, { info } = {}) {
     formDialog({
       title: `Approve ${d.department}`, submitLabel: 'Approve', submitIcon: 'shield-check', disabled: d.missing > 0,
       children: [
-        d.missing ? notice('error', 'circle-alert', `${plural(d.missing, 'officer has', 'officers have')} no proposed ship. Finish the review first.`) : null,
+        d.missing ? notice('error', 'circle-alert', `${plural(d.missing, 'officer has', 'officers have')} no New Ship or Appointed As. Finish Movement Of Officers first.`) : null,
         d.approval ? notice('warning', 'triangle-alert', `Already approved by ${d.approval.rank} ${d.approval.name} on ${fmt(d.approval.approvedAt)}. Approving again replaces that.`) : null,
         field({ label: 'Approving Rank', control: selectInput({ name: 'rank', options: o.approverRanks, value: d.approval ? d.approval.rank : '', placeholder: '-- Select Rank --' }) }),
         field({ label: 'Name', control: textInput({ name: 'name', value: d.approval ? d.approval.name : '', placeholder: 'Name of the approving officer', maxlength: '150' }) }),
@@ -466,68 +520,7 @@ export async function mountApproval(outlet, { info } = {}) {
 }
 
 // =====================================================================================================
-// 5. Close Appointment
-// =====================================================================================================
-export async function mountClose(outlet, { info } = {}) {
-  outlet.replaceChildren(loading());
-  try { await loadOptions(true); } catch (err) { outlet.replaceChildren(failed(err)); return; }
-  const readyPill = (b) => (b.readiness.ready ? pill('Ready', 'success') : pill('Not ready', 'warning'));
-  const lv = list({
-    columns: [
-      { key: 'batchNumber', label: 'Batch Number', render: (b) => h('b', { className: 'font-medium text-foreground', text: b.batchNumber }) },
-      { key: 'branch', label: 'Branch', render: (b) => two(b.branch === 'All' ? 'All branches' : b.branch, b.rank === 'All' ? '' : b.rank), className: 'font-normal' },
-      { key: 'live', label: 'Officers', render: (b) => String(b.live), className: 'text-center', headClassName: 'text-center' },
-      { key: 'ready', label: 'Ready', render: readyPill },
-    ],
-    load: async () => {
-      const res = await api.get(`${BASE}/batches?stage=open`);
-      return { data: res.data, meta: { page: 1, pageSize: 25, total: res.data.length, totalPages: 1 } };
-    },
-    onPick: (b) => batchRecord(b),
-    card: { title: (b) => b.batchNumber, subtitle: (b) => `${b.branch === 'All' ? 'All branches' : b.branch} · ${plural(b.live, 'officer')}`, aside: readyPill },
-    empty: { icon: 'lock', title: 'Nothing to Close', text: 'There are no open appointment batches.' },
-  });
-
-  function batchRecord(b) {
-    const r = b.readiness;
-    const dlg = detailsDialog({
-      title: b.batchNumber,
-      panels: [
-        { title: 'Batch', rows: [['Batch Number', h('b', { text: b.batchNumber })], ['Branch', b.branch], ['Specialisation', b.specialisation], ['Rank', b.rank], ['Initiated', `${fmt(b.initiatedAt)} by ${b.initiatedBy}`]] },
-        { title: 'Readiness', rows: [['Officers', String(r.live)], ['Ship Proposed', `${r.withTarget} of ${r.live}`], ['Departments Approved', `${r.approvedDepartments} of ${r.departments.length}`], ['Not Recommended', String(b.notRecommended)], ['Ready', readyPill(b)]] },
-      ],
-      after: r.problems.length ? notice('warning', 'circle-alert', r.problems.join(' ')) : null,
-      actions: [can('appointment.close', 'edit') ? button({ label: 'Close Appointment', icon: 'lock', variant: 'primary', onClick: () => { dlg.close(); closeForm(b); } }) : null],
-    });
-  }
-
-  function closeForm(b) {
-    const r = b.readiness;
-    const today = new Date();
-    const todayText = `${String(today.getDate()).padStart(2, '0')}/${String(today.getMonth() + 1).padStart(2, '0')}/${today.getFullYear()}`;
-    formDialog({
-      title: `Close ${b.batchNumber}`, submitLabel: 'Close Appointment', submitIcon: 'lock', disabled: !r.ready,
-      children: [
-        facts([['Officers', String(r.live)], ['Departments', String(r.departments.length)], ['Initiated', fmt(b.initiatedAt)]]),
-        r.ready ? null : notice('error', 'circle-alert', [h('b', { text: 'This batch cannot be closed yet. ' }), r.problems.join(' ')]),
-        field({ label: 'Authority', control: textInput({ name: 'authority', placeholder: 'e.g. NHQ/NP/DOD/135/2026', maxlength: '100' }), hint: 'The signal that authorises it. Each authority is used once.' }),
-        field({ label: 'Close Date', control: dateInput('closeDate', ''), hint: 'dd/mm/yyyy; not in the future, not before the batch began.' }),
-        notice('warning', 'triangle-alert', 'A closed batch is final and is never reopened. A correction is made on the officer\'s record, and the audit trail records it.'),
-      ].filter(Boolean),
-      save: (form) => api.post(`${BASE}/batches/${b.id}/close`, { authority: val(form, 'authority'), closeDate: isoOf(form, 'closeDate') }),
-      done: (d) => { toast(`${d.batch.batchNumber} closed under ${d.batch.authority}.`); navigate(can('appointment.wef', 'view') ? `#appointment/wef?batch=${d.batch.id}` : '#appointment/close'); },
-    });
-    setTimeout(() => { const el = document.querySelector('#overlay-root [name="closeDate"]'); if (el && !el.value) el.value = todayText; }, 0);
-  }
-
-  outlet.replaceChildren(
-    header(info, 'Close Appointment', '', [button({ label: 'Export Excel All Departments', icon: 'file-spreadsheet', variant: 'outline', onClick: () => download(`${BASE}/approvals/excel`, 'Appointment All Departments.xlsx') })]),
-    lv.el,
-  );
-}
-
-// =====================================================================================================
-// 6. Update New Appointment
+// 5. Update New Appointment
 // =====================================================================================================
 let wefPick = null;
 let wefDept = '';
@@ -545,13 +538,13 @@ export async function mountWef(outlet, { info, query = {} } = {}) {
   const pickSlot = h('div');
   const body = h('div');
 
-  const statusOf = (x) => (x.status === 'awaiting_wef' && !x.proposedShip ? pill('No ship proposed', 'error') : rowStatusPill(x));
+  const statusOf = (x) => (x.status === 'awaiting_wef' && !x.proposedShip ? pill('No New Ship', 'error') : rowStatusPill(x));
 
   async function draw() {
     if (!batches.length) {
       headSlot.replaceChildren(header(info, 'Update New Appointment', '', []));
       pickSlot.replaceChildren();
-      body.replaceChildren(emptyCard(emptyState({ icon: 'calendar', title: 'No Batch Is Waiting for a WEF', text: 'A batch appears here once it is closed with its authority.', action: can('appointment.close', 'view') ? button({ label: 'Close Appointment', icon: 'lock', variant: 'primary', href: '#appointment/close' }) : null })));
+      body.replaceChildren(emptyCard(emptyState({ icon: 'calendar', title: 'No Batch Is Waiting for a WEF', text: 'A batch appears here once it is closed with its Signal Code on Movement Of Officers.', action: can('appointment.review', 'view') ? button({ label: 'Movement Of Officers', icon: 'list', variant: 'primary', href: '#appointment/review' }) : null })));
       return;
     }
     body.replaceChildren(loading());
@@ -581,15 +574,15 @@ export async function mountWef(outlet, { info, query = {} } = {}) {
       columns: [
         { key: 'serviceNumber', label: 'Service No', render: (x) => x.serviceNumber },
         { key: 'name', label: 'Name', render: (x) => two(fullName(x), x.currentShip) },
-        { key: 'proposedShip', label: 'Proposed Ship', render: (x) => (x.proposedShip ? h('b', { className: 'font-medium', text: x.proposedShip }) : '-') },
+        { key: 'proposedShip', label: 'New Ship', render: (x) => (x.proposedShip ? two(h('b', { className: 'font-medium', text: x.proposedShip }), x.appointedAs) : '-') },
         { key: 'status', label: 'Status', render: (x) => h('span', { className: 'block' }, [statusOf(x), x.wef ? h('span', { className: 'block text-xs text-muted-foreground', text: `WEF ${fmt(x.wef)}` }) : null]) },
       ],
       load: ({ page }) => api.get(`${BASE}/batches/${b.id}/rows?${qs({ page, specialisationId: wefDept })}`),
       onPick: (x) => rowRecord(b, x),
-      card: { title: (x) => fullName(x), subtitle: (x) => `${x.serviceNumber} · ${x.proposedShip || 'no ship proposed'}${x.wef ? ` · WEF ${fmt(x.wef)}` : ''}`, aside: statusOf },
+      card: { title: (x) => fullName(x), subtitle: (x) => `${x.serviceNumber} · ${x.proposedShip || 'no New Ship'}${x.appointedAs ? ` as ${x.appointedAs}` : ''}${x.wef ? ` · WEF ${fmt(x.wef)}` : ''}`, aside: statusOf },
       empty: { icon: 'users', title: 'No Officers Here', text: 'This department has no officers in the batch.' },
     });
-    body.replaceChildren(batchFacts(b, [['Authority', b.authority], ['Closed', `${fmt(b.closeDate)}${b.closedBy ? ` by ${b.closedBy}` : ''}`], ['Dated', `${dated ? dated.dated : 0} of ${dated ? dated.live : 0}`]]), lv.el);
+    body.replaceChildren(batchFacts(b, [['Signal Code', b.authority], ['Closed', `${fmt(b.closeDate)}${b.closedBy ? ` by ${b.closedBy}` : ''}`], ['Dated', `${dated ? dated.dated : 0} of ${dated ? dated.live : 0}`]]), lv.el);
   }
 
   function rowRecord(b, x) {
@@ -597,7 +590,7 @@ export async function mountWef(outlet, { info, query = {} } = {}) {
       title: fullName(x),
       panels: [
         { title: 'Officer', rows: [['Service No', x.serviceNumber], ['Name', x.name], ['Rank', x.rank], ['Specialisation', x.specialisation]] },
-        { title: 'Posting', rows: [['Current Ship', x.status === 'reported' ? x.nowShip : x.currentShip], ['Proposed Ship', x.proposedShip], ['Vice/Deployment', x.vice], ['Authority', b.authority], ['WEF', fmt(x.wef)], ['Status', statusOf(x)]] },
+        { title: 'Posting', rows: [['Current Ship', x.status === 'reported' ? x.nowShip : x.currentShip], ['New Ship', x.proposedShip], ['Appointed As', x.appointedAs], ['Signal Code', b.authority], ['WEF', fmt(x.wef)], ['Status', statusOf(x)]] },
       ],
       after: x.status === 'scheduled' ? notice('info', 'info', `The move to ${x.proposedShip} is scheduled: the ship changes on ${fmt(x.wef)}.`) : null,
       actions: [
@@ -612,7 +605,7 @@ export async function mountWef(outlet, { info, query = {} } = {}) {
       title: 'Set WEF', submitLabel: 'Save WEF', submitIcon: 'calendar',
       children: [
         officerStrip(fullName(x), `${x.currentShip} to ${x.proposedShip}`),
-        field({ label: 'WEF Date', control: dateInput('wef'), hint: `On this date the officer moves to ${x.proposedShip}. Authority ${b.authority} of ${fmt(b.closeDate)}.` }),
+        field({ label: 'WEF Date', control: dateInput('wef'), hint: `On this date the officer moves to ${x.proposedShip}${x.appointedAs ? ` as ${x.appointedAs}` : ''}. Signal Code ${b.authority} of ${fmt(b.closeDate)}.` }),
         notice('info', 'info', `The posting on ${x.currentShip} ends the day before the WEF and the one on ${x.proposedShip} starts on it, on the officer's Appointment tab. A WEF after today shows as scheduled ("Appointed to ${x.proposedShip} wef ...") and the ship changes on that date.`),
       ],
       save: (form) => api.post(`${BASE}/batches/${b.id}/rows/${x.id}/wef`, { wef: isoOf(form, 'wef') }),
@@ -625,14 +618,14 @@ export async function mountWef(outlet, { info, query = {} } = {}) {
     const sel = selectInput({ name: 'specialisationId', options: depts.map((d) => ({ value: d.specialisationId, label: d.department })), value: wefDept, placeholder: 'All departments' });
     const showCount = (v) => {
       const n = depts.filter((d) => !v || String(d.specialisationId) === String(v)).reduce((a, d) => a + d.pending, 0);
-      countBox.replaceChildren(notice('warning', 'triangle-alert', [h('b', { text: plural(n, 'pending officer') }), ` ${n === 1 ? 'gets' : 'get'} this date and ${n === 1 ? 'moves' : 'move'} to the proposed ship on it. Officers with no proposed ship are left out.`]));
+      countBox.replaceChildren(notice('warning', 'triangle-alert', [h('b', { text: plural(n, 'pending officer') }), ` ${n === 1 ? 'gets' : 'get'} this date and ${n === 1 ? 'moves' : 'move'} to the New Ship on it. Officers with no New Ship are left out.`]));
     };
     const deptField = field({ label: 'Department', optional: true, control: sel });
     deptField.addEventListener('change', (e) => { const t = e.target; if (t.getAttribute && t.getAttribute('name') === 'specialisationId') showCount(t.value); });
     showCount(wefDept);
     formDialog({
       title: 'Set WEF for Department', submitLabel: 'Save WEF', submitIcon: 'calendar',
-      children: [deptField, field({ label: 'WEF Date', control: dateInput('wef'), hint: `Not before the authority date (${fmt(b.closeDate)}).` }), countBox],
+      children: [deptField, field({ label: 'WEF Date', control: dateInput('wef'), hint: `Not before the Signal Code's date (${fmt(b.closeDate)}).` }), countBox],
       save: (form) => api.post(`${BASE}/batches/${b.id}/wef`, { wef: isoOf(form, 'wef'), specialisationId: val(form, 'specialisationId') }),
       done: (d) => {
         const parts = [d.reported ? `${d.reported} reported` : '', d.scheduled ? `${d.scheduled} scheduled` : ''].filter(Boolean).join(', ');

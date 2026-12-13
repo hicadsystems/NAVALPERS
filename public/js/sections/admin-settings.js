@@ -3,7 +3,8 @@
  * Promotion, Retirement), one card per module with a plain label, the value with its unit and the
  * description under it. Edit opens a dialog (a bottom sheet on a phone) with the group's numbers;
  * the server checks them, a confirmation states what changes, a toast follows. A change takes
- * effect at once: the due lists read the values every time.
+ * effect at once: the due lists read the values every time. Appointment's card (LB1) has the months per
+ * rank in a table with its own Edit, the bands with theirs, and the Changes log of who changed what.
  *
  *   mountAdminSettings(outlet, { info })      (the page's `view` in core/nav.js)
  */
@@ -14,6 +15,8 @@ import { pageHeader } from '../ui/page-header.js';
 import { card } from '../ui/card.js';
 import { button } from '../ui/button.js';
 import { facts } from '../ui/facts.js';
+import { pill } from '../ui/pill.js';
+import { CARD, TH } from '../ui/classes.js';
 import { field, textInput, setFieldErrors, clearFieldErrors } from '../ui/field.js';
 import { openDialog } from '../ui/dialog.js';
 import { confirmDialog } from '../ui/confirm.js';
@@ -28,25 +31,82 @@ export async function mountAdminSettings(outlet, { info } = {}) {
 
   const note = h('div', { className: 'mb-4 rounded-card border border-border bg-subtle px-4 py-3 text-sm text-muted-foreground', dataset: { settingsNote: '' }, text: 'These are stand-in rules until Hicad confirms the real ones. A change applies at once, everywhere the rule is used, and is kept in the Audit Trail.' });
   const list = h('div', { className: 'grid grid-cols-1 gap-4 desk:grid-cols-2' });
+  // the per-rank card's sub-heading and Edit buttons (declared before the first draw)
+  const SUB = 'min-w-0 flex-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground';
+  const editBtn = (label, onClick) => (canEdit ? button({ label: 'Edit', icon: 'pencil', variant: 'outline', ariaLabel: label, onClick }) : null);
   outlet.replaceChildren(pageHeader({ title: info ? info.title : 'Settings', subtitle: info ? info.subtitle : '' }), note, list);
   draw();
 
   function draw() {
-    list.replaceChildren(...groups.map((g) => card({
+    list.replaceChildren(...groups.map((g) => (g.perRank ? perRankCard(g) : card({
       title: g.label,
       actions: canEdit ? [button({ label: 'Edit', icon: 'pencil', variant: 'ghost', ariaLabel: `Edit ${g.label} settings`, onClick: () => openEdit(g) })] : null,
       className: 'min-w-0',
       body: body(g),
-    })));
+    }))));
   }
 
-  function openEdit(g) {
-    const form = h('form', { className: 'space-y-3', novalidate: true, autocomplete: 'off' }, g.items.map((i) => field({
+  // ---- a group with a value per rank (Appointment): the ranks, the bands and the Changes log ----
+
+  function perRankCard(g) {
+    const p = g.perRank;
+    const green = g.items.find((i) => i.key.endsWith('band_green_to'));
+    const amber = g.items.find((i) => i.key.endsWith('band_amber_to'));
+    const ranks = h('table', { className: 'w-full text-sm', dataset: { perRank: g.key } }, [
+      h('thead', {}, h('tr', {}, [h('th', { className: TH, scope: 'col', text: 'Rank' }), h('th', { className: `${TH} text-right`, scope: 'col', text: 'Months on a Ship' })])),
+      h('tbody', {}, p.ranks.map((r) => h('tr', { className: 'border-t border-border/70', dataset: { rank: r.code } }, [
+        h('td', { className: 'px-4 py-2', text: r.name }),
+        h('td', { className: 'px-4 py-2 text-right' }, h('b', { dataset: { value: '' }, text: String(r.value) })),
+      ]))),
+    ]);
+    const g1 = green ? Number(green.value) : 0;
+    const a1 = amber ? Number(amber.value) : 0;
+    const bands = h('ul', { className: 'space-y-2 p-4', dataset: { bands: '' } }, [
+      ['success', 'Green', `Up to ${g1} months`], ['warning', 'Amber', `${g1 + 1} to ${a1} months`], ['error', 'Red', `Above ${a1} months`],
+    ].map(([tone, k, t]) => h('li', { className: 'flex items-center gap-3 text-sm' }, [h('span', { className: 'inline-flex w-16 justify-center' }, pill(k, tone)), t])));
+    const log = (g.changes || []).length
+      ? h('ol', { className: 'divide-y divide-border/70', dataset: { changes: '' } }, g.changes.map((c) => h('li', { className: 'px-4 py-2.5 text-sm' }, [
+        h('div', { className: 'flex flex-wrap items-center gap-2' }, [h('b', { text: when(c.at) }), h('span', { className: 'text-xs text-muted-foreground', text: `by ${c.byName}` })]),
+        h('ul', { className: 'mt-1 space-y-0.5 text-xs text-muted-foreground' }, c.changes.map((x) => h('li', {}, [`${x.setting}: `, h('s', { text: x.from || '-' }), ' to ', h('b', { className: 'text-foreground', text: x.to })]))),
+      ])))
+      : h('p', { className: 'px-4 py-3 text-sm text-muted-foreground', dataset: { changes: '' }, text: 'No change since the starting values were set.' });
+    return h('section', { className: `${CARD} min-w-0 overflow-hidden desk:col-span-2`, dataset: { group: g.key } }, [
+      h('div', { className: 'border-b border-border px-4 py-3' }, [
+        h('h2', { className: 'text-sm font-semibold', text: g.label }),
+        h('p', { className: 'text-xs text-muted-foreground', text: 'Who is due on List Of Officers Due, and the colour of the months on the current ship on Appointment\u2019s pages' }),
+      ]),
+      h('div', { className: 'grid grid-cols-2 phone:grid-cols-1' }, [
+        h('div', { className: 'border-r border-border phone:border-b phone:border-r-0' }, [
+          h('div', { className: 'flex items-center gap-2 px-4 pt-3' }, [h('h3', { className: SUB, text: p.label }), editBtn(`Edit ${p.label}`, () => openEdit(g, p.ranks.map((r) => ({ key: r.key, label: r.name, unit: p.unit, min: p.min, max: p.max, value: r.value })), { title: p.label, intro: 'One value for each rank: an officer is listed as due once on the current ship this many months.', columns: 2 }))]),
+          h('div', { className: 'px-1 pb-2 pt-2' }, ranks),
+        ]),
+        h('div', {}, [
+          h('div', { className: 'flex items-center gap-2 px-4 pt-3' }, [h('h3', { className: SUB, text: 'Duration on current ship' }), editBtn('Edit the bands', () => openEdit(g, g.items, { title: 'Duration on Current Ship' }))]),
+          bands,
+          h('p', { className: 'px-4 pb-4 text-xs text-muted-foreground', text: 'Below the months that make an officer due, the count shows without a colour.' }),
+        ]),
+      ]),
+      h('div', { className: 'border-t border-border' }, [h('h3', { className: `${SUB} px-4 pt-3`, text: 'Changes' }), log]),
+    ]);
+  }
+
+  function when(at) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/.exec(String(at || ''));
+    return m ? `${m[3]}/${m[2]}/${m[1]} ${m[4]}:${m[5]}` : String(at || '');
+  }
+
+  function openEdit(g, items = g.items, { title = `Edit ${g.label} Settings`, intro = '', columns = 1 } = {}) {
+    const fields = items.map((i) => field({
       label: i.label,
       hint: `${i.min} to ${i.max} (${(UNIT[i.unit] || ['', ''])[1]}). ${i.help || i.description || ''}`.trim(),
       control: textInput({ name: i.key, value: i.value === null ? '' : String(i.value), inputmode: 'numeric', maxlength: 3, autocomplete: 'off' }),
-    })));
-    const dlg = openDialog({ title: `Edit ${g.label} Settings`, size: 'md', body: form });
+    }));
+    const form = h('form', { className: 'space-y-3', novalidate: true, autocomplete: 'off' }, [
+      intro ? h('p', { className: 'text-sm text-muted-foreground', text: intro }) : null,
+      columns > 1 ? h('div', { className: 'grid grid-cols-2 gap-x-4 gap-y-3 phone:grid-cols-1' }, fields) : null,
+      ...(columns > 1 ? [] : fields),
+    ].filter(Boolean));
+    const dlg = openDialog({ title, size: 'md', body: form });
     const save = button({ label: 'Save', icon: 'check', variant: 'primary', type: 'submit', attrs: { form: 'settings-form' } });
     form.id = 'settings-form';
     dlg.setFooter([button({ label: 'Cancel', variant: 'outline', onClick: () => dlg.close() }), save]);
@@ -56,7 +116,7 @@ export async function mountAdminSettings(outlet, { info } = {}) {
       const values = {};
       const errors = {};
       const changes = [];
-      for (const i of g.items) {
+      for (const i of items) {
         const v = (form.querySelector(`[name="${CSS.escape(i.key)}"]`).value || '').trim();
         if (!/^\d+$/.test(v)) { errors[i.key] = 'Enter a whole number.'; continue; }
         if (Number(v) < i.min || Number(v) > i.max) { errors[i.key] = `Use a number from ${i.min} to ${i.max}.`; continue; }

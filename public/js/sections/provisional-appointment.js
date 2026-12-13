@@ -1,12 +1,13 @@
 /*
- * Provisional Appointment (WP11): the three screens (the page's `view` in core/nav.js).
+ * Provisional Appointment (LB1, LD1's design): the two screens (the page's `view` in core/nav.js).
  *
- *   mountProposal   Provisional Appointment: the appointments not yet printed; Appoint an Officer (find a current officer, see where
- *                   it is, choose the posting type, Appointed To, Authority, WEF, Deployment/Vice, Remark); a row opens
- *                   its record with Appointment Letter and Remove (until it is printed)
- *   mountReport     Provisional Appointment Report: a posting type and its waiting appointments; Preview Appointment Form; Print and Mark
- *                   Printed (one form, the officers move on their WEF); the Printed Forms with Reprint Form
- *   mountUpload     Excel Upload: Download Template, Choose File (every row checked), Review and Import
+ *   mountProposal   Provisional Appointment: every provisional appointment, with filters for Signal Code, Status and Service No
+ *                   or Name and three figures. Appointment Letter prints every appointment on one Signal Code. New Provisional
+ *                   Appointment: find a current officer, see where they are, then Signal Code, WEF, Appointed To, Appointed As,
+ *                   Deployment/Vice and Remark; the officer moves on the WEF (a later date is scheduled). A row opens its record
+ *                   with Open Record, Set Appointed As (when an upload left it empty) and Remove (only while scheduled).
+ *   mountUpload     Excel Upload: Download Template (NAVPERS's columns), Choose File (every row checked), Review and Import,
+ *                   with Rows to Check (Error, Warning or Skipped).
  *
  * Lists are 25 a page from the server; a row opens its record in a dialog (a sheet on a phone) holding its actions.
  * The rules are the server's (provisional-appointment.service.js); its messages land under the fields.
@@ -19,8 +20,8 @@ import { facts } from '../ui/facts.js';
 import { officerSearch } from '../ui/officer-search.js';
 import { filterBar } from './disciplinary-parts.js';
 import {
-  fmt, plural, qs, two, notice, val, isoOf, dateInput, formDialog, detailsDialog, list, previewPdf, emptyCard, openRecordButton,
-  field, textInput, selectInput, button, pill, fullName, h, cx, icon, toast, api, can, CARD,
+  fmt, plural, qs, two, notice, officerStrip, statStrip, val, isoOf, dateInput, choicesOf, formDialog, detailsDialog, list, previewPdf, emptyCard,
+  openRecordButton, field, textInput, selectInput, button, pill, fullName, h, cx, icon, toast, api, can, CARD,
 } from './appointment-parts.js';
 
 const BASE = '/api/provisional-appointment';
@@ -28,37 +29,35 @@ const download = (url, name) => downloadFile(url, name).catch((err) => toast(err
 const header = (info, fallback, actions) => pageHeader({ title: info ? info.title : fallback, subtitle: info ? info.subtitle : '', actions });
 const loading = () => h('div', { className: cx(CARD, 'flex items-center justify-center gap-2 px-4 py-10 text-sm text-muted-foreground') }, [icon('loader-circle', 'icon animate-spin'), 'Loading']);
 const failed = (err) => emptyCard(emptyState({ icon: 'circle-alert', title: 'Could Not Load the Page', text: (err && err.message) || '' }));
+const fileSafe = (s) => String(s || '').replace(/[\\/:*?"<>|]+/g, '-');
 
-let optionCache = null;
-async function loadOptions(force = false) {
-  if (!optionCache || force) optionCache = (await api.get(`${BASE}/options`)).data;
-  return optionCache;
+async function loadOptions() {
+  return (await api.get(`${BASE}/options`)).data;
 }
 
-const STATUS = { unprinted: ['Waiting', 'warning'], scheduled: ['Scheduled', 'info'], moved: ['Moved', 'success'], cancelled: ['Cancelled', 'error'] };
+const STATUS = { scheduled: ['Scheduled', 'info'], moved: ['Moved', 'success'], cancelled: ['Cancelled', 'error'] };
 const statusPill = (d) => pill(...(STATUS[d.status] || [d.status, 'neutral']));
-const typePill = (d) => pill(d.postingType, 'neutral');
-const monthsText = (d) => (d.months === null || d.months === undefined ? '' : `${d.months} mo`);
-const typeChoices = (o) => o.postingTypes.map((t) => ({ value: t.code, label: t.label }));
+const monthsText = (m) => (m === null || m === undefined ? '' : `${m} mo`);
 const shipChoices = (o) => o.ships.filter((s) => s.active).map((s) => ({ value: s.id, label: s.name }));
+const signalChoices = (o) => o.signals.map((s) => ({ value: s.signal, label: `${s.signal} (${s.count})` }));
 
 /** The panels of one appointment's record. */
 function appointmentPanels(d) {
   return [
-    { title: 'Officer', rows: [['Service No', d.serviceNumber], ['Name', d.name], ['Rank', d.rank], ['Sex', d.sex]] },
-    { title: 'Current Posting', rows: [['Current Ship', d.currentShip || '-'], ['Joined the Ship', d.joinedOn ? fmt(d.joinedOn) : '-'], ['Months There', monthsText(d) || '-']] },
+    { title: 'Officer', rows: [['Service No', d.serviceNumber], ['Name', d.name], ['Rank', d.rank], ['Sex', d.sex || '-']] },
+    { title: 'Present Ship', rows: [['Present Ship', d.currentShip || '-'], ['Date Joined', d.joinedOn ? fmt(d.joinedOn) : '-'], ['Months There', monthsText(d.months) || '-']] },
     {
       title: 'Provisional Appointment',
       rows: [
-        ['Posting Type', typePill(d)], ['Appointed To', d.appointedTo], ['Authority', d.authority], ['WEF', [fmt(d.wef), d.future ? ' (in the future)' : ''].join('')],
+        ['Signal Code', d.signal], ['Appointed To', d.appointedTo], ['Appointed As', d.appointedAs || pill('No Appointed As', 'warning')], ['WEF', fmt(d.wef)],
         ['Deployment/Vice', d.vice || '-'], ['Remark', d.remark || '-'],
       ],
     },
     {
       title: 'Status',
       rows: [
-        ['Status', statusPill(d)], ['Form', d.formNumber || 'Not printed'], d.cancelledReason ? ['Why Cancelled', d.cancelledReason] : null,
-        ['Proposed By', d.createdBy || '-'], ['Proposed On', fmt(d.createdAt)], ['Source', d.source === 'upload' ? 'Upload' : 'Proposal'],
+        ['Status', statusPill(d)], d.cancelledReason ? ['Why Cancelled', d.cancelledReason] : null,
+        ['Entered By', d.createdBy || '-'], ['Entered On', fmt(d.createdAt)], ['Source', d.source === 'upload' ? 'Excel Upload' : 'New Provisional Appointment'],
       ].filter(Boolean),
     },
   ];
@@ -70,62 +69,94 @@ function appointmentPanels(d) {
 export async function mountProposal(outlet, { info } = {}) {
   outlet.replaceChildren(loading());
   let o;
-  try { o = await loadOptions(true); } catch (err) { outlet.replaceChildren(failed(err)); return; }
+  try { o = await loadOptions(); } catch (err) { outlet.replaceChildren(failed(err)); return; }
   const mayAdd = can('appointment.provisional', 'add');
   const bar = filterBar({
     fields: [
-      { name: 'q', label: 'Search', type: 'text', placeholder: 'Service number or name' },
-      { name: 'postingType', label: 'Posting Type', type: 'select', options: typeChoices(o), placeholder: 'All Posting Types' },
+      { name: 'signal', label: 'Signal Code', type: 'select', options: signalChoices(o), placeholder: 'All Signal Codes', span: 'col-span-2 phone:col-span-1' },
+      { name: 'status', label: 'Status', type: 'select', options: [{ value: 'scheduled', label: 'Scheduled' }, { value: 'moved', label: 'Moved' }], placeholder: 'All Statuses' },
+      { name: 'q', label: 'Service No or Name', type: 'text', placeholder: 'Service No or name', span: 'col-span-2 phone:col-span-1' },
     ],
     onChange: () => lv.reload({ resetPage: true }),
   });
-  const count = h('div', { className: 'mb-3 text-sm text-muted-foreground', dataset: { appointmentCount: '' } });
+  const stats = h('div');
   const lv = list({
     columns: [
-      { key: 'serviceNumber', label: 'Service No', render: (d) => d.serviceNumber },
-      { key: 'name', label: 'Name', render: (d) => two(fullName(d), [d.currentShip, monthsText(d)].filter(Boolean).join(' · ')) },
-      { key: 'appointedTo', label: 'Appointed To', render: (d) => two(d.appointedTo, d.postingType) },
-      { key: 'wef', label: 'WEF', render: (d) => two(fmt(d.wef), d.future ? 'Scheduled when printed' : '') },
+      { key: 'name', label: 'Officer', render: (d) => two(fullName(d), [d.serviceNumber, d.currentShip].filter(Boolean).join(' · ')) },
+      { key: 'appointedTo', label: 'Appointed To', render: (d) => two(d.appointedTo, d.appointedAs || h('span', { className: 'text-warning', text: 'No Appointed As' })) },
+      { key: 'wef', label: 'WEF', render: (d) => two(fmt(d.wef), statusPill(d)) },
+      { key: 'signal', label: 'Signal Code', render: (d) => d.signal },
     ],
     load: async ({ page }) => {
-      const res = await api.get(`${BASE}/appointments?${qs({ ...bar.query(), status: 'waiting', page })}`);
+      const res = await api.get(`${BASE}/appointments?${qs({ ...bar.query(), page })}`);
       const s = res.summary;
-      count.replaceChildren(h('b', { className: 'text-foreground', text: String(s.total) }), ` ${s.total === 1 ? 'provisional appointment is' : 'provisional appointments are'} waiting to be printed`);
+      stats.replaceChildren(statStrip([['Appointments', s.appointments], ['Scheduled', s.scheduled, s.scheduled ? 'warning' : ''], ['Signal Codes', s.signals, 'primary']]));
       return res;
     },
     onPick: (d) => appointmentRecord(d),
     rowKey: (d) => d.id,
-    card: { title: (d) => fullName(d), subtitle: (d) => `${d.serviceNumber} · to ${d.appointedTo} · ${fmt(d.wef)}`, aside: (d) => typePill(d) },
-    empty: { icon: 'users', title: 'No Provisional Appointments Waiting', text: mayAdd ? 'Use Appoint an Officer to propose one.' : 'Nothing is waiting to be printed.' },
+    card: { title: (d) => fullName(d), subtitle: (d) => `${d.serviceNumber} · to ${d.appointedTo} · ${fmt(d.wef)}`, aside: (d) => statusPill(d) },
+    empty: { icon: 'anchor', title: 'No Provisional Appointments', text: mayAdd ? 'Use New Provisional Appointment to post an officer on a signal.' : 'None matches the filters.' },
   });
 
   function appointmentRecord(d) {
     const dlg = detailsDialog({
       title: fullName(d), size: 'lg', panels: appointmentPanels(d),
       actions: [
-        can('appointment.provisional', 'view') ? button({ label: 'Appointment Letter', icon: 'file-text', variant: 'outline', onClick: () => previewPdf(`${BASE}/appointments/${d.id}/letter`, `Appointment Letter ${d.serviceNumber}`, `Provisional Appointment Letter ${d.serviceNumber}.pdf`) }) : null,
         openRecordButton(d.serviceNumber),
-        can('appointment.provisional', 'delete') && d.status === 'unprinted' ? button({ label: 'Remove', icon: 'trash-2', variant: 'danger', onClick: () => removeAppointment(d, dlg) }) : null,
+        can('appointment.provisional', 'edit') && !d.appointmentId && d.status !== 'cancelled' ? button({ label: 'Set Appointed As', icon: 'pencil', variant: 'outline', onClick: () => { dlg.close(); setAppointedAs(d); } }) : null,
+        can('appointment.provisional', 'delete') && d.status === 'scheduled' ? button({ label: 'Remove', icon: 'trash-2', variant: 'danger', onClick: () => removeAppointment(d, dlg) }) : null,
       ],
     });
   }
 
+  function setAppointedAs(d) {
+    formDialog({
+      title: 'Set Appointed As', size: 'sm', submitLabel: 'Save',
+      children: [
+        officerStrip(fullName(d), `${d.serviceNumber} · to ${d.appointedTo} from ${fmt(d.wef)}`),
+        field({ label: 'Appointed As', control: selectInput({ name: 'appointmentId', options: choicesOf(o.appointments), placeholder: '-- Select Appointment --', 'aria-label': 'Appointed As' }), hint: 'The officer’s Appointment tab shows it too.' }),
+      ],
+      save: (form) => api.put(`${BASE}/appointments/${d.id}/appointed-as`, { appointmentId: val(form, 'appointmentId') }),
+      done: () => { toast('Appointed As saved.'); lv.reload(); },
+    });
+  }
+
   async function removeAppointment(d, dlg) {
-    const ok = await confirmDialog({ title: 'Remove Provisional Appointment', message: `Remove the provisional appointment of ${fullName(d)} to ${d.appointedTo}? ${d.name} stays where they are and can be appointed again.`, confirmLabel: 'Remove Appointment', danger: true });
+    const ok = await confirmDialog({
+      title: 'Remove Provisional Appointment',
+      message: `Remove the scheduled move of ${fullName(d)} to ${d.appointedTo} on ${fmt(d.wef)}? The officer stays on ${d.currentShip || 'the present ship'}, and the audit trail keeps the removal.`,
+      confirmLabel: 'Remove', danger: true,
+    });
     if (!ok) return;
     try {
       await api.del(`${BASE}/appointments/${d.id}`);
       dlg.close();
-      toast('Provisional appointment removed.');
+      toast(`The move of ${fullName(d)} to ${d.appointedTo} is removed.`);
       lv.reload();
     } catch (err) { toast(err.message || 'Could not remove the appointment.', 'error'); }
   }
 
-  function appointmentOfficer() {
+  function letter() {
+    if (!o.signals.length) { toast('No provisional appointment has a Signal Code yet.', 'error'); return; }
+    const chosen = bar.values().signal || '';
+    formDialog({
+      title: 'Appointment Letter', size: 'sm', submitLabel: 'Preview Letter', submitIcon: 'file-text',
+      children: [field({ label: 'Signal Code', control: selectInput({ name: 'signal', value: chosen, options: signalChoices(o), placeholder: '-- Select Signal Code --', 'aria-label': 'Signal Code' }), hint: 'The letter lists every officer appointed on the signal.' })],
+      save: async (form) => {
+        const signal = val(form, 'signal');
+        if (!signal) { const e = new Error('Choose the Signal Code.'); e.fields = { signal: 'Choose the Signal Code.' }; throw e; }
+        return { data: signal };
+      },
+      done: (signal) => previewPdf(`${BASE}/letter?${qs({ signal })}`, `Appointment Letter ${signal}`, `Appointment Letter ${fileSafe(signal)}.pdf`),
+    });
+  }
+
+  function newAppointment() {
     const details = h('div', { dataset: { officerDetails: '' } });
     let seq = 0;
     const pick = officerSearch({
-      name: 'serviceNumber', status: 'current', ariaLabel: 'Officer', placeholder: 'Service number or name',
+      name: 'serviceNumber', status: 'current', ariaLabel: 'Officer', placeholder: 'Service No or name',
       onChange: async (r) => {
         const mine = ++seq;
         if (!r) { details.replaceChildren(); return; }
@@ -133,181 +164,52 @@ export async function mountProposal(outlet, { info } = {}) {
           const d = (await api.get(`${BASE}/officer/${encodeURIComponent(r.serviceNumber)}`)).data;
           if (mine !== seq) return;
           details.replaceChildren(
-            facts([['Rank', d.rank], ['Branch', d.branch], ['Current Ship', d.currentShip || '-'], ['Joined the Ship', d.joinedOn ? fmt(d.joinedOn) : '-'], ['Months There', d.months === null ? '-' : `${d.months} months`]]),
-            d.openAppointment ? h('div', { className: 'mt-3' }, notice('warning', 'circle-alert', `${d.name} already has a provisional appointment ${d.openAppointment.status === 'scheduled' ? 'whose move is still to come' : 'not yet printed'}, to ${d.openAppointment.appointedTo}. An officer cannot be appointed again until it is finished.`)) : null,
+            officerStrip(fullName(d), [d.serviceNumber, d.currentShip ? `on ${d.currentShip} since ${fmt(d.joinedOn)}` : 'no present ship', d.commissionDate ? `commissioned ${fmt(d.commissionDate)}` : ''].filter(Boolean).join(' · '), d.months === null ? null : pill(`${d.months} mo`, 'neutral')),
+            d.busy ? h('div', { className: 'mt-3' }, notice('warning', 'circle-alert', d.busy)) : null,
           );
         } catch (err) { if (mine === seq) details.replaceChildren(notice('error', 'circle-alert', err.message || 'Could not load the officer.')); }
       },
     });
+    const wide = (node) => h('div', { className: 'col-span-2 phone:col-span-1' }, node);
     formDialog({
-      title: 'Appoint an Officer', size: 'lg', submitLabel: 'Appoint Officer', submitIcon: 'user-plus',
+      title: 'New Provisional Appointment', size: 'lg', submitLabel: 'Appoint', submitIcon: 'user-plus', columns: 2,
       children: [
-        field({ label: 'Officer', control: pick, hint: 'Any current officer, whether or not they are in a batch.' }),
-        details,
-        field({ label: 'Posting Type', control: selectInput({ name: 'postingType', options: typeChoices(o), placeholder: '-- Select Posting Type --', 'aria-label': 'Posting Type' }) }),
-        field({ label: 'Appointed To', control: selectInput({ name: 'shipId', options: shipChoices(o), placeholder: '-- Select Ship or Unit --', 'aria-label': 'Appointed To' }) }),
-        field({ label: 'Authority', control: textInput({ name: 'authority', maxlength: '150', placeholder: 'The signal, for example NHQ/NP/SDR/051/2026', 'aria-label': 'Authority' }) }),
-        field({ label: 'WEF', control: dateInput('wef'), hint: `The day the officer moves. A date after today is scheduled when the form is printed; no later than ${fmt(o.latestWef)}.` }),
-        field({ label: 'Deployment/Vice', optional: true, control: textInput({ name: 'vice', maxlength: '150', 'aria-label': 'Deployment/Vice' }), hint: 'Required when the posting type is Vice.' }),
-        field({ label: 'Remark', optional: true, control: textInput({ name: 'remark', maxlength: '250', 'aria-label': 'Remark' }) }),
+        wide(field({ label: 'Officer', control: pick, hint: 'Search by Service No or name. Only a current officer can be appointed.' })),
+        wide(details),
+        field({ label: 'Signal Code', control: textInput({ name: 'authority', maxlength: '100', placeholder: 'e.g. NHQ/NP/APPT/154/2026', 'aria-label': 'Signal Code' }), hint: 'Several officers can share one signal; it is their Appointment Letter.' }),
+        field({ label: 'WEF', control: dateInput('wef'), hint: `The old posting ends the day before; a later date is scheduled. No later than ${fmt(o.latestWef)}.` }),
+        field({ label: 'Appointed To', control: selectInput({ name: 'shipId', options: shipChoices(o), placeholder: '-- Select Ship --', 'aria-label': 'Appointed To' }) }),
+        field({ label: 'Appointed As', control: selectInput({ name: 'appointmentId', options: choicesOf(o.appointments), placeholder: '-- Select Appointment --', 'aria-label': 'Appointed As' }) }),
+        wide(field({ label: 'Deployment/Vice', optional: true, control: textInput({ name: 'vice', maxlength: '150', placeholder: 'e.g. Vice LCDR Eze', 'aria-label': 'Deployment/Vice' }) })),
+        wide(field({ label: 'Remark', optional: true, control: textInput({ name: 'remark', maxlength: '250', placeholder: 'Anything the letter should carry', 'aria-label': 'Remark' }) })),
       ],
       save: (form) => api.post(`${BASE}/appointments`, {
-        serviceNumber: pick.value, postingType: val(form, 'postingType'), shipId: val(form, 'shipId'), authority: val(form, 'authority'),
+        serviceNumber: pick.value, signal: val(form, 'authority'), shipId: val(form, 'shipId'), appointmentId: val(form, 'appointmentId'),
         wef: isoOf(form, 'wef'), vice: val(form, 'vice'), remark: val(form, 'remark'),
       }),
-      done: (d) => { toast(`${fullName(d)} appointed to ${d.appointedTo}.`); lv.reload(); },
+      done: async (d) => {
+        toast(d.status === 'scheduled' ? `${fullName(d)} will move to ${d.appointedTo} on ${fmt(d.wef)}.` : `${fullName(d)} is on ${d.appointedTo} from ${fmt(d.wef)}.`);
+        try { o = await loadOptions(); } catch { /* the list still reloads */ }
+        lv.reload();
+      },
     });
   }
 
   outlet.replaceChildren(
-    header(info, 'Provisional Appointment', mayAdd ? [button({ label: 'Appoint an Officer', icon: 'user-plus', variant: 'primary', onClick: appointmentOfficer })] : []),
-    bar.el, count, lv.el,
+    header(info, 'Provisional Appointment', [
+      can('appointment.provisional', 'view') ? button({ label: 'Appointment Letter', icon: 'file-text', variant: 'outline', onClick: letter }) : null,
+      mayAdd ? button({ label: 'New Provisional Appointment', icon: 'user-plus', variant: 'primary', onClick: newAppointment }) : null,
+    ].filter(Boolean)),
+    bar.el, stats, lv.el,
   );
 }
 
 // =====================================================================================================
-// 2. Provisional Appointment Report
+// 2. Excel Upload
 // =====================================================================================================
-export async function mountReport(outlet, { info } = {}) {
-  outlet.replaceChildren(loading());
-  let o;
-  try { o = await loadOptions(true); } catch (err) { outlet.replaceChildren(failed(err)); return; }
-  const mayPrint = can('appointment.provisional-report', 'edit');
-  let type = '';
-  let state = null; // the server's view of the chosen type: ready, moveNow, scheduled, problems
-
-  // the select is made once (its dropdown is drawn from the options it is made with); the counts are a strip beside it
-  const typeHolder = h('div', { className: 'max-w-sm' });
-  const counts = h('div', { className: 'mt-3', dataset: { typeCounts: '' } });
-  typeHolder.addEventListener('dropdown:change', (e) => {
-    const t = (e.detail && e.detail.value) || '';
-    if (t !== type) chooseType(t);
-  });
-  const notices = h('div', { className: 'space-y-3' });
-  const previewBtn = button({ label: 'Preview Appointment Form', icon: 'eye', variant: 'outline', disabled: true, onClick: () => previewPdf(`${BASE}/report/preview?${qs({ postingType: type })}`, `Provisional Appointment Form (${type})`, `Provisional Appointment Form ${type} (preview).pdf`) });
-  const printBtn = mayPrint ? button({ label: 'Print and Mark Printed', icon: 'printer', variant: 'primary', disabled: true, onClick: () => printForm() }) : null;
-
-  const waitingList = list({
-    columns: [
-      { key: 'serviceNumber', label: 'Service No', render: (d) => d.serviceNumber },
-      { key: 'name', label: 'Name', render: (d) => two(fullName(d), [d.currentShip, monthsText(d)].filter(Boolean).join(' · ')) },
-      { key: 'appointedTo', label: 'Appointed To', render: (d) => two(d.appointedTo, d.vice) },
-      { key: 'wef', label: 'WEF', render: (d) => two(fmt(d.wef), d.future ? 'Scheduled' : '') },
-    ],
-    load: async ({ page }) => {
-      if (!type) return { data: [], meta: { page: 1, pageSize: 25, total: 0, totalPages: 1 } };
-      return api.get(`${BASE}/appointments?${qs({ postingType: type, status: 'waiting', page })}`);
-    },
-    onPick: (d) => detailsDialog({ title: fullName(d), size: 'lg', panels: appointmentPanels(d), actions: [openRecordButton(d.serviceNumber)] }),
-    rowKey: (d) => d.id,
-    card: { title: (d) => fullName(d), subtitle: (d) => `${d.serviceNumber} · to ${d.appointedTo} · ${fmt(d.wef)}`, aside: (d) => (d.future ? pill('Scheduled', 'info') : null) },
-    empty: { icon: 'file-text', title: 'Nothing Waiting', text: 'There are no appointments of this posting type waiting to be printed.' },
-  });
-
-  async function refreshTypes() {
-    const r = (await api.get(`${BASE}/report/types?${qs({ postingType: type })}`)).data;
-    state = r.postingType ? r : null;
-    counts.replaceChildren(h('div', { className: 'grid grid-cols-4 gap-3 phone:grid-cols-2' }, r.types.map((t) => h('div', { className: cx(CARD, 'min-w-0 px-4 py-2 phone:px-2') }, [
-      h('div', { className: 'truncate text-2xs font-semibold uppercase tracking-wider text-muted-foreground', text: t.label }),
-      h('div', { className: cx('text-xl font-semibold', t.waiting ? 'text-primary-hover' : ''), text: String(t.waiting) }),
-    ]))));
-    const ready = state ? state.ready : 0;
-    const blocked = state ? state.problems.length > 0 : false;
-    previewBtn.disabled = !type || !ready;
-    if (printBtn) printBtn.disabled = !type || !ready || blocked;
-    notices.replaceChildren(...[
-      state && ready ? notice('info', 'info', [h('b', { text: plural(ready, 'officer') }), ` on this form: ${state.moveNow} ${state.moveNow === 1 ? 'moves' : 'move'} when it is printed, ${state.scheduled} ${state.scheduled === 1 ? 'is' : 'are'} scheduled for a later WEF.`]) : null,
-      blocked ? notice('warning', 'circle-alert', [h('b', { text: `${plural(state.problems.length, 'appointment')} cannot be printed. ` }), `${state.problems.slice(0, 3).map((p) => `${p.serviceNumber}: ${p.message}`).join(' ')} Remove ${state.problems.length === 1 ? 'it' : 'them'} on Provisional Appointment first.`]) : null,
-    ].filter(Boolean));
-  }
-
-  async function chooseType(t) {
-    type = t;
-    try { await refreshTypes(); } catch (err) { toast(err.message, 'error'); }
-    waitingList.reload({ resetPage: true });
-  }
-  async function printForm() {
-    const ok = await confirmDialog({
-      title: 'Print and Mark Printed',
-      message: `Make one form of the ${plural(state.ready, `${type} appointment`)} and mark ${state.ready === 1 ? 'it' : 'them'} printed? ${state.moveNow} ${state.moveNow === 1 ? 'officer moves' : 'officers move'} now and ${state.scheduled} ${state.scheduled === 1 ? 'is' : 'are'} scheduled. A printed form cannot be undone.`,
-      confirmLabel: 'Print and Mark Printed',
-    });
-    if (!ok) return;
-    try {
-      const d = (await api.post(`${BASE}/report/print`, { postingType: type })).data;
-      toast(`Form ${d.form.formNumber} printed: ${d.moved} moved, ${d.scheduled} scheduled.`);
-      previewPdf(`${BASE}/forms/${d.form.id}/pdf`, `Provisional Appointment Form ${d.form.formNumber}`, `Provisional Appointment Form ${d.form.formNumber}.pdf`);
-      await refreshTypes();
-      waitingList.reload({ resetPage: true });
-      formsList.reload({ resetPage: true });
-    } catch (err) { toast(err.message || 'Could not print the form.', 'error'); refreshTypes().catch(() => {}); }
-  }
-
-  const formsList = list({
-    columns: [
-      { key: 'formNumber', label: 'Form No', render: (f) => h('b', { text: f.formNumber }) },
-      { key: 'postingType', label: 'Posting Type', render: (f) => pill(f.postingType, 'neutral') },
-      { key: 'count', label: 'Officers', render: (f) => String(f.count) },
-      { key: 'printed', label: 'Printed', render: (f) => two(fmt(f.printedAt), f.printedBy) },
-    ],
-    load: ({ page }) => api.get(`${BASE}/forms?${qs({ page })}`),
-    onPick: (f) => formRecord(f),
-    rowKey: (f) => f.id,
-    card: { title: (f) => f.formNumber, subtitle: (f) => `${f.postingType} · ${plural(f.count, 'officer')} · ${fmt(f.printedAt)}`, aside: (f) => pill(f.postingType, 'neutral') },
-    empty: { icon: 'file-text', title: 'No Forms Printed Yet', text: 'A form appears here when you Print and Mark Printed.' },
-  });
-
-  async function formRecord(f) {
-    let r;
-    try { r = (await api.get(`${BASE}/forms/${f.id}`)).data; } catch (err) { toast(err.message, 'error'); return; }
-    const rows = r.appointments;
-    const inner = list({
-      columns: [
-        { key: 'serviceNumber', label: 'Service No', render: (d) => d.serviceNumber },
-        { key: 'name', label: 'Name', render: (d) => fullName(d) },
-        { key: 'appointedTo', label: 'Appointed To', render: (d) => d.appointedTo },
-        { key: 'wef', label: 'WEF', render: (d) => fmt(d.wef) },
-        { key: 'status', label: 'Status', render: (d) => statusPill(d) },
-      ],
-      load: async ({ page }) => ({ data: rows.slice((page - 1) * 25, page * 25), meta: { page, pageSize: 25, total: rows.length, totalPages: Math.max(1, Math.ceil(rows.length / 25)) } }),
-      rowKey: (d) => d.id,
-      card: { title: (d) => fullName(d), subtitle: (d) => `${d.serviceNumber} · to ${d.appointedTo} · ${fmt(d.wef)}`, aside: (d) => statusPill(d) },
-      empty: { icon: 'file-text', title: 'No Officers' },
-    });
-    detailsDialog({
-      title: `Form ${f.formNumber}`, size: 'xl', panels: [],
-      before: h('div', { className: 'space-y-3' }, [
-        facts([['Form No', h('b', { text: f.formNumber })], ['Posting Type', f.postingType], ['Officers', String(f.count)], ['Printed On', fmt(f.printedAt)], ['Printed By', f.printedBy || '-']]),
-        h('div', { className: 'text-sm font-semibold text-brand', text: 'Officers on the Form' }),
-        inner.el,
-      ]),
-      actions: [button({ label: 'Reprint Form', icon: 'printer', variant: 'primary', onClick: () => previewPdf(`${BASE}/forms/${f.id}/pdf`, `Provisional Appointment Form ${f.formNumber}`, `Provisional Appointment Form ${f.formNumber}.pdf`) })],
-    });
-  }
-
-  const section = (title, ...children) => h('section', { className: 'mt-6' }, [h('h2', { className: 'mb-2 text-sm font-semibold text-brand', text: title }), ...children]);
-  outlet.replaceChildren(
-    header(info, 'Provisional Appointment Report', [previewBtn, printBtn].filter(Boolean)),
-    typeHolder, counts,
-    h('div', { className: 'mt-3' }, notices),
-    section('Waiting to Be Printed', waitingList.el),
-    section('Printed Forms', formsList.el),
-  );
-  // start on the first posting type that has appointments waiting
-  try {
-    const r = (await api.get(`${BASE}/report/types`)).data;
-    const first = r.types.find((t) => t.waiting > 0);
-    type = first ? first.code : '';
-    typeHolder.replaceChildren(field({ label: 'Posting Type', control: selectInput({ name: 'postingType', value: type, placeholder: '-- Select Posting Type --', 'aria-label': 'Posting Type', options: r.types.map((t) => ({ value: t.code, label: t.label })) }) }));
-    await refreshTypes();
-    waitingList.reload({ resetPage: true });
-  } catch (err) { outlet.replaceChildren(failed(err)); }
-}
-
-// =====================================================================================================
-// 3. Excel Upload
-// =====================================================================================================
-const COLUMNS = ['Service No', 'Appointed To', 'Authority', 'WEF', 'Posting Type', 'Deployment/Vice', 'Remark'];
+const COLUMNS = ['SN', 'Name', 'Rank', 'Sex', 'Svc_No', 'Present_Appt', 'DOJ', 'Authority', 'New_Appt', 'WEF', 'REMARKS'];
+const RESULT = { error: ['Error', 'error'], warning: ['Warning', 'warning'], skipped: ['Skipped', 'neutral'] };
+const resultPill = (i) => pill(...(RESULT[i.result] || [i.result, 'neutral']));
 
 export function mountUpload(outlet, { info } = {}) {
   const mayImport = can('appointment.upload', 'add');
@@ -346,8 +248,8 @@ export function mountUpload(outlet, { info } = {}) {
 
   async function importNow() {
     const ok = await confirmDialog({
-      title: 'Import Provisional Appointments',
-      message: `Import ${plural(checked.ready, 'provisional appointment')}? ${checked.skipped} skipped and ${checked.errors} rows with errors are left out. The appointments wait on Provisional Appointment Report; no officer moves until its form is printed.`,
+      title: 'Import Appointments',
+      message: `Import ${plural(checked.ready, 'provisional appointment')}? ${checked.skipped} skipped rows and ${checked.errors} rows with errors are left out. ${checked.warnings ? `${plural(checked.warnings, 'row has', 'rows have')} details that differ from the record; they are imported and the record’s details are kept. ` : ''}Each officer moves on the row’s WEF; a later WEF is scheduled. Appointed As is set afterwards on Provisional Appointment.`,
       confirmLabel: `Import ${checked.ready}`,
     });
     if (!ok) return;
@@ -359,12 +261,12 @@ export function mountUpload(outlet, { info } = {}) {
     } catch (err) { toast(err.message || 'Could not import.', 'error'); } finally { busy = false; draw(); }
   }
 
-  async function errorRows() {
+  async function rowsToCheck() {
     try {
       const res = await fetch(`${BASE}/upload/check.xlsx`, { method: 'POST', credentials: 'include', body: form() });
       if (!res.ok) throw new Error('Could not make the file.');
       const url = URL.createObjectURL(await res.blob());
-      const a = h('a', { href: url, download: 'Provisional Appointment Rows Not Ready.xlsx' });
+      const a = h('a', { href: url, download: 'Navpers Rows To Check.xlsx' });
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 10000);
     } catch (err) { toast(err.message || 'Could not make the file.', 'error'); }
@@ -377,17 +279,16 @@ export function mountUpload(outlet, { info } = {}) {
       h('h2', { className: 'text-sm font-semibold', text: title }),
     ]);
   }
-  const TONE = { success: 'bg-success-soft text-success', warning: 'bg-warning-soft text-warning', error: 'bg-error-soft text-error' };
+  const TONE = { success: 'bg-success-soft text-success', warning: 'bg-warning-soft text-warning', neutral: 'bg-muted text-muted-foreground', error: 'bg-error-soft text-error' };
   const count = (n, label, tone) => h('div', { className: cx('rounded-ctl p-2 text-center', TONE[tone]) }, [h('b', { className: 'block text-lg', text: String(n) }), h('span', { className: 'text-2xs', text: label })]);
-  const resultPill = (i) => (i.result === 'error' ? pill('Error', 'error') : pill('Skipped', 'warning'));
 
   function draw() {
     const ok = !!checked;
     s1.replaceChildren(
       stepHead(1, 'Download Template', file ? 'done' : 'on'),
-      h('p', { className: 'text-sm text-muted-foreground', text: 'One row for each provisional appointment, keyed by service number. The workbook lists the ships and the posting types.' }),
-      h('div', { className: 'flex flex-wrap gap-1.5' }, COLUMNS.map((c) => pill(c, 'neutral'))),
-      button({ label: 'Download Template', icon: 'file-spreadsheet', variant: 'blue', onClick: () => download(`${BASE}/upload/template`, 'Provisional Appointment Upload Template.xlsx') }),
+      h('p', { className: 'text-sm text-muted-foreground', text: 'NAVPERS’s sheet, one row for each appointment, found by Svc_No. Name, Rank, Sex, Present_Appt and DOJ are checked against the record and only warn. Appointed As is not on the sheet: set it afterwards on Provisional Appointment.' }),
+      h('div', { className: 'flex flex-wrap gap-1.5' }, COLUMNS.map((c) => pill(c, c === 'Svc_No' ? 'info' : 'neutral'))),
+      button({ label: 'Download Template', icon: 'file-spreadsheet', variant: 'blue', onClick: () => download(`${BASE}/upload/template`, 'Navpers Upload Template.xlsx') }),
     );
     s2.replaceChildren(...[
       stepHead(2, 'Choose File', ok ? 'done' : 'on'),
@@ -406,36 +307,48 @@ export function mountUpload(outlet, { info } = {}) {
     s3.replaceChildren(...[
       stepHead(3, 'Review and Import', imported ? 'done' : ok ? 'on' : 'off'),
       ok
-        ? h('div', { className: 'grid grid-cols-3 gap-2', dataset: { uploadCounts: '' } }, [count(imported ? imported.imported : checked.ready, imported ? 'Imported' : 'Ready', 'success'), count(checked.skipped, 'Skipped', 'warning'), count(checked.errors, 'Errors', 'error')])
+        ? h('div', { className: 'grid grid-cols-2 gap-2', dataset: { uploadCounts: '' } }, [
+          count(imported ? imported.imported : checked.ready, imported ? 'Imported' : 'Ready', 'success'), count(checked.warnings, 'With Warnings', 'warning'),
+          count(checked.skipped, 'Skipped', 'neutral'), count(checked.errors, 'Errors', 'error'),
+        ])
         : h('p', { className: 'text-sm text-muted-foreground', text: 'Choose a workbook to see what will be imported.' }),
       ok ? button({
-        label: imported ? 'Imported' : `Import ${checked.ready} Provisional Appointments`, icon: 'check', variant: 'primary', className: 'w-full',
+        label: imported ? 'Imported' : `Import ${checked.ready} Appointments`, icon: 'check', variant: 'primary', className: 'w-full',
         disabled: !!imported || busy || !checked.ready || !mayImport, onClick: importNow,
       }) : null,
     ].filter(Boolean));
 
     const parts = [];
     if (refused) parts.push(h('div', { className: 'mt-4' }, notice('error', 'circle-alert', [h('b', { text: `${file.name} was not read. ` }), refused])));
-    if (imported) parts.push(h('div', { className: 'mt-4' }, notice('success', 'circle-check', [h('b', { text: `${plural(imported.imported, 'provisional appointment')} imported. ` }), `${imported.skipped} skipped and ${imported.errors} not imported because of errors. Print them on Provisional Appointment Report.`])));
+    if (imported) {
+      const signals = [...new Set((imported.appointments || []).map((a) => a.authority).filter(Boolean))];
+      parts.push(h('div', { className: 'mt-4' }, notice('success', 'circle-check', [
+        h('b', { text: `${plural(imported.imported, 'provisional appointment')} imported. ` }),
+        `${imported.warnings} came with warnings and kept the record’s details; ${imported.skipped} were skipped and ${imported.errors} not imported because of errors. ${imported.moved} moved now and ${imported.scheduled} are scheduled. `,
+        signals.length ? `Signal Code: ${signals.join(', ')}. ` : '',
+        'Set their Appointed As on ', h('a', { href: '#appointment/provisional', className: 'font-semibold underline', text: 'Provisional Appointment' }), '.',
+      ])));
+    }
     if (ok && checked.issues.length) {
       const issues = checked.issues;
       const lv = list({
         columns: [
           { key: 'row', label: 'Row', render: (i) => String(i.row) },
-          { key: 'serviceNumber', label: 'Service No', render: (i) => i.serviceNumber || '-' },
+          { key: 'serviceNumber', label: 'Svc_No', render: (i) => i.serviceNumber || '-' },
           { key: 'problem', label: 'Problem', render: (i) => two(h('span', { className: 'whitespace-normal', text: i.problem }), i.field), className: 'whitespace-normal' },
           { key: 'result', label: 'Result', render: resultPill },
         ],
         load: async ({ page }) => ({ data: issues.slice((page - 1) * 25, page * 25), meta: { page, pageSize: 25, total: issues.length, totalPages: Math.max(1, Math.ceil(issues.length / 25)) } }),
-        rowKey: (i) => i.row,
-        onPick: (i) => detailsDialog({ title: `Row ${i.row}${i.serviceNumber ? ` · ${i.serviceNumber}` : ''}`, size: 'md', panels: [], before: facts([['Row', String(i.row)], ['Service No', i.serviceNumber], ['Field', i.field], ['Result', resultPill(i)], ['Problem', i.problem]]) }),
-        card: { title: (i) => `Row ${i.row} · ${i.serviceNumber || '-'}`, subtitle: (i) => i.problem, aside: resultPill },
+        rowKey: (i) => `${i.row}:${i.field}:${i.result}`,
+        onPick: (i) => detailsDialog({ title: `Row ${i.row}${i.serviceNumber ? ` · ${i.serviceNumber}` : ''}`, size: 'md', panels: [], before: facts([['Row', String(i.row)], ['Svc_No', i.serviceNumber || '-'], ['Column', i.field], ['Result', resultPill(i)], ['Problem', i.problem]]) }),
+        card: { title: (i) => `Row ${i.row} · ${i.serviceNumber || '-'}`, subtitle: (i) => `${i.field}: ${i.problem}`, aside: resultPill },
         empty: { icon: 'circle-check', title: 'Every Row Is Ready' },
       });
       parts.push(h('div', { className: 'mt-4', dataset: { uploadIssues: '' } }, [
         h('div', { className: 'mb-2 flex items-center gap-3' }, [
-          h('h2', { className: 'text-sm font-semibold', text: imported ? 'Rows Not Imported' : 'Rows Not Ready' }),
-          h('div', { className: 'ml-auto' }, button({ label: 'Download Error Rows', icon: 'download', variant: 'ghost', onClick: errorRows })),
+          h('h2', { className: 'text-sm font-semibold', text: 'Rows to Check' }),
+          pill(String(issues.length), 'neutral'),
+          h('div', { className: 'ml-auto' }, button({ label: 'Download These Rows', icon: 'download', variant: 'ghost', onClick: rowsToCheck })),
         ]),
         lv.el,
       ]));

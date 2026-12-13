@@ -11,6 +11,7 @@
  *   const all = await settings.numbers(['appointment.due_months', 'appointment.band_green_to']);
  *   const list = await settings.list('appointment.');                       // [{ key, value, description }]
  *   await db.transaction((tx) => settings.set(tx, actor, 'appointment.due_months', '12'));   // audited
+ *   await settings.add(tx, actor, 'appointment.due_months.LT', '18', 'Months on a ship, LT');   // a new row, audited (LB1)
  *
  * Values are text; number() and numbers() refuse a value that is not a whole number, so a mistyped
  * setting stops the screen that needs it with a clear message instead of using a wrong rule.
@@ -54,4 +55,13 @@ async function set(tx, actor, key, value) {
   return after.value;
 }
 
-module.exports = { get, number, numbers, list, set };
+/** Adds a setting that has no row yet (a per-rank value for a rank added later), inside the caller's transaction. */
+async function add(tx, actor, key, value, description = null) {
+  if (await repo.find(key, tx.connection, true)) return set(tx, actor, key, value);
+  await repo.insert(key, String(value), description, actor && actor.userId, tx.connection);
+  const after = await repo.find(key, tx.connection);
+  await audit.record(tx, actor, { action: 'INSERT', table: 'settings', recordId: key, after });
+  return after.value;
+}
+
+module.exports = { get, number, numbers, list, set, add };

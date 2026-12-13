@@ -2,7 +2,8 @@
 'use strict';
 
 /*
- * Walk-through of the appointment reports (WP7b): Batch/Signal Content, Appointment History and Appointment Report.
+ * Walk-through of the appointment reports (WP7b, as LB1 changed them): Batch/Signal Content, Appointment History
+ * (provisional appointments with the batches) and Report.
  * Uses the Playwright installed on the machine (not a project dependency):
  *
  *   npm run migrate:fresh && npm run seed       # a fresh demo database
@@ -13,9 +14,10 @@
  * show is compared with what the tables hold, and the audit trail is checked to be untouched (the pages only read).
  * Exits non-zero when a check fails. Browser errors fail the run.
  *
- * Through the API as the Administrator: the batch list (DOD only, every filter, the counts), a batch's officers
+ * Through the API as the Administrator: the batch list (APPT- batches only, every filter, the Signal Code exact, the counts), a batch's officers
  * (the Service No and name filters), the history (every appointment with no number, paged 25, narrowed by a number, an unknown one a 404, the 2,000 cap on the PDF), the
- * Appointment Report (only postings that have reported, the filters, a From after To refused, a bad date refused), the PDFs
+ * Report (batch appointments with a WEF and provisional appointments, the dates, the exact Signal Code, a From after To
+ * refused, a bad date refused), the PDFs
  * and workbooks; the privileges (the Appointment role reads, an officer gets 403, a department-tied officer sees only
  * their department). Through the screens at 1440 px, light: each page, its filters, its dialog, its printout in the
  * preview and its workbook. Then each layout (1440 and 390 px, light and dark) draws every page and its main dialog
@@ -208,11 +210,13 @@ async function adminFlow(browser, db) {
   const all = await api(page, 'GET', `${A}/batches?page=1`);
   check(all.status === 200 && all.body.summary.batches === dod.n, 'Batches: the total is every DOD batch and no other flow', `${all.body.summary.batches} vs ${dod.n}`);
   check(all.body.summary.closed === closed.n && all.body.summary.open === dod.n - closed.n, 'Batches: the open and closed figures');
-  check(all.body.data.every((b) => /^DOD-/.test(b.batchNumber)), 'Batches: every number starts DOD- (no promotion batch)');
+  check(all.body.data.every((b) => /^APPT-/.test(b.batchNumber)), 'Batches: every number starts APPT- (no promotion batch)');
   check(all.body.data.every((b) => b.total === b.reported + b.notReported), 'Batches: total = reported + not reported');
   const withAuthority = all.body.data.find((b) => b.authority);
-  const sig = await api(page, 'GET', `${A}/batches?signal=${encodeURIComponent(withAuthority.authority.slice(4, 14))}`);
-  check(sig.body.data.length >= 1 && sig.body.data.every((b) => b.authority.includes(withAuthority.authority.slice(4, 14))), 'Batches: the Signal Code filter');
+  const sig = await api(page, 'GET', `${A}/batches?signal=${encodeURIComponent(withAuthority.authority)}`);
+  check(sig.body.data.length === 1 && sig.body.data[0].authority === withAuthority.authority, 'Batches: the Signal Code filter (the whole code)');
+  const part = await api(page, 'GET', `${A}/batches?signal=${encodeURIComponent(withAuthority.authority.slice(4, 14))}`);
+  check(part.body.data.length === 0, 'Batches: part of a Signal Code finds nothing (an exact match)');
   const num = await api(page, 'GET', `${A}/batches?batchNo=${encodeURIComponent(withAuthority.batchNumber)}`);
   check(num.body.data.length === 1 && num.body.data[0].id === withAuthority.id, 'Batches: the Batch No filter');
   const [rankRows] = await db.query("SELECT DISTINCT d.rank_id FROM appointment_rows d JOIN batches b ON b.id = d.batch_id WHERE b.flow = 'DOD' AND d.rank_id IS NOT NULL LIMIT 1");
@@ -246,10 +250,13 @@ async function adminFlow(browser, db) {
   const [[hist]] = await db.query("SELECT d.service_number AS sn FROM appointment_rows d JOIN batches b ON b.id = d.batch_id WHERE b.flow = 'DOD' GROUP BY d.service_number ORDER BY COUNT(*) DESC, sn LIMIT 1");
 
   // ---- Appointment Report
-  const [[rep]] = await db.query("SELECT COUNT(*) AS n FROM appointment_rows d JOIN batches b ON b.id = d.batch_id WHERE b.flow = 'DOD' AND d.status = 'reported'");
+  const [[repB]] = await db.query("SELECT COUNT(*) AS n FROM appointment_rows d JOIN batches b ON b.id = d.batch_id WHERE b.flow = 'DOD' AND d.status IN ('reported','scheduled')");
+  const [[repP]] = await db.query("SELECT COUNT(*) AS n FROM provisional_appointments WHERE status IN ('scheduled','moved')");
+  const rep = { n: Number(repB.n) + Number(repP.n) };
   const p1 = await api(page, 'GET', `${A}/postings`);
-  check(p1.status === 200 && p1.body.summary.postings === rep.n && rep.n > 0, 'Appointment Report: every posting that has reported, and only those', `${p1.body.summary.postings} vs ${rep.n}`);
-  check(p1.body.data.every((x) => x.wef && x.proposedShip), 'Appointment Report: each has a WEF and a proposed ship');
+  check(p1.status === 200 && p1.body.summary.postings === rep.n && Number(repB.n) > 0 && Number(repP.n) > 0, 'Report: every batch appointment with a WEF and every provisional appointment, and only those', `${p1.body.summary.postings} vs ${repB.n} + ${repP.n}`);
+  check(p1.body.data.every((x) => x.wef && x.proposedShip), 'Report: each has a WEF and an Appointed To');
+  check(p1.body.data.some((x) => x.provisional && x.batchNumber === 'Provisional') && p1.body.data.some((x) => x.scheduled), 'Report: provisional appointments say so, scheduled moves are marked');
   const first = p1.body.data[0];
   const byDate = await api(page, 'GET', `${A}/postings?from=${first.wef}&to=${first.wef}`);
   check(byDate.body.data.length >= 1 && byDate.body.data.every((x) => x.wef === first.wef), 'Appointment Report: From and To (inclusive)');
@@ -257,12 +264,13 @@ async function adminFlow(browser, db) {
   check(bad1.status === 422 && /after To/.test(bad1.body.error.message), 'Appointment Report: a From after To is refused');
   const bad2 = await api(page, 'GET', `${A}/postings?from=31/02/2026`);
   check(bad2.status === 422 && /not a date/.test(bad2.body.error.message), 'Appointment Report: a bad date is refused');
-  const byAuth = await api(page, 'GET', `${A}/postings?authority=${encodeURIComponent(first.authority.slice(0, 8))}`);
-  check(byAuth.body.data.length >= 1 && byAuth.body.data.every((x) => x.authority.includes(first.authority.slice(0, 8))), 'Appointment Report: the Authority filter');
-  const [[spec]] = await db.query("SELECT d.specialisation_id AS id FROM appointment_rows d JOIN batches b ON b.id = d.batch_id WHERE b.flow = 'DOD' AND d.status = 'reported' AND d.specialisation_id IS NOT NULL LIMIT 1");
-  const [[specN]] = await db.query("SELECT COUNT(*) AS n FROM appointment_rows d JOIN batches b ON b.id = d.batch_id WHERE b.flow = 'DOD' AND d.status = 'reported' AND d.specialisation_id = ?", [spec.id]);
-  const bySpec = await api(page, 'GET', `${A}/postings?specialisationId=${spec.id}`);
-  check(bySpec.body.summary.postings === specN.n, 'Appointment Report: the Specialisation filter');
+  const bySig = await api(page, 'GET', `${A}/postings?signal=${encodeURIComponent(first.authority)}`);
+  check(bySig.body.data.length >= 1 && bySig.body.data.every((x) => x.authority === first.authority), 'Report: the Signal Code filter (exact)');
+  const byPart = await api(page, 'GET', `${A}/postings?signal=${encodeURIComponent(first.authority.slice(0, 8))}`);
+  check(byPart.body.summary.postings === 0, 'Report: part of a Signal Code finds nothing');
+  const [[pSig]] = await db.query("SELECT authority, COUNT(*) AS n FROM provisional_appointments WHERE status IN ('scheduled','moved') GROUP BY authority ORDER BY n DESC, authority LIMIT 1");
+  const byP = await api(page, 'GET', `${A}/postings?signal=${encodeURIComponent(pSig.authority)}`);
+  check(byP.body.summary.postings === Number(pSig.n) && byP.body.data.every((x) => x.provisional), 'Report: a provisional Signal Code lists its officers');
 
   // ---- printouts and workbooks
   for (const [label, url, type, head] of [
@@ -280,10 +288,10 @@ async function adminFlow(browser, db) {
   const wb = new ExcelJS.Workbook();
   await wb.xlsx.load(Buffer.from(xl));
   const header = wb.worksheets[0].getRow(4).values.slice(1);
-  check(header.includes('Service Number') && header.includes('WEF') && header.includes('Deployment/Vice') && !header.includes('Officail Number'), 'Workbook: the headers are spelled right, WEF and Deployment/Vice are there');
-  const viceCol = header.indexOf('Deployment/Vice') + 1;
-  const vices = []; wb.worksheets[0].eachRow((r, n) => { if (n > 4) vices.push(String(r.getCell(viceCol).value || '')); });
-  check(!vices.includes('COMPLEMENT'), 'Workbook: the vice column is the vice, not the constant text COMPLEMENT');
+  check(header.includes('Service Number') && header.includes('WEF') && header.includes('Signal Code') && header.includes('Appointed As') && !header.includes('Officail Number'), 'Workbook: the headers are spelled right, WEF, Signal Code and Appointed As are there', header.join('|'));
+  const asCol = header.indexOf('Appointed As') + 1;
+  const asVals = []; wb.worksheets[0].eachRow((r, n) => { if (n > 4) asVals.push(String(r.getCell(asCol).value || '')); });
+  check(!asVals.includes('COMPLEMENT') && asVals.some((v) => /Officer/.test(v)), 'Workbook: the Appointed As column holds each officer\u2019s appointment');
 
   const [[auditAfter]] = await db.query('SELECT COUNT(*) AS n FROM audit_trail');
   check(auditAfter.n === auditBefore.n, 'Audit trail: the reports write nothing', `${auditBefore.n} to ${auditAfter.n}`);
@@ -309,7 +317,7 @@ async function adminFlow(browser, db) {
   await page.keyboard.press('Enter');
   await settle(page);
   check(/No Batch Found/.test(await main(page).innerText()), 'Batches: a signal that matches nothing says so');
-  await main(page).locator('[name="signal"]').fill(withAuthority.authority.slice(4, 14));
+  await main(page).locator('[name="signal"]').fill(withAuthority.authority);
   await page.keyboard.press('Enter');
   await settle(page);
   check((await rowTexts(page, false)).some((t) => t.includes(withAuthority.batchNumber)), 'Batches: the Signal Code filter finds the batch');
@@ -329,9 +337,9 @@ async function adminFlow(browser, db) {
   await pickOfficer(page, main(page), 'Service No', sn, sn);
   await settle(page);
   check((await rowTexts(page, false)).length === 1, 'Batch: the Service No filter uses the officer search select');
-  await main(page).getByRole('button', { name: 'Print Appointment Report' }).click();
+  await main(page).getByRole('button', { name: 'Print Batch Content' }).click();
   await dialogOf(page).waitFor();
-  await previewOpens(page, 'Appointment Report (batch)');
+  await previewOpens(page, 'Batch/Signal Content (batch)');
   await closeAll(page);
   const [download] = await Promise.all([page.waitForEvent('download'), main(page).getByRole('button', { name: 'Export Excel' }).click()]);
   check(/\.xlsx$/.test(download.suggestedFilename()), 'Batch: Export Excel downloads a workbook', download.suggestedFilename());
@@ -343,7 +351,7 @@ async function adminFlow(browser, db) {
 
   // Appointment Report
   await go(page, 'appointment/report');
-  check(new RegExp(`${rep.n} postings? reported`).test(await main(page).innerText()), 'Appointment Report: the count of postings reported', await main(page).locator('[data-row-count]').innerText());
+  check(new RegExp(`${rep.n} appointments?`).test(await main(page).locator('[data-row-count]').innerText()), 'Report: the count of appointments', await main(page).locator('[data-row-count]').innerText());
   check((await rowTexts(page, false)).length === Math.min(25, rep.n), 'Appointment Report: 25 a page');
   await openFilters(page, false);
   await main(page).locator('[name="from"]').fill('01/12/2026');
@@ -364,7 +372,7 @@ async function adminFlow(browser, db) {
   await rowsOf(page, false).first().click();
   await dialogOf(page).waitFor();
   const text = await dialogOf(page).innerText();
-  check(/Deployment\/Vice/.test(text) && /Present Ship/.test(text) && /DOJ/.test(text) && /Authority/.test(text), 'Appointment Report: a row opens with the present ship, DOJ, authority, vice and WEF');
+  check(['Batch', 'Name', 'Rank', 'Sex', 'Service No', 'Present Ship', 'DOJ', 'Signal Code', 'Appointed To', 'Appointed As', 'WEF'].every((t) => text.includes(t)), "Report: a row opens with Navpers's eleven columns");
   await closeAll(page);
 
   check(errors.length === 0, 'Admin: no browser errors', errors.join(' | '));
@@ -407,8 +415,8 @@ async function privileges(browser, db, shared) {
   check((await api(s.page, 'GET', `${A}/batches/${other.id}`)).status === 403, 'Department officer: another department\'s batch is a 403');
   const [[otherSpec]] = await db.query("SELECT id FROM ref_specialisation WHERE id <> ? LIMIT 1", [dept.id]);
   const pst = await api(s.page, 'GET', `${A}/postings?specialisationId=${otherSpec.id}`);
-  const [[ownReported]] = await db.query("SELECT COUNT(*) AS n FROM appointment_rows d JOIN batches b ON b.id = d.batch_id WHERE b.flow = 'DOD' AND d.status = 'reported' AND d.specialisation_id = ?", [dept.id]);
-  check(pst.status === 200 && pst.body.summary.postings === ownReported.n, 'Department officer: the Appointment Report holds to their department whatever is asked', `${pst.body.summary.postings} vs ${ownReported.n}`);
+  const [[ownReported]] = await db.query("SELECT COUNT(*) AS n FROM appointment_rows d JOIN batches b ON b.id = d.batch_id WHERE b.flow = 'DOD' AND d.status IN ('reported','scheduled') AND d.specialisation_id = ?", [dept.id]);
+  check(pst.status === 200 && pst.body.summary.postings === ownReported.n && pst.body.data.every((x) => !x.provisional), 'Department officer: the Report holds to their department (no provisional appointments)', `${pst.body.summary.postings} vs ${ownReported.n}`);
   // ... and the same in the history, its PDF and its workbook
   const [[ownAppointments]] = await db.query("SELECT COUNT(*) AS n FROM appointment_rows d JOIN batches b ON b.id = d.batch_id WHERE b.flow = 'DOD' AND d.specialisation_id = ?", [dept.id]);
   const [[foreign]] = await db.query("SELECT d.service_number AS sn FROM appointment_rows d JOIN batches b ON b.id = d.batch_id WHERE b.flow = 'DOD' AND (d.specialisation_id IS NULL OR d.specialisation_id <> ?) LIMIT 1", [dept.id]);
@@ -435,8 +443,14 @@ async function privileges(browser, db, shared) {
 // ---------------------------------------------------------------------------
 async function historyFlow(page, db, A) {
   console.log('\nAppointment History');
-  const [[real]] = await db.query("SELECT COUNT(*) AS n FROM appointment_rows d JOIN batches b ON b.id = d.batch_id WHERE b.flow = 'DOD'");
-  const [[hist]] = await db.query("SELECT d.service_number AS sn, COUNT(*) AS n FROM appointment_rows d JOIN batches b ON b.id = d.batch_id WHERE b.flow = 'DOD' GROUP BY d.service_number ORDER BY n DESC, sn LIMIT 1");
+  // batch rows and provisional appointments (moved or scheduled) together (LB1)
+  const [[real]] = await db.query(`SELECT (SELECT COUNT(*) FROM appointment_rows d JOIN batches b ON b.id = d.batch_id WHERE b.flow = 'DOD')
+    + (SELECT COUNT(*) FROM provisional_appointments WHERE status IN ('scheduled','moved')) AS n`);
+  real.n = Number(real.n);
+  const [[hist]] = await db.query(`SELECT sn, COUNT(*) AS n FROM (
+      SELECT d.service_number AS sn FROM appointment_rows d JOIN batches b ON b.id = d.batch_id WHERE b.flow = 'DOD'
+      UNION ALL SELECT service_number FROM provisional_appointments WHERE status IN ('scheduled','moved')) x
+    GROUP BY sn ORDER BY n DESC, sn LIMIT 1`);
   const [[{ nr }]] = await db.query('SELECT COUNT(*) AS nr FROM officers');
   const temp = [];
   const mkBatch = async (i) => {
@@ -452,6 +466,7 @@ async function historyFlow(page, db, A) {
     const h1 = await api(page, 'GET', `${A}/history?serviceNumber=${hist.sn.toLowerCase()}`);
     check(h1.status === 200 && h1.body.meta.total === hist.n && h1.body.data.officer.serviceNumber === hist.sn && h1.body.data.items.every((x) => x.serviceNumber === hist.sn), 'History: a number (any case) narrows to that officer and all its appointments', `${h1.body.meta && h1.body.meta.total} vs ${hist.n}`);
     check(h1.body.data.items.every((x) => ['proposed', 'not_recommended', 'awaiting_wef', 'scheduled', 'reported'].includes(x.status)), 'History: each appointment has a status');
+    check(h0.body.data.items.some((x) => x.provisional && x.batchNumber === 'Provisional'), 'History: provisional appointments are listed with the batches');
 
     const rounds = Math.ceil(2001 / nr);
     for (let i = 1; i <= rounds; i += 1) await mkBatch(i);
@@ -459,8 +474,9 @@ async function historyFlow(page, db, A) {
     const p1 = await api(page, 'GET', `${A}/history?page=1`);
     check(p1.body.meta.total === T && p1.body.meta.pageSize === 25 && p1.body.data.items.length === 25 && p1.body.meta.totalPages === Math.ceil(T / 25), `History: 25 a page from the server (${T.toLocaleString()} appointments, ${p1.body.meta.totalPages} pages)`);
     const p2 = await api(page, 'GET', `${A}/history?page=2`);
-    const ids1 = new Set(p1.body.data.items.map((x) => x.id));
-    check(p2.body.data.items.length === 25 && p2.body.data.items.every((x) => !ids1.has(x.id)), 'History: page 2 holds other appointments');
+    const keyOf = (x) => `${x.provisional ? 'P' : 'B'}${x.id}`;
+    const ids1 = new Set(p1.body.data.items.map(keyOf));
+    check(p2.body.data.items.length === 25 && p2.body.data.items.every((x) => !ids1.has(keyOf(x))), 'History: page 2 holds other appointments');
     const last = await api(page, 'GET', `${A}/history?page=${p1.body.meta.totalPages}`);
     check(last.body.data.items.length === ((T - 1) % 25) + 1, 'History: the last page holds the rest');
     const today = new Date().toISOString().slice(0, 10);
@@ -512,7 +528,7 @@ async function historyFlow(page, db, A) {
     await rowsOf(page, false).first().click();
     await dialogOf(page).waitFor();
     const dt = await dialogOf(page).innerText();
-    check(/Service No/.test(dt) && /Batch Number/.test(dt) && /Authority/.test(dt) && /Old Ship/.test(dt) && await dialogOf(page).getByRole('button', { name: 'Open Record' }).isVisible(), 'History: a row opens its full appointment with Open Record');
+    check(/Service No/.test(dt) && /Batch Number/.test(dt) && /Signal Code/.test(dt) && /Old Ship/.test(dt) && /Appointed As/.test(dt) && await dialogOf(page).getByRole('button', { name: 'Open Record' }).isVisible(), 'History: a row opens its full appointment with Open Record');
     await closeAll(page);
     // narrow with the search, clear it
     await pickOfficer(page, main(page), 'Officer', hist.sn, hist.sn);

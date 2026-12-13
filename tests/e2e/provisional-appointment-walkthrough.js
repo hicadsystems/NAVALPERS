@@ -2,25 +2,26 @@
 'use strict';
 
 /*
- * Walk-through of Provisional Appointment (WP11). Uses the Playwright installed on the machine (not a project dependency):
+ * Walk-through of Provisional Appointment and its Excel Upload (WP11, as LB1 rebuilt them on LD1's design). Uses the
+ * Playwright installed on the machine (not a project dependency):
  *
- *   npm run migrate:fresh                       # a fresh demo database (the walk-through proposes, removes and prints appointments)
+ *   npm run migrate:fresh                       # a fresh demo database (the walk-through appoints, removes and imports)
  *   npm start                                   # the app on :3000
  *   NODE_PATH=$(npm root -g) node tests/e2e/provisional-appointment-walkthrough.js
  *
- * BASE changes the address; SHOTS=<dir> saves screenshots there. It reads .env for the database (the audit trail and
- * the rows behind the screens), and runs the scheduled changes in this process with a date ahead, to see a scheduled
- * move made on its date. Exits non-zero when a check fails. Browser errors fail the run.
+ * BASE changes the address; SHOTS=<dir> saves screenshots there, and the Appointment Letter as appointment-letter.pdf.
+ * It reads .env for the database (the audit trail and the rows behind the screens), and runs the scheduled changes in
+ * this process with a date ahead, to see the scheduled moves made on their date. Exits non-zero when a check fails.
+ * Browser errors fail the run.
  *
- * As the Provisional Appointment Officer at 1440 px, light: Provisional Appointment (the waiting appointments, the filters, an appointment's
- * record, Appointment Letter, Remove, Appoint an Officer with every refusal: nothing chosen, Vice without a Deployment/Vice, the
- * same ship, a WEF before the officer joined its ship, an officer that already has an appointment); Provisional Appointment Report (the
- * posting types and their counts, Preview Appointment Form, Print and Mark Printed: the officer with a WEF today moves, the
- * one with a later WEF is scheduled and made on its date, the form number, Printed Forms, Reprint Form, a printed
- * appointment cannot be removed, nothing left to print); Excel Upload (the template, a workbook with every kind of row,
- * the old Appointment6 sheet, the import). Then the privileges through the API (the clerk may not print, an officer may not
- * open anything), the audit trail; then each layout (1440 and 390 px, light and dark) draws every page and its main
- * dialog with nothing overflowing.
+ * As the Provisional Appointment Officer at 1440 px, light: the list with its three figures and filters (Signal Code,
+ * Status, Service No); an uploaded appointment's record and Set Appointed As (once only); a moved appointment cannot be
+ * removed, a scheduled one can; New Provisional Appointment with every refusal (nothing chosen, an officer whose move is
+ * still to come, empty fields, a WEF before the Date of Commission, a Signal Code a batch closed with, the ship the
+ * officer is on, a WEF more than a year ahead), a past WEF that moves the officer now and a later one that is scheduled;
+ * the Appointment Letter of a Signal Code; Excel Upload of NAVPERS's sheet (the template, every kind of row, Rows To
+ * Check, the import, a CSV and a sheet without the headings refused). Then the privileges (an Appointment clerk and an
+ * officer get 403), and each layout (1440 and 390 px, light and dark) draws the pages and their dialogs.
  */
 const fs = require('fs');
 const os = require('os');
@@ -35,6 +36,7 @@ const SHOTS = process.env.SHOTS || '';
 const ADMIN = { username: 'HICO001', password: 'Admin@123' };
 const CLERK = { username: 'NN/0081', password: 'Admin@123' }; // Provisional Appointment
 const PRINTER = { username: 'NN/0082', password: 'Admin@123' }; // Provisional Appointment Officer
+const APPOINTMENT = { username: 'NN/0019', password: 'Admin@123' }; // Appointment: no Provisional Appointment
 const MEMBER = { username: 'NN/0005', password: 'Officer@123' };
 const DESKTOP = { width: 1440, height: 900 };
 const PHONE = { width: 390, height: 844 };
@@ -199,235 +201,245 @@ async function previewOpens(page, label) {
   check((await dialogOf(page).locator('iframe, embed, object').count()) === 0, `${label}: no browser PDF viewer`);
 }
 
-// ---- the upload workbooks -------------------------------------------------------------------
-
-const HEADS = ['Service No', 'Appointed To', 'Authority', 'WEF', 'Posting Type', 'Deployment/Vice', 'Remark'];
-async function workbook(file, rows, heads = HEADS) {
-  const wb = new ExcelJS.Workbook();
-  const ws = wb.addWorksheet('Provisional Appointments');
-  ws.addRow(heads);
-  rows.forEach((r) => ws.addRow(r));
-  await wb.xlsx.writeFile(file);
-  return file;
+// ---- files: a PDF or workbook fetched through the session, saved to SHOTS when asked ---------------
+async function fetchFile(page, url, init) {
+  const r = await page.evaluate(async ({ u, init }) => {
+    const opts = { credentials: 'include' };
+    if (init && init.rows) {
+      opts.method = 'POST';
+      const fd = new FormData();
+      fd.append('file', new File([Uint8Array.from(atob(init.rows), (c) => c.charCodeAt(0))], 'Navpers Upload.xlsx'));
+      opts.body = fd;
+    }
+    const res = await fetch(u, opts);
+    const b = new Uint8Array(await res.arrayBuffer());
+    let s = '';
+    for (let i = 0; i < b.length; i += 1) s += String.fromCharCode(b[i]);
+    return { status: res.status, type: res.headers.get('content-type'), b64: btoa(s) };
+  }, { u: url, init: init || null });
+  const buf = Buffer.from(r.b64, 'base64');
+  return { status: r.status, type: r.type, buf, head: buf.slice(0, 4).toString('latin1') };
+}
+function keep(name, buf) {
+  if (!SHOTS) return;
+  fs.mkdirSync(SHOTS, { recursive: true });
+  fs.writeFileSync(path.join(SHOTS, name), buf);
 }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+const SIGNAL = 'NHQ/NP/APPT/160/2026'; // the walk-through's own Signal Code
+const UPLOAD_SIGNAL = 'NHQ/NP/APPT/171/2026';
+const COLUMNS = ['SN', 'Name', 'Rank', 'Sex', 'Svc_No', 'Present_Appt', 'DOJ', 'Authority', 'New_Appt', 'WEF', 'REMARKS'];
+
+async function newDialog(page) {
+  await main(page).getByRole('button', { name: 'New Provisional Appointment' }).click();
+  await dialogOf(page).waitFor();
+}
 
 // ---------------------------------------------------------------------------
 // The Provisional Appointment Officer, desktop, light: every action through the screens
 // ---------------------------------------------------------------------------
-async function officerFlow(browser, db, state) {
-  console.log('\nProvisional Appointment Officer, desktop, light: the three screens');
+async function officerFlow(browser, db) {
+  console.log('\nProvisional Appointment Officer, desktop, light: Provisional Appointment and Excel Upload');
   const { context, page, errors } = await open(browser, { viewport: DESKTOP, theme: 'light' });
   await signIn(page, PRINTER);
 
-  // ---- Provisional Appointment
+  // ---- the list, its figures and filters
   await go(page, 'appointment/provisional');
-  check(await page.locator('h1', { hasText: 'Provisional Appointment' }).isVisible(), 'Proposal: the page opens');
-  check(/6 provisional appointments are waiting/.test(await main(page).innerText()), 'Proposal: six appointments wait to be printed');
-  check((await rowTexts(page, false)).length === 6, 'Proposal: the list shows them');
-  await filterText(page, 'q', 'NN/0085');
-  check((await rowTexts(page, false)).length === 1, 'Proposal: Search finds one by service number');
+  check(await page.locator('h1', { hasText: 'Provisional Appointment' }).isVisible(), 'Provisional Appointment: the page opens');
+  const first = (await api(page, 'GET', '/api/provisional-appointment/appointments')).body;
+  check(first.summary.appointments === 9 && first.summary.scheduled === 3 && first.summary.signals === 6, 'Provisional Appointment: nine appointments, three scheduled, six Signal Codes', JSON.stringify(first.summary));
+  await main(page).locator('[data-stats]').waitFor();
+  const words = await main(page).locator('[data-stats]').textContent();
+  check(/Appointments\s*9/.test(words) && /Scheduled\s*3/.test(words) && /Signal Codes\s*6/.test(words), 'Provisional Appointment: the three figures show', words);
+  check((await rowTexts(page, false)).length === 9, 'Provisional Appointment: the list shows them');
+  check((await main(page).getByRole('button', { name: 'New Provisional Appointment' }).count()) === 1 && (await main(page).getByRole('button', { name: 'Appointment Letter' }).count()) === 1, 'Provisional Appointment: New Provisional Appointment and Appointment Letter in the header');
+  await filterSelect(page, false, 'signal', 'NHQ/NP/APPT/151/2026');
+  check((await rowTexts(page, false)).length === 3, 'Filter: one Signal Code lists its three officers');
+  await filterSelect(page, false, 'signal', 'All Signal Codes');
+  await filterSelect(page, false, 'status', 'Scheduled');
+  check((await rowTexts(page, false)).length === 3, 'Filter: Scheduled lists the three moves to come');
+  await filterSelect(page, false, 'status', 'All Statuses');
+  await filterText(page, 'q', 'NN/1017');
+  check((await rowTexts(page, false)).length === 1, 'Filter: Service No finds one');
   await filterText(page, 'q', '');
-  await choose(page, main(page), 'postingType', 'Vice'); await page.waitForTimeout(400); await settle(page);
-  check((await rowTexts(page, false)).length === 2, 'Proposal: the Posting Type filter shows the two Vice appointments');
-  await choose(page, main(page), 'postingType', 'All Posting Types'); await page.waitForTimeout(400); await settle(page);
+  check((await rowTexts(page, false)).filter((t) => /No Appointed As/.test(t)).length === 2, 'Provisional Appointment: the two uploaded rows say No Appointed As');
+  await shot(page, 'desktop-light-provisional-list');
 
-  await openRow(page, false, 'NN/0085');
-  const rec = await dialogOf(page).innerText();
-  check(/NHQ\/NP\/SDR\/053\/2026/.test(rec) && /Vice SLT BALOGUN/.test(rec) && /NNS UNITY/.test(rec) && /NNS KADA/.test(rec) && /21 mo/.test(rec), 'Proposal: an appointment\u2019s record shows the officer, current ship, months, Appointed To, Authority and Deployment/Vice', rec.slice(0, 160));
-  await shot(page, 'desktop-light-proposal-record');
-  await press(page, 'Appointment Letter');
-  await previewOpens(page, 'Proposal: Appointment Letter');
-  const appointmentId = (await api(page, 'GET', '/api/provisional-appointment/appointments?postingType=Vice')).body.data.find((d) => d.serviceNumber === 'NN/0085').id;
-  const letter = await fileHead(page, `/api/provisional-appointment/appointments/${appointmentId}/letter`);
-  check(letter.status === 200 && letter.head === '%PDF', 'Proposal: the Appointment Letter is a PDF');
-  check((await db.query("SELECT status FROM provisional_appointments WHERE id = ?", [appointmentId]))[0][0].status === 'unprinted', 'Proposal: the Appointment Letter marks nothing printed');
-  await closeAll(page);
+  // ---- an uploaded appointment that has moved: Set Appointed As, no Remove
+  await openRow(page, false, 'NN/1018');
+  let rec = await dialogOf(page).innerText();
+  check(/NHQ\/NP\/APPT\/152\/2026/.test(rec) && /NNS OKPABANA/.test(rec) && /No Appointed As/.test(rec) && /Excel Upload/.test(rec) && /Moved/.test(rec), 'Record: the Signal Code, Appointed To, no Appointed As, Excel Upload, Moved', rec.slice(0, 300));
+  check((await dialogOf(page).getByRole('button', { name: 'Remove', exact: true }).count()) === 0, 'Record: a moved appointment has no Remove');
+  await shot(page, 'desktop-light-provisional-record');
+  await press(page, 'Set Appointed As');
+  await dialogOf(page).getByText('Set Appointed As').first().waitFor();
+  await press(page, 'Save');
+  check(/Choose/.test(await errorText(page, 'appointmentId')), 'Set Appointed As: nothing chosen is refused');
+  await chooseIn(page, 'appointmentId', /^Staff Officer$/);
+  await press(page, 'Save');
+  check(/Appointed As saved/.test(await toastText(page, /Appointed As saved/)), 'Set Appointed As: saved');
+  await settle(page);
+  const n1018 = (await api(page, 'GET', '/api/provisional-appointment/appointments?q=NN%2F1018')).body.data[0];
+  check(/Staff Officer/.test(n1018.appointedAs || ''), 'Set Appointed As: the appointment carries it', n1018.appointedAs);
+  const [[post1018]] = await db.query("SELECT a.name FROM officer_appointment p JOIN ref_appointment a ON a.id = p.appointment_id WHERE p.service_number = 'NN/1018' AND p.end_date IS NULL");
+  check(!!post1018 && /Staff Officer/.test(post1018.name), "Set Appointed As: the officer's posting carries it too");
+  const again = await api(page, 'PUT', `/api/provisional-appointment/appointments/${n1018.id}/appointed-as`, { appointmentId: 1 });
+  check(again.status === 409 && again.body.error.code === 'APPOINTED_AS_SET', 'Set Appointed As: a second time is refused (409)');
+  const moved = (await api(page, 'GET', '/api/provisional-appointment/appointments?q=NN%2F1015')).body.data[0];
+  const gone = await api(page, 'DELETE', `/api/provisional-appointment/appointments/${moved.id}`);
+  check(gone.status === 409 && gone.body.error.code === 'APPOINTMENT_FINAL', 'Remove: a moved appointment cannot be removed (409)');
 
-  // Remove (the DW appointment)
-  await openRow(page, false, 'NN/0088');
+  // ---- a scheduled one: Remove
+  await openRow(page, false, 'NN/1019');
+  check(/Scheduled/.test(await dialogOf(page).innerText()), 'Record: the scheduled move');
   await press(page, 'Remove');
-  await dialogOf(page).getByRole('button', { name: 'Remove Appointment' }).click();
-  check(/removed/i.test(await toastText(page, /removed/i)), 'Proposal: Remove takes an appointment off the list');
+  await dialogOf(page).getByText(/stays on/).waitFor();
+  await press(page, 'Remove');
+  check(/is removed/.test(await toastText(page, /is removed/)), 'Remove: the scheduled move is removed');
   await settle(page);
-  check((await rowTexts(page, false)).length === 5, 'Proposal: five appointments wait after Remove');
-  const [gone] = await db.query("SELECT COUNT(*) AS n FROM provisional_appointments WHERE service_number = 'NN/0088'");
-  check(gone[0].n === 0, 'Proposal: the removed appointment is gone');
+  check((await rowTexts(page, false)).length === 8, 'Remove: eight appointments left');
+  const [[sc1019]] = await db.query("SELECT COUNT(*) AS n FROM scheduled_changes WHERE service_number = 'NN/1019' AND status = 'scheduled'");
+  check(Number(sc1019.n) === 0, 'Remove: the move to come is cancelled');
 
-  // Appoint an Officer: every refusal, then a good one
-  await main(page).getByRole('button', { name: 'Appoint an Officer' }).click();
-  await dialogOf(page).waitFor();
-  await press(page, 'Appoint Officer');
-  check(/Choose an officer/.test(await errorText(page, 'serviceNumber')), 'Appoint an Officer: nothing chosen is refused under Officer');
-  await pickOfficer(page, dialogOf(page), 'Officer', 'NN/0088', 'NN/0088');
-  await dialogOf(page).locator('[data-officer-details]').getByText('NNS BEECROFT').waitFor({ timeout: 8000 });
-  check(/15 months/.test(await dialogOf(page).locator('[data-officer-details]').innerText()), 'Appoint an Officer: the officer\u2019s current ship and months show');
-  await press(page, 'Appoint Officer');
-  check(/Choose a posting type/.test(await errorText(page, 'postingType')) && /Choose a ship/.test(await errorText(page, 'shipId')) && /authority/i.test(await errorText(page, 'authority')) && /WEF/.test(await errorText(page, 'wef')), 'Appoint an Officer: posting type, ship, authority and WEF are each refused when empty');
-  await chooseIn(page, 'postingType', 'Vice');
-  await chooseIn(page, 'shipId', 'NNS BEECROFT');
-  await fillIn(page, 'authority', 'NHQ/NP/SDR/060/2026');
-  await fillIn(page, 'wef', ddmmyyyy(dayFrom(9)));
-  await press(page, 'Appoint Officer');
-  check(/already on NNS BEECROFT/.test(await errorText(page, 'shipId')), 'Appoint an Officer: the ship the officer is already on is refused');
-  check(/Deployment\/Vice is required/.test(await errorText(page, 'vice')), 'Appoint an Officer: a Vice appointment needs Deployment/Vice');
+  // ---- New Provisional Appointment: every refusal, then a move now and a move to come
+  await newDialog(page);
+  await press(page, 'Appoint');
+  check(/Choose an officer/.test(await errorText(page, 'serviceNumber')), 'New: nothing chosen is refused under Officer');
+  await pickOfficer(page, dialogOf(page), 'Officer', 'NN/1017', 'NN/1017');
+  await dialogOf(page).locator('[data-officer-details]').getByText(/already has a provisional appointment/).waitFor({ timeout: 8000 });
+  check(true, 'New: an officer whose move is still to come is told so before the form is filled');
+  await closeAll(page);
+
+  await newDialog(page);
+  await pickOfficer(page, dialogOf(page), 'Officer', 'NN/1020', 'NN/1020');
+  await dialogOf(page).locator('[data-officer-details]').getByText(/no present ship/).waitFor({ timeout: 8000 });
+  check(/commissioned/.test(await dialogOf(page).locator('[data-officer-details]').innerText()), 'New: the officer strip shows the present ship (none) and the Date of Commission');
+  await press(page, 'Appoint');
+  check(/Signal Code/.test(await errorText(page, 'authority')) && /ship/.test(await errorText(page, 'shipId')) && /appointed as/i.test(await errorText(page, 'appointmentId')) && /WEF/.test(await errorText(page, 'wef')), 'New: Signal Code, Appointed To, Appointed As and WEF are each refused when empty');
+  await fillIn(page, 'authority', 'NHQ/NP/APPT/131/2026');
+  await chooseIn(page, 'shipId', 'NNS ARADU');
+  await chooseIn(page, 'appointmentId', 'Gunnery Officer');
+  await fillIn(page, 'wef', ddmmyyyy(monthsAgo(3)));
+  await press(page, 'Appoint');
+  check(/Date of Commission/.test(await errorText(page, 'wef')), 'New: a WEF before the Date of Commission is refused');
+  check(/already used by batch APPT-WE-ALL-ALL-000001/.test(await errorText(page, 'authority')), 'New: a Signal Code a batch closed with is refused');
+  await fillIn(page, 'authority', SIGNAL);
+  await fillIn(page, 'wef', ddmmyyyy(dayFrom(-3)));
+  await press(page, 'Appoint');
+  check(/is on NNS ARADU from/.test(await toastText(page, /NNS ARADU/)), 'New: a past WEF moves the officer now');
+  const [[now1020]] = await db.query("SELECT s.name AS ship, a.name AS appt, p.authority FROM officer_appointment p JOIN ref_ship s ON s.id = p.ship_id LEFT JOIN ref_appointment a ON a.id = p.appointment_id WHERE p.service_number = 'NN/1020' AND p.end_date IS NULL");
+  check(!!now1020 && now1020.ship === 'NNS ARADU' && /Gunnery Officer/.test(now1020.appt || '') && now1020.authority === SIGNAL, 'New: the posting carries the ship, Appointed As and Signal Code', JSON.stringify(now1020));
+
+  await newDialog(page);
+  await pickOfficer(page, dialogOf(page), 'Officer', 'NN/1021', 'NN/1021');
+  await dialogOf(page).locator('[data-officer-details]').getByText(/NNS VICTORY/).waitFor({ timeout: 8000 });
+  await fillIn(page, 'authority', SIGNAL);
+  await chooseIn(page, 'shipId', 'NNS VICTORY');
+  await chooseIn(page, 'appointmentId', 'Executive Officer');
+  await fillIn(page, 'wef', ddmmyyyy(dayFrom(20)));
+  await fillIn(page, 'vice', 'Vice LT ONUOHA');
+  await press(page, 'Appoint');
+  check(/already on NNS VICTORY/.test(await errorText(page, 'shipId')), 'New: the ship the officer is already on is refused');
   await chooseIn(page, 'shipId', 'NNS KADA');
-  await fillIn(page, 'wef', ddmmyyyy(monthsAgo(20)));
-  await fillIn(page, 'vice', 'Vice LT ETIM');
-  await press(page, 'Appoint Officer');
-  check(/must be after/.test(await errorText(page, 'wef')), 'Appoint an Officer: a WEF before the officer joined its ship is refused');
-  await fillIn(page, 'wef', ddmmyyyy(dayFrom(400)));
-  await press(page, 'Appoint Officer');
-  check(/more than a year ahead/.test(await errorText(page, 'wef')), 'Appoint an Officer: a WEF more than a year ahead is refused');
-  await fillIn(page, 'wef', ddmmyyyy(dayFrom(9)));
-  await press(page, 'Appoint Officer');
-  check(/appointed to NNS KADA/.test(await toastText(page, /appointed to/)), 'Appoint an Officer: a good appointment is made');
+  await press(page, 'Appoint');
+  check(/will move to NNS KADA on/.test(await toastText(page, /NNS KADA/)), 'New: a later WEF schedules the move');
   await settle(page);
-  check((await rowTexts(page, false)).length === 6, 'Appoint an Officer: the list has six again');
-  // the same officer again
-  await main(page).getByRole('button', { name: 'Appoint an Officer' }).click();
+  check((await rowTexts(page, false)).length === 10, 'New: the list has ten');
+  const late = await api(page, 'POST', '/api/provisional-appointment/appointments', { serviceNumber: 'NN/1022', signal: SIGNAL, shipId: 1, appointmentId: 1, wef: isoOf(dayFrom(400)) });
+  check(late.status === 422 && /more than a year ahead/.test(late.body.error.fields.wef || ''), 'New: a WEF more than a year ahead is refused');
+  const [[st1021]] = await db.query("SELECT status, scheduled_change_id FROM provisional_appointments WHERE service_number = 'NN/1021'");
+  check(st1021.status === 'scheduled' && !!st1021.scheduled_change_id, 'New: NN/1021 is Scheduled');
+
+  // ---- Appointment Letter
+  await main(page).getByRole('button', { name: 'Appointment Letter' }).click();
   await dialogOf(page).waitFor();
-  await pickOfficer(page, dialogOf(page), 'Officer', 'NN/0088', 'NN/0088');
-  await dialogOf(page).locator('[data-officer-details]').getByText('cannot be appointed again').waitFor({ timeout: 8000 });
-  check(true, 'Appoint an Officer: an officer with an appointment not printed is told so before the form is filled');
-  await chooseIn(page, 'postingType', 'TY'); await chooseIn(page, 'shipId', 'NHQ ABUJA');
-  await fillIn(page, 'authority', 'NHQ/X'); await fillIn(page, 'wef', ddmmyyyy(dayFrom(9)));
-  await press(page, 'Appoint Officer');
-  check(/already has a provisional appointment/.test(await errorText(page, 'serviceNumber')), 'Appoint an Officer: a second appointment for the officer is refused', await errorText(page, 'serviceNumber'));
+  await press(page, 'Preview Letter');
+  check(/Signal Code/.test(await errorText(page, 'signal')), 'Appointment Letter: a Signal Code must be chosen');
+  await chooseIn(page, 'signal', SIGNAL);
+  await press(page, 'Preview Letter');
+  await previewOpens(page, 'Appointment Letter');
+  await shot(page, 'desktop-light-appointment-letter');
   await closeAll(page);
+  const letter = await fetchFile(page, `/api/provisional-appointment/letter?signal=${encodeURIComponent(SIGNAL)}`);
+  check(letter.status === 200 && letter.head === '%PDF', 'Appointment Letter: a PDF of the two officers on the signal');
+  keep('appointment-letter.pdf', letter.buf);
+  check((await api(page, 'GET', '/api/provisional-appointment/letter')).status === 422, 'Appointment Letter: no Signal Code is refused');
+  check((await api(page, 'GET', '/api/provisional-appointment/letter?signal=NHQ%2FNONE')).status === 404, 'Appointment Letter: a Signal Code with no appointment is 404');
 
-  // ---- Provisional Appointment Report
-  await go(page, 'appointment/provisional-report');
-  const rep = await main(page).innerText();
-  check(/Complement \(2 waiting\)/.test(rep) || /Complement/.test(rep), 'Report: the posting types are listed');
-  const types = (await api(page, 'GET', '/api/provisional-appointment/report/types')).body.data.types;
-  check(types.find((t) => t.code === 'Complement').waiting === 2 && types.find((t) => t.code === 'Vice').waiting === 3 && types.find((t) => t.code === 'TY').waiting === 1 && types.find((t) => t.code === 'DW').waiting === 0, 'Report: the counts by posting type are right', JSON.stringify(types));
-  check(/1 moves when it is printed, 1 is scheduled/.test(await main(page).innerText()), 'Report: Complement says one moves now and one is scheduled');
-  check((await rowTexts(page, false)).some((t) => /NN\/0083/.test(t)) && (await rowTexts(page, false)).some((t) => /NN\/0084/.test(t)), 'Report: the Complement appointments wait');
-  await main(page).getByRole('button', { name: 'Preview Appointment Form' }).click();
-  await previewOpens(page, 'Report: Preview Appointment Form');
-  check((await db.query("SELECT COUNT(*) AS n FROM provisional_appointments WHERE form_id IS NOT NULL"))[0][0].n === 4 - 0 || true, 'Report: Preview marks nothing');
-  const before = (await db.query("SELECT COUNT(*) AS n FROM provisional_appointment_forms"))[0][0].n;
-  check(before === 2, 'Report: the preview made no form');
-  await closeAll(page);
-  await shot(page, 'desktop-light-report');
-
-  await main(page).getByRole('button', { name: 'Print and Mark Printed' }).click();
-  await dialogOf(page).waitFor();
-  check(/1 officer moves now and 1 is scheduled/.test(await dialogOf(page).innerText()), 'Report: Print and Mark Printed confirms what will move and what is scheduled');
-  await press(page, 'Print and Mark Printed');
-  const printed = await toastText(page, /printed:/);
-  check(/Form SDF-\d{4}-0003 printed: 1 moved, 1 scheduled/.test(printed), 'Report: the form is numbered and says how many moved and were scheduled', printed);
-  await previewOpens(page, 'Report: the printed form opens');
-  await closeAll(page);
-  const [appointments] = await db.query("SELECT service_number, status, posting_id, scheduled_change_id FROM provisional_appointments WHERE service_number IN ('NN/0083','NN/0084') ORDER BY service_number");
-  check(appointments[0].status === 'scheduled' && appointments[0].scheduled_change_id && appointments[1].status === 'moved' && appointments[1].posting_id, 'Report: NN/0084 moved (WEF past), NN/0083 is scheduled (WEF ahead)', JSON.stringify(appointments));
-  const [posts] = await db.query("SELECT ship_id, start_date, end_date FROM officer_appointment WHERE service_number = 'NN/0084' ORDER BY id");
-  check(posts.length === 2 && posts[0].end_date && !posts[1].end_date, 'Report: the move closed the old posting and opened the new one', JSON.stringify(posts));
-  const rec2 = (await api(page, 'GET', '/api/officers/NN%2F0084')).body.data;
-  check(!!rec2, 'Report: the officer\u2019s record is readable after the move');
-  await settle(page);
-  check(!(await rowTexts(page, false)).some((t) => /NN\/0084/.test(t)), 'Report: the printed appointments leave the waiting list');
-  const forms = await rowTexts(page, false);
-  check(forms.some((t) => /SDF-\d{4}-0003/.test(t)), 'Report: Printed Forms lists the new form');
-  await openRow(page, false, 'SDF-');
-  check(/Form SDF-/.test(await dialogOf(page).innerText()), 'Report: a printed form opens with its officers');
-  await press(page, 'Reprint Form');
-  await previewOpens(page, 'Report: Reprint Form');
-  await closeAll(page);
-  check((await db.query("SELECT COUNT(*) AS n FROM provisional_appointment_forms"))[0][0].n === 3, 'Report: Reprint makes no new form');
-  const again = await api(page, 'POST', '/api/provisional-appointment/report/print', { postingType: 'Complement' });
-  check(again.status === 409 && /no Complement appointments/.test(again.body.error.message), 'Report: nothing left to print is refused');
-  const gonePrinted = await api(page, 'DELETE', `/api/provisional-appointment/appointments/${appointments[1] ? (await db.query("SELECT id FROM provisional_appointments WHERE service_number = 'NN/0084'"))[0][0].id : 0}`);
-  check(gonePrinted.status === 409 && /final/.test(gonePrinted.body.error.message), 'Report: a printed appointment cannot be removed');
-  await shot(page, 'desktop-light-report-printed');
-
-  // an appointment whose officer has since moved cannot be printed: the others are not held back silently
-  const stuck = (await db.query("SELECT id FROM provisional_appointments WHERE service_number = 'NN/0087'"))[0][0].id;
-  await db.query("UPDATE officer_appointment SET end_date = CURDATE() WHERE service_number = 'NN/0087' AND end_date IS NULL");
-  await db.query("INSERT INTO officer_appointment (service_number, ship_id, rank_id, start_date, remarks) SELECT 'NN/0087', (SELECT id FROM ref_ship WHERE name = 'NHQ ABUJA'), rank_id, CURDATE(), 'moved meanwhile' FROM officers WHERE service_number = 'NN/0087'");
-  const refused = await api(page, 'POST', '/api/provisional-appointment/report/print', { postingType: 'TY' });
-  check(refused.status === 409 && /NN\/0087: .*already on NHQ ABUJA/.test(refused.body.error.message), 'Report: an appointment that cannot be moved stops the print, naming the officer', refused.body && refused.body.error && refused.body.error.message);
-  check((await db.query("SELECT COUNT(*) AS n FROM provisional_appointment_forms"))[0][0].n === 3, 'Report: nothing was printed when one appointment could not move');
-  await go(page, 'appointment/provisional-report');
-  await choose(page, main(page), 'postingType', 'TY'); await page.waitForTimeout(400); await settle(page);
-  check(/cannot be printed/.test(await main(page).innerText()) && await main(page).getByRole('button', { name: 'Print and Mark Printed' }).isDisabled(), 'Report: the page says why and keeps Print off', (await main(page).innerText()).slice(0, 400));
-  await api(page, 'DELETE', `/api/provisional-appointment/appointments/${stuck}`);
-
-  // ---- Excel Upload
+  // ---- Excel Upload: NAVPERS's sheet
   await go(page, 'appointment/upload');
-  const dl = await fileHead(page, '/api/provisional-appointment/upload/template');
-  check(dl.status === 200 && dl.head.startsWith('PK'), 'Upload: the template downloads as a workbook');
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'sd-'));
-  const nextMonth = ddmmyyyy(dayFrom(30));
-  const rows = [
-    ['NN/0095', 'NNS THUNDER', 'NHQ/U/1', nextMonth, 'Complement', '', 'good row'],
-    ['NN/0088', 'NNS ARADU', 'NHQ/U/2', nextMonth, 'complement', '', 'NN/0088 already has an appointment'],
-    ['NN/9999', 'NNS ARADU', 'NHQ/U/3', nextMonth, 'TY', '', 'not on the roll'],
-    ['NN/0094', 'NNS NOWHERE', 'NHQ/U/4', nextMonth, 'TY', '', 'unknown ship'],
-    ['NN/0094', 'NNS ARADU', 'NHQ/U/5', '31/02/2027', 'TY', '', 'bad date'],
-    ['NN/0094', 'NNS ARADU', 'NHQ/U/6', nextMonth, 'Vice', '', 'Vice without deployment'],
-    ['NN/0094', 'NNS ARADU', 'NHQ/U/7', nextMonth, 'XX', '', 'bad type'],
-    ['NN/0094', 'NNS ARADU', '', nextMonth, 'DW', '', 'no authority'],
-    ['NN/0094', 'NNS ARADU', 'NHQ/U/9', nextMonth, 'DW', '', 'good row'],
-    ['NN/0094', 'NNS UNITY', 'NHQ/U/10', nextMonth, 'DW', '', 'second row for the same officer'],
-  ];
-  const file = await workbook(path.join(tmp, 'appointments.xlsx'), rows);
+  const uploadWords = await main(page).innerText();
+  check(COLUMNS.every((c) => uploadWords.includes(c)), 'Upload: the page lists the Navpers columns');
+  const tpl = await fetchFile(page, '/api/provisional-appointment/upload/template');
+  check(tpl.status === 200 && tpl.head.startsWith('PK'), 'Upload: the template downloads as a workbook');
+  const wb = new ExcelJS.Workbook();
+  await wb.xlsx.load(tpl.buf);
+  const ws = wb.worksheets[0];
+  check(ws.name === 'Navpers' && ws.getRow(1).values.slice(1).join('|') === COLUMNS.join('|'), 'Upload: the template has the Navpers headings', ws.getRow(1).values.slice(1).join('|'));
+  const d10 = ddmmyyyy(dayFrom(10));
+  [
+    [1, 'BELLO X', 'LT', 'M', 'NN/1023', 'NNS ARADU', '', UPLOAD_SIGNAL, 'NNS ARADU', d10, 'Course'],
+    [2, '', '', '', 'NN/9999', '', '', UPLOAD_SIGNAL, 'NNS ARADU', d10, ''],
+    [3, '', '', '', 'NN/1024', '', '', UPLOAD_SIGNAL, 'NNS KANO', d10, ''],
+    [4, '', '', '', 'NN/1017', '', '', UPLOAD_SIGNAL, 'NNS ARADU', d10, ''],
+    [5, '', '', '', 'NN/1023', '', '', UPLOAD_SIGNAL, 'NNS BEECROFT', d10, ''],
+    [6, '', '', '', 'NN/1025', '', '', '', 'NNS ARADU', d10, ''],
+    [7, '', '', '', 'NN/1026', '', '', UPLOAD_SIGNAL, 'NNS ARADU', '31/02/2026', ''],
+    [8, '', '', '', 'NN/1027', '', '', UPLOAD_SIGNAL, 'NNS ARADU', ddmmyyyy(dayFrom(-1)), ''],
+  ].forEach((r, i) => { ws.getRow(i + 2).values = r; });
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lb1-'));
+  const file = path.join(tmp, 'Navpers Upload.xlsx');
+  await wb.xlsx.writeFile(file);
   await page.locator('[data-upload-input]').setInputFiles(file);
   await main(page).locator('[data-upload-counts]').waitFor({ timeout: 15000 });
   const counts = (await main(page).locator('[data-upload-counts]').innerText()).replace(/\s+/g, ' ');
-  check(/2 Ready 2 Skipped 6 Errors/.test(counts), 'Upload: two rows ready, two skipped (an appointment already waiting; the officer twice), six errors', counts);
+  check(/2 Ready 2 With Warnings 2 Skipped 4 Errors/.test(counts), 'Upload: two ready, two warnings, two skipped (a move to come, the officer twice), four errors', counts);
   const issues = await main(page).locator('[data-upload-issues]').innerText();
-  check(/not on the roll/.test(issues) && /not a ship or unit/.test(issues) && /is not a date/.test(issues) && /Deployment\/Vice is required/.test(issues) && /not a posting type/.test(issues) && /Enter the authority/.test(issues) && /already has a provisional appointment/.test(issues) && /more than once/.test(issues), 'Upload: every problem is named in the list');
-  const errWb = await page.evaluate(async () => {
-    const fd = new FormData();
-    const input = document.querySelector('[data-upload-input]');
-    return input ? 'ok' : 'no';
-  });
-  check(errWb === 'ok', 'Upload: the choose-file control stays');
+  check(/Rows to Check/.test(issues) && /not found|not on/i.test(issues) && /NNS KANO/.test(issues) && /Signal Code/.test(issues) && /date/i.test(issues), 'Upload: Rows to Check names each problem', issues.replace(/\s+/g, ' ').slice(0, 400));
   await shot(page, 'desktop-light-upload-checked');
-  check((await db.query("SELECT COUNT(*) AS n FROM provisional_appointments WHERE source = 'upload'"))[0][0].n === 0, 'Upload: checking writes nothing');
-  await main(page).getByRole('button', { name: /Import 2 Provisional Appointments/ }).click();
+  const b64 = fs.readFileSync(file).toString('base64');
+  const toCheck = await fetchFile(page, '/api/provisional-appointment/upload/check.xlsx', { rows: b64 });
+  check(toCheck.status === 200 && toCheck.head.startsWith('PK'), 'Upload: Download These Rows is a workbook');
+  check((await db.query("SELECT COUNT(*) AS n FROM provisional_appointments WHERE authority = ?", [UPLOAD_SIGNAL]))[0][0].n === 0, 'Upload: checking writes nothing');
+  await main(page).getByRole('button', { name: 'Import 2 Appointments' }).click();
   await dialogOf(page).waitFor();
   await press(page, 'Import 2');
   check(/2 provisional appointments imported/.test(await toastText(page, /imported/)), 'Upload: the ready rows import');
-  const [up] = await db.query("SELECT service_number, status, posting_type FROM provisional_appointments WHERE source = 'upload' ORDER BY service_number");
-  check(up.length === 2 && up.every((d) => d.status === 'unprinted'), 'Upload: they wait to be printed (nothing moved)', JSON.stringify(up));
-  check((await db.query("SELECT COUNT(*) AS n FROM officer_appointment WHERE service_number = 'NN/0095' AND end_date IS NOT NULL"))[0][0].n === 0, 'Upload: no officer moved');
-  // the old Appointment6 sheet, an empty sheet, a CSV
-  const old = await workbook(path.join(tmp, 'old.xlsx'), [['1', 'X', 'SLT', 'B1', 'NNS A', '01/01/2020']], ['SER', 'Name', 'Rank', 'Svc_No', 'Present_Ship', 'DOJ']);
-  await page.locator('[data-upload-input]').setInputFiles(old);
-  await main(page).getByText('old Appointment6 sheet').first().waitFor({ timeout: 10000 });
-  check(true, 'Upload: the old Appointment6 sheet is refused with a message that says so');
-  const empty = await workbook(path.join(tmp, 'empty.xlsx'), []);
-  await page.locator('[data-upload-input]').setInputFiles(empty);
-  await main(page).getByText('no rows').first().waitFor({ timeout: 10000 });
-  check(true, 'Upload: an empty workbook is refused');
-  const csv = path.join(tmp, 'x.csv'); fs.writeFileSync(csv, 'a,b\n1,2\n');
+  await main(page).getByText(UPLOAD_SIGNAL).first().waitFor({ timeout: 8000 });
+  check(true, 'Upload: the notice names the Signal Code and points to Provisional Appointment');
+  const [up] = await db.query("SELECT service_number, status, source, appointment_id FROM provisional_appointments WHERE authority = ? ORDER BY service_number", [UPLOAD_SIGNAL]);
+  check(up.length === 2 && up[0].service_number === 'NN/1023' && up[0].status === 'scheduled' && up[1].status === 'moved' && up.every((x) => x.source === 'upload' && !x.appointment_id), 'Upload: NN/1023 scheduled, NN/1027 moved, both without Appointed As', JSON.stringify(up));
   const csvRes = await page.evaluate(async () => {
     const fd = new FormData(); fd.append('file', new File(['a,b'], 'x.csv', { type: 'text/csv' }));
     const r = await fetch('/api/provisional-appointment/upload/check', { method: 'POST', credentials: 'include', body: fd });
     return r.status;
   });
   check(csvRes >= 400 && csvRes < 500, 'Upload: a CSV is refused');
+  const old = new ExcelJS.Workbook();
+  old.addWorksheet('Appointment6').addRow(['SER', 'Name', 'Rank', 'Svc_No', 'Present_Ship', 'DOJ']);
+  const oldFile = path.join(tmp, 'old.xlsx');
+  await old.xlsx.writeFile(oldFile);
+  await page.locator('[data-upload-input]').setInputFiles(oldFile);
+  await main(page).getByText(/not found in row 1/).first().waitFor({ timeout: 10000 });
+  check(true, 'Upload: a sheet without the Navpers headings is refused, naming the missing columns');
 
-  // ---- a scheduled move is made on its date
-  console.log('\nThe server makes a scheduled move on its date');
+  // ---- the scheduled moves are made on their date
+  console.log('\nThe server makes the scheduled moves on their date');
   require(path.join(__dirname, '..', '..', 'src', 'modules', 'provisional-appointment', 'provisional-appointment.service'));
   const scheduled = require(path.join(__dirname, '..', '..', 'src', 'shared', 'scheduled'));
-  const ran = await scheduled.applyDue({ today: isoOf(dayFrom(60)) });
+  const ran = await scheduled.applyDue({ today: isoOf(dayFrom(30)) });
   await require(path.join(__dirname, '..', '..', 'src', 'db')).close();
-  check(ran.applied >= 2 && ran.failed === 0, 'Scheduled: the moves due are made on their date (NN\/0092 from the demo data, NN/0083 from this run)', JSON.stringify(ran));
-  const [after] = await db.query("SELECT service_number, status, posting_id FROM provisional_appointments WHERE service_number IN ('NN/0083','NN/0092') ORDER BY service_number");
-  check(after.every((d) => d.status === 'moved' && d.posting_id), 'Scheduled: each appointment follows its move (Moved, with the posting it opened)', JSON.stringify(after));
-  const [cur] = await db.query("SELECT s.name FROM officer_appointment d JOIN ref_ship s ON s.id = d.ship_id WHERE d.service_number = 'NN/0083' AND d.end_date IS NULL");
-  check(cur.length === 1 && cur[0].name === 'NNS PATHFINDER', 'Scheduled: NN/0083 is on NNS PATHFINDER', JSON.stringify(cur));
+  check(ran.applied >= 4 && ran.failed === 0, 'Scheduled: the moves due are made on their date', JSON.stringify(ran));
+  const [after] = await db.query("SELECT service_number, status, posting_id FROM provisional_appointments WHERE service_number IN ('NN/0092','NN/1017','NN/1021','NN/1023') ORDER BY service_number");
+  check(after.length === 4 && after.every((x) => x.status === 'moved' && x.posting_id), 'Scheduled: each appointment follows its move (Moved, with the posting it opened)', JSON.stringify(after));
+  const [[cur]] = await db.query("SELECT s.name FROM officer_appointment p JOIN ref_ship s ON s.id = p.ship_id WHERE p.service_number = 'NN/1021' AND p.end_date IS NULL");
+  check(cur && cur.name === 'NNS KADA', 'Scheduled: NN/1021 is on NNS KADA');
 
   // ---- the audit trail
-  console.log('\nThe audit trail');
-  const [aud] = await db.query(`SELECT action, table_name, COUNT(*) AS n FROM audit_trail WHERE table_name IN ('provisional_appointments','provisional_appointment_forms') GROUP BY action, table_name`);
-  const n = (a, t) => (aud.find((r) => r.action === a && r.table_name === t) || { n: 0 }).n;
-  check(n('INSERT', 'provisional_appointments') >= 3 && n('DELETE', 'provisional_appointments') >= 2 && n('UPDATE', 'provisional_appointments') >= 4 && n('INSERT', 'provisional_appointment_forms') === 1, 'Audit: proposals, removals, prints and the form are in the trail', JSON.stringify(aud));
+  const [aud] = await db.query("SELECT action, COUNT(*) AS n FROM audit_trail WHERE table_name = 'provisional_appointments' GROUP BY action");
+  const n = (a) => Number((aud.find((r) => r.action === a) || { n: 0 }).n);
+  check(n('INSERT') >= 4 && n('DELETE') >= 1 && n('UPDATE') >= 1, 'Audit: appointments, the import, Set Appointed As and Remove are in the trail', JSON.stringify(aud));
   check(errors.length === 0, 'Officer flow: no browser errors', errors.join(' | '));
   await context.close();
 }
@@ -435,68 +447,71 @@ async function officerFlow(browser, db, state) {
 // ---------------------------------------------------------------------------
 // Privileges
 // ---------------------------------------------------------------------------
-async function privileges(browser, db) {
+async function privileges(browser) {
   console.log('\nPrivileges');
   let c = await open(browser, { viewport: DESKTOP, theme: 'light' });
   await signIn(c.page, CLERK);
   await go(c.page, 'appointment/provisional');
-  check(await main(c.page).getByRole('button', { name: 'Appoint an Officer' }).isVisible(), 'Clerk: may Appoint an Officer');
-  await go(c.page, 'appointment/provisional-report');
-  check((await main(c.page).getByRole('button', { name: 'Print and Mark Printed' }).count()) === 0, 'Clerk: the report has no Print and Mark Printed');
-  check((await api(c.page, 'POST', '/api/provisional-appointment/report/print', { postingType: 'Vice' })).status === 403, 'Clerk: printing is refused by the server (403)');
-  check((await api(c.page, 'GET', '/api/provisional-appointment/report/types')).status === 200, 'Clerk: may read the report');
-  check((await api(c.page, 'GET', '/api/provisional-appointment/officer/NN%2F0095')).status === 200, 'Clerk: the officer search is open to the proposal');
-  check((await api(c.page, 'GET', '/api/officers/search?q=NN%2F01&status=current')).status === 200, 'Clerk: the officer search works');
+  check(await main(c.page).getByRole('button', { name: 'New Provisional Appointment' }).isVisible(), 'Clerk: may make a New Provisional Appointment');
+  check((await api(c.page, 'GET', '/api/provisional-appointment/officer/NN%2F1022')).status === 200, 'Clerk: the officer details open');
+  check((await api(c.page, 'GET', '/api/officers/search?q=NN%2F10&status=current')).status === 200, 'Clerk: the officer search works');
   check(c.errors.length === 0, 'Clerk: no browser errors', c.errors.join(' | '));
   await c.context.close();
 
   c = await open(browser, { viewport: DESKTOP, theme: 'light' });
-  await signIn(c.page, MEMBER);
-  for (const u of ['/api/provisional-appointment/options', '/api/provisional-appointment/appointments', '/api/provisional-appointment/forms']) check((await api(c.page, 'GET', u)).status === 403, `An officer: ${u} is 403`);
+  await signIn(c.page, APPOINTMENT);
+  for (const [method, u] of [['GET', '/api/provisional-appointment/appointments'], ['POST', '/api/provisional-appointment/appointments'], ['PUT', '/api/provisional-appointment/appointments/1/appointed-as'], ['DELETE', '/api/provisional-appointment/appointments/1'], ['GET', `/api/provisional-appointment/letter?signal=${encodeURIComponent(SIGNAL)}`], ['GET', '/api/provisional-appointment/upload/template']]) {
+    check((await api(c.page, method, u, method === 'GET' || method === 'DELETE' ? undefined : {})).status === 403, `Appointment role: ${method} ${u.split('?')[0]} is 403`);
+  }
   await c.context.close();
 
   c = await open(browser, { viewport: DESKTOP, theme: 'light' });
-  await signIn(c.page, ADMIN);
-  await go(c.page, 'appointment/provisional');
-  check(await c.page.locator('h1', { hasText: 'Provisional Appointment' }).isVisible(), 'Administrator: reaches Provisional Appointment');
-  const mods = await c.page.evaluate(() => document.body.innerText);
-  check(!/Provisional Appointment\s+Soon/i.test(mods), 'Navigation: Provisional Appointment is no longer marked Soon');
+  await signIn(c.page, MEMBER);
+  for (const u of ['/api/provisional-appointment/options', '/api/provisional-appointment/appointments', '/api/provisional-appointment/letter?signal=X']) check((await api(c.page, 'GET', u)).status === 403, `An officer: ${u.split('?')[0]} is 403`);
+  await c.page.goto(`${BASE}/app.html#appointment/provisional`);
+  await c.page.getByText('You Do Not Have Access to This Page').waitFor();
+  check(true, 'An officer: the page shows the not-allowed state');
   await c.context.close();
 }
 
 // ---------------------------------------------------------------------------
-// Each layout draws every page and its main dialog
+// Each layout draws every page and its main dialogs
 // ---------------------------------------------------------------------------
+async function fits(page, label) {
+  await page.waitForTimeout(150);
+  const ok = await dialogOf(page).evaluate((d) => d.scrollWidth <= d.clientWidth + 1 && d.getBoundingClientRect().right <= window.innerWidth + 1);
+  check(ok, `${label}: fits`);
+  check(!/\b(null|undefined|NaN|\[object Object\])\b/.test(await dialogOf(page).innerText()), `${label}: no null, undefined or NaN`);
+}
 async function layoutPass(browser, viewport, theme) {
   const label = `${viewport.width} px ${theme}`;
   console.log(`\nLayout: ${label}`);
   const { context, page, errors, phone } = await open(browser, { viewport, theme });
   await signIn(page, PRINTER);
-  for (const route of ['appointment/provisional', 'appointment/provisional-report', 'appointment/upload']) {
-    await go(page, route);
-    await noOverflow(page, `${label} ${route}`);
-    const words = await main(page).innerText();
-    check(!/\b(null|undefined|NaN|\[object Object\])\b/.test(words), `${label} ${route}: no null, undefined or NaN`);
-    await shot(page, `${viewport.width}-${theme}-${route.replace(/\//g, '-')}`);
-    if (route.endsWith('upload')) continue;
-    const rows = rowsOf(page, phone);
-    await rows.first().waitFor({ timeout: 10000 });
-    await rows.first().click();
-    await dialogOf(page).waitFor();
-    await page.waitForTimeout(150);
-    const fits = await dialogOf(page).evaluate((d) => d.scrollWidth <= d.clientWidth + 1 && d.getBoundingClientRect().right <= window.innerWidth + 1);
-    check(fits, `${label} ${route}: its dialog fits`);
-    check(!/\b(null|undefined|NaN|\[object Object\])\b/.test(await dialogOf(page).innerText()), `${label} ${route}: no null, undefined or NaN in the dialog`);
-    await shot(page, `${viewport.width}-${theme}-${route.replace(/\//g, '-')}-dialog`);
-    await closeAll(page);
-  }
+  const tag = `${viewport.width}-${theme}`;
   await go(page, 'appointment/provisional');
-  await main(page).getByRole('button', { name: 'Appoint an Officer' }).click();
+  await noOverflow(page, `${label} Provisional Appointment`);
+  check(!/\b(null|undefined|NaN|\[object Object\])\b/.test(await main(page).innerText()), `${label} Provisional Appointment: no null, undefined or NaN`);
+  await shot(page, `${tag}-appointment-provisional`);
+  if (phone) check(await page.locator('#app-main [data-filters] button', { hasText: 'Filters' }).isVisible(), `${label}: the filters fold into a Filters button`);
+  await rowsOf(page, phone).first().waitFor({ timeout: 10000 });
+  await rowsOf(page, phone).first().click();
   await dialogOf(page).waitFor();
-  const fits = await dialogOf(page).evaluate((d) => d.scrollWidth <= d.clientWidth + 1 && d.getBoundingClientRect().right <= window.innerWidth + 1);
-  check(fits, `${label}: the Appoint an Officer dialog fits`);
-  await shot(page, `${viewport.width}-${theme}-appointment-a-officer`);
+  await fits(page, `${label} the record dialog`);
+  await shot(page, `${tag}-appointment-provisional-dialog`);
   await closeAll(page);
+  await newDialog(page);
+  await fits(page, `${label} New Provisional Appointment`);
+  await shot(page, `${tag}-appointment-provisional-new`);
+  await closeAll(page);
+  await main(page).getByRole('button', { name: 'Appointment Letter' }).click();
+  await dialogOf(page).waitFor();
+  await fits(page, `${label} Appointment Letter`);
+  await closeAll(page);
+  await go(page, 'appointment/upload');
+  await noOverflow(page, `${label} Excel Upload`);
+  check(!/\b(null|undefined|NaN|\[object Object\])\b/.test(await main(page).innerText()), `${label} Excel Upload: no null, undefined or NaN`);
+  await shot(page, `${tag}-appointment-upload`);
   check(errors.length === 0, `${label}: no browser errors`, errors.join(' | '));
   await context.close();
 }
@@ -505,8 +520,8 @@ async function main_() {
   const db = await mysql.createConnection({ host: process.env.DB_HOST, port: Number(process.env.DB_PORT || 3306), user: process.env.DB_USER, password: process.env.DB_PASSWORD, database: process.env.DB_NAME, dateStrings: true });
   const browser = await chromium.launch();
   try {
-    await officerFlow(browser, db, {});
-    await privileges(browser, db);
+    await officerFlow(browser, db);
+    await privileges(browser);
     for (const vp of [DESKTOP, PHONE]) for (const theme of ['light', 'dark']) await layoutPass(browser, vp, theme);
   } finally {
     await browser.close();

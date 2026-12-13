@@ -3,9 +3,9 @@
 /*
  * Appointment report printouts and workbooks (WP7b). The PDFs are D4's templates (src/templates/printouts):
  *   appointment-batch-summary   Batch/Signal Content, Print Summary
- *   appointment-report-batch    Batch/Signal Content, one batch, Print Appointment Report
+ *   appointment-report-batch    Batch/Signal Content, one batch, Print Batch Content
  *   appointment-history         Appointment History, Print PDF (one officer, portrait; everyone, landscape)
- *   appointment-report-all      Appointment Report, Print Report
+ *   appointment-report-all      Report, Print Report (batches and provisional appointments, LB1)
  * The workbooks fix the old Excel's faults: the header is spelled right, the WEF column holds the WEF and the
  * vice column holds the vice.
  */
@@ -89,25 +89,25 @@ async function summaryWorkbook({ items, generatedBy }) {
 async function batchPdf({ b, rows, generatedBy }) {
   const struck = rows.some((x) => x.status === 'not_recommended');
   return renderPdf('appointment-report-batch', {
-    title: 'APPOINTMENT REPORT',
+    title: 'BATCH/SIGNAL CONTENT',
     generatedBy,
     ref: b.batchNumber,
-    subtitle: b.status === 'closed' ? 'Closed batch' : 'Open batch: no authority yet',
+    subtitle: b.status === 'closed' ? 'Closed batch' : 'Open batch: no Signal Code yet',
     facts: [
-      f('Batch Number', b.batchNumber, 'code'), f('Authority', b.authority, 'code'), f('Status', STATUS_TEXT[b.status] || b.status),
+      f('Batch Number', b.batchNumber, 'code'), f('Signal Code', b.authority, 'code'), f('Status', STATUS_TEXT[b.status] || b.status),
       f('Branch', b.branch), f('Date Closed', iso(b.closeDate), 'date'), f('Officers', String(b.total)),
     ],
     table: {
       dense: true,
       columns: [
         { label: 'Service No', key: 'sn', kind: 'code', w: '9%' }, { label: 'Name', key: 'name', kind: 'name', w: '22%' }, { label: 'Rank', key: 'rank', w: '7%' },
-        { label: 'Old Ship', key: 'from', w: '14%' }, { label: 'New Ship', key: 'to', w: '14%' }, { label: 'Vice / Deployment', key: 'vice', w: '18%' },
+        { label: 'Old Ship', key: 'from', w: '14%' }, { label: 'New Ship', key: 'to', w: '14%' }, { label: 'Appointed As', key: 'as', w: '18%' },
         { label: 'Date Reported', key: 'wef', kind: 'date', w: '11%' },
       ],
       rows: rows.map((x) => ({
         sn: x.serviceNumber, name: x.name, rank: x.rankCode, from: x.oldShip,
         to: x.status === 'not_recommended' ? `NOT RECOMMENDED: ${x.notRecommendedReason}` : x.newShip,
-        vice: x.vice, wef: reportedText(x), struck: x.status === 'not_recommended',
+        as: x.status === 'not_recommended' ? '' : x.appointedAs, wef: reportedText(x), struck: x.status === 'not_recommended',
       })),
       empty: 'No officers match.',
     },
@@ -119,12 +119,12 @@ async function batchPdf({ b, rows, generatedBy }) {
 async function batchWorkbook({ b, rows, generatedBy }) {
   const wb = new ExcelJS.Workbook();
   wb.creator = generatedBy || 'NAVPERS';
-  const ws = sheet(wb, 'Batch', `Appointment Report ${b.batchNumber}`,
-    [`Authority: ${b.authority || 'none yet'}`, `Branch: ${b.branch}`, `Status: ${STATUS_TEXT[b.status] || b.status}`, `Printed: ${dmy(todayIso())}`],
-    ['Service Number', 'Name', 'Rank', 'Sex', 'Present Ship', 'DOJ', 'Authority', 'Appointed To', 'WEF', 'Deployment/Vice', 'Remark', 'Status', 'Not Recommended Because'],
-    [14, 30, 8, 8, 22, 12, 24, 22, 12, 26, 30, 16, 30]);
+  const ws = sheet(wb, 'Batch', `Batch/Signal Content ${b.batchNumber}`,
+    [`Signal Code: ${b.authority || 'none yet'}`, `Branch: ${b.branch}`, `Status: ${STATUS_TEXT[b.status] || b.status}`, `Printed: ${dmy(todayIso())}`],
+    ['Service Number', 'Name', 'Rank', 'Sex', 'Present Ship', 'DOJ', 'Signal Code', 'Appointed To', 'Appointed As', 'WEF', 'Remark', 'Status', 'Not Recommended Because'],
+    [14, 30, 8, 8, 22, 12, 24, 22, 26, 12, 30, 16, 30]);
   rows.forEach((x) => ws.addRow([
-    x.serviceNumber, x.name, x.rankCode, sexLetter(x.sex), x.oldShip, dmy(x.joinedOn), b.authority, x.newShip, dmy(x.wef), x.vice, x.remark,
+    x.serviceNumber, x.name, x.rankCode, sexLetter(x.sex), x.oldShip, dmy(x.joinedOn), b.authority, x.newShip, x.appointedAs, dmy(x.wef), x.remark,
     ROW_STATE[x.status] || x.status, x.notRecommendedReason,
   ]));
   return Buffer.from(await wb.xlsx.writeBuffer());
@@ -149,19 +149,21 @@ async function historyPdf({ officer, items, total, generatedBy }) {
       dense: !one,
       columns: one
         ? [
-          { label: 'Batch Number', key: 'no', kind: 'code', w: '26%' }, { label: 'Authority', key: 'auth', kind: 'code', w: '20%' },
-          { label: 'Old Ship', key: 'old', w: '20%' }, { label: 'New Ship', key: 'neu', w: '20%' }, { label: 'Date Reported', key: 'wef', kind: 'date' },
+          { label: 'Batch Number', key: 'no', kind: 'code', w: '23%' }, { label: 'Signal Code', key: 'auth', kind: 'code', w: '23%' },
+          { label: 'Old Ship', key: 'old', w: '14%' }, { label: 'New Ship', key: 'neu', w: '14%' }, { label: 'Appointed As', key: 'as', w: '15%' },
+          { label: 'Date Reported', key: 'wef', kind: 'date' },
         ]
         : [
-          { label: 'Service No', key: 'sn', kind: 'code', w: '9%' }, { label: 'Name', key: 'name', kind: 'name', w: '19%' }, { label: 'Rank', key: 'rank', w: '5%' },
-          { label: 'Old Ship', key: 'old', w: '14%' }, { label: 'New Ship', key: 'neu', w: '14%' }, { label: 'Date Reported', key: 'wef', kind: 'date', w: '10%' },
-          { label: 'Batch Number', key: 'no', kind: 'code', w: '17%' }, { label: 'Authority', key: 'auth', kind: 'code' },
+          { label: 'Service No', key: 'sn', kind: 'code', w: '8%' }, { label: 'Name', key: 'name', kind: 'name', w: '17%' }, { label: 'Rank', key: 'rank', w: '5%' },
+          { label: 'Old Ship', key: 'old', w: '12%' }, { label: 'New Ship', key: 'neu', w: '12%' }, { label: 'Appointed As', key: 'as', w: '13%' },
+          { label: 'Date Reported', key: 'wef', kind: 'date', w: '9%' },
+          { label: 'Batch Number', key: 'no', kind: 'code', w: '13%' }, { label: 'Signal Code', key: 'auth', kind: 'code' },
         ],
       rows: items.map((x) => ({
         sn: x.serviceNumber, name: x.name, rank: x.rankCode, no: x.batchNumber, auth: x.authority, old: x.oldShip,
-        neu: appointmentTo(x), wef: reportedText(x), struck: x.status === 'not_recommended',
+        neu: appointmentTo(x), as: x.status === 'not_recommended' ? '' : x.appointedAs, wef: reportedText(x), struck: x.status === 'not_recommended',
       })),
-      empty: one ? 'This officer has not been through an appointment batch.' : 'No appointment has been made yet.',
+      empty: one ? 'This officer has no appointment from a batch or a provisional appointment.' : 'No appointment has been made yet.',
     },
   });
 }
@@ -171,10 +173,10 @@ async function historyWorkbook({ officer, items, generatedBy }) {
   wb.creator = generatedBy || 'NAVPERS';
   const ws = sheet(wb, 'Appointment History', 'Appointment History',
     [officer ? `Officer: ${officer.serviceNumber} ${officer.name}` : 'All officers', `Printed: ${dmy(todayIso())}`],
-    ['Service Number', 'Name', 'Rank', 'Old Ship', 'New Ship', 'Date Reported', 'Status', 'Batch Number', 'Authority', 'Deployment/Vice', 'Not Recommended Because'],
-    [14, 30, 8, 22, 22, 16, 16, 26, 24, 26, 30]);
+    ['Service Number', 'Name', 'Rank', 'Old Ship', 'New Ship', 'Appointed As', 'Date Reported', 'Status', 'Batch Number', 'Signal Code', 'Deployment/Vice', 'Not Recommended Because'],
+    [14, 30, 8, 22, 22, 26, 16, 16, 26, 24, 26, 30]);
   items.forEach((x) => ws.addRow([
-    x.serviceNumber, x.name, x.rankCode, x.oldShip, x.newShip, x.status === 'reported' ? dmy(x.wef) : reportedText(x), ROW_STATE[x.status] || x.status,
+    x.serviceNumber, x.name, x.rankCode, x.oldShip, x.newShip, x.appointedAs, x.status === 'reported' ? dmy(x.wef) : reportedText(x), ROW_STATE[x.status] || x.status,
     x.batchNumber, x.authority, x.vice, x.notRecommendedReason,
   ]));
   return Buffer.from(await wb.xlsx.writeBuffer());
@@ -186,32 +188,36 @@ async function postingsPdf({ items, filters, total, generatedBy }) {
   return renderPdf('appointment-report-all', {
     title: 'APPOINTMENT REPORT',
     generatedBy,
-    subtitle: `All postings, ${filters.period}`,
-    facts: [f('Specialisation', filters.specialisation), f('Authority', filters.authority), f('Period', filters.period), f('Postings', String(total))],
+    subtitle: `Batches and provisional appointments, ${filters.period === 'All dates' ? 'all dates' : `WEF ${filters.period}`}`,
+    facts: [f('Period', filters.period), f('Signal Code', filters.signal), f('Appointments', String(total))],
     table: {
       dense: true,
       columns: [
-        { label: 'Batch', key: 'batch', kind: 'code', w: '14%' }, { label: 'Name', key: 'name', kind: 'name', w: '17%' }, { label: 'Rank', key: 'rank', w: '5%' },
-        { label: 'Service No', key: 'sn', kind: 'code', w: '8%' }, { label: 'Present Ship', key: 'from', w: '10%' }, { label: 'Authority', key: 'auth', kind: 'code', w: '12%' },
-        { label: 'Proposed Ship', key: 'to', w: '10%' }, { label: 'Vice', key: 'vice', w: '11%' }, { label: 'WEF', key: 'wef', kind: 'date', w: '8%' },
+        { label: 'Batch', key: 'batch', kind: 'code', w: '14%' }, { label: 'Name', key: 'name', kind: 'name', w: '12%' }, { label: 'Rank', key: 'rank', w: '5%' },
+        { label: 'Sex', key: 'sex', kind: 'ctr', w: '3%' }, { label: 'Service No', key: 'sn', kind: 'code', w: '6%' }, { label: 'Present Ship', key: 'from', w: '9%' },
+        { label: 'DOJ', key: 'doj', kind: 'date', w: '7%' }, { label: 'Signal Code', key: 'sig', kind: 'code', w: '14%' },
+        { label: 'Appointed To', key: 'to', w: '9%' }, { label: 'Appointed As', key: 'as', w: '11%' }, { label: 'WEF', key: 'wef', kind: 'date', w: '7%' },
       ],
       rows: items.map((x) => ({
-        batch: x.batchNumber, name: x.name, rank: x.rankCode, sn: x.serviceNumber, from: x.presentShip, auth: x.authority, to: x.proposedShip, vice: x.vice, wef: iso(x.wef),
+        batch: x.batchNumber, name: x.name, rank: x.rankCode, sex: sexLetter(x.sex), sn: x.serviceNumber, from: x.presentShip, doj: iso(x.joinedOn),
+        sig: x.authority, to: x.proposedShip, as: x.appointedAs || '-', wef: x.scheduled ? `Scheduled ${dmy(x.wef)}` : iso(x.wef),
       })),
-      empty: 'No posting reported in this selection.',
+      empty: 'No appointment in this selection.',
     },
+    note: items.some((x) => x.scheduled) ? 'Scheduled: the WEF is still to come; the officer moves on that date.' : '',
   });
 }
 
 async function postingsWorkbook({ items, filters, generatedBy }) {
   const wb = new ExcelJS.Workbook();
   wb.creator = generatedBy || 'NAVPERS';
-  const ws = sheet(wb, 'Appointment Report', 'Appointment Report',
-    [`Specialisation: ${filters.specialisation}`, `Authority: ${filters.authority}`, `Period: ${filters.period}`, `Printed: ${dmy(todayIso())}`],
-    ['Batch Number', 'Service Number', 'Name', 'Rank', 'Sex', 'Specialisation', 'Present Ship', 'DOJ', 'Authority', 'Proposed Ship', 'Deployment/Vice', 'WEF'],
-    [26, 14, 30, 8, 8, 22, 22, 12, 24, 22, 26, 12]);
+  const ws = sheet(wb, 'Report', 'Appointment Report',
+    [`Period: ${filters.period}`, `Signal Code: ${filters.signal}`, `Printed: ${dmy(todayIso())}`],
+    ['Batch', 'Name', 'Rank', 'Sex', 'Service Number', 'Present Ship', 'DOJ', 'Signal Code', 'Appointed To', 'Appointed As', 'WEF', 'Status'],
+    [26, 30, 8, 6, 14, 22, 12, 24, 22, 26, 12, 12]);
   items.forEach((x) => ws.addRow([
-    x.batchNumber, x.serviceNumber, x.name, x.rankCode, sexLetter(x.sex), x.specialisation, x.presentShip, dmy(x.joinedOn), x.authority, x.proposedShip, x.vice, dmy(x.wef),
+    x.batchNumber, x.name, x.rankCode, sexLetter(x.sex), x.serviceNumber, x.presentShip, dmy(x.joinedOn), x.authority, x.proposedShip, x.appointedAs, dmy(x.wef),
+    x.scheduled ? 'Scheduled' : 'Reported',
   ]));
   return Buffer.from(await wb.xlsx.writeBuffer());
 }

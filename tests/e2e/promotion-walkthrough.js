@@ -365,9 +365,9 @@ async function adminFlow(browser, db, state) {
   await fillIn(page, 'authority', 'NHQ/NP/DOA/052/2026');
   await press(page, 'Close Batch');
   check(/already used by batch DOA-LG-ALL-ALL-000001/.test(await errorText(page, 'authority')), 'Close: an authority already used is refused (naming the batch)');
-  await fillIn(page, 'authority', 'NHQ/NP/DOD/131/2026');
+  await fillIn(page, 'authority', 'NHQ/NP/APPT/131/2026');
   await press(page, 'Close Batch');
-  check(/already used by batch DOD-WE-ALL-ALL-000001/.test(await errorText(page, 'authority')), 'Close: the authority is unique across appointment and promotion');
+  check(/already used by batch APPT-WE-ALL-ALL-000001/.test(await errorText(page, 'authority')), 'Close: the authority is unique across appointment and promotion');
   await fillIn(page, 'authority', 'NHQ/NP/DOA/060/2026');
   await fillIn(page, 'closeDate', ddmmyyyy(dayFrom(1)));
   await press(page, 'Close Batch');

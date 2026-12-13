@@ -2,7 +2,8 @@
 
 /*
  * Appointment printouts and the workbook. The PDFs are D4's templates (src/templates/printouts):
- * manning-requirement-report (Update Manning Requirement, Print) and appointment-form (Movement Of Officers, Print Appointment).
+ * manning-requirement-report (Update Manning Requirement, Print) and appointment-movement-list (Movement Of Officers, Print
+ * Movement List; LB1, was appointment-form).
  */
 const ExcelJS = require('exceljs');
 const { renderPdf } = require('../../shared/printouts');
@@ -11,7 +12,7 @@ const { dmy, todayIso } = require('./appointment.format');
 
 const f = (label, value, kind) => (kind ? { label, value, kind } : { label, value });
 const diffText = (d) => (d > 0 ? `+${d}` : String(d));
-const STATUS = { open: 'Batch open for review', approved: 'Approved, ready to close', closed: 'Closed' };
+const STATUS = { open: 'Batch awaiting approval', approved: 'Approved, ready to close', closed: 'Closed' };
 
 /** Manning Requirement Report: the ships as groups; rank, specialisation, required, aboard, difference; totals. */
 async function manningPdf({ ship, rows, generatedBy }) {
@@ -41,11 +42,11 @@ async function manningPdf({ ship, rows, generatedBy }) {
   });
 }
 
-/** The Appointment Form: the batch facts, its officers with proposed ship, vice and remark; not-recommended lines struck. */
-async function appointmentFormPdf({ b, rows, generatedBy }) {
+/** The Movement List: the batch facts, its officers with New Ship, Appointed As and remark; not-recommended lines struck. */
+async function movementListPdf({ b, rows, generatedBy }) {
   const struck = rows.some((x) => x.notRecommended);
-  return renderPdf('appointment-form', {
-    title: 'APPOINTMENT FORM',
+  return renderPdf('appointment-movement-list', {
+    title: 'MOVEMENT LIST',
     generatedBy,
     ref: b.batchNumber,
     subtitle: b.status === 'closed' ? `Closed under ${b.authority}` : STATUS[b.status] || '',
@@ -59,17 +60,18 @@ async function appointmentFormPdf({ b, rows, generatedBy }) {
         { label: 'Service No', key: 'sn', kind: 'code', w: '7%' }, { label: 'Name', key: 'name', kind: 'name', w: '17%' },
         { label: 'Rank', key: 'rank', w: '5%' }, { label: 'Sex', key: 'sex', kind: 'ctr', w: '4%' },
         { label: 'Current Ship', key: 'from', w: '11%' }, { label: 'Months', key: 'months', kind: 'num', w: '6%' },
-        { label: 'Proposed Ship', key: 'to', w: '12%' }, { label: 'Vice / Deployment', key: 'vice', w: '13%' }, { label: 'Remark', key: 'remark' },
+        { label: 'New Ship', key: 'to', w: '12%' }, { label: 'Appointed As', key: 'as', w: '13%' }, { label: 'Remark', key: 'remark' },
       ],
       rows: rows.map((x) => ({
         sn: x.serviceNumber, name: x.name, rank: x.rankCode, sex: x.sex ? x.sex[0].toUpperCase() : '', from: x.currentShip,
         months: x.months === null || x.months === undefined ? '' : x.months,
         to: x.notRecommended ? `NOT RECOMMENDED: ${x.notRecommended.reason}` : x.proposedShip,
-        vice: x.vice, remark: x.remark, struck: !!x.notRecommended,
+        as: x.notRecommended ? '' : x.appointedAs, remark: x.remark, struck: !!x.notRecommended,
       })),
       empty: 'No officers in this batch.',
     },
-    note: struck ? 'Lines struck through are officers the appointment officer did not recommend.' : '',
+    note: [struck ? 'Not-recommended officers are struck through with the reason.' : '',
+      b.status === 'closed' ? '' : 'The batch closes on Movement Of Officers once every department has approved it.'].filter(Boolean).join(' '),
     signatures: [{ role: 'Appointment Officer' }, { role: 'Director of Personnel (Navy)' }],
   });
 }
@@ -91,13 +93,13 @@ async function batchWorkbook({ b, rows, generatedBy }) {
   ws.addRow([`Appointment ${b.batchNumber}`]).font = { bold: true, size: 14 };
   ws.addRow([`Branch: ${b.branch}`, `Specialisation: ${b.specialisation}`, `Rank: ${b.rank}`, `Status: ${STATUS[b.status] || b.status}`, `Printed: ${dmy(todayIso())}`]);
   ws.addRow([]);
-  const head = ws.addRow(['Service No', 'Name', 'Rank', 'Sex', 'Specialisation', 'Current Ship', 'Date Joined', 'Months', 'Proposed Ship', 'Vice/Deployment', 'Remark', 'Request', 'Status', 'Not Recommended Because', 'WEF']);
+  const head = ws.addRow(['Service No', 'Name', 'Rank', 'Sex', 'Specialisation', 'Current Ship', 'Date Joined', 'Months', 'New Ship', 'Appointed As', 'Remark', 'Request', 'Status', 'Not Recommended Because', 'WEF']);
   head.eachCell((cell) => {
     cell.font = { bold: true, color: { argb: PAPER } };
     cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: TEAL } };
   });
   rows.forEach((x) => ws.addRow([
-    x.serviceNumber, x.name, x.rankCode, x.sex, x.specialisation, x.currentShip, dmy(x.joinedOn), x.months, x.proposedShip, x.vice, x.remark, x.request,
+    x.serviceNumber, x.name, x.rankCode, x.sex, x.specialisation, x.currentShip, dmy(x.joinedOn), x.months, x.proposedShip, x.appointedAs, x.remark, x.request,
     STATUS_ROW[x.status] || x.status, x.notRecommended ? x.notRecommended.reason : '', dmy(x.wef),
   ]));
   [12, 30, 8, 8, 22, 20, 12, 8, 20, 24, 30, 16, 16, 30, 12].forEach((w, i) => { ws.getColumn(i + 1).width = w; });
@@ -105,7 +107,7 @@ async function batchWorkbook({ b, rows, generatedBy }) {
   return Buffer.from(await wb.xlsx.writeBuffer());
 }
 
-/** The live rows of the open batches by department (Approval and Close Appointment, Export Excel). */
+/** The live rows of the open batches by department (Approval, Export Excel). */
 async function departmentsWorkbook({ rows, department, generatedBy }) {
   const wb = new ExcelJS.Workbook();
   wb.creator = generatedBy || 'NAVPERS';
@@ -113,13 +115,13 @@ async function departmentsWorkbook({ rows, department, generatedBy }) {
   ws.addRow(['Appointment by Department']).font = { bold: true, size: 14 };
   ws.addRow([`Department: ${department}`, `Officers: ${rows.length}`, `Printed: ${dmy(todayIso())}`]);
   ws.addRow([]);
-  const head = ws.addRow(['Department', 'Batch Number', 'Service No', 'Name', 'Rank', 'Sex', 'Current Ship', 'Date Joined', 'Months', 'Proposed Ship', 'Vice/Deployment', 'Remark', 'Request', 'Approved By']);
+  const head = ws.addRow(['Department', 'Batch Number', 'Service No', 'Name', 'Rank', 'Sex', 'Current Ship', 'Date Joined', 'Months', 'New Ship', 'Appointed As', 'Remark', 'Request', 'Approved By']);
   head.eachCell((cell) => {
     cell.font = { bold: true, color: { argb: PAPER } };
     cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: TEAL } };
   });
   rows.slice().sort((a, b) => a.specialisation.localeCompare(b.specialisation)).forEach((x) => ws.addRow([
-    x.specialisation, x.batchNumber, x.serviceNumber, x.name, x.rankCode, x.sex, x.currentShip, dmy(x.joinedOn), x.months, x.proposedShip, x.vice, x.remark, x.request,
+    x.specialisation, x.batchNumber, x.serviceNumber, x.name, x.rankCode, x.sex, x.currentShip, dmy(x.joinedOn), x.months, x.proposedShip, x.appointedAs, x.remark, x.request,
     x.approval ? `${x.approval.rank} ${x.approval.name}` : '',
   ]));
   [24, 24, 12, 30, 8, 8, 20, 12, 8, 20, 24, 30, 16, 26].forEach((w, i) => { ws.getColumn(i + 1).width = w; });
@@ -127,4 +129,4 @@ async function departmentsWorkbook({ rows, department, generatedBy }) {
   return Buffer.from(await wb.xlsx.writeBuffer());
 }
 
-module.exports = { manningPdf, appointmentFormPdf, batchWorkbook, departmentsWorkbook };
+module.exports = { manningPdf, movementListPdf, batchWorkbook, departmentsWorkbook };

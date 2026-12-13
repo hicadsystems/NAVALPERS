@@ -5,13 +5,17 @@
  *
  *   Update Manning Requirement   advisory: required, aboard (current postings) and the difference
  *   List Of Officers Due         who is due (reads only); a batch is made only by createBatch
- *   Movement Of Officers           a batch's rows: proposed ship, vice, remark; Not Recommended; Remove; Add; Clear
+ *   Movement Of Officers           a batch's rows: New Ship, Appointed As, Remark; Not Recommended; Remove; Add; Clear;
+ *                                Close Batch (its own privilege, appointment.close), one batch, final (cycle.service)
  *   Approval               per department (cycle.service)
- *   Close Appointment                  one batch, final (cycle.service)
- *   Update New Appointment                   the posting move (postings.service): now, or scheduled for a later date
+ *   Update New Appointment                   the posting move (postings.service): now, or scheduled for a later date,
+ *                                with the row's Appointed As and the batch's Signal Code
  *
- * Who is due is a placeholder rule with its numbers in the settings table (appointment.due_months and the two
- * month bands): a current officer with a current posting of at least appointment.due_months months. An officer
+ * Who is due is a placeholder rule with its numbers in the settings table (LB1, PLAN 9a decisions 2 and 8): a current
+ * officer with a current posting of at least the months set for its rank (appointment.due_months.<rank code>, the
+ * default appointment.due_months for a rank without its own row); the pills' bands are appointment.band_green_to and
+ * appointment.band_amber_to. Batch codes start APPT- and a closed batch's authority is its Signal Code, used once
+ * across batches and provisional appointments (decision 7). An officer
  * whose appointment is not finished (a live row of an open batch, or of a closed batch waiting for its WEF or
  * scheduled) is shown with its batch and left out of a new one. A user tied to a specialisation (their
  * department) sees only that department's batches, due list and approval.
@@ -33,10 +37,18 @@ const WEF_MAX_DAYS = 365;
 const FLOW = cycle.registerFlow('DOD', {
   rowsTable: 'appointment_rows',
   target: 'proposed_ship_id',
-  targetLabel: 'proposed ship',
+  targets: ['proposed_ship_id', 'appointment_id'],
+  targetLabel: 'New Ship or Appointed As',
   closedStatus: 'awaiting_wef',
   noun: 'appointment',
+  codePrefix: 'APPT',
+  authorityLabel: 'Signal Code',
   approverRanks: APPROVER_RANKS,
+  // a Signal Code is used once: a provisional appointment's signal cannot close a batch
+  async authorityUsedElsewhere(signal, conn) {
+    const used = await repo.provisionalUsingSignal(signal, conn);
+    return used ? `${signal} is already used by provisional appointments (${plural(Number(used.n), 'officer')}).` : '';
+  },
 });
 
 const text = (v) => (v === undefined || v === null ? '' : String(v).trim());
@@ -49,12 +61,25 @@ const meta = (total, page, pageSize) => ({ total, page, pageSize, totalPages: Ma
 
 // ---- the due rule (settings) ----------------------------------------------------------
 const RULE_KEYS = ['appointment.due_months', 'appointment.band_green_to', 'appointment.band_amber_to'];
+const RANK_KEY = 'appointment.due_months.';
+/**
+ * The rule: the default months, the bands, and the months per rank ({ rankId, code, name, months }, in rank order;
+ * a rank without its own row has the default).
+ */
 async function rule() {
   const s = await settings.numbers(RULE_KEYS);
-  return { dueMonths: s['appointment.due_months'], greenTo: s['appointment.band_green_to'], amberTo: s['appointment.band_amber_to'] };
+  const dueMonths = s['appointment.due_months'];
+  const set = new Map((await settings.list(RANK_KEY)).map((x) => [x.key.slice(RANK_KEY.length), x.value]));
+  const ranks = (await repo.options()).ranks;
+  const byRank = ranks.map((x) => {
+    const v = x.code ? String(set.get(x.code) || '').trim() : '';
+    return { rankId: x.id, code: x.code || '', name: x.name, months: /^\d+$/.test(v) ? Number(v) : dueMonths };
+  });
+  return { dueMonths, greenTo: s['appointment.band_green_to'], amberTo: s['appointment.band_amber_to'], byRank };
 }
-/** The pill tone for months on a ship: under the due month neutral, then green, amber, red. */
-const band = (m, r) => (m === null || m === undefined || m < r.dueMonths ? 'neutral' : m <= r.greenTo ? 'success' : m <= r.amberTo ? 'warning' : 'error');
+const monthsFor = (r, rankId) => ((r.byRank || []).find((x) => x.rankId === rankId) || { months: r.dueMonths }).months;
+/** The pill tone for months on a ship: under the rank's due month neutral, then green, amber, red. */
+const band = (m, r, rankId = null) => (m === null || m === undefined || m < monthsFor(r, rankId) ? 'neutral' : m <= r.greenTo ? 'success' : m <= r.amberTo ? 'warning' : 'error');
 
 /** A department-tied user may only work on their own department. */
 function scopeOf(user) {
@@ -76,6 +101,7 @@ async function options(user) {
     ranks: o.ranks.map((x) => ({ id: x.id, name: x.name, code: x.code })),
     branches: o.branches.map((x) => ({ id: x.id, name: x.name, code: x.code, active: !!x.is_active })),
     specialisations: o.specialisations.map((x) => ({ id: x.id, name: x.name, code: x.code, active: !!x.is_active })),
+    appointments: o.appointments.map((x) => ({ id: x.id, name: x.name, code: x.code, active: !!x.is_active })),
     approverRanks: APPROVER_RANKS,
     requests: REQUESTS,
     department: scope.specialisationId ? (o.specialisations.find((x) => x.id === scope.specialisationId) || { id: scope.specialisationId, name: '' }) : null,
@@ -171,9 +197,9 @@ function shapeDue(r, rl) {
   return {
     serviceNumber: r.service_number, name: nameOf(r), rank: r.rank_name || '', rankCode: r.rank_code || r.rank_name || '', sex: r.gender || '',
     branch: r.branch_name || '', specialisationId: r.specialisation_id, specialisation: r.specialisation_name || '',
-    shipId: r.ship_id, ship: r.ship_name || '', joinedOn: r.joined_on, months, band: band(months, rl),
+    shipId: r.ship_id, ship: r.ship_name || '', joinedOn: r.joined_on, months, band: band(months, rl, r.rank_id), dueAt: monthsFor(rl, r.rank_id),
     lastShip1: r.last_ship_1 || '', lastShip2: r.last_ship_2 || '', authority: r.last_authority || '',
-    inBatch: r.in_batch || '', inBatchId: r.in_batch_id || null,
+    inBatch: r.in_batch || '', inBatchId: r.in_batch_id || null, inProvisional: !!Number(r.in_provisional || 0),
   };
 }
 
@@ -190,10 +216,10 @@ async function proposalFilters(q, scope) {
 async function listDue(q = {}, user) {
   const scope = scopeOf(user);
   const rl = await rule();
-  const f = { ...(await proposalFilters(q, scope)), today: todayIso(), dueMonths: rl.dueMonths };
+  const f = { ...(await proposalFilters(q, scope)), today: todayIso(), dueMonths: rl.dueMonths, monthsByRank: rl.byRank };
   const { page, pageSize } = paging(q);
   const r = await repo.listDue(f, { page, pageSize });
-  return { items: r.items.map((x) => shapeDue(x, rl)), summary: { due: r.total, inBatch: r.inBatch, toAdd: r.total - r.inBatch, dueMonths: rl.dueMonths }, meta: meta(r.total, page, pageSize) };
+  return { items: r.items.map((x) => shapeDue(x, rl)), summary: { due: r.total, inBatch: r.inBatch, toAdd: r.total - r.inBatch, dueMonths: rl.dueMonths, rule: rl }, meta: meta(r.total, page, pageSize) };
 }
 
 /** The batch code and labels for the filters. */
@@ -218,7 +244,7 @@ async function previewBatch(q = {}, user) {
   const rl = await rule();
   const f = await proposalFilters(q, scope);
   const { code, labels } = await codeFor(f);
-  const due = await repo.listDue({ ...f, today: todayIso(), dueMonths: rl.dueMonths }, { page: 1, pageSize: 1 });
+  const due = await repo.listDue({ ...f, today: todayIso(), dueMonths: rl.dueMonths, monthsByRank: rl.byRank }, { page: 1, pageSize: 1 });
   const p = await cycle.previewBatch(FLOW, code);
   return { ...p, labels, due: due.total, toAdd: due.total - due.inBatch, leftOut: due.inBatch };
 }
@@ -230,7 +256,7 @@ async function createBatch(body = {}, user, actor) {
   return db.transaction(async (tx) => {
     const conn = tx.connection;
     const { code } = await codeFor(f, conn);
-    const fresh = await repo.dueFresh({ ...f, today: todayIso(), dueMonths: rl.dueMonths }, conn);
+    const fresh = await repo.dueFresh({ ...f, today: todayIso(), dueMonths: rl.dueMonths, monthsByRank: rl.byRank }, conn);
     if (!fresh.length) {
       throw conflict('Nobody on this list can be added: everyone due is already in a batch, or nobody is due. Review that batch, or change the filters.', 'NOTHING_TO_ADD');
     }
@@ -299,9 +325,10 @@ function shapeRow(x, rl) {
     id: x.id, batchId: x.batch_id, batchNumber: x.batch_number, batchStatus: x.batch_status,
     serviceNumber: x.service_number, name: nameOf(x), rank: x.rank_name || '', rankCode: x.rank_code || x.rank_name || '', sex: x.gender || '',
     specialisationId: x.specialisation_id, specialisation: x.specialisation_name || '',
-    currentShipId: x.current_ship_id, currentShip: x.current_ship_name || '', joinedOn: x.joined_on, months, band: band(months, rl),
+    currentShipId: x.current_ship_id, currentShip: x.current_ship_name || '', joinedOn: x.joined_on, months, band: band(months, rl, x.rank_id),
     nowShipId: x.now_ship_id, nowShip: x.now_ship_name || '',
-    proposedShipId: x.proposed_ship_id, proposedShip: x.proposed_ship_name || '', vice: x.vice || '', remark: x.remark || '', request: x.request || '',
+    proposedShipId: x.proposed_ship_id, proposedShip: x.proposed_ship_name || '', appointmentId: x.appointment_id || null, appointedAs: x.appointed_as_name || '',
+    vice: x.vice || '', remark: x.remark || '', request: x.request || '',
     status: x.status,
     notRecommended: x.status === 'not_recommended' ? { reason: x.not_recommended_reason, at: x.not_recommended_at, by: cycle.who(x, 'nr') } : null,
     approval: x.approval_id ? { rank: x.approver_rank, name: x.approver_name, appointment: x.approval_appointment, approvedAt: x.approved_at } : null,
@@ -366,12 +393,14 @@ async function editPosting(batchId, rowId, body, user, actor) {
     if (row.status !== 'proposed') throw conflict('This officer is not recommended. Remove the row, or add the officer again.', 'ROW_NOT_RECOMMENDED');
     const errors = {};
     const shipId = idOrNull(body.shipId);
-    const vice = text(body.vice);
+    const appointmentId = idOrNull(body.appointmentId);
     const remark = text(body.remark);
     const ship = shipId ? await repo.refRow('ref_ship', shipId, conn) : null;
-    if (!shipId) errors.shipId = 'Choose the ship the officer is appointed to.';
+    const appointedAs = appointmentId ? await repo.refRow('ref_appointment', appointmentId, conn) : null;
+    if (!shipId) errors.shipId = 'Choose the New Ship.';
     else if (!ship || !ship.is_active) errors.shipId = 'Choose a ship or unit from the list.';
-    if (vice.length > 150) errors.vice = 'Use at most 150 characters.';
+    if (!appointmentId) errors.appointmentId = 'Choose what the officer is appointed as.';
+    else if (!appointedAs || !appointedAs.is_active) errors.appointmentId = 'Choose an appointment from the list.';
     if (remark.length > 250) errors.remark = 'Use at most 250 characters.';
     if (!errors.shipId) {
       const current = await repo.findRow(rowId, todayIso(), conn);
@@ -379,8 +408,8 @@ async function editPosting(batchId, rowId, body, user, actor) {
       if (nowShip && nowShip === shipId) errors.shipId = `${nameOf(current)} is already on ${ship.name}. Choose another ship.`;
     }
     if (Object.keys(errors).length) throw validationError('Check the highlighted fields.', errors);
-    const changedShip = row.proposed_ship_id !== shipId;
-    await repo.updatePosting(rowId, { shipId, vice, remark }, conn);
+    const changedShip = row.proposed_ship_id !== shipId || row.appointment_id !== appointmentId;
+    await repo.updatePosting(rowId, { shipId, appointmentId, remark }, conn);
     await audit.record(tx, actor, { action: 'UPDATE', table: 'appointment_rows', recordId: `${row.service_number}:${rowId}`, before: row, after: await repo.rowRaw(rowId, conn) });
     const reapprove = changedShip ? await cycle.clearApproval(tx, actor, FLOW, rowId) : false;
     await cycle.refreshStatus(tx, actor, FLOW, row.batch_id);
@@ -444,6 +473,7 @@ async function addPersonnel(batchId, body, user, actor) {
     if (basic.status !== 'current') throw refuse(`${who} has left the service and cannot be added.`);
     const pend = await repo.pendingAppointmentOf(sn, conn);
     if (pend && pend.batch_id === b.id) throw refuse(`${who} is already in this batch.`);
+    if (pend && Number(pend.provisional)) throw refuse(`${who} has a provisional appointment on ${pend.batch_number} whose move is still to come.`);
     if (pend) throw refuse(`${who} is already in batch ${pend.batch_number}.`);
     const r = await repo.officerForAppointment(sn, todayIso(), conn);
     if (!r) throw refuse(`${who} has no current posting. Add it on the officer's Appointment tab first.`);
@@ -473,7 +503,7 @@ async function approve(specialisationId, body, user, actor) {
   return db.transaction((tx) => cycle.approveDepartment(tx, actor, FLOW, specialisationId, body));
 }
 
-// ---- 5. Close Appointment ------------------------------------------------------------------------------
+// ---- 5. Close Batch (on Movement Of Officers) -------------------------------------------------------------
 async function closeBatch(batchId, body, user, actor) {
   await loadBatch(batchId, user);
   const raw = text(body.closeDate);
@@ -487,7 +517,7 @@ function wefDate(raw, b) {
   const p = parseIsoDate(text(raw));
   if (!text(raw) || !p.valid || !p.value) throw validationError('Check the highlighted fields.', { wef: 'Enter the WEF date as dd/mm/yyyy.' });
   const authorityDate = b.closeDate;
-  if (authorityDate && p.value < authorityDate) throw validationError('Check the highlighted fields.', { wef: `The WEF cannot be before the authority date (${dmy(authorityDate)}).` });
+  if (authorityDate && p.value < authorityDate) throw validationError('Check the highlighted fields.', { wef: `The WEF cannot be before the batch was closed (${dmy(authorityDate)}).` });
   if (p.value > addDays(todayIso(), WEF_MAX_DAYS)) throw validationError('Check the highlighted fields.', { wef: 'The WEF cannot be more than a year ahead.' });
   return p.value;
 }
@@ -495,7 +525,8 @@ function wefDate(raw, b) {
 async function moveRow(tx, actor, b, row, wef) {
   const conn = tx.connection;
   const r = await postings.move(tx, actor, {
-    serviceNumber: row.service_number, shipId: row.proposed_ship_id, wef, authority: b.authority, source: { table: 'appointment_rows', id: row.id },
+    serviceNumber: row.service_number, shipId: row.proposed_ship_id, appointmentId: row.appointment_id, wef, authority: b.authority,
+    remarks: [`Appointed under ${b.authority}`, row.remark].filter(Boolean).join(' \u00b7 ').slice(0, 500), source: { table: 'appointment_rows', id: row.id },
   });
   await repo.setWef(row.id, { status: r.status, wef, postingId: r.postingId || null, scheduledId: r.scheduledId || null, userId: actor.userId }, conn);
   await audit.record(tx, actor, { action: 'UPDATE', table: 'appointment_rows', recordId: `${row.service_number}:${row.id}`, before: row, after: await repo.rowRaw(row.id, conn) });
@@ -504,7 +535,7 @@ async function moveRow(tx, actor, b, row, wef) {
 
 async function loadClosedBatch(batchId, user, conn) {
   const b = await loadBatch(batchId, user, conn);
-  if (b.status !== 'closed' || !b.authority) throw conflict('Only a closed batch with its authority can be dated.', 'BATCH_NOT_CLOSED');
+  if (b.status !== 'closed' || !b.authority) throw conflict('Only a closed batch with its Signal Code can be dated.', 'BATCH_NOT_CLOSED');
   return b;
 }
 
@@ -516,7 +547,7 @@ async function setRowWef(batchId, rowId, body, user, actor) {
     const row = await repo.rowRaw(rowId, conn, true);
     if (!row || row.batch_id !== b.id) throw notFound('That officer is not in this batch.', 'ROW_NOT_FOUND');
     if (row.status !== 'awaiting_wef') throw conflict('This officer\'s WEF is already set.', 'WEF_SET');
-    if (!row.proposed_ship_id) throw conflict('This officer has no proposed ship.', 'NO_PROPOSED_SHIP');
+    if (!row.proposed_ship_id) throw conflict('This officer has no New Ship.', 'NO_PROPOSED_SHIP');
     try {
       const r = await moveRow(tx, actor, b, row, wef);
       return { status: r.status, ship: r.ship, wef, row: await rowResult(rowId, conn) };
@@ -535,7 +566,7 @@ async function setDepartmentWef(batchId, body, user, actor) {
     const scope = scopeOf(user);
     const specialisationId = scope.specialisationId || idOrNull(body.specialisationId);
     const rows = await repo.pendingWefRows(b.id, specialisationId, conn);
-    if (!rows.length) throw validationError('No pending officer with a proposed ship in this selection.', { specialisationId: 'No pending officer with a proposed ship in this selection.' });
+    if (!rows.length) throw validationError('No pending officer with a New Ship in this selection.', { specialisationId: 'No pending officer with a New Ship in this selection.' });
     const out = { reported: 0, scheduled: 0 };
     for (const row of rows) {
       try {
@@ -597,7 +628,7 @@ async function scheduledFor(serviceNumber) {
 }
 
 module.exports = {
-  FLOW, APPROVER_RANKS, REQUESTS, rule, band, options,
+  FLOW, APPROVER_RANKS, REQUESTS, RANK_KEY, rule, band, monthsFor, options,
   listManning, addManning, editManning, deleteManning, manningForPrint, diffText,
   listDue, previewBatch, createBatch,
   listBatches, getBatch, listRows, editPosting, notRecommend, removeRow, clearBatch, addPersonnel,

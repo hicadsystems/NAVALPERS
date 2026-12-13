@@ -1,8 +1,8 @@
 'use strict';
 
 /*
- * Appointment reports (WP7b): Batch/Signal Content, Appointment History and Appointment Report. They read what the appointment
- * cycle wrote (batches, appointment_rows) and write nothing. One filter reading feeds a screen, its PDF and its
+ * Appointment reports (WP7b, LB1): Batch/Signal Content, Appointment History and Report. They read what the appointment
+ * cycle wrote (batches, appointment_rows) and the provisional appointments, and write nothing. One filter reading feeds a screen, its PDF and its
  * workbook. A user tied to a specialisation (their department) sees only that department's batches and appointments.
  */
 const { validationError, notFound, forbidden } = require('../../shared/errors');
@@ -86,6 +86,7 @@ function shapeBatchRow(x) {
     specialisation: x.specialisation_name || '',
     oldShip: x.current_ship_name || '',
     newShip: x.proposed_ship_name || '',
+    appointedAs: x.appointed_as_name || '',
     vice: x.vice || '',
     remark: x.remark || '',
     request: x.request || '',
@@ -116,8 +117,8 @@ async function batchesForPrint(q = {}, user) {
   const filters = [];
   if (f.branchId) filters.push('Branch');
   if (f.rankId) filters.push('Rank');
-  if (f.signal) filters.push(`Signal "${f.signal}"`);
-  if (f.batchNo) filters.push(`Batch "${f.batchNo}"`);
+  if (f.signal) filters.push(`Signal Code ${f.signal}`);
+  if (f.batchNo) filters.push(`Batch ${f.batchNo}`);
   return { items, summary: { batches: r.total, open: totals.open, closed: totals.closed }, filtered: filters };
 }
 
@@ -131,17 +132,20 @@ async function batchForPrint(id, q = {}, user) {
 // ---- Appointment History -----------------------------------------------------------------------------------------------
 
 function shapeHistory(x) {
+  const provisional = !!Number(x.provisional);
   return {
     id: x.id,
+    provisional,
     serviceNumber: x.service_number,
     name: nameOf(x),
     rankCode: x.rank_code || x.rank_name || '',
     batchId: x.batch_id,
-    batchNumber: x.batch_number,
+    batchNumber: provisional ? 'Provisional' : x.batch_number,
     batchStatus: x.batch_status,
     authority: x.authority || '',
     oldShip: x.current_ship_name || '',
     newShip: x.proposed_ship_name || '',
+    appointedAs: x.appointed_as_name || '',
     vice: x.vice || '',
     status: x.status,
     statusText: ROW_STATE[x.status] || x.status,
@@ -192,9 +196,9 @@ async function historyForPrint(q = {}, user, kind = 'pdf') {
   return { officer, items: r.items.map(shapeHistory), total: r.total };
 }
 
-// ---- Appointment Report ----------------------------------------------------------------------------------------------
+// ---- Report (LB1, decision 11): batches and provisional appointments together ---------------------------------------
 
-/** The filters, checked: dates as dd/mm/yyyy arrive as YYYY-MM-DD; a From after To is refused. */
+/** The filters, checked: WEF From and To (dd/mm/yyyy arrive as YYYY-MM-DD; a From after To is refused), Signal Code (exact). */
 function postingFilters(q, user) {
   const fields = {};
   const date = (key, label) => {
@@ -208,14 +212,18 @@ function postingFilters(q, user) {
   const to = date('to', 'To');
   if (from && to && from > to) fields.from = 'From is after To. Swap the dates.';
   if (Object.keys(fields).length) throw validationError(Object.values(fields)[0], fields);
-  return { specialisationId: scopeOf(user).specialisationId || idOrNull(q.specialisationId), authority: text(q.authority), from, to };
+  return { specialisationId: scopeOf(user).specialisationId, signal: text(q.signal || q.authority), from, to, today: todayIso() };
 }
 
 function shapePosting(x) {
+  const provisional = !!Number(x.provisional);
   return {
     id: x.id,
+    key: `${provisional ? 'P' : 'B'}${x.id}`,
+    provisional,
+    scheduled: x.status === 'scheduled',
     batchId: x.batch_id,
-    batchNumber: x.batch_number,
+    batchNumber: provisional ? 'Provisional' : x.batch_number,
     serviceNumber: x.service_number,
     name: nameOf(x),
     rank: x.rank_name || '',
@@ -226,6 +234,7 @@ function shapePosting(x) {
     joinedOn: x.joined_on || '',
     authority: x.authority || '',
     proposedShip: x.proposed_ship_name || '',
+    appointedAs: x.appointed_as_name || '',
     vice: x.vice || '',
     wef: x.wef || '',
   };
@@ -235,15 +244,16 @@ async function postings(q = {}, user) {
   const f = postingFilters(q, user);
   const p = page(q);
   const r = await repo.postings(f, { page: p, pageSize: PAGE_SIZE });
-  return { items: r.items.map(shapePosting), summary: { postings: r.total }, meta: meta(r.total, p, PAGE_SIZE) };
+  const items = r.items.map(shapePosting);
+  return { items, summary: { postings: r.total }, meta: meta(r.total, p, PAGE_SIZE) };
 }
 
 async function postingsForPrint(q = {}, user) {
   const f = postingFilters(q, user);
   const r = await repo.postings(f, { pageSize: 0 });
   const specialisation = f.specialisationId ? await repo.specialisationName(f.specialisationId) || 'All' : 'All';
-  const period = f.from || f.to ? `${f.from ? dmy(f.from) : 'Start'} to ${f.to ? dmy(f.to) : dmy(todayIso())}` : 'All dates';
-  return { items: r.items.map(shapePosting), filters: { specialisation, authority: f.authority || 'All', period }, total: r.total };
+  const period = f.from || f.to ? `${f.from ? dmy(f.from) : 'Start'} to ${f.to ? dmy(f.to) : 'Latest'}` : 'All dates';
+  return { items: r.items.map(shapePosting), filters: { specialisation, signal: f.signal || 'All', period }, total: r.total };
 }
 
 module.exports = {
