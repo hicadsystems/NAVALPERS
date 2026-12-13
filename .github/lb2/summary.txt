@@ -1,4 +1,4 @@
-RESULT access-walkthrough: FAILED (exit 1) in 92 s
+RESULT access-walkthrough: passed in 96 s
 RESULT appointment-reports-walkthrough: passed in 53 s
 RESULT appointment-walkthrough: passed in 80 s
 RESULT career-walkthrough: FAILED (exit 1) in 61 s
