@@ -1,0 +1,204 @@
+
+Administrator, desktop, light
+  ok    lands on the dashboard
+  ok    the rail shows all 10 modules (Soon ones included)
+  ok    New Officer shows on the list
+  ok    Export shows on the list
+  ok    all five Officers tabs show
+  ok    Delete shows on the record
+  ok    editing a section leaves an UPDATE audit row with the change
+  ok    create an officer
+  ok    update an officer
+  ok    upload a passport photo
+  ok    add a child row
+  ok    edit a child row
+  ok    delete a child row
+  ok    upload a document
+  ok    delete a document
+  ok    delete the officer
+  ok    audit: officer INSERT
+  ok    audit: officer UPDATE (details and photo)
+  ok    audit: child row INSERT, UPDATE, DELETE
+  ok    audit: document INSERT, DELETE
+  ok    audit: officer DELETE
+  ok    audit rows name who and where from
+  ok    a refused write leaves no audit row
+  ok    audit list pages 25 a time on the server
+  ok    audit filters by date, user and action
+  ok    audit filter choices
+  ok    the Administrator holds every privilege
+  ok    the Officer role holds View My Details only
+  ok    every page opens for the administrator (10)
+  ok    Lock Screen locks the session
+  ok    the lock says why
+  ok    the page underneath is hidden and inert
+  ok    the other tab locks too
+  ok    the other tab hides its data
+  FAIL  the server refuses data while locked (423)
+  ok    a wrong password is refused
+  ok    still locked after a wrong password
+  ok    the right password unlocks
+  ok    the other tab unlocks too
+  ok    data flows again after unlock
+  ok    lock and unlock are in the audit trail
+  ok    Sign Out on the lock screen signs out
+  ok    the other tab signs out too
+  ok    the session has ended on the server
+  ok    no browser errors
+
+Administrator, desktop, dark
+  ok    lands on the dashboard
+  ok    the rail shows all 10 modules (Soon ones included)
+  ok    New Officer shows on the list
+  ok    Export shows on the list
+  ok    all five Officers tabs show
+  ok    Delete shows on the record
+  ok    editing a section leaves an UPDATE audit row with the change
+  ok    create an officer
+  ok    update an officer
+  ok    upload a passport photo
+  ok    add a child row
+  ok    edit a child row
+  ok    delete a child row
+  ok    upload a document
+  ok    delete a document
+  ok    delete the officer
+  ok    audit: officer INSERT
+  ok    audit: officer UPDATE (details and photo)
+  ok    audit: child row INSERT, UPDATE, DELETE
+  ok    audit: document INSERT, DELETE
+  ok    audit: officer DELETE
+  ok    audit rows name who and where from
+  ok    a refused write leaves no audit row
+  ok    audit list pages 25 a time on the server
+  ok    audit filters by date, user and action
+  ok    audit filter choices
+  ok    the Administrator holds every privilege
+  ok    the Officer role holds View My Details only
+  ok    every page opens for the administrator (10)
+  ok    Lock Screen locks the session
+  ok    the lock says why
+  ok    the page underneath is hidden and inert
+  ok    the other tab locks too
+  ok    the other tab hides its data
+  ok    the server refuses data while locked (423)
+  ok    a wrong password is refused
+  ok    still locked after a wrong password
+  ok    the right password unlocks
+  ok    the other tab unlocks too
+  ok    data flows again after unlock
+  ok    lock and unlock are in the audit trail
+  ok    Sign Out on the lock screen signs out
+  ok    the other tab signs out too
+  ok    the session has ended on the server
+  ok    no browser errors
+
+Administrator, phone, light
+  ok    the bottom bar shows its five items
+  ok    the New Officer button shows on the list
+  ok    Lock Screen from the phone account menu
+  ok    unlocks on a phone
+  ok    More lists every module
+  ok    no browser errors
+
+Administrator, phone, dark
+  ok    the bottom bar shows its five items
+  ok    the New Officer button shows on the list
+  ok    Lock Screen from the phone account menu
+  ok    unlocks on a phone
+  ok    More lists every module
+  ok    no browser errors
+
+Printouts: dossier, a tab and the nominal roll, desktop, light
+  ok    Personnel Dossier: the preview draws its pages itself and shows the count
+  ok    Personnel Dossier: the preview is titled
+  ok    Personnel Dossier: no browser PDF viewer in the preview
+  ok    Personnel Dossier: a full record runs to more than one page
+  ok    Appointment record: the preview draws its pages itself and shows the count
+  ok    Appointment record: the preview is titled
+  ok    Appointment record: no browser PDF viewer in the preview
+  ok    the current officers list exports as a PDF
+  ok    the former officers list exports as a PDF
+  ok    Export, PDF: the nominal roll downloads as a PDF file
+  ok    no browser errors
+
+B0539 (Officer), desktop, light
+  ok    lands on My Details
+  ok    no Edit Details on My Details
+  ok    no module tabs (My Details is the only page)
+  ok    the rail shows only Personal Records
+  ok    #dashboard goes to My Details
+  ok    a page without the grant shows the not-allowed state
+  ok    Soon pages are not shown to the Officer role
+  ok    the account menu has View My Details and Lock Screen
+  ok    403 FORBIDDEN from every other API (23 tried)
+  ok    My Details' own reads are allowed (record, lookups, own printout and documents)
+  ok    the officer locks and unlocks
+  ok    no browser errors
+
+B0539 (Officer), desktop, dark
+  ok    lands on My Details
+  ok    no Edit Details on My Details
+  ok    no module tabs (My Details is the only page)
+  ok    the rail shows only Personal Records
+  ok    #dashboard goes to My Details
+  ok    a page without the grant shows the not-allowed state
+  ok    Soon pages are not shown to the Officer role
+  ok    the account menu has View My Details and Lock Screen
+  ok    403 FORBIDDEN from every other API (23 tried)
+  ok    My Details' own reads are allowed (record, lookups, own printout and documents)
+  ok    the officer locks and unlocks
+  ok    no browser errors
+
+B0539 (Officer), phone, light
+  ok    lands on My Details
+  ok    no Edit Details on My Details
+  ok    no module tabs (My Details is the only page)
+  ok    the bottom bar shows My Details and More only
+  ok    More lists only Officers
+  ok    #dashboard goes to My Details
+  ok    a page without the grant shows the not-allowed state
+  ok    Soon pages are not shown to the Officer role
+  ok    the account menu has View My Details and Lock Screen
+  ok    the officer locks and unlocks
+  ok    no browser errors
+
+B0539 (Officer), phone, dark
+  ok    lands on My Details
+  ok    no Edit Details on My Details
+  ok    no module tabs (My Details is the only page)
+  ok    the bottom bar shows My Details and More only
+  ok    More lists only Officers
+  ok    #dashboard goes to My Details
+  ok    a page without the grant shows the not-allowed state
+  ok    Soon pages are not shown to the Officer role
+  ok    the account menu has View My Details and Lock Screen
+  ok    the officer locks and unlocks
+  ok    no browser errors
+
+Idle lock, desktop, dark
+  ok    the session locks after the idle time
+  ok    it says it locked while you were away
+  ok    the server refuses data after the idle lock
+  ok    a wrong password keeps it locked
+  ok    the right password unlocks
+  ok    the idle lock is in the audit trail as idle
+  ok    no browser errors
+
+Idle lock, phone, light
+  ok    the session locks after the idle time
+  ok    it says it locked while you were away
+  ok    the server refuses data after the idle lock
+  ok    a wrong password keeps it locked
+  ok    the right password unlocks
+  ok    the idle lock is in the audit trail as idle
+  ok    no browser errors
+
+Server-side idle lock (tab closed)
+  ok    a session idle past the limit opens locked
+  ok    and draws no data underneath
+  ok    the page draws once unlocked
+  ok    no browser errors
+
+176 passed, 1 failed
+RESULT access-walkthrough: FAILED (exit 1) in 89 s
