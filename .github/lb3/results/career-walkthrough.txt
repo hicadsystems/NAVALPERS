@@ -115,46 +115,46 @@ Layout 390px light
 
 Layout 390px dark
   ok    390px dark career/grading: nothing scrolls sideways
-  ok    1440px light career/grading: nothing scrolls sideways
-  ok    1440px dark career/grading: nothing scrolls sideways
-  ok    390px dark career/review: nothing scrolls sideways
   ok    390px light career/grading: nothing scrolls sideways
-  ok    1440px light career/review: nothing scrolls sideways
+  ok    1440px dark career/grading: nothing scrolls sideways
+  ok    1440px light career/grading: nothing scrolls sideways
+  ok    390px dark career/review: nothing scrolls sideways
   ok    390px light career/review: nothing scrolls sideways
-  ok    390px dark career/report: nothing scrolls sideways
   ok    1440px dark career/review: nothing scrolls sideways
-  ok    1440px light career/report: nothing scrolls sideways
-  ok    390px dark career/periods: nothing scrolls sideways
-  ok    390px light career/report: nothing scrolls sideways
+  ok    1440px light career/review: nothing scrolls sideways
+  ok    390px dark career/report: nothing scrolls sideways
   ok    1440px dark career/report: nothing scrolls sideways
-  ok    1440px light career/periods: nothing scrolls sideways
+  ok    390px light career/report: nothing scrolls sideways
+  ok    390px dark career/periods: nothing scrolls sideways
+  ok    1440px light career/report: nothing scrolls sideways
   ok    390px light career/periods: nothing scrolls sideways
+  ok    1440px light career/periods: nothing scrolls sideways
   ok    1440px dark career/periods: nothing scrolls sideways
   ok    390px dark appraisal: the dialog fits the screen
   ok    1440px light appraisal: the dialog fits the screen
   ok    390px light appraisal: the dialog fits the screen
   ok    1440px dark appraisal: the dialog fits the screen
+  ok    1440px dark Record Appraisal: the dialog fits the screen
+  ok    1440px light Record Appraisal: the dialog fits the screen
   ok    390px dark Record Appraisal: the dialog fits the screen
   ok    390px light Record Appraisal: the dialog fits the screen
-  ok    1440px light Record Appraisal: the dialog fits the screen
-  ok    1440px dark Record Appraisal: the dialog fits the screen
   ok    390px light period: the dialog fits the screen
   ok    390px dark period: the dialog fits the screen
   ok    1440px dark period: the dialog fits the screen
   ok    1440px light period: the dialog fits the screen
+  ok    1440px light record appraisals: nothing scrolls sideways
   ok    390px light record appraisals: nothing scrolls sideways
   ok    390px dark record appraisals: nothing scrolls sideways
-  ok    1440px light record appraisals: nothing scrolls sideways
   ok    1440px dark record appraisals: nothing scrolls sideways
+  ok    1440px light dashboard: nothing scrolls sideways
+  ok    1440px light: no browser errors
   ok    390px light dashboard: nothing scrolls sideways
   ok    390px light: no browser errors
   ok    390px dark dashboard: nothing scrolls sideways
   ok    390px dark: no browser errors
-  ok    1440px light dashboard: nothing scrolls sideways
-  ok    1440px light: no browser errors
   ok    1440px dark dashboard: nothing scrolls sideways
   ok    1440px dark: no browser errors
 
-Total time 26 s (limit 300 s).
+Total time 28 s (limit 300 s).
 142 checks passed, 0 failed.
-RESULT career-walkthrough: passed in 26 s
+RESULT career-walkthrough: passed in 28 s
