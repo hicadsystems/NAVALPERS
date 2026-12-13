@@ -72,7 +72,7 @@ If the page says **This ... is in use** and names where, for example **(5 office
 | **Disciplinary Sanction** | A **Severity**: **Minor** or **Major**. A concluded case picks one |
 | **Languages** | A name only |
 | **Relationship** | A name only. Next of kin entries pick one as their **Relationship** |
-| **Appraisal Ratings** | Each grade has a **Code**, a name, a **Lowest Score** and a **Highest Score** from 0 to 100. The score ranges must not overlap. The grades feed [Appraisal Input](#career/grading) |
+| **Appraisal Ratings** | Each grade has a name, a **Code** and a **Scale**, **Character** (A to F) or **Efficiency** (A to D). A code is used once within its scale. The grades feed [Appraisal Input](#career/grading) |
 | **Qualification** | A **Code** of up to ten letters, such as `HND`, and its **Type Code** and **Type**, such as `DIP` and Diploma |
 
 > **Tip:** The optional codes (Commands' unit code, Disciplinary Offence, Institution, Local Government, Relationship, Staff Branch and Training) may be left empty, but two rows never share a code.

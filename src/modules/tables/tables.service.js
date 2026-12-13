@@ -19,9 +19,8 @@ function tableOf(slug) {
   return cfg;
 }
 
-// the values the service works out for the screens (a grade's score range)
+// the values the service works out for the screens (none at present: a 'virtual' column would be filled here)
 function decorate(cfg, row) {
-  if (cfg.rule === 'score-range') return { ...row, score_range: `${row.score_low} - ${row.score_high}` };
   return row;
 }
 
@@ -141,15 +140,6 @@ async function validate(cfg, body, existingId, conn) {
     if ((c.scope || []).some((k) => fields[k] || values[k] === null)) continue;
     if (await repo.findDuplicate(cfg, c, values[c.key], values, existingId, conn)) {
       fields[c.key] = `${c.label} "${values[c.key]}" already exists${c.scope && c.scope.length ? ' there' : ''}.`;
-    }
-  }
-
-  // a grade's scores: low not above high, and no overlap with another grade
-  if (cfg.rule === 'score-range' && !fields.score_low && !fields.score_high) {
-    if (values.score_low > values.score_high) fields.score_high = 'Highest Score cannot be below the Lowest Score.';
-    else {
-      const other = await repo.findOverlap(cfg, values.score_low, values.score_high, existingId, conn);
-      if (other) fields.score_low = `These scores overlap "${other.name}" (${other.score_low} - ${other.score_high}).`;
     }
   }
 

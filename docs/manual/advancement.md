@@ -14,15 +14,15 @@ Promotion promotes officers to the next rank. It works like the appointment cycl
 ### Run a promotion batch from start to end {#advancement-whole-cycle needs="promotion.due view"}
 
 1. {needs="promotion.due add"} Open [List Of Officers Due](#promotion/due) and make a batch. See [Make a promotion batch](#advancement-make-batch).
-2. {needs="promotion.review edit"} Open [Update of List](#promotion/review) and set each officer's new rank. See [Review a batch](#advancement-review-batch).
+2. {needs="promotion.review edit"} Open [Update of List](#promotion/review) and check each officer. See [Review a batch](#advancement-review-batch).
 3. {needs="promotion.approval approve"} Open [Approval](#promotion/approval) and approve each department. See [Approve a department](#advancement-approve-department).
-4. {needs="promotion.close edit"} Open [Close](#promotion/close) and close the batch with its authority. See [Close a batch](#advancement-close-batch).
+4. {needs="promotion.review view"} On [Update of List](#promotion/review), close the batch with its Signal Code. See [Close a batch](#advancement-close-batch).
 5. {needs="promotion.board edit"} Open [Report For Board](#promotion/board) and enter the board's date. See [Enter the board date](#advancement-set-date).
 6. Open [Update New Promotions](#promotion/promoted) to read the result.
 
 ## List Of Officers Due {#advancement-due screen=promotion.due}
 
-The page lists officers who are due for the next rank. **Months in Rank** is the time at the current rank. The page only reads. The number of months is kept in [Settings](#admin/settings).
+The page lists officers who are due for the next rank. **Months in Rank** is the time since the officer's **Seniority Date**, the date of the last promotion. The page only reads. The number of months is kept for each rank in [Settings](#admin/settings), under Promotion.
 
 ![Officers due for promotion](shot:advancement-due-list)
 
@@ -35,13 +35,13 @@ The page lists officers who are due for the next rank. **Months in Rank** is the
 5. Read the dialog: the batch number, the filters and **Officers to Add**.
 6. Press **Create Batch**.
 
-A batch number looks like `DOA-ME-ALL-ALL-000001`. An officer already in a batch is left out.
+A batch number looks like `APPTP-ME-ALL-ALL-000001`. An officer already in a batch is left out.
 
 ![Create Promotion Batch](shot:advancement-create-batch)
 
 ## Update of List {#advancement-review screen=promotion.review}
 
-Pick a batch to see its officers with the months in rank and the new rank.
+Pick a batch to see its officers with the months in rank and the new rank. The new rank is always the next rank: the system sets it, and nothing else can be chosen.
 
 ![Reviewing a batch](shot:advancement-review-page)
 
@@ -50,11 +50,11 @@ Pick a batch to see its officers with the months in rank and the new rank.
 1. Open [Update of List](#promotion/review).
 2. Choose the batch in **Batch Number**.
 3. Press an officer.
-4. {needs="promotion.review edit"} Press **Set New Rank**. Choose the **New Rank**. An officer is promoted one rank at a time. Type **Remarks** if you need to. Press **Set New Rank**.
-5. {needs="promotion.review edit"} Press **Not Recommended** to hold an officer back. Type the **Reason**, then press **Not Recommended** again. The row is struck out and the Promotion Form shows it. The officer is on the due list again next time.
+4. {needs="promotion.review edit"} Press **Edit Remarks** to see the new rank and type **Remarks**. Press **Save**.
+5. {needs="promotion.review edit"} Press **Not Recommended** to hold an officer back. Type the **Reason**, then press **Not Recommended** again. The row is struck out and the board list shows it. The officer is on the due list again next time.
 6. {needs="promotion.review delete"} Press **Remove** to take the officer out of the batch.
-7. {needs="promotion.review add"} Press **Add Personnel** to add an officer. Find it in **Officer** and press **Add to Batch**.
-8. Press **Print Form** to open the Promotion Form, or **Export Excel**.
+7. {needs="promotion.review add"} Press **Add Personnel** to add an officer who is not on the due list. Find it in **Officer**: only officers who fit the batch are listed. Choose the **Reason**. When the reason is **Other**, type the **Remarks** too. Press **Add to Batch**.
+8. Press **Print Board List** to open the list for the promotion board, or **Export Excel**.
 9. {needs="promotion.review delete"} Press **Clear Batch** and confirm to remove every officer from the open batch.
 
 If the page says an officer **is in the top rank and cannot be promoted**, there is no higher rank to give. Remove the row.
@@ -75,28 +75,25 @@ Each department approves its own officers. The page shows one row for each depar
 
 If the page says **This department has no officers in an open promotion batch to approve**, nothing is waiting for that department.
 
-## Close {#advancement-close screen=promotion.close}
+### Close a batch {#advancement-close-batch needs="promotion.review view"}
 
-The page shows each batch and whether it is **Ready**: every officer has a new rank and every department has approved.
+Closing needs the Close Promotion Batch privilege. The box above the list says whether the batch is ready: every department has approved.
 
-![Batches ready to close](shot:advancement-close-list)
+![Closing a batch](shot:advancement-close-box)
 
-### Close a batch {#advancement-close-batch needs="promotion.close edit"}
+1. Open [Update of List](#promotion/review) and choose the batch.
+2. Press **Close Batch** in the box above the list.
+3. Type the **Signal Code**, the signal that authorises it. A Signal Code is used once, by one batch or by provisional appointments.
+4. Check the **Close Date**. It cannot be in the future or before the batch began.
+5. Press **Close Batch** again.
 
-1. Open [Close](#promotion/close).
-2. Press a batch that says **Ready**.
-3. Press **Close Batch**.
-4. Type the **Authority**, the signal that authorises it. Each authority is used once.
-5. Type the **Close Date**. It cannot be in the future or before the batch began.
-6. Press **Close Batch** again.
-
-If the page says **This batch cannot be closed yet**, the dialog lists what is missing.
+If the box says **Not yet**, it names the departments still to approve. Without the privilege the box shows where the batch stands, with no button.
 
 > **Important:** A closed batch is final and is never reopened. A correction is made on the officer's record.
 
 ## Report For Board {#advancement-board screen=promotion.board}
 
-The board's approval date makes the new rank take effect. The officer's rank and its Promotion tab change on that date. A date today or earlier applies now. A later date is scheduled, and the system applies it on that day.
+The board's approval date makes the new rank take effect. The officer's rank, the Seniority Date and the Promotion tab change at once. The date cannot be in the future, before the batch was closed, or before the officer's Seniority Date.
 
 ![Entering board dates](shot:advancement-board-list)
 
@@ -107,18 +104,18 @@ The board's approval date makes the new rank take effect. The officer's rank and
 3. Press an officer, then press **Set Date**. Choose the **Board Approval Date** and save.
 4. To date the whole batch, press **Set Date for Batch**, choose the **Board Approval Date** and press **Save Date**. Dates already entered stay as they are.
 
-If the page says **Only a closed batch with its authority gets board dates**, close the batch first.
+If the page says **Only a closed batch with its Signal Code gets board dates**, close the batch first.
 
 ## Update New Promotions {#advancement-promoted screen=promotion.promoted}
 
-This page lists every promotion batch, its authority and how many officers were promoted. A date not yet reached reads **Pending**.
+This page lists every promotion batch, its Signal Code and how many officers were promoted. An officer with no board date yet reads **Pending**.
 
 ### Read the promoted ranks {#advancement-read-promoted needs="promotion.promoted view"}
 
 1. Open [Update New Promotions](#promotion/promoted).
-2. Narrow the list with **Branch**, **Rank**, **Signal Code** and **Batch No**.
-3. Press a batch to see its officers.
-4. Press **Print Promotion Report** for that batch, or **Print Batch Summary** and **Export Excel** on the list.
+2. Narrow the list with **Branch**, **Rank**, **Signal Code** and **Batch No or Code**. The Signal Code and the batch must match exactly.
+3. Press a batch, then **Open Contents** to see its officers.
+4. Press **Print Summary Report** for that batch, or **Print Summary Report** and **Export Excel** on the list.
 
 ## Excel Upload {#advancement-upload screen=promotion.upload}
 
@@ -127,8 +124,8 @@ This page loads past promotions for many officers from one workbook.
 ### Upload promoted ranks {#advancement-upload-rates needs="promotion.upload add"}
 
 1. Open [Excel Upload](#promotion/upload).
-2. Press **Download Template**. The columns are Service No, Old Rank, New Rank, Effective Date, Authority, Decoration and Remark.
-3. Fill in one row for each promotion.
+2. Press **Download Template**. The columns are NAVPERS's twelve: id, Name, svcno, fromdate, Old_rank, New_rank, sex, decoration, signal, Appointment, doj and Remark.
+3. Fill in one row for each promotion. **New_rank** must be the next rank after the record's, **fromdate** must come after the Seniority Date, and **signal** is required. Name, sex, Appointment and doj only warn when they differ from the record.
 4. Press **Choose an .xlsx workbook** and pick the file.
 5. Read the review. Every row is checked and each problem is named.
 6. Press **Import**.
@@ -162,14 +159,16 @@ crop: #app-main
 height: 560
 marks:
   1: role combobox "Batch Number" | Choose the batch
-  2: button "Print Form" | Open the Promotion Form
+  2: button "Print Board List" | Open the board list
 ```
 
-```shot advancement-close-list
-open: #promotion/close
+```shot advancement-close-box
+open: #promotion/review
 as: admin
 crop: #app-main
 height: 400
+marks:
+  1: button "Close Batch" | Close with the Signal Code
 ```
 
 ```shot advancement-board-list

@@ -110,7 +110,7 @@ export async function mountDashboard(outlet) {
     const ap = data.appraisals || {};
     appraisals.setValue(ap.month ?? 0);
     fill(appraisalFoot, [
-      can('career.grading') ? footLink('#career/grading', ap.month ?? 0, 'this month') : footText(ap.month ?? 0, 'this month'),
+      can('career.review') ? footLink('#career/review', ap.month ?? 0, 'this month') : footText(ap.month ?? 0, 'this month'),
       ' \u00b7 ',
       can('career.periods') ? footLink('#career/periods', ap.openPeriods ?? 0, (ap.openPeriods ?? 0) === 1 ? 'open period' : 'open periods') : footText(ap.openPeriods ?? 0, (ap.openPeriods ?? 0) === 1 ? 'open period' : 'open periods'),
     ]);

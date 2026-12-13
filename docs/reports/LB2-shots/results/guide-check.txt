@@ -1,0 +1,5 @@
+> navalpers@1.0.0 guide:check
+> node scripts/guide/check.js
+
+guide:check: 12 chapters, 65 sections, 117 tasks, 63 pictures
+  62 picture(s) to take or retake (npm run guide:shots -- --stale): getting-started/getting-started-sign-in-page, getting-started/getting-started-reset-password, getting-started/getting-started-layout-desktop, getting-started/getting-started-layout-phone, getting-started/getting-started-more-sheet, 

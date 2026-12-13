@@ -9,14 +9,17 @@
  *   POST   /periods                         Add Period                                             periods add
  *   PUT    /periods/:id                     Edit Period (while open)                               periods edit
  *   POST   /periods/:id/close               Close Period (final)                                   periods edit
- *   GET    /appraisals?...&page             the list (25 a page): q, serviceNumber, periodId, shipId, rankId, gradeId   grading view
- *   GET    /appraisals/:id                  one appraisal with its edits                           grading or report view
- *   POST   /appraisals                      Initiate Appraisal                                     grading add
- *   PUT    /appraisals/:id                  Edit (while the period is open)                        grading edit
- *   POST   /appraisals/:id/cancel           Cancel Appraisal { reason } (while the period is open) grading delete
- *   GET    /officer/:serviceNumber           an officer's rank, branch and ship                       grading add
+ *   GET    /input?periodId&q&status&page    Appraisal Input: the open period's current officers, appraised or not   grading view
+ *   GET    /appraisals?...&page             Appraisal Review (25 a page): q, serviceNumber, periodId, shipId, rankId,
+ *                                           characterId, efficiencyId                                review view
+ *   GET    /appraisals/:id                  one appraisal with its edits                           grading, review or report view
+ *   POST   /appraisals                      Record Appraisal                                       grading add
+ *   PUT    /appraisals/:id                  Edit (while the period is open)                        review edit
+ *   POST   /appraisals/:id/cancel           Cancel Appraisal { reason } (while the period is open) review delete
+ *   GET    /officer/:serviceNumber?periodId  an officer's rank, Appointed As and ship at the time    grading add
  *   GET    /officer/:serviceNumber/appraisals  an officer's appraisals (the record's Promotion tab)   grading view
- *   GET    /report?...&page                 the figures, grade counts and list: periodId, shipId, rankId, branchId, gradeId   report view
+ *   GET    /report?...&page                 the figures, the counts on each scale and the list: periodId, shipId, rankId,
+ *                                           branchId, characterId, efficiencyId                      report view
  *   GET    /report/pdf   /report/excel      Appraisal Report, from the same filters             report view
  */
 const express = require('express');
@@ -29,8 +32,8 @@ const { asyncHandler } = require('../../shared/errors');
 const router = express.Router();
 router.use(requireAuth);
 
-const ANY = requireAnyPrivilege([['career.grading', 'view'], ['career.report', 'view'], ['career.periods', 'view']]);
-const GRADING_OR_REPORT = requireAnyPrivilege([['career.grading', 'view'], ['career.report', 'view']]);
+const ANY = requireAnyPrivilege([['career.grading', 'view'], ['career.review', 'view'], ['career.report', 'view'], ['career.periods', 'view']]);
+const ONE_APPRAISAL = requireAnyPrivilege([['career.grading', 'view'], ['career.review', 'view'], ['career.report', 'view']]);
 
 const id = (v) => Number.parseInt(v, 10) || 0;
 const who = (req) => (req.user && (req.user.fullName || req.user.username)) || '';
@@ -65,24 +68,30 @@ router.post('/periods/:id/close', requirePrivilege('career.periods', 'edit'), as
 }));
 
 // ---- Appraisal Input ----
-router.get('/appraisals', requirePrivilege('career.grading', 'view'), asyncHandler(async (req, res) => {
+router.get('/input', requirePrivilege('career.grading', 'view'), asyncHandler(async (req, res) => {
+  const r = await service.input(req.query);
+  res.json({ data: r.items, period: r.period, summary: r.summary, meta: r.meta });
+}));
+
+// ---- Appraisal Review ----
+router.get('/appraisals', requirePrivilege('career.review', 'view'), asyncHandler(async (req, res) => {
   const r = await service.listAppraisals(req.query);
   res.json({ data: r.items, summary: r.summary, meta: r.meta });
 }));
-router.get('/appraisals/:id', GRADING_OR_REPORT, asyncHandler(async (req, res) => {
+router.get('/appraisals/:id', ONE_APPRAISAL, asyncHandler(async (req, res) => {
   res.json({ data: await service.getAppraisal(id(req.params.id)) });
 }));
 router.post('/appraisals', requirePrivilege('career.grading', 'add'), asyncHandler(async (req, res) => {
   res.status(201).json({ data: await service.createAppraisal(req.body || {}, req.actor) });
 }));
-router.put('/appraisals/:id', requirePrivilege('career.grading', 'edit'), asyncHandler(async (req, res) => {
+router.put('/appraisals/:id', requirePrivilege('career.review', 'edit'), asyncHandler(async (req, res) => {
   res.json({ data: await service.updateAppraisal(id(req.params.id), req.body || {}, req.actor) });
 }));
-router.post('/appraisals/:id/cancel', requirePrivilege('career.grading', 'delete'), asyncHandler(async (req, res) => {
+router.post('/appraisals/:id/cancel', requirePrivilege('career.review', 'delete'), asyncHandler(async (req, res) => {
   res.json({ data: await service.cancelAppraisal(id(req.params.id), req.body || {}, req.actor) });
 }));
 router.get('/officer/:serviceNumber', requirePrivilege('career.grading', 'add'), asyncHandler(async (req, res) => {
-  res.json({ data: await service.officerDetails(req.params.serviceNumber) });
+  res.json({ data: await service.officerDetails(req.params.serviceNumber, req.query) });
 }));
 router.get('/officer/:serviceNumber/appraisals', requirePrivilege('career.grading', 'view'), asyncHandler(async (req, res) => {
   res.json({ data: await service.officerAppraisals(req.params.serviceNumber) });

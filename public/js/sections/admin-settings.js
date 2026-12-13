@@ -53,7 +53,7 @@ export async function mountAdminSettings(outlet, { info } = {}) {
     const green = g.items.find((i) => i.key.endsWith('band_green_to'));
     const amber = g.items.find((i) => i.key.endsWith('band_amber_to'));
     const ranks = h('table', { className: 'w-full text-sm', dataset: { perRank: g.key } }, [
-      h('thead', {}, h('tr', {}, [h('th', { className: TH, scope: 'col', text: 'Rank' }), h('th', { className: `${TH} text-right`, scope: 'col', text: 'Months on a Ship' })])),
+      h('thead', {}, h('tr', {}, [h('th', { className: TH, scope: 'col', text: 'Rank' }), h('th', { className: `${TH} text-right`, scope: 'col', text: p.column || 'Months on a Ship' })])),
       h('tbody', {}, p.ranks.map((r) => h('tr', { className: 'border-t border-border/70', dataset: { rank: r.code } }, [
         h('td', { className: 'px-4 py-2', text: r.name }),
         h('td', { className: 'px-4 py-2 text-right' }, h('b', { dataset: { value: '' }, text: String(r.value) })),
@@ -73,15 +73,16 @@ export async function mountAdminSettings(outlet, { info } = {}) {
     return h('section', { className: `${CARD} min-w-0 overflow-hidden desk:col-span-2`, dataset: { group: g.key } }, [
       h('div', { className: 'border-b border-border px-4 py-3' }, [
         h('h2', { className: 'text-sm font-semibold', text: g.label }),
-        h('p', { className: 'text-xs text-muted-foreground', text: 'Who is due on List Of Officers Due, and the colour of the months on the current ship on Appointment\u2019s pages' }),
+        h('p', { className: 'text-xs text-muted-foreground', text: p.subtitle || 'Who is due on List Of Officers Due, and the colour of the months on the current ship on Appointment\u2019s pages' }),
       ]),
       h('div', { className: 'grid grid-cols-2 phone:grid-cols-1' }, [
         h('div', { className: 'border-r border-border phone:border-b phone:border-r-0' }, [
-          h('div', { className: 'flex items-center gap-2 px-4 pt-3' }, [h('h3', { className: SUB, text: p.label }), editBtn(`Edit ${p.label}`, () => openEdit(g, p.ranks.map((r) => ({ key: r.key, label: r.name, unit: p.unit, min: p.min, max: p.max, value: r.value })), { title: p.label, intro: 'One value for each rank: an officer is listed as due once on the current ship this many months.', columns: 2 }))]),
+          h('div', { className: 'flex items-center gap-2 px-4 pt-3' }, [h('h3', { className: SUB, text: p.label }), editBtn(`Edit ${p.label}`, () => openEdit(g, p.ranks.map((r) => ({ key: r.key, label: r.name, unit: p.unit, min: p.min, max: p.max, value: r.value })), { title: p.dialogTitle || p.label, intro: p.intro || 'One value for each rank: an officer is listed as due once on the current ship this many months.', columns: 2 }))]),
           h('div', { className: 'px-1 pb-2 pt-2' }, ranks),
+          p.note ? h('p', { className: 'px-4 pb-4 text-xs text-muted-foreground', text: p.note }) : null,
         ]),
         h('div', {}, [
-          h('div', { className: 'flex items-center gap-2 px-4 pt-3' }, [h('h3', { className: SUB, text: 'Duration on current ship' }), editBtn('Edit the bands', () => openEdit(g, g.items, { title: 'Duration on Current Ship' }))]),
+          h('div', { className: 'flex items-center gap-2 px-4 pt-3' }, [h('h3', { className: SUB, text: p.bandsTitle || 'Duration on current ship' }), editBtn('Edit the bands', () => openEdit(g, g.items, { title: p.bandsDialogTitle || 'Duration on Current Ship' }))]),
           bands,
           h('p', { className: 'px-4 pb-4 text-xs text-muted-foreground', text: 'Below the months that make an officer due, the count shows without a colour.' }),
         ]),

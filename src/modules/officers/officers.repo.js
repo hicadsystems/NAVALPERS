@@ -413,6 +413,8 @@ async function activeExitTypeId(conn = null) {
 async function listPromotion(serviceNumber) {
   return db.query(
     `SELECT adv.*, rk.name AS rank_name, rk.code AS rank_code,
+            (SELECT f.name FROM ref_rank f WHERE f.sort_order < rk.sort_order ORDER BY f.sort_order DESC LIMIT 1) AS from_rank_name,
+            (SELECT f.code FROM ref_rank f WHERE f.sort_order < rk.sort_order ORDER BY f.sort_order DESC LIMIT 1) AS from_rank_code,
             CONCAT_WS(' ', r.surname, r.first_name, r.middle_name) AS officer_name
        FROM officer_promotion adv
        INNER JOIN officers r ON r.service_number = adv.service_number

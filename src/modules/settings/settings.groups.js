@@ -15,6 +15,8 @@
  * A group may also have (LB1, LD1's Appointment card):
  *   perRank  { prefix, fallback, label, unit, min, max, help }: one value per rank, key prefix + the rank's code; a rank
  *            without its row uses the fallback key. Edit saves the ranks together (a missing row is added).
+ *            LB2 adds the card's own words (column, subtitle, intro, bandsTitle, note; the page falls back to
+ *            Appointment's) and skipTop: the highest rank has no value (an Admiral has no next rank).
  *   changes  true: the card shows a Changes log (who, when, what), read from the audit trail.
  */
 const LIMITS = { months: [1, 600], age: [16, 70], years: [1, 50] };
@@ -25,7 +27,8 @@ const HELP = {
   'appointment.band_green_to': 'Months on the current ship from the rank\'s due month up to this number show a GREEN pill: newly due, plan the appointment. Below the due month the count shows without a colour.',
   'appointment.band_amber_to': 'Months above the green limit up to this number show an AMBER pill: waiting longer, deal with it soon. Above this number the pill turns RED: long overdue, deal with it first. Amber must end after green.',
   'promotion.due_months': "An officer appears on Promotion's due list once they have spent this many whole months in their current rank. Before that they are not listed.",
-  'promotion.band_green_to': 'Months in rank from the due month up to this number show a GREEN pill: newly due, prepare the promotion. It must not be lower than the due month.',
+  'promotion.due_months.': "An officer of the rank appears on Promotion's due list once they have spent this many whole months in the rank, counted from the Seniority Date. Before that they are not listed.",
+  'promotion.band_green_to': 'Months in rank from the rank\'s due month up to this number show a GREEN pill: newly due, prepare the promotion. Below the due month the count shows without a colour.',
   'promotion.band_amber_to': 'Months above the green limit up to this number show an AMBER pill: waiting longer, deal with it soon. Above this number the pill turns RED: long overdue, deal with it first. Must be higher than the green limit.',
   'retirement.age_due': "An officer appears on Retirement's due list when they reach this age, or when they reach the years of service below, whichever comes first.",
   'retirement.service_due': "An officer appears on Retirement's due list after this many whole years of service, or at the age above, whichever comes first.",
@@ -53,10 +56,27 @@ const GROUPS = [
   {
     key: 'promotion',
     label: 'Promotion',
+    perRank: {
+      prefix: 'promotion.due_months.',
+      fallback: 'promotion.due_months',
+      label: 'Months in rank before an officer is due',
+      unit: 'months',
+      min: 1,
+      max: 120,
+      help: HELP['promotion.due_months.'],
+      skipTop: true,
+      column: 'Months in Rank',
+      subtitle: "Who is due on List Of Officers Due, and the colour of the months in rank on Promotion's pages",
+      intro: 'One value for each rank: an officer is listed as due once in the rank this many months, from the Seniority Date.',
+      dialogTitle: 'Months in Rank Before an Officer Is Due',
+      note: "Counted from the Seniority Date, the date of the officer's last promotion. An Admiral has no next rank.",
+      bandsTitle: 'Months in rank',
+      bandsDialogTitle: 'Months in Rank',
+    },
+    changes: true,
     items: [
-      item('promotion.due_months', 'Due for promotion after (months in the current rank)', 'months'),
-      item('promotion.band_green_to', 'Shown green up to (months in rank)', 'months', { atLeast: 'promotion.due_months' }),
-      item('promotion.band_amber_to', 'Shown amber up to (months in rank)', 'months', { above: 'promotion.band_green_to' }),
+      item('promotion.band_green_to', 'Green up to (months in rank)', 'months', { max: 120 }),
+      item('promotion.band_amber_to', 'Amber up to (months in rank)', 'months', { max: 120, above: 'promotion.band_green_to' }),
     ],
   },
   {

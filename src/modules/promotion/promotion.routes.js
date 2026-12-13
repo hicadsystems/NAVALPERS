@@ -12,20 +12,22 @@
  *   GET    /batches?stage=open|board               the open batches (with readiness), or the closed batches waiting
  *                                                  for board dates                                 review, close or board view
  *   GET    /batches/:id   /batches/:id/rows?page&specialisationId&q    review, close, board or promoted view
- *   GET    /batches/:id/form.pdf                   the Promotion Form                           review view
- *   GET    /batches/:id/report.pdf                 the Promotion Report                         promoted view
+ *   GET    /batches/:id/board-list.pdf             the Board List                                 review view
+ *   GET    /batches/:id/summary.pdf                a batch's Summary Report                       promoted view
  *   GET    /batches/:id/excel                      the batch's workbook                           review or promoted view
- *   POST   /batches/:id/rows                       Add Personnel                                  review add
- *   PUT    /batches/:id/rows/:rowId                Set New Rank (the next rank; remarks)          review edit
+ *   GET    /batches/:id/candidates?q&offset&limit  Add Personnel's search: officers who fit the batch  review add
+ *   GET    /batches/:id/candidate?serviceNumber    the chosen officer: months, new rank, refusal  review add
+ *   POST   /batches/:id/rows                       Add Personnel (reason, remarks)                review add
+ *   PUT    /batches/:id/rows/:rowId                Edit Remarks (remarks, reason; the next rank)  review edit
  *   POST   /batches/:id/rows/:rowId/not-recommended                                               review edit
  *   DELETE /batches/:id/rows/:rowId   DELETE /batches/:id/rows (Clear Batch)                      review delete
  *   GET    /approvals   /approvals/:specialisationId/rows?page                                    approval view
  *   GET    /approvals/excel?specialisationId       the open batches' officers by department         approval or close view
  *   POST   /approvals/:specialisationId           Approve Department                             approval approve
- *   POST   /batches/:id/close                      Close                                          close edit
+ *   POST   /batches/:id/close                      Close Batch (Signal Code, close date)          close edit
  *   POST   /batches/:id/rows/:rowId/board   POST /batches/:id/board (Set Date for Batch)          board edit
  *   GET    /report?branchId&rankId&signal&batch&page   the batches with total and promoted        promoted view
- *   GET    /report/pdf   /report/excel             Batch Summary Report, the workbook             promoted view
+ *   GET    /report/pdf   /report/excel             the Summary Report, the workbook               promoted view
  *   GET    /upload/template                        the workbook to fill in                        upload view
  *   POST   /upload/check   /upload/check.xlsx      every row checked, nothing written; the rows not ready as a workbook
  *   POST   /upload                                 import the ready rows (one transaction)        upload add
@@ -92,23 +94,30 @@ router.get('/batches/:id/rows', BATCH_VIEW, asyncHandler(async (req, res) => {
   const r = await service.listRows(id(req.params.id), req.query, req.user);
   res.json({ data: r.items, meta: r.meta });
 }));
-router.get('/batches/:id/form.pdf', requirePrivilege('promotion.review', 'view'), asyncHandler(async (req, res) => {
+router.get('/batches/:id/board-list.pdf', requirePrivilege('promotion.review', 'view'), asyncHandler(async (req, res) => {
   const p = await service.batchForPrint(id(req.params.id), req.user);
-  send(res, { buffer: await docs.formPdf({ ...p, generatedBy: who(req) }), fileName: `Promotion Form ${p.b.batchNumber}.pdf`, mimeType: PDF });
+  send(res, { buffer: await docs.boardListPdf({ ...p, generatedBy: who(req) }), fileName: `Promotion Board List ${p.b.batchNumber}.pdf`, mimeType: PDF });
 }));
-router.get('/batches/:id/report.pdf', requirePrivilege('promotion.promoted', 'view'), asyncHandler(async (req, res) => {
+router.get('/batches/:id/summary.pdf', requirePrivilege('promotion.promoted', 'view'), asyncHandler(async (req, res) => {
   const p = await service.batchForPrint(id(req.params.id), req.user);
-  send(res, { buffer: await docs.reportPdf({ ...p, generatedBy: who(req) }), fileName: `Promotion Report ${p.b.batchNumber}.pdf`, mimeType: PDF });
+  send(res, { buffer: await docs.batchSummaryPdf({ ...p, generatedBy: who(req) }), fileName: `Promotion Summary Report ${p.b.batchNumber}.pdf`, mimeType: PDF });
 }));
 router.get('/batches/:id/excel', requireAnyPrivilege([['promotion.review', 'view'], ['promotion.promoted', 'view']]), asyncHandler(async (req, res) => {
   const p = await service.batchForPrint(id(req.params.id), req.user);
   send(res, { buffer: await docs.batchWorkbook({ ...p, generatedBy: who(req) }), fileName: `Promotion ${p.b.batchNumber}.xlsx`, mimeType: XLSX, attachment: true });
 }));
+router.get('/batches/:id/candidates', requirePrivilege('promotion.review', 'add'), asyncHandler(async (req, res) => {
+  const r = await service.candidates(id(req.params.id), req.query, req.user);
+  res.json({ data: r.items, meta: { offset: r.offset, limit: r.limit, hasMore: r.hasMore } });
+}));
+router.get('/batches/:id/candidate', requirePrivilege('promotion.review', 'add'), asyncHandler(async (req, res) => {
+  res.json({ data: await service.candidate(id(req.params.id), req.query.serviceNumber, req.user) });
+}));
 router.post('/batches/:id/rows', requirePrivilege('promotion.review', 'add'), asyncHandler(async (req, res) => {
   res.status(201).json({ data: await service.addPersonnel(id(req.params.id), req.body || {}, req.user, req.actor) });
 }));
 router.put('/batches/:id/rows/:rowId', requirePrivilege('promotion.review', 'edit'), asyncHandler(async (req, res) => {
-  res.json({ data: await service.setNewRank(id(req.params.id), id(req.params.rowId), req.body || {}, req.user, req.actor) });
+  res.json({ data: await service.editRemarks(id(req.params.id), id(req.params.rowId), req.body || {}, req.user, req.actor) });
 }));
 router.post('/batches/:id/rows/:rowId/not-recommended', requirePrivilege('promotion.review', 'edit'), asyncHandler(async (req, res) => {
   res.json({ data: await service.notRecommend(id(req.params.id), id(req.params.rowId), req.body || {}, req.user, req.actor) });
@@ -151,14 +160,14 @@ router.post('/batches/:id/board', requirePrivilege('promotion.board', 'edit'), a
 }));
 
 // ---- report on promoted ranks ----
-const filterText = (q) => [q.signal && `signal ${q.signal}`, q.batch && `batch ${q.batch}`].filter(Boolean).join(', ');
+const filterText = (q) => [q.signal && `Signal Code ${q.signal}`, q.batch && `batch ${q.batch}`].filter(Boolean).join(', ');
 router.get('/report', requirePrivilege('promotion.promoted', 'view'), asyncHandler(async (req, res) => {
   const r = await service.report(req.query, req.user);
   res.json({ data: r.items, summary: r.summary, meta: r.meta });
 }));
 router.get('/report/pdf', requirePrivilege('promotion.promoted', 'view'), asyncHandler(async (req, res) => {
   const p = await service.reportForPrint(req.query, req.user);
-  send(res, { buffer: await docs.batchSummaryPdf({ ...p, filters: filterText(req.query), generatedBy: who(req) }), fileName: 'Batch Summary Report for Promotion.pdf', mimeType: PDF });
+  send(res, { buffer: await docs.summaryReportPdf({ ...p, filters: filterText(req.query), generatedBy: who(req) }), fileName: 'Promotion Summary Report.pdf', mimeType: PDF });
 }));
 router.get('/report/excel', requirePrivilege('promotion.promoted', 'view'), asyncHandler(async (req, res) => {
   const p = await service.reportForPrint(req.query, req.user);

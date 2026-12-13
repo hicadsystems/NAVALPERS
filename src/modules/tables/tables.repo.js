@@ -183,16 +183,6 @@ async function usageCounts(cfg, id, conn = null) {
   return out;
 }
 
-/** The other grade whose scores overlap [low, high] (Appraisal Ratings). */
-async function findOverlap(cfg, low, high, exceptId, conn = null) {
-  const rows = await db.query(
-    `SELECT name, score_low, score_high FROM ${q(cfg.table)} WHERE score_low <= ? AND score_high >= ?${exceptId ? ' AND id <> ?' : ''} LIMIT 1`,
-    exceptId ? [high, low, exceptId] : [high, low],
-    conn
-  );
-  return rows[0] || null;
-}
-
 /** Every row of a table a 'ref' or 'multi' column picks from. */
 async function refOptions(table, conn = null) {
   return db.query(`SELECT id, name, is_active FROM ${q(table)} ORDER BY sort_order ASC, name ASC`, [], conn);
@@ -214,7 +204,6 @@ module.exports = {
   remove,
   findDuplicate,
   usageCounts,
-  findOverlap,
   refOptions,
   refExists,
 };

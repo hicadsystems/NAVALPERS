@@ -1,16 +1,17 @@
 /*
- * Promotion: the seven screens (the page's `view` in core/nav.js).
+ * Promotion: the six screens (the page's `view` in core/nav.js; LD2's design, PLAN 9a decisions 1, 13 to 17).
  *
- *   mountDue        List Of Officers Due: who is due (reads only), Create Promotion Batch in a confirming dialog
- *   mountReview     Update of List: an open batch's officers; Set New Rank (the next rank only), Not Recommended,
- *                   Remove, Add Personnel, Print Form (the Promotion Form), Export Excel, Clear Batch
+ *   mountDue        List Of Officers Due: who is due by the rank's own months in rank from the Seniority Date (reads
+ *                   only; the legend of the rule from Settings), Create Promotion Batch in a confirming dialog
+ *   mountReview     Update of List: an open batch's officers, each with the next rank; Edit Remarks, Not Recommended,
+ *                   Remove, Add Personnel (with a reason), Print Board List, Export Excel, Clear Batch, and the Close
+ *                   Batch box (its own privilege, Close Promotion Batch)
  *   mountApproval   Approval: one row per department with the totals by new rank; its list and Approve Department
- *   mountClose      Close: the open batches with their readiness; Close one batch (final)
- *   mountBoard      Report For Board: closed batches; Set Date per officer or for the batch (the new rank applies,
- *                   or is scheduled for a later date)
- *   mountPromoted   Update New Promotions: the batches with total and promoted, Print Batch Summary, Export Excel;
- *                   mountPromotedBatch: a batch's officers, Print Promotion Report
- *   mountUpload     Excel Upload: Download Template, Choose File (every row checked), Review and Import
+ *   mountBoard      Report For Board: closed batches; Set Date per officer or for the batch (the new rank applies)
+ *   mountPromoted   Update New Promotions: the batches with total and promoted, Print Summary Report, Export Excel;
+ *                   mountPromotedBatch: a batch's officers, its own Print Summary Report
+ *   mountUpload     Excel Upload: NAVPERS's 12 columns; Download Template, Choose File (every row checked), Review and
+ *                   Import
  *
  * Lists are 25 a page from the server with about four key columns; a row opens its full record in a dialog
  * (a sheet on a phone) holding the row's actions. The rules are the server's; its messages land under the
@@ -69,7 +70,8 @@ const rowStatusPill = (x) => pill(...(ROW_STATUS[x.status] || [x.status, 'neutra
 function newRankCell(x) {
   if (x.notRecommended) return h('span', { className: 'block' }, [pill('Not Recommended', 'error'), h('span', { className: 'block truncate text-xs text-muted-foreground', text: x.notRecommended.reason })]);
   if (!x.newRankCode) return pill('Not set', 'warning');
-  return h('b', { className: 'font-medium', text: x.newRankCode });
+  if (!x.reason) return h('b', { className: 'font-medium', text: x.newRankCode });
+  return h('span', { className: 'block' }, [h('b', { className: 'font-medium', text: x.newRankCode }), h('span', { className: 'block truncate text-xs text-muted-foreground', text: `Added: ${x.reason}` })]);
 }
 
 /** When the new rank took effect: the date, Scheduled for a date to come, or Pending. */
@@ -95,6 +97,7 @@ export async function mountDue(outlet, { info } = {}) {
   ].filter(Boolean);
   const bar = filterBar({ fields, onChange: () => lv.reload({ resetPage: true }) });
   const count = h('div', { className: 'mb-3 text-sm text-muted-foreground', dataset: { dueCount: '' } });
+  const legend = dueLegend(o.rule);
   const create = can('promotion.due', 'add') ? button({ label: 'Create Promotion Batch', icon: 'plus', variant: 'primary', disabled: true, onClick: () => createDialog() }) : null;
   const lv = list({
     columns: [
@@ -121,7 +124,7 @@ export async function mountDue(outlet, { info } = {}) {
       title: fullName(r),
       panels: [
         { title: 'Officer', rows: [['Service No', r.serviceNumber], ['Name', r.name], ['Sex', r.sex], ['Branch', r.branch], ['Department', r.specialisation], ['Age (yrs)', years(r.age)], ['LOS (yrs)', years(r.los)]] },
-        { title: 'Rank', rows: [['Current Rank', r.rank], ['In Rank Since', fmt(r.rankSince)], ['Months in Rank', monthsPill(r)], ['Batch', r.inBatch]] },
+        { title: 'Rank', rows: [['Current Rank', r.rank], ['Seniority Date', fmt(r.rankSince)], ['Months in Rank', monthsPill(r)], ['Due After', r.dueMonths ? `${r.dueMonths} months` : ''], ['Batch', r.inBatch]] },
       ],
       after: casesNotice(r),
       actions: [
@@ -158,8 +161,22 @@ export async function mountDue(outlet, { info } = {}) {
   outlet.replaceChildren(...[
     header(info, 'List Of Officers Due', create ? [create] : []),
     dept ? h('div', { className: 'mb-3' }, notice('info', 'info', ['You propose for your department: ', h('b', { text: deptLabel(o) }), '.'])) : null,
-    bar.el, count, lv.el,
+    legend, bar.el, count, lv.el,
   ].filter(Boolean));
+}
+
+// the due rule in one line: the months in rank (one number, or a range set per rank), the bands, a link to Settings
+function dueLegend(rl) {
+  if (!rl) return null;
+  const months = (rl.byRank || []).map((x) => x.months);
+  const lo = months.length ? Math.min(...months) : rl.dueMonths;
+  const hi = months.length ? Math.max(...months) : rl.dueMonths;
+  return h('p', { className: 'mb-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground', dataset: { dueLegend: '' } }, [
+    icon('info', 'icon h-3.5 w-3.5'),
+    h('span', { text: `${lo === hi ? `Due after ${lo} months in rank` : `Due after ${lo} to ${hi} months in rank, set for each rank`}, counted from the Seniority Date.` }),
+    pill(`Up to ${rl.greenTo}`, 'success'), pill(`${rl.greenTo + 1} to ${rl.amberTo}`, 'warning'), pill(`Above ${rl.amberTo}`, 'error'),
+    can('admin.settings', 'view') ? h('a', { href: '#admin/settings', className: 'text-secondary hover:underline', text: 'Settings' }) : null,
+  ]);
 }
 
 // =====================================================================================================
@@ -170,8 +187,9 @@ let reviewPick = null;
 export async function mountReview(outlet, { info, query = {} } = {}) {
   outlet.replaceChildren(loading());
   let batches;
+  let o;
   try {
-    [, batches] = await Promise.all([loadOptions(true), api.get(`${BASE}/batches?stage=open`).then((r) => r.data)]);
+    [o, batches] = await Promise.all([loadOptions(true), api.get(`${BASE}/batches?stage=open`).then((r) => r.data)]);
   } catch (err) { outlet.replaceChildren(failed(err)); return; }
   if (query.batch) reviewPick = Number(query.batch);
   if (!batches.some((b) => b.id === reviewPick)) reviewPick = batches.length ? batches[0].id : null;
@@ -198,7 +216,7 @@ export async function mountReview(outlet, { info, query = {} } = {}) {
     const r = b.readiness;
     const actions = [
       can('promotion.review', 'add') ? button({ label: 'Add Personnel', icon: 'user-plus', variant: 'primary', onClick: () => addPersonnel(b) }) : null,
-      button({ label: 'Print Form', icon: 'printer', variant: 'blue', onClick: () => previewPdf(`${BASE}/batches/${b.id}/form.pdf`, `Promotion Form ${b.batchNumber}`, `Promotion Form ${b.batchNumber}.pdf`) }),
+      button({ label: 'Print Board List', icon: 'printer', variant: 'blue', onClick: () => previewPdf(`${BASE}/batches/${b.id}/board-list.pdf`, `Promotion Board List ${b.batchNumber}`, `Promotion Board List ${b.batchNumber}.pdf`) }),
       button({ label: 'Export Excel', icon: 'file-spreadsheet', variant: 'outline', onClick: () => download(`${BASE}/batches/${b.id}/excel`, `Promotion ${b.batchNumber}.xlsx`) }),
       can('promotion.review', 'delete') ? button({ label: 'Clear Batch', icon: 'trash-2', variant: 'outline', className: 'text-destructive', onClick: () => clearBatch(b) }) : null,
     ].filter(Boolean);
@@ -221,12 +239,49 @@ export async function mountReview(outlet, { info, query = {} } = {}) {
       onPick: (x) => rowRecord(b, x),
       card: {
         title: (x) => (x.notRecommended ? struckName(x) : fullName(x)),
-        subtitle: (x) => `${x.serviceNumber} · ${x.notRecommended ? x.notRecommended.reason : x.newRankCode ? `to ${x.newRankCode}` : `${x.rankCode} since ${fmt(x.rankSince)}`}`,
-        aside: (x) => (x.notRecommended ? pill('Not Recommended', 'error') : x.newRankCode ? monthsPill(x) : pill('Not set', 'warning')),
+        subtitle: (x) => `${x.serviceNumber} · ${x.notRecommended ? x.notRecommended.reason : `New rank ${x.newRankCode}${x.reason ? ` · added: ${x.reason}` : ''}`}`,
+        aside: (x) => (x.notRecommended ? pill('Not Recommended', 'error') : monthsPill(x)),
       },
-      empty: { icon: 'users', title: 'This Batch Is Empty', text: 'Add personnel, or make a new batch from the due list.' },
+      empty: { icon: 'users', title: 'This Batch Is Empty', text: 'Add an officer with the reason, or make a batch from List Of Officers Due.' },
     });
-    body.replaceChildren(batchFacts(b, [['New Ranks', `${r.withTarget} of ${r.live}`], ['Not Recommended', String(b.notRecommended)]]), progress, lv.el);
+    body.replaceChildren(batchFacts(b, [['New Ranks', `${r.withTarget} of ${r.live}`], ['Not Recommended', String(b.notRecommended)]]), progress, closeBox(b), lv.el);
+  }
+
+  // Close Batch (decision 15): what is still missing, or ready; the button needs the Close Promotion Batch privilege
+  function closeBox(b) {
+    const r = b.readiness;
+    const mayClose = can('promotion.close', 'edit');
+    const text = r.ready
+      ? 'Close it with its Signal Code and the close date. The board approval dates are then entered on Report For Board.'
+      : `Not yet. ${r.problems.join(' ')}`;
+    return h('section', { className: cx(CARD, 'mb-4 flex flex-wrap items-center gap-3 p-4 phone:flex-col phone:items-stretch'), dataset: { closeBox: r.ready ? 'ready' : 'waiting' } }, [
+      h('span', { className: cx('flex h-9 w-9 flex-none items-center justify-center rounded-full', r.ready ? 'bg-success-soft text-success' : 'bg-muted text-muted-foreground') }, icon(r.ready ? 'shield-check' : 'lock')),
+      h('div', { className: 'min-w-0 flex-1' }, [
+        h('b', { className: 'block text-sm', text: r.ready ? 'Approved: ready to close' : 'Close Batch' }),
+        h('span', { className: 'block text-xs text-muted-foreground', text: `${text} Closing needs the Close Promotion Batch privilege.` }),
+      ]),
+      mayClose ? button({ label: 'Close Batch', icon: 'lock', variant: 'primary', className: 'phone:w-full', disabled: !r.ready, onClick: () => closeForm(b) }) : null,
+    ]);
+  }
+
+  function closeForm(b) {
+    const r = b.readiness;
+    const today = new Date();
+    const todayText = `${String(today.getDate()).padStart(2, '0')}/${String(today.getMonth() + 1).padStart(2, '0')}/${today.getFullYear()}`;
+    const dateField = dateInput('closeDate', '');
+    dateField.value = todayText;
+    formDialog({
+      title: `Close ${b.batchNumber}`, submitLabel: 'Close Batch', submitIcon: 'lock', disabled: !r.ready,
+      children: [
+        facts([['Officers', String(r.live)], ['Departments', String(r.departments.length)], ['Initiated', fmt(b.initiatedAt)]]),
+        r.ready ? null : notice('error', 'circle-alert', [h('b', { text: 'This batch cannot be closed yet. ' }), r.problems.join(' ')]),
+        field({ label: 'Signal Code', control: textInput({ name: 'authority', placeholder: 'e.g. NHQ/NP/PROM/052/2026', maxlength: '100' }), hint: 'The signal that authorises it. A Signal Code is used once, by one batch or by provisional appointments.' }),
+        field({ label: 'Close Date', control: dateField, hint: 'dd/mm/yyyy; not in the future, not before the batch began.' }),
+        notice('warning', 'triangle-alert', 'A closed batch is final and is never reopened. A correction is made on the officer\'s record, and the audit trail records it.'),
+      ].filter(Boolean),
+      save: (form) => api.post(`${BASE}/batches/${b.id}/close`, { authority: val(form, 'authority'), closeDate: isoOf(form, 'closeDate') }),
+      done: (d) => { toast(`${d.batch.batchNumber} closed under ${d.batch.authority}.`); navigate(can('promotion.board', 'view') ? `#promotion/board?batch=${d.batch.id}` : '#promotion/review'); },
+    });
   }
 
   function rowRecord(b, x) {
@@ -236,9 +291,9 @@ export async function mountReview(outlet, { info, query = {} } = {}) {
       panels: [
         { title: 'Officer', rows: [['Service No', x.serviceNumber], ['Name', x.name], ['Sex', x.sex], ['Department', x.specialisation], ['Age (yrs)', years(x.age)], ['LOS (yrs)', years(x.los)]] },
         { title: 'Promotion', rows: [
-          ['Current Rank', x.rank], ['In Rank Since', fmt(x.rankSince)], ['Months in Rank', monthsPill(x)],
+          ['Current Rank', x.rank], ['Seniority Date', fmt(x.rankSince)], ['Months in Rank', monthsPill(x)],
           ['New Rank', x.notRecommended ? pill('Not Recommended', 'error') : x.newRank || pill('Not set', 'warning')],
-          ['Remarks', x.remark],
+          ['Reason', x.reason || 'Due'], ['Remarks', x.remark],
           ['Approval', x.approval ? `${x.approval.rank} ${x.approval.name}, ${fmt(x.approval.approvedAt)}` : ''],
         ] },
       ],
@@ -250,26 +305,28 @@ export async function mountReview(outlet, { info, query = {} } = {}) {
         openRecordButton(x.serviceNumber),
         can('promotion.review', 'delete') ? button({ label: 'Remove', icon: 'trash-2', variant: 'outline', className: 'text-destructive', onClick: () => removeRow(b, x, dlg) }) : null,
         !x.notRecommended && can('promotion.review', 'edit') ? button({ label: 'Not Recommended', icon: 'triangle-alert', variant: 'outline', className: 'text-destructive', onClick: () => { dlg.close(); notRecommended(b, x); } }) : null,
-        !x.notRecommended && can('promotion.review', 'edit') ? button({ label: 'Set New Rank', icon: 'pencil', variant: 'primary', onClick: () => { dlg.close(); setNewRank(b, x); } }) : null,
+        !x.notRecommended && can('promotion.review', 'edit') ? button({ label: 'Edit Remarks', icon: 'pencil', variant: 'primary', onClick: () => { dlg.close(); editRemarks(b, x); } }) : null,
       ],
     });
   }
 
-  function setNewRank(b, x) {
-    const top = !x.nextRankId;
+  const reasonSelect = (value = '') => selectInput({ name: 'reason', options: (o.reasons || []).map((t) => ({ value: t, label: t })), value, placeholder: '-- Select Reason --' });
+
+  function editRemarks(b, x) {
     formDialog({
-      title: 'New Rank', submitLabel: 'Set New Rank', submitIcon: 'check', disabled: top || x.rankChanged,
+      title: 'Edit Remarks', submitLabel: 'Save', submitIcon: 'check', disabled: x.rankChanged,
       children: [
         officerStrip(fullName(x), `${x.serviceNumber} · ${x.rank} since ${fmt(x.rankSince)}`, monthsPill(x)),
         h('div', { className: 'rounded-card border border-border bg-subtle/60 px-4 py-3', dataset: { nextRank: '' } }, [
           h('span', { className: LABEL, text: 'New Rank' }),
-          h('b', { className: 'text-sm', text: top ? 'None: the top rank' : x.nextRank }),
-          h('span', { className: 'mt-1 block text-xs text-muted-foreground', text: 'An officer is promoted one rank at a time. It takes effect on the board date entered in Report For Board.' }),
+          h('b', { className: 'text-sm', text: x.newRank || x.nextRank }),
+          h('span', { className: 'mt-1 block text-xs text-muted-foreground', text: 'The next rank: nothing else can be chosen. It takes effect on the board approval date entered on Report For Board.' }),
         ]),
-        field({ label: 'Remarks', optional: true, control: textInput({ name: 'remark', value: x.remark, maxlength: '250' }) }),
-      ],
-      save: (form) => api.put(`${BASE}/batches/${b.id}/rows/${x.id}`, { remark: val(form, 'remark') }),
-      done: (d) => { toast(d.reapprove ? `New rank ${d.row.newRankCode} set. The department must approve again.` : `New rank ${d.row.newRankCode} set.`); draw(); },
+        x.reason ? field({ label: 'Reason', control: reasonSelect(x.reason), hint: 'Why the officer was added to the batch.' }) : null,
+        field({ label: 'Remarks', optional: x.reason !== 'Other', control: textInput({ name: 'remark', value: x.remark, maxlength: '100' }), hint: 'Up to 100 characters' }),
+      ].filter(Boolean),
+      save: (form) => api.put(`${BASE}/batches/${b.id}/rows/${x.id}`, { remark: val(form, 'remark'), ...(x.reason ? { reason: val(form, 'reason') } : {}) }),
+      done: (d) => { toast(d.reapprove ? 'Remarks saved. The department must approve again.' : 'Remarks saved.'); draw(); },
     });
   }
 
@@ -279,7 +336,7 @@ export async function mountReview(outlet, { info, query = {} } = {}) {
       children: [
         officerStrip(fullName(x), `${x.serviceNumber} · ${b.batchNumber}`),
         field({ label: 'Reason', control: textInput({ name: 'reason', placeholder: 'Why the officer is not recommended', maxlength: '250' }) }),
-        notice('info', 'info', 'The officer is taken out of the batch and shown struck out with this reason, on the Promotion Form too. It returns to the due list next time.'),
+        notice('info', 'info', 'The officer is taken out of the batch and shown struck out with this reason, on the board list too. It returns to the due list next time.'),
       ],
       save: (form) => api.post(`${BASE}/batches/${b.id}/rows/${x.id}/not-recommended`, { reason: val(form, 'reason') }),
       done: () => { toast(`${fullName(x)} is not recommended.`); draw(); },
@@ -307,15 +364,38 @@ export async function mountReview(outlet, { info, query = {} } = {}) {
     } catch (err) { toast(err.message || 'Could not clear the batch.', 'error'); }
   }
 
+  // Add Personnel (decision 14): only officers who fit the batch are listed; the strip shows the months in rank and the
+  // new rank, a refusal, or a notice that the officer is not yet due; the reason is required, the remarks too for Other
   function addPersonnel(b) {
-    const pick = officerSearch({ name: 'serviceNumber', status: 'current', ariaLabel: 'Officer', placeholder: 'Service number or name' });
+    const found = h('div', { className: 'min-w-0', dataset: { candidate: '' } });
+    let ask = 0;
+    const pick = officerSearch({
+      name: 'serviceNumber', status: 'current', ariaLabel: 'Officer', placeholder: 'Service number or name', source: `${BASE}/batches/${b.id}/candidates`,
+      onChange: async (officer) => {
+        ask += 1;
+        const mine = ask;
+        if (!officer) { found.replaceChildren(); return; }
+        try {
+          const c = (await api.get(`${BASE}/batches/${b.id}/candidate?${qs({ serviceNumber: officer.serviceNumber })}`)).data;
+          if (mine !== ask) return;
+          found.replaceChildren(...[
+            officerStrip(`${c.rankCode} ${c.name}`, `${c.serviceNumber} · ${c.rankCode} since ${fmt(c.rankSince)}${c.refusal ? '' : `, new rank ${c.nextRankCode}`}`, monthsPill(c)),
+            c.refusal ? h('div', { className: 'mt-2' }, notice('error', 'circle-alert', c.refusal)) : null,
+            c.notice ? h('div', { className: 'mt-2' }, notice('info', 'info', c.notice)) : null,
+          ].filter(Boolean));
+        } catch (err) { if (mine === ask) found.replaceChildren(notice('error', 'circle-alert', err.message || 'Could not read the officer.')); }
+      },
+    });
     formDialog({
       title: 'Add Personnel', submitLabel: 'Add to Batch', submitIcon: 'user-plus',
       children: [
-        field({ label: 'Officer', control: pick, hint: 'Any current officer below the top rank, due or not. An officer already in a batch cannot be added.' }),
+        field({ label: 'Officer', control: pick, hint: 'Search by Service No or name. Only officers of the batch\'s rank, branch and specialisation are listed, and none already in a batch.' }),
+        found,
+        field({ label: 'Reason', control: reasonSelect() }),
+        field({ label: 'Remarks', optional: true, control: textInput({ name: 'remark', placeholder: 'Required when the reason is Other', maxlength: '100' }), hint: 'Up to 100 characters' }),
       ],
-      save: () => api.post(`${BASE}/batches/${b.id}/rows`, { serviceNumber: pick.value }),
-      done: (d) => { toast(`${fullName(d.row)} added to ${b.batchNumber}.`); draw(); },
+      save: (form) => api.post(`${BASE}/batches/${b.id}/rows`, { serviceNumber: pick.value, reason: val(form, 'reason'), remark: val(form, 'remark') }),
+      done: (d) => { toast(`${fullName(d.row)} added to ${b.batchNumber} for ${d.row.newRankCode}.`); draw(); },
     });
   }
 
@@ -412,69 +492,7 @@ export async function mountApproval(outlet, { info } = {}) {
 }
 
 // =====================================================================================================
-// 4. Close
-// =====================================================================================================
-export async function mountClose(outlet, { info } = {}) {
-  outlet.replaceChildren(loading());
-  try { await loadOptions(true); } catch (err) { outlet.replaceChildren(failed(err)); return; }
-  const readyPill = (b) => (b.readiness.ready ? pill('Ready', 'success') : pill('Not ready', 'warning'));
-  const lv = list({
-    columns: [
-      { key: 'batchNumber', label: 'Batch Number', render: (b) => h('b', { className: 'font-medium text-foreground', text: b.batchNumber }) },
-      { key: 'branch', label: 'Branch', render: (b) => two(branchText(b), b.rank === 'All' ? '' : b.rank), className: 'font-normal' },
-      { key: 'live', label: 'Officers', render: (b) => String(b.live), className: 'text-center', headClassName: 'text-center' },
-      { key: 'ready', label: 'Ready', render: readyPill },
-    ],
-    load: async () => {
-      const res = await api.get(`${BASE}/batches?stage=open`);
-      return { data: res.data, meta: { page: 1, pageSize: 25, total: res.data.length, totalPages: 1 } };
-    },
-    onPick: (b) => batchRecord(b),
-    card: { title: (b) => b.batchNumber, subtitle: (b) => `${branchText(b)} · ${plural(b.live, 'officer')}`, aside: readyPill },
-    empty: { icon: 'lock', title: 'Nothing to Close', text: 'There are no open promotion batches.' },
-  });
-
-  function batchRecord(b) {
-    const r = b.readiness;
-    const dlg = detailsDialog({
-      title: b.batchNumber,
-      panels: [
-        { title: 'Batch', rows: [['Batch Number', h('b', { text: b.batchNumber })], ['Branch', b.branch], ['Specialisation', b.specialisation], ['Current Rank', b.rank], ['Initiated', `${fmt(b.initiatedAt)} by ${b.initiatedBy}`]] },
-        { title: 'Readiness', rows: [['Officers', String(r.live)], ['New Rank Set', `${r.withTarget} of ${r.live}`], ['Departments Approved', `${r.approvedDepartments} of ${r.departments.length}`], ['Not Recommended', String(b.notRecommended)], ['Ready', readyPill(b)]] },
-      ],
-      after: r.problems.length ? notice('warning', 'circle-alert', r.problems.join(' ')) : null,
-      actions: [can('promotion.close', 'edit') ? button({ label: 'Close Batch', icon: 'lock', variant: 'primary', onClick: () => { dlg.close(); closeForm(b); } }) : null],
-    });
-  }
-
-  function closeForm(b) {
-    const r = b.readiness;
-    const today = new Date();
-    const todayText = `${String(today.getDate()).padStart(2, '0')}/${String(today.getMonth() + 1).padStart(2, '0')}/${today.getFullYear()}`;
-    const dateField = dateInput('closeDate', '');
-    dateField.value = todayText;
-    formDialog({
-      title: `Close ${b.batchNumber}`, submitLabel: 'Close Batch', submitIcon: 'lock', disabled: !r.ready,
-      children: [
-        facts([['Officers', String(r.live)], ['Departments', String(r.departments.length)], ['Initiated', fmt(b.initiatedAt)]]),
-        r.ready ? null : notice('error', 'circle-alert', [h('b', { text: 'This batch cannot be closed yet. ' }), r.problems.join(' ')]),
-        field({ label: 'Authority', control: textInput({ name: 'authority', placeholder: 'e.g. NHQ/NP/DOA/053/2026', maxlength: '100' }), hint: 'The signal that authorises it. Each authority is used once.' }),
-        field({ label: 'Close Date', control: dateField, hint: 'dd/mm/yyyy; not in the future, not before the batch began.' }),
-        notice('warning', 'triangle-alert', 'A closed batch is final and is never reopened. A correction is made on the officer\'s record, and the audit trail records it.'),
-      ].filter(Boolean),
-      save: (form) => api.post(`${BASE}/batches/${b.id}/close`, { authority: val(form, 'authority'), closeDate: isoOf(form, 'closeDate') }),
-      done: (d) => { toast(`${d.batch.batchNumber} closed under ${d.batch.authority}.`); navigate(can('promotion.board', 'view') ? `#promotion/board?batch=${d.batch.id}` : '#promotion/close'); },
-    });
-  }
-
-  outlet.replaceChildren(
-    header(info, 'Close', [button({ label: 'Export Excel All Departments', icon: 'file-spreadsheet', variant: 'outline', onClick: () => download(`${BASE}/approvals/excel`, 'Promotion All Departments.xlsx') })]),
-    lv.el,
-  );
-}
-
-// =====================================================================================================
-// 5. Report For Board
+// 4. Report For Board
 // =====================================================================================================
 let boardPick = null;
 
@@ -493,15 +511,15 @@ export async function mountBoard(outlet, { info, query = {} } = {}) {
 
   async function draw() {
     if (!batches.length) {
-      headSlot.replaceChildren(header(info, 'Report For Board', []));
+      headSlot.replaceChildren(header(info, 'Returns From Promotion Board', []));
       pickSlot.replaceChildren();
-      body.replaceChildren(emptyCard(emptyState({ icon: 'calendar', title: 'No Batch Is Waiting for Board Returns', text: 'A batch appears here once it is closed with its authority.', action: can('promotion.close', 'view') ? button({ label: 'Close', icon: 'lock', variant: 'primary', href: '#promotion/close' }) : null })));
+      body.replaceChildren(emptyCard(emptyState({ icon: 'calendar', title: 'No Batch Is Waiting for Board Returns', text: 'A batch appears here once it is closed with its Signal Code on Update of List.', action: can('promotion.review', 'view') ? button({ label: 'Update of List', icon: 'list', variant: 'primary', href: '#promotion/review' }) : null })));
       return;
     }
     pickSlot.replaceChildren(h('div', { className: 'mb-4 flex flex-wrap items-end gap-3' },
       batchSelect({ batches, value: boardPick, labelOf: (x) => `${x.batchNumber} · ${x.authority}`, onChange: (id) => { boardPick = id; draw(); } })));
     if (!boardPick) {
-      headSlot.replaceChildren(header(info, 'Report For Board', []));
+      headSlot.replaceChildren(header(info, 'Returns From Promotion Board', []));
       body.replaceChildren(emptyCard(emptyState({ icon: 'list', title: 'Choose a Batch', text: 'Pick a closed batch to enter the board dates.' })));
       return;
     }
@@ -509,7 +527,7 @@ export async function mountBoard(outlet, { info, query = {} } = {}) {
     let b;
     try { b = (await api.get(`${BASE}/batches/${boardPick}`)).data; } catch (err) { body.replaceChildren(failed(err)); return; }
     const batchBtn = can('promotion.board', 'edit') ? button({ label: 'Set Date for Batch', icon: 'calendar', variant: 'primary', disabled: !b.awaiting, onClick: () => batchForm(b) }) : null;
-    headSlot.replaceChildren(header(info, 'Report For Board', batchBtn ? [batchBtn] : []));
+    headSlot.replaceChildren(header(info, 'Returns From Promotion Board', batchBtn ? [batchBtn] : []));
     const lv = list({
       columns: [
         { key: 'serviceNumber', label: 'Service No', render: (x) => x.serviceNumber },
@@ -522,7 +540,7 @@ export async function mountBoard(outlet, { info, query = {} } = {}) {
       card: { title: (x) => fullName(x), subtitle: (x) => `${x.serviceNumber} · ${x.rankCode} to ${x.newRankCode}`, aside: (x) => boardCell(x) },
       empty: { icon: 'users', title: 'This Batch Is Empty', text: 'It has no officers to promote.' },
     });
-    body.replaceChildren(batchFacts(b, [['Authority', b.authority], ['Closed', `${fmt(b.closeDate)}${b.closedBy ? ` by ${b.closedBy}` : ''}`], ['Dated', `${b.dated} of ${b.live}`]]), lv.el);
+    body.replaceChildren(batchFacts(b, [['Signal Code', b.authority], ['Closed', `${fmt(b.closeDate)}${b.closedBy ? ` by ${b.closedBy}` : ''}`], ['Dated', `${b.dated} of ${b.live}`]]), lv.el);
   }
 
   function boardCell(x) {
@@ -536,7 +554,7 @@ export async function mountBoard(outlet, { info, query = {} } = {}) {
       title: fullName(x),
       panels: [
         { title: 'Officer', rows: [['Service No', x.serviceNumber], ['Name', x.name], ['Department', x.specialisation], ['Age (yrs)', years(x.age)], ['LOS (yrs)', years(x.los)]] },
-        { title: 'Promotion', rows: [['Current Rank', x.rank], ['Months in Rank', x.status === 'awaiting_board' ? monthsPill(x) : ''], ['New Rank', x.newRank], ['Authority', b.authority], ['Board Approval Date', fmt(x.boardDate)], ['Status', rowStatusPill(x)]] },
+        { title: 'Promotion', rows: [['Current Rank', x.rank], ['Months in Rank', x.status === 'awaiting_board' ? monthsPill(x) : ''], ['New Rank', x.newRank], ['Signal Code', b.authority], ['Board Approval Date', fmt(x.boardDate)], ['Status', rowStatusPill(x)]] },
       ],
       after: x.status === 'scheduled' ? notice('info', 'info', `The promotion to ${x.newRank} is scheduled: the rank changes on ${fmt(x.boardDate)}.`) : null,
       actions: [
@@ -551,8 +569,8 @@ export async function mountBoard(outlet, { info, query = {} } = {}) {
       title: 'Board Approval Date', submitLabel: 'Save Date', submitIcon: 'calendar',
       children: [
         officerStrip(fullName(x), `${x.rank} to ${x.newRank}`),
-        field({ label: 'Board Approval Date', control: dateInput('date'), hint: `Authority ${b.authority}. Not before ${fmt(x.rankSince)}, when the officer joined ${x.rankCode}.` }),
-        notice('info', 'info', `Saving makes ${x.newRank} the officer's rank from this date and adds a line to its Promotion tab. A date after today is scheduled: the rank changes on that date.`),
+        field({ label: 'Board Approval Date', control: dateInput('date'), hint: `Signal Code ${b.authority}. Not in the future, not before ${fmt(b.closeDate)} (the batch was closed) nor ${fmt(x.rankSince)} (the Seniority Date).` }),
+        notice('info', 'info', `Saving makes ${x.newRank} the officer's rank from this date and adds a line to its Promotion tab.`),
       ],
       save: (form) => api.post(`${BASE}/batches/${b.id}/rows/${x.id}/board`, { date: isoOf(form, 'date') }),
       done: (d) => { toast(d.status === 'scheduled' ? `${fullName(x)} will be ${d.rank} from ${fmt(d.date)}.` : `${x.name} promoted to ${d.rank} from ${fmt(d.date)}.`); refresh(); },
@@ -563,7 +581,7 @@ export async function mountBoard(outlet, { info, query = {} } = {}) {
     formDialog({
       title: 'Set Date for Batch', submitLabel: 'Save Date', submitIcon: 'calendar',
       children: [
-        field({ label: 'Board Approval Date', control: dateInput('date') }),
+        field({ label: 'Board Approval Date', control: dateInput('date'), hint: `Signal Code ${b.authority}. Not in the future, nor before ${fmt(b.closeDate)}, when the batch was closed.` }),
         notice('warning', 'triangle-alert', [h('b', { text: plural(b.awaiting, 'officer') }), ` in ${b.batchNumber} with no date yet ${b.awaiting === 1 ? 'gets' : 'get'} this date and ${b.awaiting === 1 ? 'moves' : 'move'} to the new rank. Dates already entered stay as they are.`]),
       ],
       save: (form) => api.post(`${BASE}/batches/${b.id}/board`, { date: isoOf(form, 'date') }),
@@ -586,7 +604,7 @@ export async function mountBoard(outlet, { info, query = {} } = {}) {
 }
 
 // =====================================================================================================
-// 6. Update New Promotions
+// 5. Update New Promotions
 // =====================================================================================================
 export async function mountPromoted(outlet, { info } = {}) {
   outlet.replaceChildren(loading());
@@ -596,8 +614,8 @@ export async function mountPromoted(outlet, { info } = {}) {
     fields: [
       { name: 'branchId', label: 'Branch', type: 'select', options: choicesOf(o.branches), placeholder: 'All Branches' },
       { name: 'rankId', label: 'Rank', type: 'select', options: rankChoices(o), placeholder: 'All Ranks' },
-      { name: 'signal', label: 'Signal Code', type: 'text', placeholder: 'e.g. NHQ/NP/DOA/052/2026', span: 'col-span-2 phone:col-span-1' },
-      { name: 'batch', label: 'Batch No', type: 'text', placeholder: 'e.g. DOA-ALL' },
+      { name: 'signal', label: 'Signal Code', type: 'text', placeholder: 'e.g. NHQ/NP/PROM/052/2026', span: 'col-span-2 phone:col-span-1' },
+      { name: 'batch', label: 'Batch No or Code', type: 'text', placeholder: 'e.g. APPTP-ALL-ALL-SLT' },
     ],
     onChange: () => lv.reload({ resetPage: true }),
   });
@@ -616,8 +634,8 @@ export async function mountPromoted(outlet, { info } = {}) {
       return res;
     },
     onPick: (b) => batchRecord(b),
-    card: { title: (b) => b.batchNumber, subtitle: (b) => `${b.authority || 'No authority yet'} · ${plural(b.live, 'officer')}`, aside: (b) => batchStatusPill(b) },
-    empty: { icon: 'search', title: 'Nothing Found', text: 'No batch matches these filters.' },
+    card: { title: (b) => b.batchNumber, subtitle: (b) => `${b.authority || 'No Signal Code yet'} · ${plural(b.live, 'officer')}`, aside: (b) => batchStatusPill(b) },
+    empty: { icon: 'search', title: 'Nothing Found', text: 'No batch matches these filters. The Signal Code and the batch number or code must match exactly.' },
   });
 
   function batchRecord(b) {
@@ -632,10 +650,10 @@ export async function mountPromoted(outlet, { info } = {}) {
   }
 
   const actions = [
-    button({ label: 'Print Batch Summary', icon: 'printer', variant: 'blue', onClick: () => previewPdf(`${BASE}/report/pdf?${qs(bar.query())}`, 'Batch Summary Report for Promotion', 'Batch Summary Report for Promotion.pdf') }),
+    button({ label: 'Print Summary Report', icon: 'printer', variant: 'blue', onClick: () => previewPdf(`${BASE}/report/pdf?${qs(bar.query())}`, 'Promotion Summary Report', 'Promotion Summary Report.pdf') }),
     button({ label: 'Export Excel', icon: 'file-spreadsheet', variant: 'outline', onClick: () => download(`${BASE}/report/excel?${qs(bar.query())}`, 'Promoted Ranks.xlsx') }),
   ];
-  outlet.replaceChildren(header(info, 'Update New Promotions', actions), bar.el, stats, lv.el);
+  outlet.replaceChildren(header(info, 'Promotion Summary Report', actions), bar.el, stats, lv.el);
 }
 
 export async function mountPromotedBatch(outlet, { params = {} } = {}) {
@@ -658,7 +676,8 @@ export async function mountPromotedBatch(outlet, { params = {} } = {}) {
     columns: [
       { key: 'serviceNumber', label: 'Service No', render: (x) => x.serviceNumber },
       { key: 'name', label: 'Full Name', render: (x) => two(x.notRecommended ? struckName(x) : fullName(x), x.specialisation) },
-      { key: 'newRank', label: 'New Rank', render: (x) => (x.notRecommended || !x.newRankCode ? newRankCell(x) : h('span', { className: 'block' }, [h('b', { className: 'font-medium', text: x.newRankCode }), h('span', { className: 'block text-xs text-muted-foreground', text: `from ${x.rankCode}` })])) },
+      { key: 'oldRank', label: 'Old Rank', render: (x) => x.rankCode },
+      { key: 'newRank', label: 'New Rank', render: (x) => (x.notRecommended || !x.newRankCode ? newRankCell(x) : h('b', { className: 'font-medium', text: x.newRankCode })) },
       { key: 'date', label: 'Date Promoted', render: (x) => promotedCell(x) },
     ],
     load: ({ page }) => api.get(`${BASE}/batches/${b.id}/rows?${qs({ ...bar.query(), page })}`),
@@ -679,7 +698,7 @@ export async function mountPromotedBatch(outlet, { params = {} } = {}) {
   }
 
   const actions = [
-    can('promotion.promoted', 'view') ? button({ label: 'Print Promotion Report', icon: 'printer', variant: 'blue', onClick: () => previewPdf(`${BASE}/batches/${b.id}/report.pdf`, `Promotion Report ${b.batchNumber}`, `Promotion Report ${b.batchNumber}.pdf`) }) : null,
+    can('promotion.promoted', 'view') ? button({ label: 'Print Summary Report', icon: 'printer', variant: 'blue', onClick: () => previewPdf(`${BASE}/batches/${b.id}/summary.pdf`, `Promotion Summary Report ${b.batchNumber}`, `Promotion Summary Report ${b.batchNumber}.pdf`) }) : null,
     button({ label: 'Export Excel', icon: 'file-spreadsheet', variant: 'outline', onClick: () => download(`${BASE}/batches/${b.id}/excel`, `Promotion ${b.batchNumber}.xlsx`) }),
   ].filter(Boolean);
   const factsCard = h('section', { className: cx(CARD, 'mb-4 p-4'), dataset: { batchFacts: '' } }, facts([
@@ -689,15 +708,16 @@ export async function mountPromotedBatch(outlet, { params = {} } = {}) {
   ]));
   outlet.replaceChildren(
     back,
-    pageHeader({ title: `Batch ${b.batchNumber}`, subtitle: b.authority ? `Authority ${b.authority}` : 'Open: no authority yet', actions }),
+    pageHeader({ title: `Batch ${b.batchNumber}`, subtitle: b.authority ? `Signal Code ${b.authority}` : 'Open: no Signal Code yet', actions }),
     factsCard, bar.el, lv.el,
   );
 }
 
 // =====================================================================================================
-// 7. Excel Upload
+// 6. Excel Upload
 // =====================================================================================================
-const COLUMNS = ['Service No', 'Old Rank', 'New Rank', 'Effective Date', 'Authority', 'Decoration', 'Remark'];
+// NAVPERS's 12 headers (decision 16); rows are found by svcno
+const COLUMNS = ['id', 'Name', 'svcno', 'fromdate', 'Old_rank', 'New_rank', 'sex', 'decoration', 'signal', 'Appointment', 'doj', 'Remark'];
 
 export function mountUpload(outlet, { info } = {}) {
   const mayImport = can('promotion.upload', 'add');
@@ -737,7 +757,7 @@ export function mountUpload(outlet, { info } = {}) {
   async function importNow() {
     const ok = await confirmDialog({
       title: 'Import Promotions',
-      message: `Import ${checked.ready} ${checked.ready === 1 ? 'promotion' : 'promotions'}? ${checked.skipped} duplicates and ${checked.errors} rows with errors are left out. This adds a line to each officer's Promotion tab and sets its rank.`,
+      message: `Import ${checked.ready} ${checked.ready === 1 ? 'promotion' : 'promotions'}? ${checked.skipped} skipped rows and ${checked.errors} rows with errors are left out.${checked.warnings ? ` ${checked.warnings} ${checked.warnings === 1 ? 'row has' : 'rows have'} details that differ from the record: imported, and the record's details are kept.` : ''} Each promotion adds a line to the officer's Promotion tab and makes New_rank the officer's rank from fromdate.`,
       confirmLabel: `Import ${checked.ready}`,
     });
     if (!ok) return;
@@ -754,7 +774,7 @@ export function mountUpload(outlet, { info } = {}) {
       const res = await fetch(`${BASE}/upload/check.xlsx`, { method: 'POST', credentials: 'include', body: form() });
       if (!res.ok) throw new Error('Could not make the file.');
       const url = URL.createObjectURL(await res.blob());
-      const a = h('a', { href: url, download: 'Promotion Rows Not Ready.xlsx' });
+      const a = h('a', { href: url, download: 'Promotion Rows To Check.xlsx' });
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 10000);
     } catch (err) { toast(err.message || 'Could not make the file.', 'error'); }
@@ -767,16 +787,17 @@ export function mountUpload(outlet, { info } = {}) {
       h('h2', { className: 'text-sm font-semibold', text: title }),
     ]);
   }
-  const TONE = { success: 'bg-success-soft text-success', warning: 'bg-warning-soft text-warning', error: 'bg-error-soft text-error' };
+  const TONE = { success: 'bg-success-soft text-success', warning: 'bg-warning-soft text-warning', error: 'bg-error-soft text-error', neutral: 'bg-muted text-muted-foreground' };
   const count = (n, label, tone) => h('div', { className: cx('rounded-ctl p-2 text-center', TONE[tone]) }, [h('b', { className: 'block text-lg', text: String(n) }), h('span', { className: 'text-2xs', text: label })]);
-  const resultPill = (i) => (i.result === 'error' ? pill('Error', 'error') : pill('Skipped', 'warning'));
+  const RESULT = { error: ['Error', 'error'], skipped: ['Skipped', 'neutral'], warning: ['Warning', 'warning'] };
+  const resultPill = (i) => pill(...(RESULT[i.result] || [i.result, 'neutral']));
 
   function draw() {
     const ok = !!checked;
     s1.replaceChildren(
       stepHead(1, 'Download Template', file ? 'done' : 'on'),
-      h('p', { className: 'text-sm text-muted-foreground', text: 'One row for each promotion, keyed by service number. The workbook lists the ranks.' }),
-      h('div', { className: 'flex flex-wrap gap-1.5' }, COLUMNS.map((c) => pill(c, 'neutral'))),
+      h('p', { className: 'text-sm text-muted-foreground', text: 'NAVPERS\'s sheet, one row for each promotion, found by svcno. New_rank must be the next rank after the record\'s. Name, sex, Appointment and doj are checked against the record and only warn.' }),
+      h('div', { className: 'flex flex-wrap gap-1.5', dataset: { uploadHeaders: '' } }, COLUMNS.map((c) => pill(c, c === 'svcno' ? 'info' : 'neutral'))),
       button({ label: 'Download Template', icon: 'file-spreadsheet', variant: 'blue', onClick: () => download(`${BASE}/upload/template`, 'Promotion Upload Template.xlsx') }),
     );
     s2.replaceChildren(...[
@@ -787,7 +808,7 @@ export function mountUpload(outlet, { info } = {}) {
         onClick: () => input.click(),
       }, [
         icon(busy ? 'loader-circle' : 'file-up', cx('icon h-7 w-7', busy && 'animate-spin')),
-        file ? h('b', { className: 'break-all text-foreground', text: file.name }) : 'Choose an .xlsx workbook',
+        file ? h('b', { className: 'break-all text-foreground', text: file.name }) : h('span', {}, [h('b', { className: 'block text-foreground', text: 'Choose a Workbook' }), '.xlsx only']),
         file ? h('span', { text: refused ? 'Could not be read' : ok ? `${plural(checked.totalRows, 'row')} read` : 'Reading' }) : null,
       ]),
       input,
@@ -796,7 +817,7 @@ export function mountUpload(outlet, { info } = {}) {
     s3.replaceChildren(...[
       stepHead(3, 'Review and Import', imported ? 'done' : ok ? 'on' : 'off'),
       ok
-        ? h('div', { className: 'grid grid-cols-3 gap-2', dataset: { uploadCounts: '' } }, [count(imported ? imported.imported : checked.ready, imported ? 'Imported' : 'Ready', 'success'), count(checked.skipped, 'Skipped', 'warning'), count(checked.errors, 'Errors', 'error')])
+        ? h('div', { className: 'grid grid-cols-2 gap-2', dataset: { uploadCounts: '' } }, [count(imported ? imported.imported : checked.ready, imported ? 'Imported' : 'Ready', 'success'), count(checked.warnings, 'With Warnings', 'warning'), count(checked.skipped, 'Skipped', 'neutral'), count(checked.errors, 'Errors', 'error')])
         : h('p', { className: 'text-sm text-muted-foreground', text: 'Choose a workbook to see what will be imported.' }),
       ok ? button({
         label: imported ? 'Imported' : `Import ${checked.ready} Promotions`, icon: 'check', variant: 'primary', className: 'w-full',
@@ -806,26 +827,26 @@ export function mountUpload(outlet, { info } = {}) {
 
     const parts = [];
     if (refused) parts.push(h('div', { className: 'mt-4' }, notice('error', 'circle-alert', [h('b', { text: `${file.name} was not read. ` }), refused])));
-    if (imported) parts.push(h('div', { className: 'mt-4' }, notice('success', 'circle-check', [h('b', { text: `${plural(imported.imported, 'promotion')} imported. ` }), `${imported.skipped} skipped as duplicates and ${imported.errors} not imported because of errors. Each import adds a line to the officer's Promotion tab and sets its rank.`])));
+    if (imported) parts.push(h('div', { className: 'mt-4' }, notice('success', 'circle-check', [h('b', { text: `${plural(imported.imported, 'promotion')} imported. ` }), `${imported.warnings} came with warnings and kept the record's details; ${imported.skipped} were skipped and ${imported.errors} not imported because of errors. Each officer's Promotion tab has the new line, and New_rank is the officer's rank from fromdate.`])));
     if (ok && checked.issues.length) {
       const issues = checked.issues;
       const lv = list({
         columns: [
           { key: 'row', label: 'Row', render: (i) => String(i.row) },
-          { key: 'serviceNumber', label: 'Service No', render: (i) => i.serviceNumber || '-' },
+          { key: 'serviceNumber', label: 'svcno', render: (i) => i.serviceNumber || '-' },
           { key: 'problem', label: 'Problem', render: (i) => two(h('span', { className: 'whitespace-normal', text: i.problem }), i.field), className: 'whitespace-normal' },
           { key: 'result', label: 'Result', render: resultPill },
         ],
         load: async ({ page }) => ({ data: issues.slice((page - 1) * 25, page * 25), meta: { page, pageSize: 25, total: issues.length, totalPages: Math.max(1, Math.ceil(issues.length / 25)) } }),
         rowKey: (i) => i.row,
-        onPick: (i) => detailsDialog({ title: `Row ${i.row}${i.serviceNumber ? ` · ${i.serviceNumber}` : ''}`, size: 'md', panels: [], before: facts([['Row', String(i.row)], ['Service No', i.serviceNumber], ['Field', i.field], ['Result', resultPill(i)], ['Problem', i.problem]]) }),
-        card: { title: (i) => `Row ${i.row} · ${i.serviceNumber || '-'}`, subtitle: (i) => i.problem, aside: resultPill },
+        onPick: (i) => detailsDialog({ title: `Row ${i.row}${i.serviceNumber ? ` · ${i.serviceNumber}` : ''}`, size: 'md', panels: [], before: facts([['Row', String(i.row)], ['svcno', i.serviceNumber], ['Column', i.field], ['Result', resultPill(i)], ['Problem', i.problem]]) }),
+        card: { title: (i) => `Row ${i.row} · ${i.serviceNumber || '-'}`, subtitle: (i) => `${i.field}: ${i.problem}`, aside: resultPill },
         empty: { icon: 'circle-check', title: 'Every Row Is Ready' },
       });
       parts.push(h('div', { className: 'mt-4', dataset: { uploadIssues: '' } }, [
         h('div', { className: 'mb-2 flex items-center gap-3' }, [
-          h('h2', { className: 'text-sm font-semibold', text: imported ? 'Rows Not Imported' : 'Rows Not Ready' }),
-          h('div', { className: 'ml-auto' }, button({ label: 'Download Error Rows', icon: 'download', variant: 'ghost', onClick: errorRows })),
+          h('h2', { className: 'text-sm font-semibold', text: 'Rows to Check' }), pill(String(issues.length), 'neutral'),
+          h('div', { className: 'ml-auto' }, button({ label: 'Download These Rows', icon: 'download', variant: 'ghost', onClick: errorRows })),
         ]),
         lv.el,
       ]));

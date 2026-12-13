@@ -9,6 +9,8 @@
  *   field({ label: 'Officer', control: pick });
  *
  *   status     'current' | 'former' | 'all' (default)
+ *   source     the address that answers the suggestions (default /api/officers/search; a page may narrow the list,
+ *              as Promotion's Add Personnel lists only the officers who fit the batch)
  *   account    'with' | 'without': only officers that have / do not have a login account
  *              (each suggestion then also carries `account`)
  *   name       the name of a hidden input holding the chosen service number, so a form reads it
@@ -42,7 +44,7 @@ export function officerLabel(r) {
 }
 
 export function officerSearch({
-  name = '', status = 'all', account = null, value = null, onChange = null,
+  name = '', status = 'all', account = null, value = null, onChange = null, source = '/api/officers/search',
   disabled = false, placeholder = 'Service number or name', ariaLabel = 'Officer', id = '', className = '',
 } = {}) {
   seq += 1;
@@ -190,7 +192,7 @@ export function officerSearch({
     const params = new URLSearchParams({ q: term, offset: String(offset), limit: String(PAGE), status });
     if (account) params.set('account', account);
     try {
-      const res = await api.get(`/api/officers/search?${params}`, { signal: ctrl.signal });
+      const res = await api.get(`${source}?${params}`, { signal: ctrl.signal });
       if (mine !== token) return;
       items = offset === 0 ? res.data || [] : items.concat(res.data || []);
       hasMore = !!(res.meta && res.meta.hasMore);

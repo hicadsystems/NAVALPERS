@@ -15,8 +15,8 @@
  *   await ranks.scheduledFor('NN/0005')   // [{ id, rankId, rank, date, authority }] still to come
  *
  * A date today or earlier applies now: the officer's open Promotion line (officer_promotion) ends the day
- * before, a new line of the new rank starts on the date (with the authority and decoration), and the
- * officer's rank becomes the new one. A date after today is Scheduled (src/shared/scheduled, kind
+ * before, a new line of the new rank starts on the date (with the authority, decoration and remark), and the
+ * officer's rank becomes the new one, with the date as its Seniority Date (LB2). A date after today is Scheduled (src/shared/scheduled, kind
  * 'promotion'): nothing changes yet, the record's Promotion tab shows it, and the server makes the same
  * change on that date (at most an hour after midnight, or on its next start).
  *
@@ -68,7 +68,7 @@ async function check(conn, { serviceNumber, fromRankId, toRankId, date }, { lock
 }
 
 /** Ends the open Promotion line the day before and opens the new one; the officer's rank follows. */
-async function applyNow(tx, actor, { serviceNumber, fromRankId, toRankId, date, authority = '', decoration = '' }) {
+async function applyNow(tx, actor, { serviceNumber, fromRankId, toRankId, date, authority = '', decoration = '', remark = '' }) {
   const conn = tx.connection;
   const { officer, to, open, date: day } = await check(conn, { serviceNumber, fromRankId, toRankId, date }, { lock: true });
   for (const o of open) {
@@ -76,11 +76,12 @@ async function applyNow(tx, actor, { serviceNumber, fromRankId, toRankId, date, 
     await audit.record(tx, actor, { action: 'UPDATE', table: 'officer_promotion', recordId: `${serviceNumber}:${o.id}`, before: o, after: await repo.lineRaw(o.id, conn) });
   }
   const promotionId = await repo.insertLine({
-    serviceNumber, rankId: to.id, startDate: day, authority: String(authority || '').slice(0, 150), decoration: String(decoration || '').slice(0, 150), userId: actor.userId,
+    serviceNumber, rankId: to.id, startDate: day, authority: String(authority || '').slice(0, 150), decoration: String(decoration || '').slice(0, 150),
+    remark: String(remark || '').slice(0, 100), userId: actor.userId,
   }, conn);
   await audit.record(tx, actor, { action: 'INSERT', table: 'officer_promotion', recordId: `${serviceNumber}:${promotionId}`, after: await repo.lineRaw(promotionId, conn) });
   const before = await repo.officerRaw(serviceNumber, conn);
-  await repo.setRank(serviceNumber, to.id, actor.userId, conn);
+  await repo.setRank(serviceNumber, to.id, actor.userId, conn, day);
   await audit.record(tx, actor, { action: 'UPDATE', table: 'officers', recordId: serviceNumber, before, after: await repo.officerRaw(serviceNumber, conn) });
   return { promotionId, rank: short(to), rankName: to.name, officer };
 }

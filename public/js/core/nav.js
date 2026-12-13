@@ -115,7 +115,7 @@ export const AREAS = [
         short: 'Promotion',
         icon: 'trending-up',
         href: 'promotion/due',
-        // the promotion cycle (WP8): the live Navpers menu's pages, then Approval and Close
+        // the promotion cycle (WP8; LB2: Close is inside Update of List): the live Navpers menu's pages, then Approval
         tabs: [
           { route: 'promotion/due', label: 'List Of Officers Due', icon: 'users', screen: 'promotion.due' },
           { route: 'promotion/review', label: 'Update of List', icon: 'list', screen: 'promotion.review' },
@@ -123,7 +123,6 @@ export const AREAS = [
           { route: 'promotion/promoted', label: 'Update New Promotions', icon: 'file-text', screen: 'promotion.promoted' },
           { route: 'promotion/upload', label: 'Excel Upload', icon: 'file-up', screen: 'promotion.upload' },
           { route: 'promotion/approval', label: 'Approval', icon: 'shield-check', screen: 'promotion.approval' },
-          { route: 'promotion/close', label: 'Close', icon: 'lock', screen: 'promotion.close' },
         ],
       },
       {
@@ -132,9 +131,10 @@ export const AREAS = [
         short: 'Career',
         icon: 'clipboard-check',
         href: 'career/grading',
-        // appraisals (WP12)
+        // appraisals (WP12; Appraisal Review added by LB2)
         tabs: [
           { route: 'career/grading', label: 'Appraisal Input', icon: 'clipboard-check', screen: 'career.grading' },
+          { route: 'career/review', label: 'Appraisal Review', icon: 'list', screen: 'career.review' },
           { route: 'career/report', label: 'Appraisal Report', icon: 'file-text', screen: 'career.report' },
           { route: 'career/periods', label: 'Appraisal Period Setup', icon: 'calendar', screen: 'career.periods' },
         ],
@@ -284,13 +284,12 @@ export const PAGES = [
   { pattern: 'appointment/report', module: 'appointment', tab: 'appointment/report', title: 'Report', subtitle: 'Every appointment with its WEF in the dates: batches and provisional appointments', short: 'Report', screen: 'appointment.report', view: { file: 'appointment-reports.js', mount: 'mountAppointmentReport' } },
   // Promotion (WP8): the promotion cycle, each page needs view
   { pattern: 'promotion/due', module: 'promotion', tab: 'promotion/due', title: 'List Of Officers Due', subtitle: 'Officers due for the next rank; make a batch of them for review', short: 'Officers Due', screen: 'promotion.due', view: { file: 'promotion.js', mount: 'mountDue' } },
-  { pattern: 'promotion/review', module: 'promotion', tab: 'promotion/review', title: 'Update of List', subtitle: 'Set each officer\u2019s next rank, or mark it not recommended', short: 'Review', screen: 'promotion.review', view: { file: 'promotion.js', mount: 'mountReview' } },
+  { pattern: 'promotion/review', module: 'promotion', tab: 'promotion/review', title: 'Update of List', subtitle: 'Each officer goes to the next rank: add officers with a reason, mark any not recommended, then close the batch', short: 'Review', screen: 'promotion.review', view: { file: 'promotion.js', mount: 'mountReview' } },
   { pattern: 'promotion/approval', module: 'promotion', tab: 'promotion/approval', title: 'Approval', subtitle: 'Approve each department\u2019s promotion list before its batch is closed', short: 'Approval', screen: 'promotion.approval', view: { file: 'promotion.js', mount: 'mountApproval' } },
-  { pattern: 'promotion/close', module: 'promotion', tab: 'promotion/close', title: 'Close', subtitle: 'Close a reviewed and approved promotion batch with its authority', short: 'Close', screen: 'promotion.close', view: { file: 'promotion.js', mount: 'mountClose' } },
   { pattern: 'promotion/board', module: 'promotion', tab: 'promotion/board', title: 'Returns From Promotion Board', subtitle: 'Enter the date the board approved each promotion', short: 'Board Returns', screen: 'promotion.board', view: { file: 'promotion.js', mount: 'mountBoard' } },
-  { pattern: 'promotion/promoted', module: 'promotion', tab: 'promotion/promoted', title: 'Promotion Summary Report', subtitle: 'Every promotion batch, its authority and how many were promoted', short: 'Promotion Summary', screen: 'promotion.promoted', view: { file: 'promotion.js', mount: 'mountPromoted' } },
+  { pattern: 'promotion/promoted', module: 'promotion', tab: 'promotion/promoted', title: 'Promotion Summary Report', subtitle: 'Every promotion batch, its Signal Code and how many were promoted', short: 'Promotion Summary', screen: 'promotion.promoted', view: { file: 'promotion.js', mount: 'mountPromoted' } },
   { pattern: 'promotion/promoted/:batchId', module: 'promotion', tab: 'promotion/promoted', title: 'Promotion Summary Report', subtitle: 'A batch and its officers', short: 'Batch', back: 'promotion/promoted', screen: 'promotion.promoted', view: { file: 'promotion.js', mount: 'mountPromotedBatch' } },
-  { pattern: 'promotion/upload', module: 'promotion', tab: 'promotion/upload', title: 'Upload Promotion', subtitle: 'Load past promotions for officers from a workbook', short: 'Upload', screen: 'promotion.upload', view: { file: 'promotion.js', mount: 'mountUpload' } },
+  { pattern: 'promotion/upload', module: 'promotion', tab: 'promotion/upload', title: 'Excel Upload', subtitle: 'Load promotions from NAVPERS\u2019s workbook', short: 'Upload', screen: 'promotion.upload', view: { file: 'promotion.js', mount: 'mountUpload' } },
   // Disciplinary Action (WP4): Initiate Incident needs add; the others need view
   { pattern: 'disciplinary/initiate', module: 'disciplinary', tab: 'disciplinary/initiate', title: 'Initiate Incident', subtitle: 'Open a disciplinary case against a current officer', short: 'Initiate Incident', screen: 'disciplinary.initiate', action: 'add', view: { file: 'disciplinary.js', mount: 'mountInitiate' } },
   { pattern: 'disciplinary/pending', module: 'disciplinary', tab: 'disciplinary/pending', title: 'Pending Cases', subtitle: 'Incidents waiting for a decision', short: 'Pending Cases', screen: 'disciplinary.pending', view: { file: 'disciplinary.js', mount: 'mountPending' } },
@@ -306,7 +305,8 @@ export const PAGES = [
   { pattern: 'appointment/provisional', module: 'appointment', tab: 'appointment/provisional', title: 'Provisional Appointment', subtitle: 'Post one officer on a signal, outside the batch cycle', short: 'Provisional', screen: 'appointment.provisional', view: { file: 'provisional-appointment.js', mount: 'mountProposal' } },
   { pattern: 'appointment/upload', module: 'appointment', tab: 'appointment/upload', title: 'Excel Upload', subtitle: 'Load provisional appointments from NAVPERS\u2019s workbook', short: 'Upload', screen: 'appointment.upload', view: { file: 'provisional-appointment.js', mount: 'mountUpload' } },
   // Career & Advancement (WP12): each page needs view
-  { pattern: 'career/grading', module: 'career', tab: 'career/grading', title: 'Appraisal Input', subtitle: 'Character and efficiency grades, one appraisal for each officer and period', short: 'Grading', screen: 'career.grading', view: { file: 'career.js', mount: 'mountGrading' } },
+  { pattern: 'career/grading', module: 'career', tab: 'career/grading', title: 'Appraisal Input', subtitle: 'Record each officer\u2019s appraisal for an open period: Character, Efficiency, Remark and CO\u2019s Name', short: 'Input', screen: 'career.grading', view: { file: 'career.js', mount: 'mountGrading' } },
+  { pattern: 'career/review', module: 'career', tab: 'career/review', title: 'Appraisal Review', subtitle: 'Every appraisal recorded: open one to read it, or to edit or cancel it while its period is open', short: 'Review', screen: 'career.review', view: { file: 'career.js', mount: 'mountReview' } },
   { pattern: 'career/report', module: 'career', tab: 'career/report', title: 'Appraisal Report', subtitle: 'The appraisals of a period, with the grade counts', short: 'Report', screen: 'career.report', view: { file: 'career.js', mount: 'mountReport' } },
   { pattern: 'career/periods', module: 'career', tab: 'career/periods', title: 'Appraisal Period Setup', subtitle: 'The periods appraisals are recorded in', short: 'Periods', screen: 'career.periods', view: { file: 'career.js', mount: 'mountPeriods' } },
  ...TABLES.map((t) => ({

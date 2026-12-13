@@ -1161,9 +1161,12 @@ async function settingsSuite(browser, viewport, theme, full) {
   const ranks = (await api(page, 'GET', '/api/settings')).body.data.find((g) => g.key === 'appointment').perRank.ranks;
   const lt = ranks.find((r) => r.code === 'LT');
   check(ranks.length >= 10 && !!lt && ranks.every((r) => Number(r.value) === 18), 'Settings: Appointment has 18 months for every rank', `${ranks.length}`);
-  check((await main.locator('[data-setting]').count()) === 11 && (await main.locator('[data-legend]').count()) === 2, 'Settings: Promotion and Retirement list their 11 settings');
-  check((await main.locator('[data-per-rank] tbody tr').count()) === ranks.length && /Months on a ship before an officer is due/i.test(await main.innerText()), 'Settings: Appointment lists a value for each rank');
-  check((await main.locator('[data-bands] li').count()) === 3 && /Changes/i.test(await main.locator('[data-group="appointment"]').innerText()), 'Settings: Appointment shows the three colour bands and the Changes log');
+  // Promotion is a per-rank card like Appointment (LB2): months in rank for each rank, and its bands
+  const promoRanks = (await api(page, 'GET', '/api/settings')).body.data.find((g) => g.key === 'promotion').perRank.ranks;
+  check((await main.locator('[data-setting]').count()) === 8 && (await main.locator('[data-legend]').count()) === 1, 'Settings: Retirement lists its 8 settings');
+  check((await main.locator('[data-per-rank="appointment"] tbody tr').count()) === ranks.length && /Months on a ship before an officer is due/i.test(await main.innerText()), 'Settings: Appointment lists a value for each rank');
+  check((await main.locator('[data-group="appointment"] [data-bands] li').count()) === 3 && /Changes/i.test(await main.locator('[data-group="appointment"]').innerText()), 'Settings: Appointment shows the three colour bands and the Changes log');
+  check(promoRanks.length >= 9 && (await main.locator('[data-per-rank="promotion"] tbody tr').count()) === promoRanks.length && (await main.locator('[data-group="promotion"] [data-bands] li').count()) === 3, 'Settings: Promotion lists months in rank for each rank, and its three bands', `${promoRanks.length}`);
   check(await noSideScroll(page), 'Settings: no sideways scroll');
   await shot(page, `settings-${phone ? 'phone' : 'desktop'}-${theme}`);
   await main.getByRole('button', { name: 'Edit Months on a ship before an officer is due' }).click();
@@ -1192,10 +1195,10 @@ async function settingsSuite(browser, viewport, theme, full) {
   await footBtn(confirm, 'Change').click();
   check(/Appointment settings saved/.test(await toastText(page, /Appointment settings saved/)), 'Settings: a toast follows the save');
   await dlg.waitFor({ state: 'detached' });
-  check(/^12$/.test((await main.locator(`[data-rank="${lt.code}"] [data-value]`).innerText()).trim()), 'Settings: the page shows the new value for the rank');
-  check(/18 months/.test(await main.locator('[data-changes]').innerText()) && /12 months/.test(await main.locator('[data-changes]').innerText()), 'Settings: the Changes log shows the change');
+  check(/^12$/.test((await main.locator(`[data-per-rank="appointment"] [data-rank="${lt.code}"] [data-value]`).innerText()).trim()), 'Settings: the page shows the new value for the rank');
+  check(/18 months/.test(await main.locator('[data-group="appointment"] [data-changes]').innerText()) && /12 months/.test(await main.locator('[data-group="appointment"] [data-changes]').innerText()), 'Settings: the Changes log shows the change');
   // the bands: amber not above green is refused by the server, under its field
-  await main.getByRole('button', { name: 'Edit the bands' }).click();
+  await main.locator('[data-group="appointment"]').getByRole('button', { name: 'Edit the bands' }).click();
   dlg = dialogOf(page);
   await dlg.waitFor();
   await input('appointment.band_green_to').fill('30');

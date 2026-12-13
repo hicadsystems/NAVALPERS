@@ -9,10 +9,11 @@ const { BATCH_SELECT, whoCols, whoJoins } = require('../appointment/cycle.repo')
 
 const like = (q) => `%${String(q).replace(/[\\%_]/g, (m) => `\\${m}`)}%`;
 
-// since when an officer holds its current rank: the latest Promotion line of that rank, else the seniority
-// date, else the date employed
-const RANK_SINCE = (r) => `COALESCE((SELECT MAX(ra.start_date) FROM officer_promotion ra WHERE ra.service_number = ${r}.service_number AND ra.rank_id = ${r}.rank_id),
-       ${r}.seniority_date, ${r}.date_employed)`;
+// since when an officer holds its current rank: the Seniority Date (the date of the last promotion, which a Promotion line
+// keeps in step), else the latest Promotion line of that rank, else the date employed (LB2, PLAN 9a decision 1)
+const RANK_SINCE = (r) => `COALESCE(${r}.seniority_date,
+       (SELECT MAX(ra.start_date) FROM officer_promotion ra WHERE ra.service_number = ${r}.service_number AND ra.rank_id = ${r}.rank_id),
+       ${r}.date_employed)`;
 
 // an officer is "in a batch" while its promotion is not finished: a live row of an open batch, or a row of
 // a closed batch that waits for its board date or is scheduled
@@ -46,13 +47,17 @@ async function ranks(conn = null) {
 
 // ---- who is due ------------------------------------------------------------------
 function dueWhere(f) {
+  // the months that make an officer due are the rank's own (Settings, LB1's per-rank group); a rank without its own
+  // value has the default
+  const byRank = (f.monthsByRank || []).filter((x) => x.rankId && Number.isFinite(x.months));
+  const due = byRank.length ? `CASE r.rank_id ${byRank.map(() => 'WHEN ? THEN ?').join(' ')} ELSE ? END` : '?';
   const sql = [
     "r.status = 'current'",
     `${RANK_SINCE('r')} IS NOT NULL`,
-    `TIMESTAMPDIFF(MONTH, ${RANK_SINCE('r')}, ?) >= ?`,
+    `TIMESTAMPDIFF(MONTH, ${RANK_SINCE('r')}, ?) >= ${due}`,
     'EXISTS (SELECT 1 FROM ref_rank nx WHERE nx.sort_order > rt.sort_order AND nx.is_active = 1)',
   ];
-  const params = [f.today, f.dueMonths];
+  const params = [f.today, ...byRank.flatMap((x) => [x.rankId, x.months]), f.dueMonths];
   if (f.branchId) { sql.push('r.branch_id = ?'); params.push(f.branchId); }
   if (f.specialisationId) { sql.push('r.specialisation_id = ?'); params.push(f.specialisationId); }
   if (f.rankId) { sql.push('r.rank_id = ?'); params.push(f.rankId); }
@@ -98,9 +103,47 @@ async function officerForPromote(serviceNumber, today, conn = null) {
 
 async function officerBasic(serviceNumber, conn = null) {
   const rows = await db.query(
-    `SELECT r.service_number, r.status, r.surname, r.first_name, r.middle_name, r.rank_id, r.specialisation_id, rt.code AS rank_code, rt.name AS rank_name
-       FROM officers r LEFT JOIN ref_rank rt ON rt.id = r.rank_id WHERE r.service_number = ?`, [serviceNumber], conn);
+    `SELECT r.service_number, r.status, r.surname, r.first_name, r.middle_name, r.rank_id, r.branch_id, r.specialisation_id, r.seniority_date,
+            rt.code AS rank_code, rt.name AS rank_name, br.name AS branch_name, sp.name AS specialisation_name
+       FROM officers r LEFT JOIN ref_branch br ON br.id = r.branch_id LEFT JOIN ref_specialisation sp ON sp.id = r.specialisation_id LEFT JOIN ref_rank rt ON rt.id = r.rank_id WHERE r.service_number = ?`, [serviceNumber], conn);
   return rows[0] || null;
+}
+
+/**
+ * Add Personnel's search select: current officers who fit batch b (its rank, branch, specialisation; the user's
+ * department), below the top rank, not in an open batch; found by service number or names, 10 at a time.
+ */
+async function candidates(b, { q = '', offset = 0, limit = 10, specialisationId = null } = {}) {
+  const words = String(q || '').trim().slice(0, 80).split(/\s+/).filter(Boolean).slice(0, 5);
+  const size = Math.min(10, Math.max(1, Number.parseInt(limit, 10) || 10));
+  const from = Math.min(100000, Math.max(0, Number.parseInt(offset, 10) || 0));
+  if (!words.length || words.join(' ').length < 2) return { items: [], offset: from, limit: size, hasMore: false };
+  const where = ["r.status = 'current'", `r.service_number NOT IN (SELECT p.service_number FROM (${PENDING_ADV}) p)`,
+    'EXISTS (SELECT 1 FROM ref_rank up WHERE up.sort_order > rt.sort_order AND up.is_active <> 0)'];
+  const params = [];
+  words.forEach((w, i) => {
+    const like = `${w.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+    const cols = ['r.surname', 'r.first_name', 'r.middle_name', 'r.maiden_name'];
+    if (words.length === 1 || i === 0) cols.unshift('r.service_number');
+    where.push(`(${cols.map((c) => `${c} LIKE ?`).join(' OR ')})`);
+    params.push(...cols.map(() => like));
+  });
+  for (const [col, v] of [['r.rank_id', b.rankId], ['r.branch_id', b.branchId], ['r.specialisation_id', b.specialisationId], ['r.specialisation_id', specialisationId]]) {
+    if (v) { where.push(`${col} = ?`); params.push(v); }
+  }
+  const rows = await db.query(
+    `SELECT r.service_number, r.status, r.surname, r.first_name, r.middle_name, r.maiden_name, rt.code AS rank_code, rt.name AS rank_name
+       FROM officers r JOIN ref_rank rt ON rt.id = r.rank_id
+      WHERE ${where.join(' AND ')}
+      ORDER BY (r.service_number = ?) DESC, r.surname, r.first_name, r.service_number
+      LIMIT ? OFFSET ?`, [...params, words[0], size + 1, from]);
+  return {
+    items: rows.slice(0, size).map((r) => ({
+      serviceNumber: r.service_number, title: r.rank_code || r.rank_name || null,
+      names: [r.surname, r.first_name, r.middle_name, r.maiden_name].filter(Boolean).join(' '), status: r.status,
+    })),
+    offset: from, limit: size, hasMore: rows.length > size,
+  };
 }
 
 async function pendingPromoteOf(serviceNumber, conn = null) {
@@ -152,8 +195,9 @@ function reportWhere(f) {
     sql.push('(b.rank_id = ? OR EXISTS (SELECT 1 FROM promotion_rows q WHERE q.batch_id = b.id AND (q.rank_id = ? OR q.new_rank_id = ?)))');
     params.push(f.rankId, f.rankId, f.rankId);
   }
-  if (f.signal) { sql.push('b.authority LIKE ?'); params.push(like(f.signal)); }
-  if (f.batch) { sql.push('b.batch_number LIKE ?'); params.push(like(f.batch)); }
+  // exact matching (LD2): the Signal Code, and the batch's number or code, as written
+  if (f.signal) { sql.push('b.authority = ?'); params.push(f.signal); }
+  if (f.batch) { sql.push('(b.batch_number = ? OR b.batch_code = ?)'); params.push(f.batch, f.batch); }
   return { sql: `WHERE ${sql.join(' AND ')}`, params };
 }
 
@@ -176,7 +220,7 @@ async function batchWithCounts(id, conn = null) {
 }
 
 const ROW_SELECT = `SELECT x.*, b.batch_number, b.status AS batch_status, b.close_date, b.authority,
-         r.surname, r.first_name, r.middle_name, r.status AS officer_status, r.rank_id AS now_rank_id, nowrt.code AS now_rank_code, nowrt.name AS now_rank_name,
+         r.surname, r.first_name, r.middle_name, r.status AS officer_status, r.seniority_date, r.rank_id AS now_rank_id, nowrt.code AS now_rank_code, nowrt.name AS now_rank_name,
          g.name AS gender, r.date_of_birth, r.date_employed, br.name AS branch_name,
          rt.name AS rank_name, rt.code AS rank_code, rt.sort_order AS rank_sort, nr.name AS new_rank_name, nr.code AS new_rank_code,
          sp.name AS specialisation_name,
@@ -253,10 +297,11 @@ async function rowsOfBatch(batchId, conn) {
 
 async function insertRow(x, conn) {
   const res = await db.query(
-    `INSERT INTO promotion_rows (batch_id, service_number, rank_id, specialisation_id, rank_since, months_in_rank, status, added_by, added_at, created_by)
-     VALUES (?, ?, ?, ?, ?, ?, 'proposed', ?, NOW(), ?)`,
-    [x.batchId, x.serviceNumber, x.rankId || null, x.specialisationId || null, x.rankSince || null,
-      x.months === null || x.months === undefined ? null : x.months, x.userId || null, x.userId || null], conn);
+    `INSERT INTO promotion_rows (batch_id, service_number, rank_id, new_rank_id, specialisation_id, rank_since, months_in_rank, status, reason, remark,
+       added_by, added_at, created_by)
+     VALUES (?, ?, ?, ?, ?, ?, ?, 'proposed', ?, ?, ?, NOW(), ?)`,
+    [x.batchId, x.serviceNumber, x.rankId || null, x.newRankId || null, x.specialisationId || null, x.rankSince || null,
+      x.months === null || x.months === undefined ? null : x.months, x.reason || null, x.remark || null, x.userId || null, x.userId || null], conn);
   return res.insertId;
 }
 
@@ -264,20 +309,22 @@ async function insertRow(x, conn) {
 async function resetRow(id, x, conn) {
   await db.query(
     `UPDATE promotion_rows SET status = 'proposed', not_recommended_reason = NULL, not_recommended_by = NULL, not_recommended_at = NULL,
-            new_rank_id = NULL, remark = NULL, approval_id = NULL, rank_id = ?, specialisation_id = ?, rank_since = ?, months_in_rank = ?,
+            new_rank_id = ?, remark = ?, reason = ?, approval_id = NULL, rank_id = ?, specialisation_id = ?, rank_since = ?, months_in_rank = ?,
             added_by = ?, added_at = NOW()
       WHERE id = ?`,
-    [x.rankId || null, x.specialisationId || null, x.rankSince || null, x.months, x.userId || null, id], conn);
+    [x.newRankId || null, x.remark || null, x.reason || null, x.rankId || null, x.specialisationId || null, x.rankSince || null, x.months,
+      x.userId || null, id], conn);
 }
 
-async function setNewRank(id, { newRankId, remark }, conn) {
-  await db.query('UPDATE promotion_rows SET new_rank_id = ?, remark = ? WHERE id = ?', [newRankId, remark || null, id], conn);
+/** Edit Remarks: the remarks, the reason where the officer was added by hand, and the new rank (always the next). */
+async function setRemarks(id, { newRankId, remark, reason }, conn) {
+  await db.query('UPDATE promotion_rows SET new_rank_id = ?, remark = ?, reason = ? WHERE id = ?', [newRankId, remark || null, reason || null, id], conn);
 }
 
 async function notRecommend(id, { reason, userId }, conn) {
   await db.query(
     `UPDATE promotion_rows SET status = 'not_recommended', not_recommended_reason = ?, not_recommended_by = ?, not_recommended_at = NOW(),
-            new_rank_id = NULL, approval_id = NULL WHERE id = ?`, [reason, userId || null, id], conn);
+            approval_id = NULL WHERE id = ?`, [reason, userId || null, id], conn);
 }
 
 async function deleteRow(id, conn) {
@@ -323,9 +370,11 @@ async function officersForUpload(serviceNumbers, conn = null) {
   if (!serviceNumbers.length) return [];
   return db.query(
     `SELECT r.service_number, r.status, r.surname, r.first_name, r.middle_name, r.rank_id, rt.code AS rank_code, rt.name AS rank_name, rt.sort_order AS rank_sort,
-            ${RANK_SINCE('r')} AS rank_since, pend.batch_number AS in_batch,
+            ${RANK_SINCE('r')} AS rank_since, pend.batch_number AS in_batch, g.name AS gender, r.date_employed,
+            (SELECT ap.name FROM officer_appointment cur JOIN ref_appointment ap ON ap.id = cur.appointment_id
+              WHERE cur.service_number = r.service_number AND cur.end_date IS NULL ORDER BY cur.id DESC LIMIT 1) AS appointed_as,
             (SELECT MIN(c.effective_date) FROM scheduled_changes c WHERE c.service_number = r.service_number AND c.kind = 'promotion' AND c.status = 'scheduled') AS scheduled_on
-       FROM officers r LEFT JOIN ref_rank rt ON rt.id = r.rank_id
+       FROM officers r LEFT JOIN ref_rank rt ON rt.id = r.rank_id LEFT JOIN ref_gender g ON g.id = r.gender_id
        LEFT JOIN (${PENDING_ADV}) pend ON pend.service_number = r.service_number
       WHERE r.service_number IN (?)`, [serviceNumbers], conn);
 }
@@ -333,12 +382,12 @@ async function officersForUpload(serviceNumbers, conn = null) {
 /** The Promotion lines of the officers a workbook names (duplicates). */
 async function promotionLines(serviceNumbers, conn = null) {
   if (!serviceNumbers.length) return [];
-  return db.query('SELECT service_number, rank_id, start_date FROM officer_promotion WHERE service_number IN (?)', [serviceNumbers], conn);
+  return db.query('SELECT service_number, rank_id, start_date, authority FROM officer_promotion WHERE service_number IN (?) ORDER BY start_date', [serviceNumbers], conn);
 }
 
 module.exports = {
-  RANK_SINCE, options, refRow, ranks, listDue, dueFresh, officerForPromote, officerBasic, pendingPromoteOf,
+  RANK_SINCE, options, refRow, ranks, listDue, dueFresh, officerForPromote, officerBasic, pendingPromoteOf, candidates,
   listBatches, reportBatches, batchWithCounts, listRows, allRows, findRow, rowRaw, rowOfOfficer, rowsOfBatch, insertRow, resetRow,
-  setNewRank, notRecommend, deleteRow, setBoard, markPromoted, markBackToAwaiting, awaitingRows,
+  setRemarks, notRecommend, deleteRow, setBoard, markPromoted, markBackToAwaiting, awaitingRows,
   insertUpload, uploadRaw, officersForUpload, promotionLines,
 };

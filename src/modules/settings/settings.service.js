@@ -23,14 +23,12 @@ function legendOf(g, rows) {
     ];
   }
   if (g.key === 'promotion') {
-    const due = n(rows, `${g.key}.due_months`);
-    const green = n(rows, `${g.key}.band_green_to`);
-    const amber = n(rows, `${g.key}.band_amber_to`);
-    if (due === null || green === null || amber === null) return [];
-    const what = g.key === 'appointment' ? 'on the ship' : 'in the rank';
+    const green = n(rows, 'promotion.band_green_to');
+    const amber = n(rows, 'promotion.band_amber_to');
+    if (green === null || amber === null) return [];
     return [
-      `Under ${due} months ${what}: not due, not listed.`,
-      `${due} to ${green} months: due, GREEN. Newly due; start the work.`,
+      "Under the rank's months: not due, not listed; the count shows without a colour.",
+      `From the rank's months up to ${green}: GREEN. Newly due; prepare the promotion.`,
       `${green + 1} to ${amber} months: AMBER. Waiting longer; deal with it soon.`,
       `${amber + 1} months or more: RED. Long overdue; deal with it first.`,
       'The colours only guide the order of work. Nothing happens to an officer automatically.',
@@ -46,13 +44,18 @@ function legendOf(g, rows) {
   ];
 }
 
+/** The ranks a per-rank group has a value for: every rank, or all but the highest (skipTop: Promotion). */
+const ranksOf = (p, ranks) => (p.skipTop ? ranks.slice(0, -1) : ranks);
+
 /** A per-rank group's ranks with their value (the fallback where a rank has no row yet). */
 async function perRankOf(g, rows, ranks) {
   const p = g.perRank;
   const fallback = n(rows, p.fallback);
   return {
     label: p.label, unit: p.unit, min: p.min, max: p.max, help: p.help,
-    ranks: ranks.map((r) => {
+    column: p.column, subtitle: p.subtitle, intro: p.intro, dialogTitle: p.dialogTitle, note: p.note,
+    bandsTitle: p.bandsTitle, bandsDialogTitle: p.bandsDialogTitle,
+    ranks: ranksOf(p, ranks).map((r) => {
       const key = `${p.prefix}${r.code}`;
       const v = n(rows, key);
       return { key, rankId: r.id, code: r.code, name: r.name, value: v === null ? fallback : v };
@@ -116,7 +119,7 @@ async function updateGroup(groupKey, body, actor) {
   const errors = {};
   const known = new Map(group.items.map((i) => [i.key, i]));
   const p = group.perRank;
-  const ranks = p ? new Map((await repo.ranks()).map((r) => [`${p.prefix}${r.code}`, r])) : new Map();
+  const ranks = p ? new Map(ranksOf(p, await repo.ranks()).map((r) => [`${p.prefix}${r.code}`, r])) : new Map();
   for (const k of Object.keys(sent)) if (!known.has(k) && !ranks.has(k)) errors[k] = 'This is not a setting of this group.';
   if (Object.keys(errors).length) throw validationError('Unknown setting.', errors);
 
