@@ -43,11 +43,25 @@ Every page (74), desktop light and phone dark side by side
   ok    the record has its 11 tabs
   ok    every tab of the record opens
   ok    record tabs: no browser errors
-page.waitForFunction: Timeout 15000ms exceeded.
-    at go (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/demo-walkthrough.js:93:14)
-    at async pagesIn (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/demo-walkthrough.js:250:5)
-    at async main_ (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/demo-walkthrough.js:348:5) {
-  log: [],
-  name: 'TimeoutError'
-}
-RESULT demo-walkthrough: FAILED (exit 1) in 83 s
+  ok    1440px light: all 74 pages draw a heading
+  ok    1440px light: nothing scrolls sideways
+  ok    1440px light: every page with a list or an add button opens its dialog (59 opened)
+  ok    1440px light: every dialog fits the screen
+  ok    1440px light: no label breaks inside a word
+  ok    1440px light: no dialog lays a lone panel out in half its width
+  ok    1440px light: the dashboard shows its five tiles and no Memos and Mails
+  ok    1440px light dashboard: nothing scrolls sideways
+  ok    1440px light: no browser errors
+  ok    390px dark: all 74 pages draw a heading
+  ok    390px dark: nothing scrolls sideways
+  ok    390px dark: every page with a list or an add button opens its dialog (59 opened)
+  ok    390px dark: every dialog fits the screen
+  ok    390px dark: no label breaks inside a word
+  ok    390px dark: no dialog lays a lone panel out in half its width
+  ok    390px dark: the dashboard shows its five tiles and no Memos and Mails
+  ok    390px dark dashboard: nothing scrolls sideways
+  ok    390px dark: no browser errors
+
+Total time 53 s (limit 300 s).
+57 checks passed, 0 failed.
+RESULT demo-walkthrough: passed in 53 s
