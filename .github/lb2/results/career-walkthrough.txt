@@ -97,15 +97,16 @@ Privileges
   ok    Appraisal Input only: an edit is refused (403)
   ok    Appraisal Input only: a cancel is refused (403)
   ok    Appraisal Input only: no Appraisal Review tab
-locator.click: Timeout 30000ms exceeded.
+    (the list shows: Appraisal Input Record each officer’s appraisal for an open period: Character, Efficiency, Remark and CO’s Name Record Appraisal Open Period × 0 of 289 current officers appraised Service No or Name Status × 0 found SERVICE NO NAME APPOINTED AS APPRAISAL Nobody Matches No officer matches these filters. 0-0 of 0 Page 1 of 1 | errors: )
+locator.waitFor: Timeout 10000ms exceeded.
 Call log:
-  - waiting for locator('#app-main table tbody tr[tabindex]').first()
+  - waiting for locator('#app-main table tbody tr[tabindex]').filter({ hasText: 'NN/0098' }).first() to be visible
 
-    at privileges (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/career-walkthrough.js:502:45)
-    at async main_ (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/career-walkthrough.js:563:5) {
+    at privileges (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/career-walkthrough.js:504:27)
+    at async main_ (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/career-walkthrough.js:569:5) {
   log: [
-    "  - waiting for locator('#app-main table tbody tr[tabindex]').first()"
+    "  - waiting for locator('#app-main table tbody tr[tabindex]').filter({ hasText: 'NN/0098' }).first() to be visible"
   ],
   name: 'TimeoutError'
 }
-RESULT career-walkthrough: FAILED (exit 1) in 61 s
+RESULT career-walkthrough: FAILED (exit 1) in 44 s

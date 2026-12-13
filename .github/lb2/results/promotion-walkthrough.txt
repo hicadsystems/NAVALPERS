@@ -185,99 +185,99 @@ Layout 1440px dark
 Layout 390px light
 
 Layout 390px dark
+  ok    1440px dark promotion/due: nothing scrolls sideways
   ok    390px dark promotion/due: nothing scrolls sideways
   ok    1440px light promotion/due: nothing scrolls sideways
-  ok    1440px dark promotion/due: nothing scrolls sideways
   ok    390px light promotion/due: nothing scrolls sideways
-  ok    1440px light promotion/due: its dialog fits
-  ok    390px dark promotion/due: its dialog fits
-  ok    390px light promotion/due: its dialog fits
-  ok    1440px light promotion/due: no null, undefined or NaN on the page or in the dialog
-  ok    390px dark promotion/due: no null, undefined or NaN on the page or in the dialog
-  ok    390px light promotion/due: no null, undefined or NaN on the page or in the dialog
   ok    1440px dark promotion/due: its dialog fits
+  ok    1440px light promotion/due: its dialog fits
   ok    1440px dark promotion/due: no null, undefined or NaN on the page or in the dialog
-  ok    390px dark promotion/review?batch=17: nothing scrolls sideways
-  ok    390px light promotion/review?batch=17: nothing scrolls sideways
+  ok    1440px light promotion/due: no null, undefined or NaN on the page or in the dialog
+  ok    390px light promotion/due: its dialog fits
+  ok    390px dark promotion/due: its dialog fits
+  ok    390px light promotion/due: no null, undefined or NaN on the page or in the dialog
+  ok    390px dark promotion/due: no null, undefined or NaN on the page or in the dialog
   ok    1440px light promotion/review?batch=17: nothing scrolls sideways
   ok    1440px dark promotion/review?batch=17: nothing scrolls sideways
-  ok    390px light promotion/review?batch=17: its dialog fits
-  ok    390px dark promotion/review?batch=17: its dialog fits
-  ok    1440px light promotion/review?batch=17: its dialog fits
-  ok    390px light promotion/review?batch=17: no null, undefined or NaN on the page or in the dialog
-  ok    390px dark promotion/review?batch=17: no null, undefined or NaN on the page or in the dialog
-  ok    1440px light promotion/review?batch=17: no null, undefined or NaN on the page or in the dialog
+  ok    390px dark promotion/review?batch=17: nothing scrolls sideways
+  ok    390px light promotion/review?batch=17: nothing scrolls sideways
   ok    1440px dark promotion/review?batch=17: its dialog fits
   ok    1440px dark promotion/review?batch=17: no null, undefined or NaN on the page or in the dialog
-  ok    390px light promotion/approval: nothing scrolls sideways
-  ok    1440px light promotion/approval: nothing scrolls sideways
-  ok    390px dark promotion/approval: nothing scrolls sideways
+  ok    1440px light promotion/review?batch=17: its dialog fits
+  ok    1440px light promotion/review?batch=17: no null, undefined or NaN on the page or in the dialog
+  ok    390px dark promotion/review?batch=17: its dialog fits
+  ok    390px light promotion/review?batch=17: its dialog fits
+  ok    390px dark promotion/review?batch=17: no null, undefined or NaN on the page or in the dialog
+  ok    390px light promotion/review?batch=17: no null, undefined or NaN on the page or in the dialog
   ok    1440px dark promotion/approval: nothing scrolls sideways
-  ok    390px light promotion/approval: its dialog fits
-  ok    390px dark promotion/approval: its dialog fits
-  ok    390px light promotion/approval: no null, undefined or NaN on the page or in the dialog
-  ok    390px dark promotion/approval: no null, undefined or NaN on the page or in the dialog
-  ok    1440px light promotion/approval: its dialog fits
-  ok    1440px light promotion/approval: no null, undefined or NaN on the page or in the dialog
+  ok    1440px light promotion/approval: nothing scrolls sideways
+  ok    390px light promotion/approval: nothing scrolls sideways
+  ok    390px dark promotion/approval: nothing scrolls sideways
   ok    1440px dark promotion/approval: its dialog fits
   ok    1440px dark promotion/approval: no null, undefined or NaN on the page or in the dialog
-  ok    390px light promotion/board: nothing scrolls sideways
-  ok    390px dark promotion/board: nothing scrolls sideways
-  ok    1440px light promotion/board: nothing scrolls sideways
+  ok    390px dark promotion/approval: its dialog fits
+  ok    390px light promotion/approval: its dialog fits
+  ok    1440px light promotion/approval: its dialog fits
+  ok    390px dark promotion/approval: no null, undefined or NaN on the page or in the dialog
+  ok    390px light promotion/approval: no null, undefined or NaN on the page or in the dialog
+  ok    1440px light promotion/approval: no null, undefined or NaN on the page or in the dialog
   ok    1440px dark promotion/board: nothing scrolls sideways
-  ok    390px dark promotion/board: its dialog fits
-  ok    1440px light promotion/board: its dialog fits
-  ok    390px light promotion/board: its dialog fits
-  ok    390px dark promotion/board: no null, undefined or NaN on the page or in the dialog
-  ok    1440px light promotion/board: no null, undefined or NaN on the page or in the dialog
-  ok    390px light promotion/board: no null, undefined or NaN on the page or in the dialog
+  ok    390px dark promotion/board: nothing scrolls sideways
+  ok    390px light promotion/board: nothing scrolls sideways
+  ok    1440px light promotion/board: nothing scrolls sideways
   ok    1440px dark promotion/board: its dialog fits
+  ok    390px dark promotion/board: its dialog fits
+  ok    390px light promotion/board: its dialog fits
   ok    1440px dark promotion/board: no null, undefined or NaN on the page or in the dialog
+  ok    390px dark promotion/board: no null, undefined or NaN on the page or in the dialog
+  ok    390px light promotion/board: no null, undefined or NaN on the page or in the dialog
+  ok    1440px light promotion/board: its dialog fits
+  ok    1440px light promotion/board: no null, undefined or NaN on the page or in the dialog
+  ok    1440px dark promotion/promoted: nothing scrolls sideways
   ok    390px light promotion/promoted: nothing scrolls sideways
   ok    390px dark promotion/promoted: nothing scrolls sideways
   ok    1440px light promotion/promoted: nothing scrolls sideways
-  ok    1440px dark promotion/promoted: nothing scrolls sideways
-  ok    390px light promotion/promoted: its dialog fits
-  ok    390px dark promotion/promoted: its dialog fits
-  ok    390px light promotion/promoted: no null, undefined or NaN on the page or in the dialog
-  ok    390px dark promotion/promoted: no null, undefined or NaN on the page or in the dialog
-  ok    1440px light promotion/promoted: its dialog fits
-  ok    1440px light promotion/promoted: no null, undefined or NaN on the page or in the dialog
   ok    1440px dark promotion/promoted: its dialog fits
   ok    1440px dark promotion/promoted: no null, undefined or NaN on the page or in the dialog
-  ok    390px light promotion/promoted/16: nothing scrolls sideways
+  ok    390px light promotion/promoted: its dialog fits
+  ok    390px dark promotion/promoted: its dialog fits
+  ok    390px dark promotion/promoted: no null, undefined or NaN on the page or in the dialog
+  ok    390px light promotion/promoted: no null, undefined or NaN on the page or in the dialog
+  ok    1440px light promotion/promoted: its dialog fits
+  ok    1440px light promotion/promoted: no null, undefined or NaN on the page or in the dialog
   ok    390px dark promotion/promoted/16: nothing scrolls sideways
+  ok    390px light promotion/promoted/16: nothing scrolls sideways
+  ok    1440px dark promotion/promoted/16: nothing scrolls sideways
   ok    1440px light promotion/promoted/16: nothing scrolls sideways
   ok    390px dark promotion/promoted/16: its dialog fits
-  ok    390px light promotion/promoted/16: its dialog fits
   ok    390px dark promotion/promoted/16: no null, undefined or NaN on the page or in the dialog
+  ok    390px light promotion/promoted/16: its dialog fits
   ok    390px light promotion/promoted/16: no null, undefined or NaN on the page or in the dialog
-  ok    1440px dark promotion/promoted/16: nothing scrolls sideways
-  ok    1440px light promotion/promoted/16: its dialog fits
-  ok    1440px light promotion/promoted/16: no null, undefined or NaN on the page or in the dialog
-  ok    390px light promotion/upload: nothing scrolls sideways
-  ok    390px dark promotion/upload: nothing scrolls sideways
   ok    1440px dark promotion/promoted/16: its dialog fits
   ok    1440px dark promotion/promoted/16: no null, undefined or NaN on the page or in the dialog
-  ok    1440px light promotion/upload: nothing scrolls sideways
+  ok    1440px light promotion/promoted/16: its dialog fits
+  ok    1440px light promotion/promoted/16: no null, undefined or NaN on the page or in the dialog
+  ok    390px dark promotion/upload: nothing scrolls sideways
+  ok    390px light promotion/upload: nothing scrolls sideways
   ok    1440px dark promotion/upload: nothing scrolls sideways
-  ok    390px light promotion/upload: its dialog fits
+  ok    1440px light promotion/upload: nothing scrolls sideways
   ok    390px dark promotion/upload: its dialog fits
-  ok    390px light promotion/upload: no null, undefined or NaN on the page or in the dialog
   ok    390px dark promotion/upload: no null, undefined or NaN on the page or in the dialog
+  ok    390px light promotion/upload: its dialog fits
+  ok    390px light promotion/upload: no null, undefined or NaN on the page or in the dialog
   ok    1440px light promotion/upload: its dialog fits
   ok    1440px light promotion/upload: no null, undefined or NaN on the page or in the dialog
   ok    1440px dark promotion/upload: its dialog fits
   ok    1440px dark promotion/upload: no null, undefined or NaN on the page or in the dialog
-  ok    1440px light: no browser errors
-  ok    1440px dark: no browser errors
   ok    390px dark: the filters fold into a Filters button
-  ok    390px light: the filters fold into a Filters button
   ok    390px dark: the lists are cards
   ok    390px dark: no browser errors
+  ok    1440px light: no browser errors
+  ok    390px light: the filters fold into a Filters button
   ok    390px light: the lists are cards
   ok    390px light: no browser errors
+  ok    1440px dark: no browser errors
 
 Total time 68 s (limit 300 s).
 267 checks passed, 0 failed.
-RESULT promotion-walkthrough: passed in 68 s
+RESULT promotion-walkthrough: passed in 69 s
