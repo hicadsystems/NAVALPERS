@@ -53,7 +53,7 @@ async function boardListPdf({ b, rows, generatedBy }) {
       rows: rows.map((x) => ({
         sn: x.serviceNumber, name: x.name, dept: x.specialisation, rank: x.rankCode, since: isoDay(x.seniorityDate || x.rankSince) || '',
         mo: x.months === null || x.months === undefined ? '' : x.months, to: x.newRankCode,
-        reason: reasonOf(x), remark: x.notRecommended ? `Not recommended: ${x.notRecommended.reason}` : x.remark, struck: !!x.notRecommended,
+        reason: x.notRecommended ? 'Not Recommended' : reasonOf(x), remark: x.notRecommended ? x.notRecommended.reason : x.remark, struck: !!x.notRecommended,
       })),
       empty: 'No officers in this batch.',
     },
