@@ -70,7 +70,7 @@ The printouts
   ok    the profile lists the appointments newest first
   ok    the dossier gains the new fields in its sections
   ok    neither printout shows an import-only value
-  FAIL  Exit / Retirement's Personnel Details is the Officers Profile
+  ok    Exit / Retirement's Print Profile is the Officers Profile
   ok    API part: no browser errors
 
 The screens (1440, light)
@@ -149,5 +149,5 @@ Layouts
   ok    390-dark: no browser errors
   ok    the walk-through ran within five minutes (37 s)
 
-137 passed, 1 failed
-RESULT officers-record-fields-walkthrough: FAILED (exit 1) in 38 s
+138 passed, 0 failed
+RESULT officers-record-fields-walkthrough: passed in 38 s
