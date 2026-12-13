@@ -15,7 +15,8 @@ const CURRENT_POSTING = `LEFT JOIN officer_appointment cur ON cur.service_number
 const ships = (conn = null) => db.query('SELECT id, name, is_active FROM ref_ship ORDER BY sort_order, name', [], conn);
 const ranks = (conn = null) => db.query('SELECT id, name, code, is_active FROM ref_rank ORDER BY sort_order, name', [], conn);
 const branches = (conn = null) => db.query('SELECT id, name, is_active FROM ref_branch ORDER BY sort_order, name', [], conn);
-const grades = (conn = null) => db.query('SELECT id, code, name, score_low, score_high, is_active FROM ref_appraisal_rating ORDER BY score_high DESC, name ASC', [], conn);
+// the two scales (decision 18): Character first, then Efficiency, each in its own order (A first)
+const grades = (conn = null) => db.query("SELECT id, scale, code, name, is_active FROM ref_appraisal_rating ORDER BY scale = 'Efficiency', sort_order, code", [], conn);
 
 // ---- periods -----------------------------------------------------------------------------------
 const PERIOD_SELECT = `SELECT p.*,
@@ -76,12 +77,6 @@ async function insertPeriod({ name, start, end, userId }, conn) {
 const updatePeriod = (id, { name, start, end }, conn) => db.query('UPDATE appraisal_periods SET name = ?, start_date = ?, end_date = ? WHERE id = ?', [name, start, end, id], conn);
 const closePeriod = (id, userId, conn) => db.query('UPDATE appraisal_periods SET status = \'closed\', closed_at = NOW(), closed_by = ? WHERE id = ?', [userId || null, id], conn);
 
-/** The earliest director's date among a period's active appraisals (a new start may not pass it). */
-async function earliestDirectorDate(periodId, conn = null) {
-  const rows = await db.query('SELECT MIN(director_date) AS d FROM appraisals WHERE period_id = ? AND status = \'active\' AND director_date IS NOT NULL', [periodId], conn);
-  return rows[0] ? rows[0].d : null;
-}
-
 /** Current officers with no active appraisal in the period (Close Period warns with this). */
 async function missingCount(periodId, conn = null) {
   const rows = await db.query(`SELECT COUNT(*) AS n FROM officers r WHERE r.status = 'current'
@@ -104,6 +99,23 @@ async function officerCard(serviceNumber, conn = null) {
   return rows[0] || null;
 }
 
+/**
+ * The rank, the ship and the Appointed As an officer held on a date (decision 19): the rank from the record's Promotion
+ * lines (the latest line on or before the date; before the first line, the officer's rank), the ship and Appointed As
+ * from the Appointment line that covers the date (the latest one that started on or before it and had not ended).
+ */
+async function atTime(serviceNumber, date, conn = null) {
+  const rank = await db.query(
+    `SELECT p.rank_id, rt.name AS rank_name, rt.code AS rank_code FROM officer_promotion p JOIN ref_rank rt ON rt.id = p.rank_id
+      WHERE p.service_number = ? AND p.start_date <= ? ORDER BY p.start_date DESC, p.id DESC LIMIT 1`, [serviceNumber, date], conn);
+  const post = await db.query(
+    `SELECT d.ship_id, sh.name AS ship_name, d.appointment_id, ap.name AS appointment_name FROM officer_appointment d
+       LEFT JOIN ref_ship sh ON sh.id = d.ship_id LEFT JOIN ref_appointment ap ON ap.id = d.appointment_id
+      WHERE d.service_number = ? AND (d.start_date IS NULL OR d.start_date <= ?) AND (d.end_date IS NULL OR d.end_date >= ?)
+      ORDER BY d.start_date IS NULL, d.start_date DESC, d.id DESC LIMIT 1`, [serviceNumber, date, date], conn);
+  return { rank: rank[0] || null, post: post[0] || null };
+}
+
 /** Locks the officer's row, so two appraisals for one officer and period cannot be made at the same time. */
 async function lockOfficer(serviceNumber, conn) {
   const rows = await db.query('SELECT service_number FROM officers WHERE service_number = ? FOR UPDATE', [serviceNumber], conn);
@@ -114,8 +126,7 @@ async function lockOfficer(serviceNumber, conn) {
 const APPRAISAL_SELECT = `SELECT a.*, p.name AS period_name, p.start_date AS period_start, p.end_date AS period_end, p.status AS period_status,
          r.status AS officer_status, r.surname, r.first_name, r.middle_name, br.name AS branch_name,
          rt.name AS rank_name, rt.code AS rank_code, sh.name AS ship_name,
-         cg.code AS char_code, cg.name AS char_name, cg.score_low AS char_low, cg.score_high AS char_high,
-         eg.code AS eff_code, eg.name AS eff_name, eg.score_low AS eff_low, eg.score_high AS eff_high,
+         ap.name AS appointment_name, cg.code AS char_code, cg.name AS char_name, eg.code AS eff_code, eg.name AS eff_name,
          ${whoCols('cre')}, ${whoCols('can')}
     FROM appraisals a
     JOIN appraisal_periods p ON p.id = a.period_id
@@ -123,6 +134,7 @@ const APPRAISAL_SELECT = `SELECT a.*, p.name AS period_name, p.start_date AS per
     LEFT JOIN ref_branch br ON br.id = r.branch_id
     LEFT JOIN ref_rank rt ON rt.id = a.rank_id
     LEFT JOIN ref_ship sh ON sh.id = a.ship_id
+    LEFT JOIN ref_appointment ap ON ap.id = a.appointment_id
     JOIN ref_appraisal_rating cg ON cg.id = a.character_grade_id
     JOIN ref_appraisal_rating eg ON eg.id = a.efficiency_grade_id
     ${whoJoins('cre', 'a.created_by')}
@@ -133,7 +145,7 @@ const JOIN_FOR_COUNT = 'FROM appraisals a JOIN officers r ON r.service_number = 
 /**
  * Filters (the lists and the report share them): status ('all' keeps cancelled appraisals; the default is active
  * ones only), serviceNumber, periodId, shipId and rankId (as they were at the time), branchId (the officer's own),
- * gradeId (either grade).
+ * characterId and efficiencyId (a grade on each scale).
  */
 function where(f = {}) {
   const sql = [];
@@ -144,7 +156,8 @@ function where(f = {}) {
   if (f.shipId) { sql.push('a.ship_id = ?'); params.push(f.shipId); }
   if (f.rankId) { sql.push('a.rank_id = ?'); params.push(f.rankId); }
   if (f.branchId) { sql.push('r.branch_id = ?'); params.push(f.branchId); }
-  if (f.gradeId) { sql.push('(a.character_grade_id = ? OR a.efficiency_grade_id = ?)'); params.push(f.gradeId, f.gradeId); }
+  if (f.characterId) { sql.push('a.character_grade_id = ?'); params.push(f.characterId); }
+  if (f.efficiencyId) { sql.push('a.efficiency_grade_id = ?'); params.push(f.efficiencyId); }
   if (f.q) {
     sql.push('(a.service_number LIKE ? OR r.surname LIKE ? OR r.first_name LIKE ? OR r.middle_name LIKE ?)');
     const p = like(f.q);
@@ -168,7 +181,7 @@ async function reportRows(f, limit = 5000) {
   return db.query(`${APPRAISAL_SELECT} ${w.sql} ${ORDER} LIMIT ?`, [...w.params, limit]);
 }
 
-/** How many appraisals hold each grade, as Character and as Efficiency: { character: Map(id -> n), efficiency: Map }. */
+/** How many appraisals hold each grade, on each scale: { character: Map(id -> n), efficiency: Map(id -> n) }. */
 async function gradeCounts(f) {
   const w = where(f);
   const one = async (col) => {
@@ -200,17 +213,57 @@ async function ofOfficer(serviceNumber) {
 
 async function insertAppraisal(x, conn) {
   const r = await db.query(
-    `INSERT INTO appraisals (period_id, service_number, rank_id, ship_id, character_grade_id, efficiency_grade_id, remark, co_name,
-                             director_name, director_date, status, active_slot, created_by)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', 1, ?)`,
-    [x.periodId, x.serviceNumber, x.rankId, x.shipId, x.characterGradeId, x.efficiencyGradeId, x.remark || null, x.coName,
-      x.directorName || null, x.directorDate || null, x.userId || null], conn);
+    `INSERT INTO appraisals (period_id, service_number, rank_id, ship_id, appointment_id, character_grade_id, efficiency_grade_id, remark, co_name,
+                             status, active_slot, created_by)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', 1, ?)`,
+    [x.periodId, x.serviceNumber, x.rankId, x.shipId, x.appointmentId || null, x.characterGradeId, x.efficiencyGradeId, x.remark || null, x.coName,
+      x.userId || null], conn);
   return r.insertId;
 }
 
+// the director's name and date are no longer entered (LD2): an edit leaves what an earlier appraisal holds
 const updateAppraisal = (id, x, conn) => db.query(
-  `UPDATE appraisals SET character_grade_id = ?, efficiency_grade_id = ?, remark = ?, co_name = ?, director_name = ?, director_date = ? WHERE id = ?`,
-  [x.characterGradeId, x.efficiencyGradeId, x.remark || null, x.coName, x.directorName || null, x.directorDate || null, id], conn);
+  'UPDATE appraisals SET character_grade_id = ?, efficiency_grade_id = ?, remark = ?, co_name = ? WHERE id = ?',
+  [x.characterGradeId, x.efficiencyGradeId, x.remark || null, x.coName, id], conn);
+
+/**
+ * Appraisal Input: every current officer with its active appraisal in the period, or none (still to appraise).
+ * Filters q (Service No or name) and status ('todo' or 'done'); those still to appraise first. With the counts.
+ */
+async function inputList(periodId, { q = '', status = '' } = {}, { page = 1, pageSize = 25 } = {}) {
+  const sql = ["r.status = 'current'"];
+  const params = [];
+  if (q) {
+    sql.push('(r.service_number LIKE ? OR r.surname LIKE ? OR r.first_name LIKE ? OR r.middle_name LIKE ?)');
+    const p = like(q);
+    params.push(p, p, p, p);
+  }
+  if (status === 'todo') sql.push('a.id IS NULL');
+  if (status === 'done') sql.push('a.id IS NOT NULL');
+  const from = `FROM officers r
+    LEFT JOIN appraisals a ON a.service_number = r.service_number AND a.period_id = ? AND a.status = 'active'
+    WHERE ${sql.join(' AND ')}`;
+  const total = (await db.query(`SELECT COUNT(*) AS n ${from}`, [periodId, ...params]))[0].n;
+  const items = await db.query(
+    `SELECT r.service_number, r.surname, r.first_name, r.middle_name, rt.name AS rank_name, rt.code AS rank_code,
+            cs.name AS current_ship_name, cap.name AS current_appointment_name, a.id AS appraisal_id,
+            cg.code AS char_code, cg.name AS char_name, eg.code AS eff_code, eg.name AS eff_name, a.character_grade_id, a.efficiency_grade_id
+       FROM officers r
+       LEFT JOIN appraisals a ON a.service_number = r.service_number AND a.period_id = ? AND a.status = 'active'
+       LEFT JOIN ref_rank rt ON rt.id = r.rank_id
+       ${CURRENT_POSTING}
+       LEFT JOIN ref_ship cs ON cs.id = cur.ship_id
+       LEFT JOIN ref_appointment cap ON cap.id = cur.appointment_id
+       LEFT JOIN ref_appraisal_rating cg ON cg.id = a.character_grade_id
+       LEFT JOIN ref_appraisal_rating eg ON eg.id = a.efficiency_grade_id
+      WHERE ${sql.join(' AND ')}
+      ORDER BY a.id IS NOT NULL, r.service_number
+      LIMIT ? OFFSET ?`, [periodId, ...params, pageSize, (page - 1) * pageSize]);
+  const counts = await db.query(
+    `SELECT COUNT(*) AS n, SUM(EXISTS (SELECT 1 FROM appraisals a WHERE a.service_number = r.service_number AND a.period_id = ? AND a.status = 'active')) AS done
+       FROM officers r WHERE r.status = 'current'`, [periodId]);
+  return { items, total: Number(total), officers: Number(counts[0].n), done: Number(counts[0].done || 0) };
+}
 
 const cancelAppraisal = (id, { reason, userId }, conn) => db.query(
   `UPDATE appraisals SET status = 'cancelled', active_slot = NULL, cancelled_reason = ?, cancelled_at = NOW(), cancelled_by = ? WHERE id = ?`,
@@ -239,8 +292,8 @@ async function dashboardCounts() {
 module.exports = {
   ships, ranks, branches, grades,
   listPeriods, allPeriods, periodCounts, findPeriod, periodRaw, periodByName, overlappingPeriod, insertPeriod, updatePeriod, closePeriod,
-  earliestDirectorDate, missingCount,
-  officerCard, lockOfficer,
-  listAppraisals, reportRows, gradeCounts, findAppraisal, appraisalRaw, activeFor, ofOfficer, insertAppraisal, updateAppraisal, cancelAppraisal, history,
+  missingCount,
+  officerCard, atTime, lockOfficer,
+  inputList, listAppraisals, reportRows, gradeCounts, findAppraisal, appraisalRaw, activeFor, ofOfficer, insertAppraisal, updateAppraisal, cancelAppraisal, history,
   dashboardCounts,
 };

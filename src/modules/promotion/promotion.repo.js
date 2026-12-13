@@ -197,7 +197,7 @@ function reportWhere(f) {
   }
   // exact matching (LD2): the Signal Code, and the batch's number or code, as written
   if (f.signal) { sql.push('b.authority = ?'); params.push(f.signal); }
-  if (f.batch) { sql.push('b.batch_number = ?'); params.push(f.batch); }
+  if (f.batch) { sql.push('(b.batch_number = ? OR b.batch_code = ?)'); params.push(f.batch, f.batch); }
   return { sql: `WHERE ${sql.join(' AND ')}`, params };
 }
 

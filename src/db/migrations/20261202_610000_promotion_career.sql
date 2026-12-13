@@ -55,6 +55,15 @@ ALTER TABLE ref_appraisal_rating
 ALTER TABLE appraisals
   ADD COLUMN appointment_id INT UNSIGNED NULL AFTER ship_id,
   ADD CONSTRAINT fk_appraisals_appointment FOREIGN KEY (appointment_id) REFERENCES ref_appointment (id);
+-- the appraisals already recorded take the Appointed As of the posting that covered the period's end (or today)
+UPDATE appraisals a
+  JOIN appraisal_periods p ON p.id = a.period_id
+   SET a.appointment_id = (SELECT d.appointment_id FROM officer_appointment d
+                            WHERE d.service_number = a.service_number AND d.appointment_id IS NOT NULL
+                              AND (d.start_date IS NULL OR d.start_date <= LEAST(p.end_date, CURDATE()))
+                              AND (d.end_date IS NULL OR d.end_date >= LEAST(p.end_date, CURDATE()))
+                            ORDER BY d.start_date IS NULL, d.start_date DESC, d.id DESC LIMIT 1)
+ WHERE a.appointment_id IS NULL;
 
 -- Appraisal Review (career.review) takes over Edit and Cancel from Appraisal Input, which keeps view and add. A role that
 -- could edit or cancel on Appraisal Input keeps that right on Appraisal Review: the catalogue sync adds the new privileges

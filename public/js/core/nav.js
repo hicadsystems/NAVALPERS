@@ -131,9 +131,10 @@ export const AREAS = [
         short: 'Career',
         icon: 'clipboard-check',
         href: 'career/grading',
-        // appraisals (WP12)
+        // appraisals (WP12; Appraisal Review added by LB2)
         tabs: [
           { route: 'career/grading', label: 'Appraisal Input', icon: 'clipboard-check', screen: 'career.grading' },
+          { route: 'career/review', label: 'Appraisal Review', icon: 'list', screen: 'career.review' },
           { route: 'career/report', label: 'Appraisal Report', icon: 'file-text', screen: 'career.report' },
           { route: 'career/periods', label: 'Appraisal Period Setup', icon: 'calendar', screen: 'career.periods' },
         ],
@@ -304,7 +305,8 @@ export const PAGES = [
   { pattern: 'appointment/provisional', module: 'appointment', tab: 'appointment/provisional', title: 'Provisional Appointment', subtitle: 'Post one officer on a signal, outside the batch cycle', short: 'Provisional', screen: 'appointment.provisional', view: { file: 'provisional-appointment.js', mount: 'mountProposal' } },
   { pattern: 'appointment/upload', module: 'appointment', tab: 'appointment/upload', title: 'Excel Upload', subtitle: 'Load provisional appointments from NAVPERS\u2019s workbook', short: 'Upload', screen: 'appointment.upload', view: { file: 'provisional-appointment.js', mount: 'mountUpload' } },
   // Career & Advancement (WP12): each page needs view
-  { pattern: 'career/grading', module: 'career', tab: 'career/grading', title: 'Appraisal Input', subtitle: 'Character and efficiency grades, one appraisal for each officer and period', short: 'Grading', screen: 'career.grading', view: { file: 'career.js', mount: 'mountGrading' } },
+  { pattern: 'career/grading', module: 'career', tab: 'career/grading', title: 'Appraisal Input', subtitle: 'Record each officer\u2019s appraisal for an open period: Character, Efficiency, Remark and CO\u2019s Name', short: 'Input', screen: 'career.grading', view: { file: 'career.js', mount: 'mountGrading' } },
+  { pattern: 'career/review', module: 'career', tab: 'career/review', title: 'Appraisal Review', subtitle: 'Every appraisal recorded: open one to read it, or to edit or cancel it while its period is open', short: 'Review', screen: 'career.review', view: { file: 'career.js', mount: 'mountReview' } },
   { pattern: 'career/report', module: 'career', tab: 'career/report', title: 'Appraisal Report', subtitle: 'The appraisals of a period, with the grade counts', short: 'Report', screen: 'career.report', view: { file: 'career.js', mount: 'mountReport' } },
   { pattern: 'career/periods', module: 'career', tab: 'career/periods', title: 'Appraisal Period Setup', subtitle: 'The periods appraisals are recorded in', short: 'Periods', screen: 'career.periods', view: { file: 'career.js', mount: 'mountPeriods' } },
  ...TABLES.map((t) => ({

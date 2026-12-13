@@ -3,7 +3,7 @@
  * someone who may view Appraisal Input; never on My Details; not counted in the record's completeness.
  *
  *   appraisalList(serviceNumber)   a section with the officer's appraisals (period, grades, CO), each row opening
- *                                  the appraisal, and Initiate Appraisal when a period is open
+ *                                  the appraisal, and Record Appraisal when a period is open
  */
 import { api } from '../core/api.js';
 import { can } from '../core/access.js';
@@ -19,9 +19,9 @@ export function appraisalList(serviceNumber) {
   if (!can('career.grading', 'view')) return box;
 
   async function draw() {
-    let res; let o;
+    let res;
     try {
-      [o, res] = await Promise.all([loadOptions(), api.get(`/api/career/officer/${encodeURIComponent(serviceNumber)}/appraisals`)]);
+      [, res] = await Promise.all([loadOptions(), api.get(`/api/career/officer/${encodeURIComponent(serviceNumber)}/appraisals`)]);
     } catch (_) { box.replaceChildren(); return; }
     const d = res.data;
     const reload = () => draw();
@@ -30,7 +30,7 @@ export function appraisalList(serviceNumber) {
       h('div', { className: 'mb-3 flex flex-wrap items-center gap-3' }, [
         h('h2', { className: 'text-sm font-semibold', text: 'Appraisals' }),
         pill(String(d.items.length), 'neutral'),
-        d.canInitiate && can('career.grading', 'add') ? button({ label: 'Initiate Appraisal', icon: 'plus', variant: 'outline', className: 'ml-auto', onClick: () => openAppraisalForm({ officer: serviceNumber, onDone: reload }) }) : null,
+        d.canInitiate && can('career.grading', 'add') ? button({ label: 'Record Appraisal', icon: 'plus', variant: 'outline', className: 'ml-auto', onClick: () => openAppraisalForm({ officer: serviceNumber, onDone: reload }) }) : null,
       ]),
       d.items.length
         ? h('div', { className: cx(CARD, 'overflow-hidden') }, h('table', { className: 'w-full text-sm' }, [
@@ -38,8 +38,8 @@ export function appraisalList(serviceNumber) {
           h('tbody', {}, d.items.map((a) => {
             const row = h('tr', { className: 'cursor-pointer border-t border-border hover:bg-subtle', tabindex: '0' }, [
               h('td', { className: 'px-4 py-2.5' }, [h('b', { className: 'block font-medium', text: a.periodName }), h('span', { className: 'block text-xs text-muted-foreground', text: a.periodOpen ? 'Open' : 'Closed' })]),
-              h('td', { className: 'px-3 py-2.5' }, gradePill(a.character, o)),
-              h('td', { className: 'px-3 py-2.5' }, gradePill(a.efficiency, o)),
+              h('td', { className: 'px-3 py-2.5' }, gradePill(a.character)),
+              h('td', { className: 'px-3 py-2.5' }, gradePill(a.efficiency)),
               h('td', { className: 'px-4 py-2.5 phone:hidden', text: a.coName }),
             ]);
             const open = () => openAppraisalRecord(a, { link: false, onChange: reload });

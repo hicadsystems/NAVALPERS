@@ -5,7 +5,8 @@
 --     carry the same signals. Seed 010 runs before this file on every seed and adds its DOA- batches again: the copies
 --     are removed here. Every row carries the next rank (not-recommended rows too).
 --  3. The Seniority Date follows the latest Promotion line (decision 1).
---  4. Appraisal Review (career.review) for the role that has the other Career & Advancement screens.
+--  4. Appraisal Review (career.review) for the role that has the other Career & Advancement screens; seed 011's
+--     appraisals take the Appointed As held at the period's end (or today).
 --  5. Invented officers NN/1100 to NN/1112 (below).
 -- E-mails are on navpers.example. No new accounts.
 
@@ -152,3 +153,13 @@ UPDATE officers o
 INSERT IGNORE INTO role_privileges (role_id, privilege_id)
 SELECT r.id, p.id FROM roles r JOIN privileges p ON p.screen = 'career.review'
  WHERE r.name = 'Navpers CharacterAssessmentEfficiency';
+
+-- seed 011's appraisals: the Appointed As of the posting that covered the period's end (or today)
+UPDATE appraisals a
+  JOIN appraisal_periods p ON p.id = a.period_id
+   SET a.appointment_id = (SELECT d.appointment_id FROM officer_appointment d
+                            WHERE d.service_number = a.service_number AND d.appointment_id IS NOT NULL
+                              AND (d.start_date IS NULL OR d.start_date <= LEAST(p.end_date, CURDATE()))
+                              AND (d.end_date IS NULL OR d.end_date >= LEAST(p.end_date, CURDATE()))
+                            ORDER BY d.start_date IS NULL, d.start_date DESC, d.id DESC LIMIT 1)
+ WHERE a.appointment_id IS NULL;

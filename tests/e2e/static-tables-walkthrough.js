@@ -217,7 +217,6 @@ async function noSideScroll(page) {
 // Fills the add / edit dialog for a table from its columns (GET .../meta): a name, and a value
 // for every other field, as a person would.
 // ---------------------------------------------------------------------------
-const SCORES = { score_low: '41', score_high: '44' };
 // a code typed in lower case (kept upper case); a country's is three letters
 const codeFor = (slug, tag, max) => (slug === 'country' ? `zz${'abcdefghij'[Number(tag) || 0]}` : `z${tag}`.slice(0, max || 5));
 
@@ -243,7 +242,7 @@ async function fillDialog(page, meta, tag, { onlyName = false } = {}) {
     if (onlyName) continue;
     // codes are typed in lower case: they are kept upper case
     if (c.type === 'text') await dlg.locator(`input[name="${c.key}"]`).fill(c.key === 'code' || c.key === 'unit_code' ? codeFor(meta.slug, tag, c.max) : 'Test');
-    else if (c.type === 'number') await dlg.locator(`input[name="${c.key}"]`).fill(SCORES[c.key] || '12');
+    else if (c.type === 'number') await dlg.locator(`input[name="${c.key}"]`).fill('12');
     else if (c.type === 'select' || (c.type === 'ref' && c.required)) await choose(page, c.key);
     else if (c.type === 'multi') {
       await choose(page, `${c.key}__pick`);
@@ -421,7 +420,6 @@ async function cleanup(db) {
   await db.query("DELETE FROM users WHERE username IN ('WTVIEW', 'WTTABLES', 'WTPART')");
   await db.query("DELETE FROM roles WHERE name IN ('WT Viewer', 'WT Tables', 'WT Partial')");
   await db.query("DELETE FROM officers WHERE service_number IN ('WTVIEW', 'WTTABLES', 'WTPART')");
-  await db.query("UPDATE ref_appraisal_rating SET score_high = 44 WHERE code = 'E'").catch(() => {});
   await db.query("DELETE FROM officer_training WHERE classification = 'WT'").catch(() => {});
   await db.query("DELETE FROM officer_education WHERE qualification LIKE 'WT %'").catch(() => {});
   // anything a failed run left behind
@@ -453,7 +451,7 @@ async function apiRules(page, db) {
       const tooLong = await api(page, 'POST', `/api/tables/${t.slug}`, { [long.key]: 'x'.repeat(long.max + 1) });
       check(tooLong.status === 422 && tooLong.body.error.fields[long.key], `${label}: ${long.key} over ${long.max} characters refused`);
     }
-    if (t.slug === 'appraisal-ratings') continue; // its rows are covered by the specification (scores must not overlap)
+    if (t.slug === 'appraisal-ratings') continue; // its rows are covered by the specification (a code is unique within its scale)
 
     const body = { name: `WT API ${t.item}` };
     for (const c of real) {
@@ -934,7 +932,7 @@ const SPEC = {
   genotype: { fields: { name: [150, true], description: [30, false] } },
   country: { fields: { name: [50, true], code: [3, true], capital: [50, false], continent: [null, false], telephone_code: [15, false], internet_code: [15, false], currency_name: [50, false], currency_code: [15, false] } },
   qualification: { fields: { name: [50, true], code: [10, true], type_code: [5, false], type: [50, false] } },
-  'appraisal-ratings': { fields: { code: [5, true], name: [50, true], score_low: [0, true], score_high: [100, true] } },
+  'appraisal-ratings': { fields: { scale: [null, true], code: [5, true], name: [50, true] } },
   branch: { fields: { name: [150, true], code: [2, true] } },
   'exit-type': { fields: { name: [150, true], code: [2, true], keeps_current: [null, false], is_death: [null, false] } },
   'entry-mode': { fields: { name: [150, true], code: [5, true], sort_order: [1, true] } },
@@ -956,6 +954,7 @@ const OPTIONS = {
   'sanctions.severity': ['Minor', 'Major'],
   'institution.type': ['University', 'Polytechnic', 'College', 'Secondary School', 'Training Centre', 'Training Base', 'Other'],
   'ships.type': ['Sea', 'Land', 'Training'],
+  'appraisal-ratings.scale': ['Character', 'Efficiency'],
   'country.continent': ['Africa', 'Asia', 'Europe', 'North America', 'South America', 'Oceania'],
 };
 
@@ -1012,14 +1011,17 @@ async function specification(browser) {
   check(lookups.exitTypes.filter((x) => x.keepsCurrent).length === 5 && lookups.exitTypes.find((x) => x.code === 'RT').keepsCurrent === false, 'the other exit types do not (A, M, C, Active and this walk-through\'s own)');
 
   // Appraisal Ratings: low not above high, no overlap
-  const g1 = await api(page, 'POST', '/api/tables/appraisal-ratings', { code: 'x1', name: 'WT Backwards', score_low: 50, score_high: 40 });
-  check(g1.status === 422 && g1.body.error.fields.score_high, 'a grade whose lowest score is above its highest is refused');
-  const g2 = await api(page, 'POST', '/api/tables/appraisal-ratings', { code: 'x2', name: 'WT Overlap', score_low: 80, score_high: 95 });
-  check(g2.status === 422 && g2.body.error.fields.score_low && /overlap/.test(g2.body.error.fields.score_low), 'a grade overlapping another is refused', JSON.stringify(g2.body));
-  const g3 = await api(page, 'POST', '/api/tables/appraisal-ratings', { code: 'x3', name: 'WT Range', score_low: 101, score_high: 105 });
-  check(g3.status === 422, 'scores run from 0 to 100');
+  // two grade scales: a code is unique within its scale, and the same code may stand on the other
   const grades = (await api(page, 'GET', '/api/tables/appraisal-ratings')).body.data;
-  check(grades.map((g) => g.score_range).join('|') === '90 - 100|75 - 89|60 - 74|45 - 59|0 - 44', 'the seeded grades have their score ranges', grades.map((g) => g.score_range).join('|'));
+  const scaleCodes = (sc) => grades.filter((g) => g.scale === sc).map((g) => g.code).join('');
+  check(scaleCodes('Character') === 'ABCDEF' && scaleCodes('Efficiency') === 'ABCD', 'the seeded grades: Character A to F, Efficiency A to D', `${scaleCodes('Character')} / ${scaleCodes('Efficiency')}`);
+  const g1 = await api(page, 'POST', '/api/tables/appraisal-ratings', { scale: 'Efficiency', code: 'a', name: 'WT Second A' });
+  check(g1.status === 422 && g1.body.error.fields.code, 'a code already on the scale is refused (Efficiency A)', JSON.stringify(g1.body));
+  const g2 = await api(page, 'POST', '/api/tables/appraisal-ratings', { scale: 'Efficiency', code: 'e', name: 'WT Efficiency E' });
+  check(g2.status === 201 && g2.body.data.code === 'E', 'a code from the other scale is allowed (Efficiency E beside Character E)', JSON.stringify(g2.body));
+  if (g2.status === 201) await api(page, 'DELETE', `/api/tables/appraisal-ratings/${g2.body.data.id}`);
+  const g3 = await api(page, 'POST', '/api/tables/appraisal-ratings', { code: 'x3', name: 'WT No Scale' });
+  check(g3.status === 422 && g3.body.error.fields.scale, 'a grade without a scale is refused');
 
   // links the later modules read, in /api/lookups
   check(lookups.branches.find((b) => b.code === 'SM').name === 'Seaman', 'lookups: the Seaman branch has code SM');
@@ -1034,7 +1036,7 @@ async function specification(browser) {
   check(tr.code === 'TRG' && tr.commandId, 'lookups: a staff branch carries its code and command');
   check(lookups.ranks.find((x) => x.name === 'Lieutenant Commander').code === 'LCDR', 'lookups: a rank carries its code');
   check(lookups.ranks.map((r) => r.code).join(',') === 'MID,SLT,LT,LCDR,CDR,CAPT,CDRE,RADM,VADM,ADM', 'ranks have codes, in rank order, lowest first', lookups.ranks.map((r) => r.code).join(','));
-  check(lookups.institutions.length >= 6 && lookups.trainingCourses.length >= 8 && lookups.appraisalRatings.length === 5 && lookups.offences.length >= 8 && lookups.sanctions.length >= 8, 'lookups: the new tables are served too (institutions, courses, grades, offences, sanctions)');
+  check(lookups.institutions.length >= 6 && lookups.trainingCourses.length >= 8 && lookups.appraisalRatings.length === 10 && lookups.appraisalRatings.every((g) => g.scale) && lookups.offences.length >= 8 && lookups.sanctions.length >= 8, 'lookups: the new tables are served too (institutions, courses, grades, offences, sanctions)');
   const gun = lookups.trainingCourses.find((c) => c.name === 'Gunnery Course');
   check(gun.code === 'GUN' && gun.institutionId && 'qualification' in gun && !('rankIds' in gun) && !('weeks' in gun) && !('branchId' in gun) && !('specialisationId' in gun), 'lookups: a course carries its code, institution and qualification; no ranks, weeks, branch or specialisation', JSON.stringify(gun));
 
@@ -1187,7 +1189,6 @@ async function main() {
     await admin.context.close();
 
     // then the screens, lanes side by side (their data cannot collide: own tags, own contexts)
-    await db.query("UPDATE ref_appraisal_rating SET score_high = 40 WHERE code = 'E'"); // room for the cycle's grade (41 to 44)
     const lanes = [0, 1, 2, 3].map((n) => TABLES.filter((_, i) => i % 4 === n));
     await Promise.all([
       cycleLane(browser, db, lanes[0], '0'),
@@ -1208,7 +1209,6 @@ async function main() {
         await keeperRun(browser);
       })(),
     ]);
-    await db.query("UPDATE ref_appraisal_rating SET score_high = 44 WHERE code = 'E'");
     await auditAndOfficers(browser, db);
   } finally {
     await browser.close();

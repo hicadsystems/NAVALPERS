@@ -615,7 +615,7 @@ export async function mountPromoted(outlet, { info } = {}) {
       { name: 'branchId', label: 'Branch', type: 'select', options: choicesOf(o.branches), placeholder: 'All Branches' },
       { name: 'rankId', label: 'Rank', type: 'select', options: rankChoices(o), placeholder: 'All Ranks' },
       { name: 'signal', label: 'Signal Code', type: 'text', placeholder: 'e.g. NHQ/NP/PROM/052/2026', span: 'col-span-2 phone:col-span-1' },
-      { name: 'batch', label: 'Batch No or Code', type: 'text', placeholder: 'e.g. APPTP-ALL-SLT-1' },
+      { name: 'batch', label: 'Batch No or Code', type: 'text', placeholder: 'e.g. APPTP-ALL-ALL-SLT' },
     ],
     onChange: () => lv.reload({ resetPage: true }),
   });

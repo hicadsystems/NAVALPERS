@@ -82,7 +82,7 @@ async function fetchTrainingCourses() {
 }
 
 async function fetchAppraisalRatings() {
-  return db.query(`SELECT id, code, name, score_low AS scoreLow, score_high AS scoreHigh, is_active AS isActive FROM ref_appraisal_rating ORDER BY score_high DESC, name ASC`);
+  return db.query(`SELECT id, scale, code, name, is_active AS isActive FROM ref_appraisal_rating ORDER BY scale = 'Efficiency', sort_order, code`);
 }
 
 async function fetchOffences() {

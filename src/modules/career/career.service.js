@@ -6,15 +6,19 @@
  *   Appraisal Periods         a name (unique), a start and an end (the end after the start; periods never overlap).
  *                             A period opens when added; Close Period is final and a closed period is read-only
  *                             everywhere. No delete.
- *   Recommendation and        Initiate Appraisal for a current officer and an open period: a Character grade and an
- *   Grading                   Efficiency grade from the Appraisal Ratings table, a remark, the CO's name (required),
- *                             the director's name and date (optional, but together; the date is not in the future and
- *                             not before the period began). The officer's rank and ship at the time are kept. One active
- *                             appraisal per officer per period. Edit (only a change counts) and Cancel (a reason) while
- *                             the period is open; a cancelled appraisal leaves the lists and the officer may be appraised
- *                             again. Nothing is deleted outright.
- *   Appraisal Report       the same filters as the list, the grade counts for both grades, the list, a PDF and an
- *                             Excel workbook from one query (career.documents.js).
+ *   Appraisal Input           the open period's current officers, appraised or still to appraise (LB2, decision 19).
+ *                             Record Appraisal for a current officer and an open period: a Character grade (A to F) and
+ *                             an Efficiency grade (A to D), each from its own scale of the Appraisal Ratings table
+ *                             (decision 18), a remark and the CO's name (required). No director and no score (LD2).
+ *                             The appraisal keeps the rank, the ship and the Appointed As the officer held at the
+ *                             period's end, or today while the period is still running: the rank from the record's
+ *                             Promotion lines, the ship and Appointed As from its Appointment lines. One active
+ *                             appraisal per officer per period.
+ *   Appraisal Review          every appraisal; Edit (only a change counts) and Cancel (a reason) while the period is
+ *                             open; a cancelled appraisal leaves the lists and the officer may be appraised again.
+ *                             Nothing is deleted outright.
+ *   Appraisal Report          the filters, the counts on each scale, the list, a PDF and an Excel workbook from one
+ *                             query (career.documents.js).
  *
  * Every write runs in one transaction with its audit row (an edit's changes are listed with before and after).
  */
@@ -26,7 +30,8 @@ const { parseIsoDate } = require('../../shared/dates');
 const { dmy, isoDay, todayIso } = require('../appointment/appointment.format');
 const repo = require('./career.repo');
 
-const MAX = { name: 60, remark: 250, co: 100, director: 100, reason: 250 };
+const MAX = { name: 60, remark: 250, co: 100, reason: 250 };
+const SCALES = ['Character', 'Efficiency'];
 
 const text = (v) => (v === undefined || v === null ? '' : String(v).trim());
 const idOrNull = (v) => { const n = Number.parseInt(v, 10); return Number.isFinite(n) && n > 0 ? n : null; };
@@ -57,9 +62,7 @@ function shapePeriod(p) {
   };
 }
 
-const shapeGrade = (g) => ({
-  id: g.id, code: g.code, name: g.name, label: gradeLabel(g.code, g.name), scoreLow: g.score_low, scoreHigh: g.score_high, active: !!g.is_active,
-});
+const shapeGrade = (g) => ({ id: g.id, scale: g.scale, code: g.code, name: g.name, label: gradeLabel(g.code, g.name), active: !!g.is_active });
 
 function shapeAppraisal(a) {
   const open = a.period_status === 'open';
@@ -72,18 +75,17 @@ function shapeAppraisal(a) {
     rank: a.rank_name || '',
     rankCode: a.rank_code || a.rank_name || '',
     ship: a.ship_name || '',
+    appointedAs: a.appointment_name || '',
     branch: a.branch_name || '',
     periodId: a.period_id,
     periodName: a.period_name,
     periodStart: isoDay(a.period_start),
     periodEnd: isoDay(a.period_end),
     periodOpen: open,
-    character: { id: a.character_grade_id, code: a.char_code, name: a.char_name, label: gradeLabel(a.char_code, a.char_name), scoreLow: a.char_low, scoreHigh: a.char_high },
-    efficiency: { id: a.efficiency_grade_id, code: a.eff_code, name: a.eff_name, label: gradeLabel(a.eff_code, a.eff_name), scoreLow: a.eff_low, scoreHigh: a.eff_high },
+    character: { id: a.character_grade_id, scale: 'Character', code: a.char_code, name: a.char_name, label: gradeLabel(a.char_code, a.char_name) },
+    efficiency: { id: a.efficiency_grade_id, scale: 'Efficiency', code: a.eff_code, name: a.eff_name, label: gradeLabel(a.eff_code, a.eff_name) },
     remark: a.remark || '',
     coName: a.co_name,
-    directorName: a.director_name || '',
-    directorDate: isoDay(a.director_date),
     status: a.status,
     cancelledReason: a.cancelled_reason || '',
     cancelledAt: a.cancelled_at || null,
@@ -129,10 +131,6 @@ async function periodProblems(x, { exceptId = null, conn = null } = {}) {
   if (start && end && end > start) {
     const clash = await repo.overlappingPeriod(start, end, exceptId, conn);
     if (clash) add('start', `Overlaps ${clash.name} (${dmy(clash.start_date)} to ${dmy(clash.end_date)}). Periods must not overlap.`);
-    if (exceptId && start) {
-      const earliest = await repo.earliestDirectorDate(exceptId, conn);
-      if (earliest && isoDay(earliest) < start) add('start', `An appraisal in this period has a director\u2019s date of ${dmy(earliest)}, before this start. Choose an earlier start.`);
-    }
   }
   return { problems: out, start, end };
 }
@@ -207,7 +205,6 @@ async function closePeriod(id, actor) {
 
 // ---- the rules for one appraisal (Initiate and Edit share them) ----------------------------------
 function inputOf(body = {}) {
-  const d = parseIsoDate(body.directorDate);
   return {
     serviceNumber: text(body.serviceNumber).toUpperCase(),
     periodId: idOrNull(body.periodId),
@@ -215,8 +212,6 @@ function inputOf(body = {}) {
     efficiencyGradeId: idOrNull(body.efficiencyGradeId),
     remark: text(body.remark),
     coName: text(body.coName),
-    directorName: text(body.directorName),
-    directorDate: d.valid && d.value ? d.value : text(body.directorDate),
   };
 }
 
@@ -224,13 +219,14 @@ function inputOf(body = {}) {
  * What is wrong with an appraisal's fields, as [{ field, message }] (empty when it is fine). `before` is the stored
  * row when editing: a grade that is no longer active may stay if it is the one already held.
  */
-function problemsWith(x, { period, gradesById, today, before = null }) {
+function problemsWith(x, { gradesById, before = null }) {
   const out = [];
   const add = (field, message) => { if (!out.some((o) => o.field === field)) out.push({ field, message }); };
   const grade = (field, id, held, what) => {
     if (!id) { add(field, `Choose the ${what} grade.`); return; }
     const g = gradesById.get(id);
     if (!g) add(field, 'Choose a grade from the list.');
+    else if (g.scale !== what) add(field, `${gradeLabel(g.code, g.name)} is on the ${g.scale} scale. Choose ${what === 'Efficiency' ? 'an' : 'a'} ${what} grade.`);
     else if (!g.is_active && !(before && held === g.id)) add(field, `${gradeLabel(g.code, g.name)} is not active in the Appraisal Ratings table.`);
   };
   grade('characterGradeId', x.characterGradeId, before && before.character_grade_id, 'Character');
@@ -239,24 +235,53 @@ function problemsWith(x, { period, gradesById, today, before = null }) {
   if (!x.coName) add('coName', 'Enter the CO\u2019s name.');
   else if (x.coName.length > MAX.co) add('coName', `The CO\u2019s name is longer than ${MAX.co} characters.`);
   if (x.remark.length > MAX.remark) add('remark', `The remark is longer than ${MAX.remark} characters.`);
-  if (x.directorName.length > MAX.director) add('directorName', `The director\u2019s name is longer than ${MAX.director} characters.`);
-
-  if (x.directorDate) {
-    const p = parseIsoDate(x.directorDate);
-    if (!p.valid || !p.value) add('directorDate', 'Enter the director\u2019s date as dd/mm/yyyy.');
-    else if (p.value > today) add('directorDate', 'The director\u2019s date cannot be in the future.');
-    else if (period && p.value < isoDay(period.start_date)) add('directorDate', `The date is before the period began (${dmy(period.start_date)}).`);
-  }
-  if (x.directorName && !x.directorDate) add('directorDate', 'Enter the director\u2019s date too.');
-  if (x.directorDate && !x.directorName) add('directorName', 'Enter the director\u2019s name too.');
   return out;
 }
 
 const gradesMap = async (conn) => new Map((await repo.grades(conn)).map((g) => [g.id, g]));
 const officerTitle = (card) => [card.rank_code || card.rank_name, nameOf(card)].filter(Boolean).join(' ');
-const existingMessage = (card, a) => `${officerTitle(card)} already has an appraisal for ${a.period_name} (${appraisalNo(a.id)}: Character ${a.char_code}, Efficiency ${a.eff_code}). Edit it from the list: there is one appraisal for each officer and period.`;
+const existingMessage = (card, a) => `${officerTitle(card)} already has an appraisal for ${a.period_name} (${appraisalNo(a.id)}: Character ${a.char_code}, Efficiency ${a.eff_code}). Open it on Appraisal Review: there is one appraisal for each officer and period.`;
 
-// ---- Appraisal Input ------------------------------------------------------------------
+/** "At the time" is the period's end, or today while the period is still running (decision 19). */
+const atDate = (period) => { const end = isoDay(period.end_date || period.end); const today = todayIso(); return end && end < today ? end : today; };
+
+/** The rank, ship and Appointed As an officer held at the period's end (or today), with the officer's own as the fallback. */
+async function heldAt(card, period, conn = null) {
+  const t = await repo.atTime(card.service_number, atDate(period), conn);
+  return {
+    rankId: t.rank ? t.rank.rank_id : card.rank_id || null,
+    rank: t.rank ? t.rank.rank_name : card.rank_name || '',
+    rankCode: t.rank ? t.rank.rank_code : card.rank_code || '',
+    shipId: t.post ? t.post.ship_id : null,
+    ship: t.post ? t.post.ship_name || '' : '',
+    appointmentId: t.post ? t.post.appointment_id : null,
+    appointedAs: t.post ? t.post.appointment_name || '' : '',
+  };
+}
+
+// ---- Appraisal Input: the open period's officers ---------------------------------------------------
+async function input(q = {}) {
+  const { page, pageSize } = paging(q);
+  const periods = (await repo.allPeriods()).filter((p) => p.status === 'open');
+  const period = periods.find((p) => p.id === idOrNull(q.periodId)) || periods[0] || null;
+  if (!period) return { period: null, items: [], summary: { officers: 0, done: 0 }, meta: meta(0, 1, pageSize) };
+  const status = q.status === 'todo' || q.status === 'done' ? q.status : '';
+  const r = await repo.inputList(period.id, { q: text(q.q), status }, { page, pageSize });
+  const items = r.items.map((x) => ({
+    serviceNumber: x.service_number,
+    name: nameOf(x),
+    rank: x.rank_name || '',
+    rankCode: x.rank_code || x.rank_name || '',
+    ship: x.current_ship_name || '',
+    appointedAs: x.current_appointment_name || '',
+    appraisalId: x.appraisal_id || null,
+    character: x.appraisal_id ? { id: x.character_grade_id, scale: 'Character', code: x.char_code, name: x.char_name } : null,
+    efficiency: x.appraisal_id ? { id: x.efficiency_grade_id, scale: 'Efficiency', code: x.eff_code, name: x.eff_name } : null,
+  }));
+  return { period: shapePeriod(period), items, summary: { officers: r.officers, done: r.done }, meta: meta(r.total, page, pageSize) };
+}
+
+// ---- Appraisal Review ----------------------------------------------------------------------------
 function listFilters(q = {}) {
   return {
     status: 'active',
@@ -266,7 +291,8 @@ function listFilters(q = {}) {
     shipId: idOrNull(q.shipId),
     rankId: idOrNull(q.rankId),
     branchId: idOrNull(q.branchId),
-    gradeId: idOrNull(q.gradeId),
+    characterId: idOrNull(q.characterId),
+    efficiencyId: idOrNull(q.efficiencyId),
   };
 }
 
@@ -304,24 +330,32 @@ async function officerAppraisals(serviceNumber) {
   };
 }
 
-/** A current officer's rank, branch and ship, for the Initiate Appraisal form. */
-async function officerDetails(serviceNumber) {
+/**
+ * An officer for the Record Appraisal form: the rank, Appointed As and ship held at the time for the period chosen
+ * (its end, or today while it runs), and whether the officer already has an appraisal in it.
+ */
+async function officerDetails(serviceNumber, q = {}) {
   const card = await repo.officerCard(text(serviceNumber).toUpperCase());
   if (!card) throw notFound('That officer was not found.');
+  const periodId = idOrNull(q.periodId);
+  const period = periodId ? await repo.periodRaw(periodId) : null;
+  const held = period ? await heldAt(card, period) : null;
+  const existing = period ? await repo.activeFor(card.service_number, period.id) : null;
   return {
     serviceNumber: card.service_number,
     name: nameOf(card),
-    rank: card.rank_name || '',
-    rankCode: card.rank_code || card.rank_name || '',
+    rank: held ? held.rank : card.rank_name || '',
+    rankCode: held ? held.rankCode : card.rank_code || card.rank_name || '',
+    appointedAs: held ? held.appointedAs : '',
+    ship: held ? held.ship : card.current_ship_name || '',
     branch: card.branch_name || '',
-    ship: card.current_ship_name || '',
     status: card.status,
+    existing: existing ? { id: existing.id, no: appraisalNo(existing.id), message: existingMessage(card, existing) } : null,
   };
 }
 
 async function createAppraisal(body, actor) {
   const x = inputOf(body);
-  const today = todayIso();
   return db.transaction(async (tx) => {
     const conn = tx.connection;
     if (!x.serviceNumber) throw validationError('Choose an officer.', { serviceNumber: 'Choose an officer.' });
@@ -339,12 +373,13 @@ async function createAppraisal(body, actor) {
     const existing = await repo.activeFor(card.service_number, period.id, conn);
     if (existing) { const m = existingMessage(card, existing); throw conflict(m, 'APPRAISAL_EXISTS', { periodId: m }); }
 
-    const problems = problemsWith(x, { period, gradesById: await gradesMap(conn), today });
+    const problems = problemsWith(x, { gradesById: await gradesMap(conn) });
     if (problems.length) throwProblems(problems);
 
+    const held = await heldAt(card, period, conn);
     let id;
     try {
-      id = await repo.insertAppraisal({ ...x, serviceNumber: card.service_number, rankId: card.rank_id || null, shipId: card.current_ship_id || null, userId: actor.userId }, conn);
+      id = await repo.insertAppraisal({ ...x, serviceNumber: card.service_number, rankId: held.rankId, shipId: held.shipId, appointmentId: held.appointmentId, userId: actor.userId }, conn);
     } catch (err) {
       if (err && err.code === 'ER_DUP_ENTRY') { const m = `${officerTitle(card)} already has an appraisal for ${period.name}.`; throw conflict(m, 'APPRAISAL_EXISTS', { periodId: m }); }
       throw err;
@@ -359,18 +394,15 @@ function changesOf(before, x, gradesById) {
   const g = (id) => { const row = gradesById.get(id); return row ? gradeLabel(row.code, row.name) : ''; };
   const list = [];
   const diff = (field, from, to) => { if ((from || '') !== (to || '')) list.push({ field, from: from || null, to: to || null }); };
-  diff('Character Grade', g(before.character_grade_id), g(x.characterGradeId));
-  diff('Efficiency Grade', g(before.efficiency_grade_id), g(x.efficiencyGradeId));
+  diff('Character', g(before.character_grade_id), g(x.characterGradeId));
+  diff('Efficiency', g(before.efficiency_grade_id), g(x.efficiencyGradeId));
   diff('Remark', before.remark, x.remark);
   diff('CO\u2019s Name', before.co_name, x.coName);
-  diff('Director\u2019s Name', before.director_name, x.directorName);
-  diff('Director\u2019s Date', dmy(before.director_date), dmy(x.directorDate));
   return list;
 }
 
 async function updateAppraisal(id, body, actor) {
   const x = inputOf(body);
-  const today = todayIso();
   return db.transaction(async (tx) => {
     const conn = tx.connection;
     const before = await repo.appraisalRaw(id, conn, true);
@@ -379,7 +411,7 @@ async function updateAppraisal(id, body, actor) {
     if (period.status !== 'open') throw conflict(`${period.name} is closed. Its appraisals are read-only.`, 'PERIOD_CLOSED');
     if (before.status !== 'active') throw conflict('This appraisal was cancelled and cannot be changed.', 'APPRAISAL_CANCELLED');
     const grades = await gradesMap(conn);
-    const problems = problemsWith(x, { period, gradesById: grades, today, before });
+    const problems = problemsWith(x, { gradesById: grades, before });
     if (problems.length) throwProblems(problems);
     const changes = changesOf(before, x, grades);
     if (!changes.length) throw validationError('Nothing was changed.', { characterGradeId: 'Nothing was changed.' });
@@ -412,15 +444,19 @@ async function cancelAppraisal(id, body, actor) {
 // ---- Appraisal Report -------------------------------------------------------------------------
 function reportFilters(q = {}) {
   const f = listFilters(q);
-  return { status: 'active', periodId: f.periodId, shipId: f.shipId, rankId: f.rankId, branchId: f.branchId, gradeId: f.gradeId };
+  return { status: 'active', periodId: f.periodId, shipId: f.shipId, rankId: f.rankId, branchId: f.branchId, characterId: f.characterId, efficiencyId: f.efficiencyId };
 }
 
-/** The grade counts (every grade of the table, best first), as Character and as Efficiency, and the two top-grade shares. */
+/**
+ * The counts per grade on each scale (every grade of the scale, A first: { character: [...], efficiency: [...] }), and the
+ * share of A or B on each scale.
+ */
 async function gradeFigures(f, total) {
   const [grades, counts] = await Promise.all([repo.grades(), repo.gradeCounts(f)]);
-  const list = grades.map((g) => ({ ...shapeGrade(g), character: counts.character.get(g.id) || 0, efficiency: counts.efficiency.get(g.id) || 0 }));
-  const top = (key) => (total ? Math.round((list.slice(0, 2).reduce((a, g) => a + g[key], 0) / total) * 100) : null);
-  return { gradeCounts: list, summary: { appraisals: total, characterTop: top('character'), efficiencyTop: top('efficiency') } };
+  const scale = (name, key) => grades.filter((g) => g.scale === name).map((g) => ({ ...shapeGrade(g), count: counts[key].get(g.id) || 0 }));
+  const gradeCounts = { character: scale('Character', 'character'), efficiency: scale('Efficiency', 'efficiency') };
+  const top = (key) => (total ? Math.round((gradeCounts[key].filter((g) => g.code === 'A' || g.code === 'B').reduce((a, g) => a + g.count, 0) / total) * 100) : null);
+  return { gradeCounts, summary: { appraisals: total, characterTop: top('character'), efficiencyTop: top('efficiency') } };
 }
 
 async function report(q = {}) {
@@ -443,7 +479,8 @@ async function reportAll(q = {}) {
       ship: pick(o.ships, f.shipId) || 'All',
       rank: pick(o.ranks, f.rankId, (r) => r.code) || 'All',
       branch: pick(o.branches, f.branchId) || 'All',
-      grade: pick(o.grades, f.gradeId, (g) => g.label) || 'Any',
+      character: pick(o.grades, f.characterId, (g) => g.label) || 'Any',
+      efficiency: pick(o.grades, f.efficiencyId, (g) => g.label) || 'Any',
     },
     rows: rows.map(shapeAppraisal),
     ...figures,
@@ -457,8 +494,8 @@ async function dashboard() {
 }
 
 module.exports = {
-  MAX, problemsWith, appraisalNo, nameOf, text, plural,
+  MAX, SCALES, problemsWith, appraisalNo, nameOf, text, plural,
   options, listPeriods, getPeriod, createPeriod, updatePeriod, closePeriod,
-  listAppraisals, getAppraisal, officerAppraisals, officerDetails, createAppraisal, updateAppraisal, cancelAppraisal,
+  input, listAppraisals, getAppraisal, officerAppraisals, officerDetails, createAppraisal, updateAppraisal, cancelAppraisal,
   report, reportAll, dashboard,
 };
