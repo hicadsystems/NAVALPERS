@@ -972,7 +972,7 @@ async function screensFlow(browser, shared) {
   await printPreview(page, 'Retirement Forecast');
   await downloadsWorkbook(page, 'Retirement Forecast', /^Retirement Forecast\.xlsx$/);
   await main(page).locator('[data-due-today-link]').click();
-  await page.waitForFunction(() => location.hash === '#retirement/process');
+  await page.waitForFunction(() => location.hash === '#retirement/due');
   check(true, 'Retirement Forecast: the figure for those already due links to List Of Officers Due');
 
   check(errors.length === 0, 'Admin screens: no browser errors', errors.join(' | '));

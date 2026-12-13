@@ -212,7 +212,7 @@ async function main() {
   const tab = await fileOf(page, '/api/officers/NN%2F0005/tabs/appointment/pdf');
   check(tab.status === 200 && tab.head === '%PDF' && !/filename="[^"]*\//.test(tab.disposition) && /NN-0005/.test(tab.disposition), 'a record tab’s PDF has no "/" in its name', tab.disposition);
   const details = await fileOf(page, '/api/retirement/service-details/NN%2F0065/pdf');
-  check(details.status === 200 && details.head === '%PDF' && /Personnel Details NN-0065\.pdf/.test(details.disposition), 'Personnel Details has no "/" in its name', details.disposition);
+  check(details.status === 200 && details.head === '%PDF' && /Service Details NN-0065\.pdf/.test(details.disposition), 'Service Details has no "/" in its name', details.disposition);
   const hist = await fileOf(page, `/api/appointment/report/history/pdf?${new URLSearchParams({ serviceNumber: 'NN/0011' })}`);
   check(hist.status === 200 && /Appointment History NN-0011\.pdf/.test(hist.disposition), 'Appointment History for one officer has no "/" in its name', hist.disposition);
   const hx = await fileOf(page, `/api/appointment/report/history/excel?${new URLSearchParams({ serviceNumber: 'NN/0011' })}`);

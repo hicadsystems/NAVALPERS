@@ -374,8 +374,8 @@ async function apiRules(browser, db) {
   check(dMissing.length === 0, 'the dossier gains the new fields in its sections', dMissing.join(', '));
   const leakP = MARKERS.filter((x) => pt.includes(x) || dt.includes(x));
   check(leakP.length === 0, 'neither printout shows an import-only value', leakP.join(', '));
-  const rtd = await fileOf(page, '/api/retirement/service-details/NN%2F1505/pdf');
-  check(rtd.status === 200 && /Personnel Details NN-1505\.pdf/.test(rtd.disposition) && (await pdfText(Buffer.from(rtd.b64, 'base64'))).includes('NIGERIAN NAVY OFFICERS PROFILE'), "Exit / Retirement's Personnel Details is the Officers Profile");
+  const rtd = await fileOf(page, '/api/retirement/service-details/NN%2F1505/profile/pdf');
+  check(rtd.status === 200 && /Officers Profile NN-1505\.pdf/.test(rtd.disposition) && (await pdfText(Buffer.from(rtd.b64, 'base64'))).includes('NIGERIAN NAVY OFFICERS PROFILE'), "Exit / Retirement's Print Profile is the Officers Profile");
 
   check(errors.length === 0, 'API part: no browser errors', errors.join(' | '));
   await context.close();

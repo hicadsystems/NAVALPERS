@@ -492,7 +492,7 @@ async function adminFlow(browser, db, state) {
   // ---- 9. Print Service Details
   await go(page, 'retirement/service');
   await pickOfficer(page, main(page), 'Service No or Name', 'NN/0074', 'NN/0074');
-  await main(page).getByText('Former', { exact: true }).waitFor();
+  await main(page).getByText('Former', { exact: true }).first().waitFor();
   const svc = await main(page).innerText();
   check(/AKINWALE/.test(svc) && /Date of Commission/.test(svc) && /Years of Service/.test(svc) && /Left /.test(svc), 'Print Service Details: a former officer is found, with its details as label and value rows');
   await shot(page, 'desktop-light-service');
@@ -503,7 +503,7 @@ async function adminFlow(browser, db, state) {
   await main(page).getByRole('button', { name: 'Reset' }).click();
   check(/Find an Officer/.test(await main(page).innerText()), 'Print Service Details: Reset clears the search');
   await pickOfficer(page, main(page), 'Service No or Name', 'NN/0005', 'NN/0005');
-  await main(page).getByText('Current', { exact: true }).waitFor();
+  await main(page).getByText('Current', { exact: true }).first().waitFor();
   check(true, 'Print Service Details: a current officer is found too');
 
   // ---- 10. Verification Forms: off with the reason when the source is missing

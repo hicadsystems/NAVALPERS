@@ -130,11 +130,11 @@ SELECT v.sn, (SELECT id FROM ref_ship WHERE name = v.ship), o.rank_id, (SELECT i
 
 -- NN/1203's pending case: Add Officer and the due list warn, nothing blocks the proposal (decision 24)
 INSERT INTO discipline_cases (case_number, service_number, rank_id, ship_id, incident_date, offence_id, what_happened, reported_by, status, opened_by, opened_at)
-SELECT 'DC-2026-1203', o.service_number, o.rank_id,
+SELECT 'DC-2025-1203', o.service_number, o.rank_id,
        (SELECT d.ship_id FROM officer_appointment d WHERE d.service_number = o.service_number AND d.end_date IS NULL ORDER BY d.id DESC LIMIT 1),
-       DATE_SUB(CURDATE(), INTERVAL 40 DAY), (SELECT id FROM ref_disciplinary_offence WHERE name = 'Negligent performance of duty'),
+       '2025-11-20', (SELECT id FROM ref_disciplinary_offence WHERE name = 'Negligent performance of duty'),
        'Signed the monthly return of the ship''s stores without the stores having been mustered. The Executive Officer found three items short at the following muster.',
-       'CDR E. Umoren (Executive Officer)', 'pending', (SELECT id FROM users WHERE username = 'NN/1760'), DATE_SUB(NOW(), INTERVAL 38 DAY)
+       'CDR E. Umoren (Executive Officer)', 'pending', (SELECT id FROM users WHERE username = 'NN/1760'), '2025-11-22 09:00:00'
   FROM officers o
  WHERE o.service_number = 'NN/1203'
-   AND NOT EXISTS (SELECT 1 FROM discipline_cases c WHERE c.case_number = 'DC-2026-1203');
+   AND NOT EXISTS (SELECT 1 FROM discipline_cases c WHERE c.case_number = 'DC-2025-1203');
