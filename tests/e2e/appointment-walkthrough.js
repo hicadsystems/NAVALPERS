@@ -123,7 +123,9 @@ async function settle(page) {
   await page.waitForFunction(() => !document.querySelector('#app-main')?.textContent.includes('Loading'), null, { timeout: 15000 });
 }
 async function go(page, route) {
-  await page.goto(`${BASE}/app.html#${route}`);
+  // the same address again would not draw the page anew: reload it then
+  const url = `${BASE}/app.html#${route}`;
+  if (page.url() === url) await page.reload(); else await page.goto(url);
   await page.waitForFunction(() => document.querySelector('#app-main h1'), null, { timeout: 15000 });
   await settle(page);
 }

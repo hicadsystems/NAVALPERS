@@ -1162,8 +1162,8 @@ async function settingsSuite(browser, viewport, theme, full) {
   const lt = ranks.find((r) => r.code === 'LT');
   check(ranks.length >= 10 && !!lt && ranks.every((r) => Number(r.value) === 18), 'Settings: Appointment has 18 months for every rank', `${ranks.length}`);
   check((await main.locator('[data-setting]').count()) === 11 && (await main.locator('[data-legend]').count()) === 2, 'Settings: Promotion and Retirement list their 11 settings');
-  check((await main.locator('[data-per-rank] tbody tr').count()) === ranks.length && /Months on a ship before an officer is due/.test(await main.innerText()), 'Settings: Appointment lists a value for each rank');
-  check((await main.locator('[data-bands] li').count()) === 3 && /Changes/.test(await main.locator('[data-group="appointment"]').innerText()), 'Settings: Appointment shows the three colour bands and the Changes log');
+  check((await main.locator('[data-per-rank] tbody tr').count()) === ranks.length && /Months on a ship before an officer is due/i.test(await main.innerText()), 'Settings: Appointment lists a value for each rank');
+  check((await main.locator('[data-bands] li').count()) === 3 && /Changes/i.test(await main.locator('[data-group="appointment"]').innerText()), 'Settings: Appointment shows the three colour bands and the Changes log');
   check(await noSideScroll(page), 'Settings: no sideways scroll');
   await shot(page, `settings-${phone ? 'phone' : 'desktop'}-${theme}`);
   await main.getByRole('button', { name: 'Edit Months on a ship before an officer is due' }).click();

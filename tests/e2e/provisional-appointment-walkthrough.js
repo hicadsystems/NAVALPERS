@@ -249,8 +249,9 @@ async function officerFlow(browser, db) {
   check(await page.locator('h1', { hasText: 'Provisional Appointment' }).isVisible(), 'Provisional Appointment: the page opens');
   const first = (await api(page, 'GET', '/api/provisional-appointment/appointments')).body;
   check(first.summary.appointments === 9 && first.summary.scheduled === 3 && first.summary.signals === 6, 'Provisional Appointment: nine appointments, three scheduled, six Signal Codes', JSON.stringify(first.summary));
-  const words = await main(page).innerText();
-  check(/Appointments/.test(words) && /Scheduled/.test(words) && /Signal Codes/.test(words), 'Provisional Appointment: the three figures show');
+  await main(page).locator('[data-stats]').waitFor();
+  const words = await main(page).locator('[data-stats]').textContent();
+  check(/Appointments\s*9/.test(words) && /Scheduled\s*3/.test(words) && /Signal Codes\s*6/.test(words), 'Provisional Appointment: the three figures show', words);
   check((await rowTexts(page, false)).length === 9, 'Provisional Appointment: the list shows them');
   check((await main(page).getByRole('button', { name: 'New Provisional Appointment' }).count()) === 1 && (await main(page).getByRole('button', { name: 'Appointment Letter' }).count()) === 1, 'Provisional Appointment: New Provisional Appointment and Appointment Letter in the header');
   await filterSelect(page, false, 'signal', 'NHQ/NP/APPT/151/2026');
