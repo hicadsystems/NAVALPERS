@@ -15,6 +15,7 @@
  *   const postings = require('../appointment/postings.service');
  *   const r = await postings.move(tx, actor, {
  *     serviceNumber: 'NN/0005', shipId: 4, wef: '2026-12-01', authority: 'NHQ/NP/DOD/135/2026',
+ *     appointmentId: 3,          // optional: the Appointed As (Appointment static table) the posting carries
  *     remarks: 'optional; default "Appointed under <authority>"', source: { table: 'provisional_appointments', id: 12 },
  *   });
  *   // r = { status: 'reported', postingId, ship } or { status: 'scheduled', scheduledId, ship }
@@ -25,14 +26,15 @@
  *   await postings.scheduledFor('NN/0005')                  // [{ id, shipId, ship, wef, authority }] still to come
  *
  * Refused (422, with the field): an officer that is not current, a ship that does not exist, the ship the officer
- * is already on, and a WEF on or before the day the current posting began. A move inside the caller's
+ * is already on, a WEF on or before the day the current posting began, and a WEF before the officer's Date of
+ * Commission (an appointment never starts before it). A move inside the caller's
  * transaction is audited (officer_appointment UPDATE and INSERT, or the scheduled change).
  */
 const audit = require('../../shared/audit');
 const scheduled = require('../../shared/scheduled');
 const { validationError, AppError } = require('../../shared/errors');
 const { parseIsoDate } = require('../../shared/dates');
-const { dmy, todayIso, addDays } = require('./appointment.format');
+const { dmy, isoDay, todayIso, addDays } = require('./appointment.format');
 const repo = require('./postings.repo');
 
 const SOURCES = new Map();
@@ -60,11 +62,15 @@ async function check(conn, { serviceNumber, shipId, wef }, { lock = false } = {}
   if (latestStart && p.value <= latestStart) {
     throw refuse('wef', `The WEF must be after ${dmy(latestStart)}, when ${fullName(officer)} joined ${current ? current.ship_name : 'the current ship'}.`);
   }
+  const commissioned = isoDay(officer.commission_date);
+  if (commissioned && p.value < commissioned) {
+    throw refuse('wef', `The WEF cannot be before ${dmy(commissioned)}, ${fullName(officer)}'s Date of Commission.`);
+  }
   return { officer, ship, open, wef: p.value };
 }
 
 /** Ends the open postings the day before the WEF and opens the new one on it. */
-async function applyNow(tx, actor, { serviceNumber, shipId, wef, authority, remarks }) {
+async function applyNow(tx, actor, { serviceNumber, shipId, wef, authority, remarks, appointmentId = null }) {
   const conn = tx.connection;
   const { officer, ship, open, wef: day } = await check(conn, { serviceNumber, shipId, wef }, { lock: true });
   for (const o of open) {
@@ -72,7 +78,7 @@ async function applyNow(tx, actor, { serviceNumber, shipId, wef, authority, rema
     await audit.record(tx, actor, { action: 'UPDATE', table: 'officer_appointment', recordId: `${serviceNumber}:${o.id}`, before: o, after: await repo.postingRaw(o.id, conn) });
   }
   const postingId = await repo.insertPosting({
-    serviceNumber, shipId: ship.id, rankId: officer.rank_id, startDate: day,
+    serviceNumber, shipId: ship.id, rankId: officer.rank_id, startDate: day, appointmentId: appointmentId || null,
     // the new ship's Command, the officer's Branch, the batch's authority (or the signal) and the Active status
     branchId: officer.branch_id, commandId: ship.command_id, authority: (authority || '').slice(0, 150), exitTypeId: await repo.activeExitTypeId(conn),
     remarks: (remarks || (authority ? `Appointed under ${authority}` : '')).slice(0, 500), userId: actor.userId,
@@ -81,15 +87,15 @@ async function applyNow(tx, actor, { serviceNumber, shipId, wef, authority, rema
   return { postingId, ship: ship.name };
 }
 
-async function move(tx, actor, { serviceNumber, shipId, wef, authority = '', remarks = '', source = {} }, { today = todayIso() } = {}) {
+async function move(tx, actor, { serviceNumber, shipId, wef, authority = '', remarks = '', appointmentId = null, source = {} }, { today = todayIso() } = {}) {
   const { ship, wef: day } = await check(tx.connection, { serviceNumber, shipId, wef }, { lock: true });
   if (day <= today) {
-    const r = await applyNow(tx, actor, { serviceNumber, shipId, wef: day, authority, remarks });
+    const r = await applyNow(tx, actor, { serviceNumber, shipId, wef: day, authority, remarks, appointmentId });
     return { status: 'reported', postingId: r.postingId, ship: r.ship, wef: day };
   }
   const scheduledId = await scheduled.schedule(tx, actor, {
     kind: 'posting', serviceNumber, effectiveDate: day,
-    payload: { shipId: ship.id, authority, remarks }, source,
+    payload: { shipId: ship.id, authority, remarks, appointmentId: appointmentId || null }, source,
   });
   return { status: 'scheduled', scheduledId, ship: ship.name, wef: day };
 }
@@ -99,7 +105,7 @@ scheduled.register('posting', {
   async apply(tx, change, actor) {
     const p = change.payload || {};
     const wef = typeof change.effective_date === 'string' ? change.effective_date : todayIso(change.effective_date);
-    const r = await applyNow(tx, actor, { serviceNumber: change.service_number, shipId: p.shipId, wef, authority: p.authority, remarks: p.remarks });
+    const r = await applyNow(tx, actor, { serviceNumber: change.service_number, shipId: p.shipId, wef, authority: p.authority, remarks: p.remarks, appointmentId: p.appointmentId });
     const hooks = SOURCES.get(change.source_table);
     if (hooks && hooks.applied) await hooks.applied(tx, { sourceId: change.source_id, postingId: r.postingId, wef, actor, change });
     return `Moved to ${r.ship} on ${dmy(wef)}`;
@@ -110,17 +116,32 @@ scheduled.register('posting', {
   },
 });
 
+/**
+ * Sets a posting's Appointed As (a provisional appointment's Set Appointed As, after the move), audited. With onlyEmpty,
+ * a posting that already has one is left alone.
+ */
+async function setAppointedAs(tx, actor, postingId, appointmentId, { onlyEmpty = false } = {}) {
+  const conn = tx.connection;
+  const before = await repo.postingRaw(postingId, conn);
+  if (!before || (onlyEmpty && before.appointment_id) || before.appointment_id === appointmentId) return false;
+  await repo.setAppointment(postingId, appointmentId, conn);
+  await audit.record(tx, actor, { action: 'UPDATE', table: 'officer_appointment', recordId: `${before.service_number}:${postingId}`, before, after: await repo.postingRaw(postingId, conn) });
+  return true;
+}
+
 /** The moves still to come for an officer, oldest first. */
 async function scheduledFor(serviceNumber) {
   const list = await scheduled.forOfficer(serviceNumber, 'posting');
   const names = await repo.shipNames([...new Set(list.map((c) => c.payload.shipId).filter(Boolean))]);
+  const asNames = await repo.appointmentNames([...new Set(list.map((c) => c.payload.appointmentId).filter(Boolean))]);
   return list.map((c) => ({
     id: c.id,
     shipId: c.payload.shipId,
     ship: names.get(c.payload.shipId) || '',
+    appointedAs: asNames.get(c.payload.appointmentId) || '',
     wef: typeof c.effective_date === 'string' ? c.effective_date : todayIso(c.effective_date),
     authority: c.payload.authority || '',
   }));
 }
 
-module.exports = { move, check, onSource, scheduledFor, AppError };
+module.exports = { move, check, onSource, scheduledFor, setAppointedAs, AppError };

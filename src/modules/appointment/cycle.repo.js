@@ -12,6 +12,9 @@ const ident = (name) => {
   return name;
 };
 
+// a live row lacks its target when any of the flow's target columns is empty
+const missingOf = (flow, alias) => (flow.targets || [flow.target]).map((c) => `${alias}.${ident(c)} IS NULL`).join(' OR ');
+
 const LIVE_OPEN = (t) => `${t}.status = 'proposed' AND b.status IN ('open','approved')`;
 
 // who did it: the account's officer name (rank, surname, first name), as src/shared/officer-name writes it
@@ -83,9 +86,8 @@ async function setBatchStatus(id, status, conn) {
 /** Live rows of a batch, those without their target, and those without an approval. */
 async function batchCounts(flow, id, conn = null) {
   const t = ident(flow.rowsTable);
-  const target = ident(flow.target);
   const rows = await db.query(
-    `SELECT COUNT(*) AS live, SUM(x.${target} IS NULL) AS missing, SUM(x.approval_id IS NULL) AS unapproved
+    `SELECT COUNT(*) AS live, SUM(${missingOf(flow, 'x')}) AS missing, SUM(x.approval_id IS NULL) AS unapproved
        FROM ${t} x WHERE x.batch_id = ? AND x.status <> 'not_recommended'`, [id], conn);
   const r = rows[0] || {};
   return { live: Number(r.live || 0), missing: Number(r.missing || 0), unapproved: Number(r.unapproved || 0) };
@@ -104,13 +106,12 @@ async function batchDepartments(flow, id, conn = null) {
 /** One row per department with live rows in the flow's open batches: totals, missing targets, approval. */
 async function departments(flow, { specialisationId = null } = {}, conn = null) {
   const t = ident(flow.rowsTable);
-  const target = ident(flow.target);
   const params = [];
   let extra = '';
   if (specialisationId) { extra = ' AND x.specialisation_id = ?'; params.push(specialisationId); }
   return db.query(
     `SELECT x.specialisation_id AS id, sp.name, sp.code, COUNT(*) AS total,
-            SUM(x.${target} IS NULL) AS missing, SUM(x.approval_id IS NULL) AS waiting,
+            SUM(${missingOf(flow, 'x')}) AS missing, SUM(x.approval_id IS NULL) AS waiting,
             MAX(x.approval_id) AS approval_id
        FROM ${t} x JOIN batches b ON b.id = x.batch_id
        LEFT JOIN ref_specialisation sp ON sp.id = x.specialisation_id

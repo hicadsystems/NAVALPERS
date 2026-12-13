@@ -12,6 +12,9 @@
  *     targetLabel: 'new rank',        // for the messages ("2 officers have no new rank")
  *     closedStatus: 'awaiting_board', // a live row's status once its batch is closed
  *     noun: 'promotion',
+ *     targets: ['new_rank_id'],       // optional: every column a live row must have (default [target])
+ *     codePrefix: 'DOA',              // optional: what batch codes start with (default the key; Appointment's is APPT)
+ *     authorityLabel: 'authority',    // optional: what the close dialog calls the authority (Appointment: Signal Code)
  *   });
  *
  * Then, inside the caller's db.transaction (every write is audited here):
@@ -47,7 +50,9 @@ function registerFlow(key, def) {
   for (const k of ['rowsTable', 'target', 'closedStatus']) {
     if (!def[k] || !/^[a-z][a-z0-9_]*$/.test(def[k])) throw new Error(`Flow ${key}: ${k} must be a column or table name.`);
   }
-  const flow = Object.freeze({ key, noun: 'batch', targetLabel: def.target, ...def });
+  const targets = def.targets || [def.target];
+  for (const t of targets) if (!/^[a-z][a-z0-9_]*$/.test(t)) throw new Error(`Flow ${key}: ${t} must be a column name.`);
+  const flow = Object.freeze({ key, noun: 'batch', targetLabel: def.target, codePrefix: key, authorityLabel: 'authority', ...def, targets: Object.freeze([...targets]) });
   FLOWS.set(key, flow);
   return flow;
 }
@@ -66,7 +71,8 @@ const who = (row, alias) => (row[`${alias}_username`] ? accountName({
 
 function batchCode(flowKey, { branch = null, specialisation = null, rank = null } = {}) {
   const part = (v) => (v ? String(v).trim().toUpperCase() : 'ALL');
-  return `${flowKey}-${part(branch)}-${part(specialisation)}-${part(rank)}`;
+  const f = FLOWS.get(flowKey);
+  return `${f ? f.codePrefix : flowKey}-${part(branch)}-${part(specialisation)}-${part(rank)}`;
 }
 const numberOf = (code, sequence) => `${code}-${String(sequence).padStart(6, '0')}`;
 
@@ -199,7 +205,7 @@ async function approveDepartment(tx, actor, flow, specialisationId, body = {}) {
   const conn = tx.connection;
   const rows = await repo.departmentRowsForUpdate(flow, specialisationId, conn);
   if (!rows.length) throw conflict(`This department has no officers in an open ${flow.noun} batch to approve.`, 'NOTHING_TO_APPROVE');
-  const missing = rows.filter((r) => r[flow.target] === null || r[flow.target] === undefined).length;
+  const missing = rows.filter((r) => flow.targets.some((t) => r[t] === null || r[t] === undefined)).length;
   if (missing) {
     throw conflict(`${plural(missing, 'officer has', 'officers have')} no ${flow.targetLabel}. Finish the review before approving.`, 'TARGET_MISSING');
   }
@@ -234,11 +240,16 @@ async function closeBatch(tx, actor, flow, batchId, { authority, closeDate, toda
   if (before.status === 'closed') throw conflict(`${before.batch_number} is already closed. A closed batch is final.`, 'BATCH_CLOSED');
   const errors = {};
   const auth = String(authority || '').trim();
-  if (!auth) errors.authority = 'Enter the authority.';
+  const label = flow.authorityLabel;
+  if (!auth) errors.authority = `Enter the ${label}.`;
   else if (auth.length > 100) errors.authority = 'Use at most 100 characters.';
   else {
     const used = await repo.batchUsingAuthority(auth, conn);
-    if (used) errors.authority = `${auth} is already used by batch ${used.batch_number}. Use a different authority.`;
+    if (used) errors.authority = `${auth} is already used by batch ${used.batch_number}. Use a different ${label}.`;
+    else if (typeof flow.authorityUsedElsewhere === 'function') {
+      const other = await flow.authorityUsedElsewhere(auth, conn);
+      if (other) errors.authority = `${other} Use a different ${label}.`;
+    }
   }
   const began = dmy(before.initiated_at);
   const beganIso = isoDay(before.initiated_at);

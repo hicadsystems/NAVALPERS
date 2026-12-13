@@ -19,4 +19,8 @@ async function update(key, value, userId, conn) {
   await db.query('UPDATE settings SET value = ?, updated_by = ? WHERE setting_key = ?', [value, userId || null, key], conn);
 }
 
-module.exports = { all, find, update };
+async function insert(key, value, description, userId, conn) {
+  await db.query('INSERT INTO settings (setting_key, value, description, created_by, updated_by) VALUES (?, ?, ?, ?, ?)', [key, value, description || '', userId || null, userId || null], conn);
+}
+
+module.exports = { all, find, update, insert };

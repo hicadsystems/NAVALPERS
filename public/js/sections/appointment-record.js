@@ -19,7 +19,7 @@ export function scheduledMoves(serviceNumber) {
     if (!moves.length || !slot.isConnected) return;
     slot.replaceWith(...moves.map((m) => h('li', { className: 'relative pb-5 pl-5', dataset: { scheduledMove: '' } }, [
       h('span', { className: 'absolute -left-[9px] top-1 h-4 w-4 rounded-full border-2 border-background bg-warning', 'aria-hidden': 'true' }),
-      h('div', { className: 'flex flex-wrap items-center gap-2' }, [h('b', { className: 'text-sm', text: `Appointed to ${m.ship} wef ${formatDisplayDate(m.wef)}` }), pill('Scheduled', 'info')]),
+      h('div', { className: 'flex flex-wrap items-center gap-2' }, [h('b', { className: 'text-sm', text: `Appointed to ${m.ship}${m.appointedAs ? ` as ${m.appointedAs}` : ''} wef ${formatDisplayDate(m.wef)}` }), pill('Scheduled', 'info')]),
       h('div', { className: 'text-xs text-muted-foreground', text: `The ship changes on ${formatDisplayDate(m.wef)}${m.authority ? ` · ${m.authority}` : ''}` }),
     ])));
   }).catch(() => {});

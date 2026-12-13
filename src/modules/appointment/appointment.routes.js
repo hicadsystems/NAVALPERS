@@ -15,7 +15,7 @@
  *   GET    /batches?stage=open|wef                 the open batches (with readiness), or the batches waiting for a WEF
  *                                                                                           review, close or wef view
  *   GET    /batches/:id   /batches/:id/rows?page&specialisationId&q                          review, close or wef view
- *   GET    /batches/:id/pdf   /batches/:id/excel   the Appointment Form, the workbook              review view
+ *   GET    /batches/:id/pdf   /batches/:id/excel   the Movement List, the workbook                 review view
  *   POST   /batches/:id/rows                       Add Personnel                            review add
  *   PUT    /batches/:id/rows/:rowId                Edit Posting                             review edit
  *   POST   /batches/:id/rows/:rowId/not-recommended                                         review edit
@@ -23,17 +23,19 @@
  *   GET    /approvals   /approvals/:specialisationId/rows?page                              approval view
  *   GET    /approvals/excel?specialisationId       the open batches' officers by department  approval or close view
  *   POST   /approvals/:specialisationId           Approve Department                       approval approve
- *   POST   /batches/:id/close                      Close                                    close edit
+ *   POST   /batches/:id/close                      Close Batch (Movement Of Officers)       close edit
  *   POST   /batches/:id/rows/:rowId/wef   POST /batches/:id/wef (Set WEF for Department)    wef edit
- *   GET    /report/batches?branchId&rankId&signal&batchNo&page   Batch/Signal Content list     batches view
+ *   GET    /report/batches?branchId&rankId&signal&batchNo&page   Batch/Signal Content list (Signal Code and
+ *                                                  batch number or code match exactly)      batches view
  *   GET    /report/batches/pdf  /report/batches/excel   (same filters)  Print Summary, workbook   batches view
  *   GET    /report/batches/:id   /report/batches/:id/rows?serviceNumber&name&page                batches view
- *   GET    /report/batches/:id/pdf   /report/batches/:id/excel    Print Appointment Report, workbook   batches view
- *   GET    /report/history?serviceNumber&page      Appointment History: every appointment, newest first, 25 a page;
+ *   GET    /report/batches/:id/pdf   /report/batches/:id/excel    Print Batch Content, workbook   batches view
+ *   GET    /report/history?serviceNumber&page      Appointment History: every appointment (batches and provisional),
+ *                                                  newest first, 25 a page;
  *                                                  a number narrows it to that officer                 history view
  *   GET    /report/history/pdf  /report/history/excel   (same number)  Print PDF, workbook; for everyone
  *                                                  the PDF holds 2,000 appointments at most (422 above)      history view
- *   GET    /report/postings?specialisationId&authority&from&to&page   Appointment Report             report view
+ *   GET    /report/postings?signal&from&to&page    Report: batches and provisional appointments by WEF  report view
  *   GET    /report/postings/pdf  /report/postings/excel   (same filters)                         report view
  *   GET    /officer/:serviceNumber/scheduled        the moves still to come (the record's Appointment tab)
  *                                                  officers.edit view, or the officer's own record
@@ -121,7 +123,7 @@ router.get('/batches/:id/rows', BATCH_VIEW, asyncHandler(async (req, res) => {
 }));
 router.get('/batches/:id/pdf', requirePrivilege('appointment.review', 'view'), asyncHandler(async (req, res) => {
   const p = await service.batchForPrint(id(req.params.id), req.user);
-  send(res, { buffer: await docs.appointmentFormPdf({ ...p, generatedBy: who(req) }), fileName: `Appointment ${p.b.batchNumber}.pdf`, mimeType: PDF });
+  send(res, { buffer: await docs.movementListPdf({ ...p, generatedBy: who(req) }), fileName: `Movement List ${fileSafe(p.b.batchNumber)}.pdf`, mimeType: PDF });
 }));
 router.get('/batches/:id/excel', requirePrivilege('appointment.review', 'view'), asyncHandler(async (req, res) => {
   const p = await service.batchForPrint(id(req.params.id), req.user);
@@ -195,11 +197,11 @@ router.get('/report/batches/:id/rows', requirePrivilege('appointment.batches', '
 }));
 router.get('/report/batches/:id/pdf', requirePrivilege('appointment.batches', 'view'), asyncHandler(async (req, res) => {
   const p = await reports.batchForPrint(id(req.params.id), req.query, req.user);
-  send(res, { buffer: await reportDocs.batchPdf({ ...p, generatedBy: who(req) }), fileName: `Appointment Report ${p.b.batchNumber}.pdf`, mimeType: PDF });
+  send(res, { buffer: await reportDocs.batchPdf({ ...p, generatedBy: who(req) }), fileName: `Batch Signal Content ${fileSafe(p.b.batchNumber)}.pdf`, mimeType: PDF });
 }));
 router.get('/report/batches/:id/excel', requirePrivilege('appointment.batches', 'view'), asyncHandler(async (req, res) => {
   const p = await reports.batchForPrint(id(req.params.id), req.query, req.user);
-  send(res, { buffer: await reportDocs.batchWorkbook({ ...p, generatedBy: who(req) }), fileName: `Appointment Report ${p.b.batchNumber}.xlsx`, mimeType: XLSX, attachment: true });
+  send(res, { buffer: await reportDocs.batchWorkbook({ ...p, generatedBy: who(req) }), fileName: `Batch Signal Content ${fileSafe(p.b.batchNumber)}.xlsx`, mimeType: XLSX, attachment: true });
 }));
 router.get('/report/history', requirePrivilege('appointment.history', 'view'), asyncHandler(async (req, res) => {
   const r = await reports.history(req.query, req.user);

@@ -1,14 +1,14 @@
 /*
- * Appointment reports (WP7b): three read-only pages added to the Appointment module (the page's `view` in core/nav.js).
+ * Appointment reports (WP7b, LB1): read-only pages of the Appointment module (the page's `view` in core/nav.js).
  *
- *   mountBatches       Batch/Signal Content: filters (Branch, Rank, Signal Code, Batch No), the batch list with total,
- *                      reported and not reported, Print Summary and Export Excel; a row opens its record, then the batch
+ *   mountBatches       Batch/Signal Content: filters (Branch, Rank, Signal Code, Batch No or Code; both match exactly), the batch
+ *                      list with total, reported and not reported, Print Summary and Export Excel; a row opens its record, then the batch
  *   mountBatchContent  one batch (appointment/batches/:id): its facts, a filter (Service No with the officer search select,
- *                      Name), its officers with old and new ship and the date reported, Print Appointment Report, Export Excel
- *   mountHistory       Appointment History: every appointment of every officer, newest first, 25 a page; the officer search select
- *                      narrows it to one officer (clear it for everyone); Print PDF (everyone: 2,000 appointments at most) and Export Excel
- *   mountAppointmentReport   Appointment Report: filters (Specialisation, Authority, From, To); every posting that has reported;
- *                      Print Report and Export Excel (Deployment/Vice shows the vice)
+ *                      Name), its officers with Old Ship, New Ship, Appointed As, Remark and the date reported, Print Batch Content
+ *   mountHistory       Appointment History: every appointment of every officer, batches and provisional ones, newest first, 25 a page;
+ *                      the officer search select narrows it to one officer (clear it for everyone); Print PDF (everyone: 2,000 at most)
+ *   mountAppointmentReport   Report: filters (From, To on the WEF, Signal Code); every appointment from the batches and the
+ *                      provisional ones, scheduled ones marked; a row opens Navpers's eleven columns; Print Report and Export Excel
  *
  * One filtered query feeds each list, its PDF and its workbook: the same filters go to all three. Lists are 25 a page
  * from the server with about four key columns; a row opens its full record in a dialog (a sheet on a phone).
@@ -61,8 +61,8 @@ export async function mountBatches(outlet, { info } = {}) {
     fields: [
       { name: 'branchId', label: 'Branch', type: 'select', options: choicesOf(o.branches), placeholder: 'All Branches' },
       { name: 'rankId', label: 'Rank', type: 'select', options: o.ranks.map((r) => ({ value: r.id, label: r.name })), placeholder: 'All Ranks' },
-      { name: 'signal', label: 'Signal Code', type: 'text', placeholder: 'e.g. NHQ/NP/DOD/131/2026', span: 'col-span-2 phone:col-span-1' },
-      { name: 'batchNo', label: 'Batch No', type: 'text', placeholder: 'e.g. DOD-SM', span: 'col-span-2 phone:col-span-1' },
+      { name: 'signal', label: 'Signal Code', type: 'text', placeholder: 'e.g. NHQ/NP/APPT/131/2026', span: 'col-span-2 phone:col-span-1' },
+      { name: 'batchNo', label: 'Batch No or Code', type: 'text', placeholder: 'e.g. APPT-SM-ALL-ALL', span: 'col-span-2 phone:col-span-1' },
     ],
     onChange: () => lv.reload({ resetPage: true }),
   });
@@ -86,7 +86,7 @@ export async function mountBatches(outlet, { info } = {}) {
       return res;
     },
     onPick: (b) => batchRecord(b),
-    card: { title: (b) => b.batchNumber, subtitle: (b) => `${b.authority || 'No authority yet'} · ${plural(b.total, 'officer')}`, aside: batchStatusPill },
+    card: { title: (b) => b.batchNumber, subtitle: (b) => `${b.authority || 'No Signal Code yet'} · ${plural(b.total, 'officer')}`, aside: batchStatusPill },
     empty: { icon: 'search', title: 'No Batch Found', text: 'No batch matches these filters. Clear a filter and try again.' },
   });
 
@@ -94,7 +94,7 @@ export async function mountBatches(outlet, { info } = {}) {
     const dlg = detailsDialog({
       title: b.batchNumber,
       panels: [
-        { title: 'Batch', rows: [['Signal Code', b.authority ? h('b', { text: b.authority }) : 'No authority yet'], ['Batch Number', h('b', { text: b.batchNumber })], ['Status', batchStatusPill(b)], ['Branch', b.branch], ['Specialisation', b.specialisation], ['Rank', b.rank]] },
+        { title: 'Batch', rows: [['Signal Code', b.authority ? h('b', { text: b.authority }) : 'No Signal Code yet'], ['Batch Number', h('b', { text: b.batchNumber })], ['Status', batchStatusPill(b)], ['Branch', b.branch], ['Specialisation', b.specialisation], ['Rank', b.rank]] },
         { title: 'Progress', rows: [['Total', String(b.total)], ['Reported', String(b.reported)], ['Not Reported', String(b.notReported)], ['Not Recommended', String(b.notRecommended)], ['Initiated', `${fmt(b.initiatedAt)}${b.initiatedBy ? ` by ${b.initiatedBy}` : ''}`], ['Closed', b.closedAt || b.closeDate ? `${fmt(b.closeDate || b.closedAt)}${b.closedBy ? ` by ${b.closedBy}` : ''}` : '']] },
       ],
       actions: [button({ label: 'Open Contents', icon: 'list', variant: 'primary', onClick: () => { dlg.close(); navigate(`#appointment/batches/${b.id}`); } })],
@@ -127,11 +127,11 @@ export async function mountBatchContent(outlet, { info, params = {} } = {}) {
     onChange: () => lv.reload({ resetPage: true }),
   });
   const base = `${BASE}/report/batches/${b.id}`;
-  const printBtn = button({ label: 'Print Appointment Report', icon: 'printer', variant: 'blue', onClick: () => previewPdf(withQuery(`${base}/pdf`, bar.query()), `Appointment Report ${b.batchNumber}`, `Appointment Report ${b.batchNumber}.pdf`) });
-  const excelBtn = button({ label: 'Export Excel', icon: 'file-spreadsheet', variant: 'outline', onClick: () => download(withQuery(`${base}/excel`, bar.query()), `Appointment Report ${b.batchNumber}.xlsx`) });
+  const printBtn = button({ label: 'Print Batch Content', icon: 'printer', variant: 'blue', onClick: () => previewPdf(withQuery(`${base}/pdf`, bar.query()), `Batch Signal Content ${b.batchNumber}`, `Batch Signal Content ${fileSafe(b.batchNumber)}.pdf`) });
+  const excelBtn = button({ label: 'Export Excel', icon: 'file-spreadsheet', variant: 'outline', onClick: () => download(withQuery(`${base}/excel`, bar.query()), `Batch Signal Content ${fileSafe(b.batchNumber)}.xlsx`) });
 
   const facts = h('section', { className: cx(CARD, 'mb-4 p-4'), dataset: { batchFacts: '' } }, factPanels([
-    { title: 'Batch', rows: [['Signal Code', b.authority ? h('b', { text: b.authority }) : 'No authority yet'], ['Batch Number', h('b', { text: b.batchNumber })], ['Status', batchStatusPill(b)], ['Branch', b.branch], ['Specialisation', b.specialisation], ['Rank', b.rank]] },
+    { title: 'Batch', rows: [['Signal Code', b.authority ? h('b', { text: b.authority }) : 'No Signal Code yet'], ['Batch Number', h('b', { text: b.batchNumber })], ['Status', batchStatusPill(b)], ['Branch', b.branch], ['Specialisation', b.specialisation], ['Rank', b.rank]] },
     { title: 'Progress', rows: [['Initiated', `${fmt(b.initiatedAt)}${b.initiatedBy ? ` by ${b.initiatedBy}` : ''}`], ['Closed', b.status === 'closed' ? `${fmt(b.closeDate)}${b.closedBy ? ` by ${b.closedBy}` : ''}` : ''], ['Total', h('b', { text: String(b.total) })], ['Reported', h('b', { text: String(b.reported) })], ['Not Reported', String(b.notReported)], ['Not Recommended', String(b.notRecommended)]] },
   ]));
   const count = h('div', { className: 'mb-3 text-sm text-muted-foreground', dataset: { rowCount: '' } });
@@ -140,7 +140,7 @@ export async function mountBatchContent(outlet, { info, params = {} } = {}) {
     columns: [
       { key: 'serviceNumber', label: 'Service No', render: (x) => x.serviceNumber },
       { key: 'name', label: 'Name', render: (x) => two(fullName(x), x.oldShip ? `from ${x.oldShip}` : ''), className: 'font-normal' },
-      { key: 'newShip', label: 'New Ship', render: shipText },
+      { key: 'newShip', label: 'New Ship', render: (x) => two(shipText(x), x.appointedAs || '') },
       { key: 'wef', label: 'Date Reported', render: reportedCell },
     ],
     load: ({ page }) => api.get(`${base}/rows?${qs({ ...bar.query(), page })}`),
@@ -158,14 +158,14 @@ export async function mountBatchContent(outlet, { info, params = {} } = {}) {
         { title: 'Officer', rows: [['Service No', x.serviceNumber], ['Name', x.name], ['Rank', x.rank], ['Sex', x.sex], ['Specialisation', x.specialisation]] },
         {
           title: 'Posting',
-          rows: [['Old Ship', x.oldShip], ['New Ship', x.newShip], ['Vice/Deployment', x.vice], ['Remark', x.remark], ['Date Reported', reportedText(x)], ['Status', statePill(x)], ['Not Recommended', x.notRecommendedReason], ['Batch', b.batchNumber]],
+          rows: [['Old Ship', x.oldShip], ['New Ship', x.newShip], ['Appointed As', x.appointedAs], ['Remark', x.remark], ['Date Reported', reportedText(x)], ['Status', statePill(x)], ['Not Recommended', x.notRecommendedReason], ['Batch', b.batchNumber]],
         },
       ],
       actions: [openRecordButton(x.serviceNumber)],
     });
   }
 
-  outlet.replaceChildren(pageHeader({ title: `Batch ${b.batchNumber}`, subtitle: b.authority ? `Authority ${b.authority}` : 'Open: no authority yet', actions: [back, printBtn, excelBtn] }), facts, bar.el, count, lv.el);
+  outlet.replaceChildren(pageHeader({ title: `Batch ${b.batchNumber}`, subtitle: b.authority ? `Signal Code ${b.authority}` : 'Open: no Signal Code yet', actions: [back, printBtn, excelBtn] }), facts, bar.el, count, lv.el);
 }
 
 // =====================================================================================================
@@ -174,6 +174,7 @@ export async function mountBatchContent(outlet, { info, params = {} } = {}) {
 export async function mountHistory(outlet, { info, query = {} } = {}) {
   const PDF_MAX = 2000; // the everyone printout holds this many appointments at most (the server holds the same line)
   const picker = officerSearch({ name: 'serviceNumber', status: 'all', value: query.serviceNumber || null, ariaLabel: 'Officer', placeholder: 'Service number or name' });
+  // the officer search select stands on its own, with no card around it (LD1)
   const pickCard = h('div', { className: 'mb-4 min-w-0 desk:w-96 phone:w-full' }, h('label', { className: 'block' }, [
     h('span', { className: 'mb-1 block text-xs font-semibold text-muted-foreground', text: 'Officer' }), picker,
     h('span', { className: 'mt-1 block text-xs text-muted-foreground', text: 'Type at least 2 characters of the service number or name. Clear it to see everyone.' }),
@@ -203,9 +204,10 @@ export async function mountHistory(outlet, { info, query = {} } = {}) {
   const lv = list({
     columns: [
       { key: 'serviceNumber', label: 'Service No', render: (x) => two(x.serviceNumber, fullName(x) || '-'), className: 'font-normal' },
-      { key: 'newShip', label: 'Old Ship to New Ship', render: (x) => two(shipText(x), x.oldShip ? `from ${x.oldShip}` : ''), className: 'font-normal' },
+      { key: 'batchNumber', label: 'Batch or Signal', render: (x) => two(x.batchNumber, x.authority || 'No Signal Code yet'), className: 'font-normal' },
+      { key: 'newShip', label: 'New Ship', render: (x) => two(shipText(x), [x.appointedAs, x.oldShip ? `from ${x.oldShip}` : ''].filter(Boolean).join(' · ')), className: 'font-normal' },
       { key: 'wef', label: 'Date Reported', render: reportedCell },
-      { key: 'batchNumber', label: 'Batch Number', render: (x) => two(x.batchNumber, x.authority || 'No authority yet'), className: 'font-normal' },
+      { key: 'status', label: 'Status', render: statePill },
     ],
     load: async ({ page }) => {
       say(null);
@@ -221,7 +223,7 @@ export async function mountHistory(outlet, { info, query = {} } = {}) {
         return { data: [], meta: { page: 1, pageSize: 25, total: 0, totalPages: 1 } };
       }
     },
-    rowKey: (x) => x.id,
+    rowKey: (x) => `${x.provisional ? 'P' : 'B'}${x.id}`,
     onPick: (x) => appointmentRecord(x),
     onLoaded: ({ meta }) => {
       total = meta ? meta.total : 0;
@@ -237,11 +239,14 @@ export async function mountHistory(outlet, { info, query = {} } = {}) {
       title: fullName(x) || x.serviceNumber,
       panels: [
         { title: 'Officer', rows: [['Service No', x.serviceNumber], ['Name', x.name], ['Rank', x.rankCode]] },
-        { title: 'Batch', rows: [['Batch Number', h('b', { text: x.batchNumber })], ['Authority', x.authority || 'No authority yet'], ['Batch Status', batchStatusPill({ status: x.batchStatus })]] },
-        { title: 'Posting', rows: [['Old Ship', x.oldShip], ['New Ship', x.newShip], ['Vice/Deployment', x.vice], ['Date Reported', reportedText(x)], ['Status', statePill(x)], ['Not Recommended', x.notRecommendedReason]] },
+        x.provisional
+          ? { title: 'Provisional Appointment', rows: [['Batch Number', h('b', { text: 'Provisional' })], ['Signal Code', x.authority]] }
+          : { title: 'Batch', rows: [['Batch Number', h('b', { text: x.batchNumber })], ['Signal Code', x.authority || 'No Signal Code yet'], ['Batch Status', batchStatusPill({ status: x.batchStatus })]] },
+        { title: 'Posting', rows: [['Old Ship', x.oldShip], ['New Ship', x.newShip], ['Appointed As', x.appointedAs], ['Deployment/Vice', x.vice], ['Date Reported', reportedText(x)], ['Status', statePill(x)], ['Not Recommended', x.notRecommendedReason]] },
       ],
       actions: [
-        can('appointment.batches', 'view') ? button({ label: 'Open Batch', icon: 'list', variant: 'outline', onClick: () => { dlg.close(); navigate(`#appointment/batches/${x.batchId}`); } }) : null,
+        x.provisional && can('appointment.provisional', 'view') ? button({ label: 'Open Provisional Appointment', icon: 'anchor', variant: 'outline', onClick: () => { dlg.close(); navigate('#appointment/provisional'); } }) : null,
+        !x.provisional && can('appointment.batches', 'view') ? button({ label: 'Open Batch', icon: 'list', variant: 'outline', onClick: () => { dlg.close(); navigate(`#appointment/batches/${x.batchId}`); } }) : null,
         openRecordButton(x.serviceNumber),
       ],
     });
@@ -256,7 +261,7 @@ export async function mountHistory(outlet, { info, query = {} } = {}) {
 }
 
 // =====================================================================================================
-// 4. Appointment Report
+// 4. Report
 // =====================================================================================================
 export async function mountAppointmentReport(outlet, { info } = {}) {
   outlet.replaceChildren(loading());
@@ -268,59 +273,59 @@ export async function mountAppointmentReport(outlet, { info } = {}) {
   let total = 0;
   const bar = filterBar({
     fields: [
-      dept ? null : { name: 'specialisationId', label: 'Specialisation', type: 'select', options: choicesOf(o.specialisations), placeholder: 'All Specialisations', span: 'col-span-2 phone:col-span-1' },
-      { name: 'authority', label: 'Authority', type: 'text', placeholder: 'e.g. NHQ/NP/DOD', span: 'col-span-2 phone:col-span-1' },
       { name: 'from', label: 'From', type: 'date' },
       { name: 'to', label: 'To', type: 'date' },
-    ].filter(Boolean),
+      { name: 'signal', label: 'Signal Code', type: 'text', placeholder: 'e.g. NHQ/NP/APPT/131/2026', span: 'col-span-2 phone:col-span-1' },
+    ],
     onChange: () => { redraw(); lv.reload({ resetPage: true }); },
   });
   const redraw = () => { const bad = bar.bad(); warn.replaceChildren(...(bad ? [h('div', { className: 'mb-3' }, notice('error', 'circle-alert', bad))] : [])); sync(); };
   const printBtn = button({ label: 'Print Report', icon: 'printer', variant: 'blue', disabled: true, onClick: () => previewPdf(withQuery(`${BASE}/report/postings/pdf`, bar.query()), 'Appointment Report', 'Appointment Report.pdf') });
   const excelBtn = button({ label: 'Export Excel', icon: 'file-spreadsheet', variant: 'outline', disabled: true, onClick: () => download(withQuery(`${BASE}/report/postings/excel`, bar.query()), 'Appointment Report.xlsx') });
   const sync = () => { const off = !!bar.bad() || total === 0; printBtn.disabled = off; excelBtn.disabled = off; };
+  const wefCell = (x) => (x.scheduled ? h('span', { className: 'flex flex-wrap items-center gap-1.5' }, [fmt(x.wef), pill('Scheduled', 'info')]) : fmt(x.wef));
 
   const lv = list({
     columns: [
-      { key: 'serviceNumber', label: 'Service No', render: (x) => x.serviceNumber },
-      { key: 'name', label: 'Name', render: (x) => two(fullName(x), x.sex), className: 'font-normal' },
-      { key: 'proposedShip', label: 'Proposed Ship', render: (x) => (x.proposedShip ? h('b', { className: 'font-medium', text: x.proposedShip }) : '-') },
-      { key: 'wef', label: 'WEF', render: (x) => fmt(x.wef) },
+      { key: 'serviceNumber', label: 'Service No', render: (x) => two(x.serviceNumber, x.batchNumber), className: 'font-normal' },
+      { key: 'name', label: 'Name', render: (x) => two(fullName(x), x.presentShip ? `from ${x.presentShip}` : ''), className: 'font-normal' },
+      { key: 'proposedShip', label: 'Appointed To', render: (x) => two(x.proposedShip ? h('b', { className: 'font-medium', text: x.proposedShip }) : '-', x.appointedAs || '') },
+      { key: 'wef', label: 'WEF', render: wefCell },
     ],
     load: async ({ page }) => {
       if (bar.bad()) return { data: [], meta: { page: 1, pageSize: 25, total: 0, totalPages: 1 } };
       return api.get(`${BASE}/report/postings?${qs({ ...bar.query(), page })}`);
     },
-    rowKey: (x) => x.id,
+    rowKey: (x) => x.key,
     onPick: (x) => postingRecord(x),
     onLoaded: ({ meta }) => {
       total = meta.total;
-      count.textContent = `${total.toLocaleString()} ${total === 1 ? 'posting' : 'postings'} reported`;
+      count.textContent = `${total.toLocaleString()} ${total === 1 ? 'appointment' : 'appointments'}`;
       sync();
     },
-    card: { title: (x) => fullName(x), subtitle: (x) => `${x.presentShip || '-'} to ${x.proposedShip || '-'}`, aside: (x) => pill(fmt(x.wef), 'success') },
-    empty: bar.bad()
-      ? { icon: 'circle-alert', title: 'Check the Dates', text: 'Fix the dates above to see the report.' }
-      : { icon: 'file-text', title: 'No Postings Found', text: 'No posting reported in this selection. Widen the dates or the authority.' },
+    card: { title: (x) => fullName(x), subtitle: (x) => `${x.presentShip || '-'} to ${x.proposedShip || '-'} · ${x.batchNumber}`, aside: (x) => pill(fmt(x.wef), x.scheduled ? 'info' : 'success') },
+    empty: { icon: 'file-text', title: 'No Appointments Found', text: 'No appointment has its WEF in these dates. Widen the dates or clear the Signal Code.' },
   });
 
+  // Navpers's eleven columns (decision 11)
   function postingRecord(x) {
     const dlg = detailsDialog({
       title: fullName(x),
       panels: [
-        { title: 'Officer', rows: [['Service No', x.serviceNumber], ['Name', x.name], ['Rank', x.rank], ['Sex', x.sex], ['Specialisation', x.specialisation]] },
-        { title: 'Posting', rows: [['Batch Number', x.batchNumber], ['Authority', x.authority], ['Present Ship', x.presentShip], ['DOJ', fmt(x.joinedOn)], ['Proposed Ship', x.proposedShip], ['Deployment/Vice', x.vice], ['WEF', fmt(x.wef)]] },
+        { title: 'Officer', rows: [['Batch', h('b', { text: x.batchNumber })], ['Name', x.name], ['Rank', x.rank], ['Sex', x.sex], ['Service No', x.serviceNumber]] },
+        { title: 'Appointment', rows: [['Present Ship', x.presentShip], ['DOJ', fmt(x.joinedOn)], ['Signal Code', x.authority], ['Appointed To', x.proposedShip], ['Appointed As', x.appointedAs || '-'], ['WEF', wefCell(x)]] },
       ],
       actions: [
-        can('appointment.batches', 'view') ? button({ label: 'Open Batch', icon: 'list', variant: 'outline', onClick: () => { dlg.close(); navigate(`#appointment/batches/${x.batchId}`); } }) : null,
+        x.provisional && can('appointment.provisional', 'view') ? button({ label: 'Open Provisional Appointment', icon: 'anchor', variant: 'outline', onClick: () => { dlg.close(); navigate('#appointment/provisional'); } }) : null,
+        !x.provisional && can('appointment.batches', 'view') ? button({ label: 'Open Batch', icon: 'list', variant: 'outline', onClick: () => { dlg.close(); navigate(`#appointment/batches/${x.batchId}`); } }) : null,
         openRecordButton(x.serviceNumber),
       ],
     });
   }
 
   outlet.replaceChildren(...[
-    header(info, 'Appointment Report', '', [printBtn, excelBtn]),
-    dept ? h('div', { className: 'mb-3' }, notice('info', 'info', ['You see the postings of your department: ', h('b', { text: dept.name }), '.'])) : null,
+    header(info, 'Report', '', [printBtn, excelBtn]),
+    dept ? h('div', { className: 'mb-3' }, notice('info', 'info', ['You see the appointments of your department: ', h('b', { text: dept.name }), '.'])) : null,
     bar.el, warn, count, lv.el,
   ].filter(Boolean));
 }
