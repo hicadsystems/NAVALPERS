@@ -15,7 +15,7 @@ INSERT IGNORE INTO role_privileges (role_id, privilege_id)
 SELECT r.id, p.id FROM roles r JOIN privileges p ON (p.screen, p.action) IN (
        ('dashboard.home', 'view'), ('officers.list', 'view'), ('officers.edit', 'view'), ('officers.my-details', 'view'),
        ('career.periods', 'view'),
-       ('career.grading', 'view'), ('career.grading', 'add'), ('career.grading', 'edit'),
+       ('career.grading', 'view'), ('career.grading', 'add'), ('career.review', 'view'), ('career.review', 'edit'),
        ('career.report', 'view'))
  WHERE r.name = 'Career & Advancement';
 
@@ -23,7 +23,8 @@ INSERT IGNORE INTO role_privileges (role_id, privilege_id)
 SELECT r.id, p.id FROM roles r JOIN privileges p ON (p.screen, p.action) IN (
        ('dashboard.home', 'view'), ('officers.list', 'view'), ('officers.edit', 'view'), ('officers.my-details', 'view'),
        ('career.periods', 'view'), ('career.periods', 'add'), ('career.periods', 'edit'),
-       ('career.grading', 'view'), ('career.grading', 'add'), ('career.grading', 'edit'), ('career.grading', 'delete'),
+       ('career.grading', 'view'), ('career.grading', 'add'),
+       ('career.review', 'view'), ('career.review', 'edit'), ('career.review', 'delete'),
        ('career.report', 'view'))
  WHERE r.name = 'Career & Advancement Officer';
 
@@ -92,15 +93,15 @@ INSERT IGNORE INTO appraisal_periods (name, start_date, end_date, status, closed
 
 -- ---- the appraisals ----
 -- n numbers the officers 1 to 14 (NN/0098 to NN/0111), k the period (1 oldest to 4 the open one). The grades, remarks,
--- COs and directors follow fixed patterns, so the demo has every grade. A closed period misses some officers (they
+-- and COs follow fixed patterns, so the demo has every grade. A closed period misses some officers (they
 -- joined late or were on course); the open period holds the first ten, and the last four are still to be appraised.
 -- NN/0100 and the cancelled NN/0111 are made below.
 INSERT INTO appraisals (period_id, service_number, rank_id, ship_id, character_grade_id, efficiency_grade_id, remark, co_name,
-                        director_name, director_date, status, active_slot, created_at, created_by)
+                        status, active_slot, created_at, created_by)
 SELECT p.id, r.service_number, r.rank_id,
        (SELECT id FROM ref_ship WHERE name = IF(t.k <= 2, v.ship_before, v.ship_now)),
-       (SELECT id FROM ref_appraisal_rating WHERE code = SUBSTRING('ABBCABCDBCEBCAD', 1 + MOD(v.n * 7 + t.k * 3, 15), 1)),
-       (SELECT id FROM ref_appraisal_rating WHERE code = SUBSTRING('BACBCBDCABCEBCB', 1 + MOD(v.n * 7 + t.k * 3 + v.n, 15), 1)),
+       (SELECT id FROM ref_appraisal_rating WHERE scale = 'Character' AND code = SUBSTRING('ABBCABCDBCEBCFD', 1 + MOD(v.n * 7 + t.k * 3, 15), 1)),
+       (SELECT id FROM ref_appraisal_rating WHERE scale = 'Efficiency' AND code = SUBSTRING('BACBCBDCABCDBCB', 1 + MOD(v.n * 7 + t.k * 3 + v.n, 15), 1)),
        NULLIF(ELT(1 + MOD(v.n + t.k, 8),
          'Reliable and well turned out. Leads the watch with confidence.',
          'Sound technical knowledge; should be given more responsibility.',
@@ -111,8 +112,6 @@ SELECT p.id, r.service_number, r.rank_id,
          'Capable but inconsistent; counselled on timekeeping.',
          ''), ''),
        ELT(1 + MOD(v.n + t.k, 6), 'CDR A. DANJUMA', 'CAPT O. ADEWALE', 'CDR I. OKEKE', 'CAPT S. BASSEY', 'CDR T. LAWAL', 'LT CDR E. NWACHUKWU'),
-       IF(t.k = 4 AND MOD(v.n, 4) = 3, NULL, ELT(1 + MOD(v.n + t.k, 2), 'CDR IBRAHIM DANLADI', 'CAPT NGOZI EZE')),
-       IF(t.k = 4, IF(MOD(v.n, 4) = 3, NULL, DATE_SUB(CURDATE(), INTERVAL 2 + v.n DAY)), DATE_ADD(p.end_date, INTERVAL 20 + MOD(v.n * 3, 9) DAY)),
        'active', 1,
        IF(t.k = 4, DATE_SUB(NOW(), INTERVAL v.n - 1 DAY), DATE_ADD(p.end_date, INTERVAL 12 + MOD(v.n * 3, 9) DAY)),
        (SELECT id FROM users WHERE username = 'NN/0096')
@@ -143,7 +142,7 @@ SELECT p.id, r.service_number, r.rank_id,
 INSERT INTO appraisals (period_id, service_number, rank_id, ship_id, character_grade_id, efficiency_grade_id, remark, co_name,
                         status, active_slot, cancelled_reason, cancelled_at, cancelled_by, created_at, created_by)
 SELECT p.id, r.service_number, r.rank_id, (SELECT id FROM ref_ship WHERE name = 'NNS THUNDER'),
-       (SELECT id FROM ref_appraisal_rating WHERE code = 'D'), (SELECT id FROM ref_appraisal_rating WHERE code = 'D'),
+       (SELECT id FROM ref_appraisal_rating WHERE scale = 'Character' AND code = 'D'), (SELECT id FROM ref_appraisal_rating WHERE scale = 'Efficiency' AND code = 'D'),
        'Entered against the wrong officer.', 'CDR A. DANJUMA',
        'cancelled', NULL, 'Entered against the wrong officer; recorded again under the correct Service No.',
        DATE_SUB(NOW(), INTERVAL 5 DAY), (SELECT id FROM users WHERE username = 'NN/0097'), DATE_SUB(NOW(), INTERVAL 6 DAY), (SELECT id FROM users WHERE username = 'NN/0096')
@@ -162,7 +161,7 @@ SELECT a.cancelled_at, a.cancelled_by, 'NN/0097', 'UPDATE', 'appraisals', CONCAT
 
 INSERT INTO audit_trail (created_at, user_id, username, action, table_name, record_id, changes, ip_address)
 SELECT DATE_SUB(NOW(), INTERVAL 2 DAY), (SELECT id FROM users WHERE username = 'NN/0096'), 'NN/0096', 'UPDATE', 'appraisals', CONCAT(a.service_number, ':', a.id),
-       JSON_ARRAY(JSON_OBJECT('field', 'Efficiency Grade', 'from', 'C - Good', 'to', CONCAT(g.code, ' - ', g.name))),
+       JSON_ARRAY(JSON_OBJECT('field', 'Efficiency Grade', 'from', 'C - Moderate', 'to', CONCAT(g.code, ' - ', g.name))),
        '127.0.0.1'
   FROM appraisals a
   JOIN appraisal_periods p ON p.id = a.period_id AND p.name = '2026 Second Half'

@@ -15,6 +15,7 @@ const {
   buildOfficersCsvString,
 } = require('../../shared/excel');
 const printouts = require('./officers.printouts');
+const promotionLines = require('../promotion/record-lines');
 const { passportPhotoUrl } = require('../../shared/officer-photo');
 const { fileSafe } = require('../../shared/file-name');
 const {
@@ -745,28 +746,14 @@ const CHILD_TAB_CONFIG = Object.freeze({
     },
   },
 
+  // LB2: one line per rank; To Rank and Effective Date required; the end dates, the officer's rank and the
+  // Seniority Date follow the lines (src/modules/promotion/record-lines.js)
   promotion: {
     table: 'officer_promotion',
     listFn: officersRepo.listPromotion,
-    sanitise(body) {
-      const errors = {};
-      const rankId = parseNullableId(body.rank_id, 'rank_id', errors);
-      if (!rankId) errors.rank_id = 'Rank is required.';
-      const startDate = parseCheckedDate(body.start_date ?? null, 'start_date', errors);
-      const endDate = parseCheckedDate(body.end_date ?? null, 'end_date', errors);
-      if (startDate && endDate && endDate < startDate) {
-        errors.end_date = 'End Date cannot be earlier than Start Date.';
-      }
-      if (Object.keys(errors).length) throw validationError('Please check Promotion details.', errors);
-      return {
-        rank_id: rankId,
-        start_date: startDate ?? null,
-        end_date: endDate ?? null,
-        decoration: cleanNullableString(body.decoration ?? null, 150),
-        authority: cleanNullableString(body.authority ?? null, 150),
-        gcbno: cleanNullableString(body.gcbno ?? null, 50),
-      };
-    },
+    sanitise: (body) => promotionLines.sanitise(body),
+    verify: (fields, sn, rowId) => promotionLines.verify(fields, sn, rowId),
+    after: (tx, sn, actor) => promotionLines.after(tx, sn, actor),
   },
 
   appointment: {
@@ -1001,6 +988,7 @@ async function createChildRecord(serviceNumberRaw, tabKey, body, actor) {
       }, tx.connection);
       const after = await officersRepo.findChildRow(cfg.table, id, officer.service_number, tx.connection);
       await audit.record(tx, actor, { action: 'INSERT', table: cfg.table, recordId: `${officer.service_number}:${id}`, after });
+      if (cfg.after) await cfg.after(tx, officer.service_number, actor);
     });
   } catch (err) {
     if (err && err.code === 'ER_DUP_ENTRY' && tabKey === 'language') {
@@ -1039,6 +1027,7 @@ async function updateChildRecord(serviceNumberRaw, tabKey, rowIdRaw, body, actor
       await officersRepo.updateChildRow(cfg.table, rowId, officer.service_number, fields, tx.connection);
       const after = await officersRepo.findChildRow(cfg.table, rowId, officer.service_number, tx.connection);
       await audit.record(tx, actor, { action: 'UPDATE', table: cfg.table, recordId: `${officer.service_number}:${rowId}`, before, after });
+      if (cfg.after) await cfg.after(tx, officer.service_number, actor);
     });
   } catch (err) {
     if (err && err.code === 'ER_DUP_ENTRY' && tabKey === 'language') {
@@ -1071,6 +1060,7 @@ async function deleteChildRecord(serviceNumberRaw, tabKey, rowIdRaw, actor) {
       throw notFound('Record not found.');
     }
     await audit.record(tx, actor, { action: 'DELETE', table: cfg.table, recordId: `${officer.service_number}:${rowId}`, before });
+    if (cfg.after) await cfg.after(tx, officer.service_number, actor);
   });
 
   const updatedOfficer = tabKey === 'appointment' ? await officersRepo.findByServiceNumber(officer.service_number) : officer;
@@ -1379,12 +1369,12 @@ const TAB_PDF_SPECS = Object.freeze({
     listFn: officersRepo.listPromotion,
     columns: [
       { label: 'S/N', kind: 'index', w: '6%' },
-      { label: 'Rank', key: 'rank_name', w: '18%' },
-      { label: 'Start Date', key: 'start_date', kind: 'date', w: '12%' },
-      { label: 'End Date', key: 'end_date', kind: 'date', w: '12%' },
-      { label: 'Decoration', key: 'decoration', w: '18%' },
-      { label: 'Authority', key: 'authority', kind: 'code', w: '20%' },
-      { label: 'GCB No.', key: 'gcbno', kind: 'code' },
+      { label: 'From Rank', key: 'from_rank_name', w: '14%' },
+      { label: 'To Rank', key: 'rank_name', w: '14%' },
+      { label: 'Effective Date', key: 'start_date', kind: 'date', w: '11%' },
+      { label: 'Signal Code', key: 'authority', kind: 'code', w: '19%' },
+      { label: 'Decoration/Award', key: 'decoration', w: '16%' },
+      { label: 'Remark', key: 'remark' },
     ],
   },
   appointment: {

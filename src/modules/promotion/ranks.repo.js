@@ -42,13 +42,15 @@ async function endLine(id, endDate, conn) {
 
 async function insertLine(l, conn) {
   const res = await db.query(
-    'INSERT INTO officer_promotion (service_number, start_date, end_date, rank_id, decoration, authority, created_by) VALUES (?, ?, NULL, ?, ?, ?, ?)',
-    [l.serviceNumber, l.startDate, l.rankId, l.decoration || null, l.authority || null, l.userId || null], conn);
+    'INSERT INTO officer_promotion (service_number, start_date, end_date, rank_id, decoration, authority, remark, created_by) VALUES (?, ?, NULL, ?, ?, ?, ?, ?)',
+    [l.serviceNumber, l.startDate, l.rankId, l.decoration || null, l.authority || null, l.remark || null, l.userId || null], conn);
   return res.insertId;
 }
 
-async function setRank(serviceNumber, rankId, userId, conn) {
-  await db.query('UPDATE officers SET rank_id = ? WHERE service_number = ?', [rankId, serviceNumber], conn);
+/** The officer's rank, and its Seniority Date: the date of the promotion (LB2: the months in rank count from it). */
+async function setRank(serviceNumber, rankId, userId, conn, date = null) {
+  if (date) await db.query('UPDATE officers SET rank_id = ?, seniority_date = ? WHERE service_number = ?', [rankId, date, serviceNumber], conn);
+  else await db.query('UPDATE officers SET rank_id = ? WHERE service_number = ?', [rankId, serviceNumber], conn);
 }
 
 module.exports = { officer, officerRaw, rank, ranks, openLines, lineRaw, endLine, insertLine, setRank };

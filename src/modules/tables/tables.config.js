@@ -29,7 +29,6 @@
  *       hint      a line under the field
  *   details    true: a row opens View Details (every field, with Edit) instead of the edit dialog; for
  *              a table whose list shows only some of its columns (Country)
- *   rule       'score-range': the table's own check (see tables.service.js)
  *   order      ORDER BY (default: sort_order, name)
  *
  * Where a row is used is not configured: it is read from the database's declared foreign keys
@@ -289,15 +288,13 @@ const TABLES = [
     title: 'Appraisal Ratings',
     item: 'Grade',
     table: 'ref_appraisal_rating',
-    rule: 'score-range',
+    // two grade scales: Character (A to F) and Efficiency (A to D); a code and a name are unique within the scale
     columns: [
-      code(5, { required: true, list: true }),
-      nameColumn('Grade', 50),
-      { key: 'score_low', label: 'Lowest Score', type: 'number', required: true, min: 0, max: 100 },
-      { key: 'score_high', label: 'Highest Score', type: 'number', required: true, min: 0, max: 100 },
-      { key: 'score_range', label: 'Score Range', type: 'virtual', list: true },
+      select('scale', 'Scale', ['Character', 'Efficiency'], { required: true, list: true, hint: 'Character is graded A to F, Efficiency A to D' }),
+      code(5, { required: true, list: true, scope: ['scale'] }),
+      nameColumn('Grade', 50, { scope: ['scale'] }),
     ],
-    order: 't.score_high DESC, t.score_low DESC, t.name ASC',
+    order: "FIELD(t.scale, 'Character', 'Efficiency'), t.code ASC, t.name ASC",
   },
   {
     slug: 'qualification',

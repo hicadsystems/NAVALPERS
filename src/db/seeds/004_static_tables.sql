@@ -51,13 +51,18 @@ UPDATE ref_state t JOIN (SELECT 'Abia' AS c0, 'AB' AS c1, 'South East' AS c2 UNI
    SET t.code = m.c1, t.geo_political_zone_id = (SELECT id FROM ref_geo_political_zone WHERE name = m.c2)
  WHERE t.code IS NULL;
 
--- Appraisal Ratings
-INSERT IGNORE INTO ref_appraisal_rating (code, name, score_low, score_high, sort_order) VALUES
-  ('A', 'Outstanding', 90, 100, 1),
-  ('B', 'Very Good', 75, 89, 2),
-  ('C', 'Good', 60, 74, 3),
-  ('D', 'Fair', 45, 59, 4),
-  ('E', 'Poor', 0, 44, 5);
+-- Appraisal Ratings: the two grade scales, Character A to F and Efficiency A to D
+INSERT IGNORE INTO ref_appraisal_rating (scale, code, name, sort_order) VALUES
+  ('Character', 'A', 'V', 1),
+  ('Character', 'B', 'V(*)', 2),
+  ('Character', 'C', 'Good', 3),
+  ('Character', 'D', 'Fair', 4),
+  ('Character', 'E', 'Indifferent', 5),
+  ('Character', 'F', 'Bad', 6),
+  ('Efficiency', 'A', 'Superior', 1),
+  ('Efficiency', 'B', 'Satisfactory', 2),
+  ('Efficiency', 'C', 'Moderate', 3),
+  ('Efficiency', 'D', 'Inferior', 4);
 
 -- Disciplinary Offences and Sanctions
 INSERT IGNORE INTO ref_disciplinary_offence (name, code, category, sort_order) VALUES

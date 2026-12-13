@@ -111,15 +111,21 @@ export const CHILD_TABS = [
   },
   {
     key: 'promotion', label: 'Promotion', bundleKey: 'promotion', noun: 'Promotion', addLabel: 'Add Promotion', icon: 'trending-up', pdf: true,
+    // LB2: one line per rank; the end dates, the rank on Basic Details and the Seniority Date follow the lines
     fields: (L) => [
-      { name: 'rank_id', label: 'Rank', type: 'select', lookup: 'ranks', options: opts(L.ranks), required: true },
-      { name: 'start_date', label: 'Start Date', type: 'date' },
-      { name: 'end_date', label: 'End Date', type: 'date' },
-      { name: 'decoration', label: 'Decoration' },
-      { name: 'authority', label: 'Authority' },
-      { name: 'gcbno', label: 'GCB No' },
+      { name: 'rank_id', label: 'To Rank', type: 'select', lookup: 'ranks', options: opts(L.ranks), required: true, hint: 'From Rank is the rank before it' },
+      { name: 'start_date', label: 'Effective Date', type: 'date', required: true },
+      { name: 'authority', label: 'Signal Code', attrs: { maxlength: '150', placeholder: 'e.g. NHQ/NP/PROM/052/2026' } },
+      { name: 'decoration', label: 'Decoration/Award', hint: 'Up to 50 characters', attrs: { maxlength: '50' } },
+      { name: 'remark', label: 'Remark', span: 'full', hint: 'Up to 100 characters', attrs: { maxlength: '100' } },
+      { type: 'note', text: 'The rank on Basic Details and the Seniority Date follow the latest line. The audit trail keeps every change.' },
     ],
-    columns: [['Rank', (r) => r.rank_name], ['Start', (r) => d(r.start_date)], ['End', (r) => (r.end_date ? d(r.end_date) : 'Present')], ['Decoration', (r) => r.decoration], ['Authority', (r) => r.authority], ['GCB No', (r) => r.gcbno]],
+    title: (r) => `${r.from_rank_code || r.from_rank_name || '-'} to ${r.rank_code || r.rank_name || '-'}`,
+    columns: [['To Rank', (r) => r.rank_name], ['From Rank', (r) => r.from_rank_name], ['Effective Date', (r) => d(r.start_date)], ['Signal Code', (r) => r.authority]],
+    details: (r) => [
+      ['From Rank', r.from_rank_name], ['To Rank', r.rank_name], ['Effective Date', d(r.start_date)], ['Signal Code', r.authority],
+      ['Decoration/Award', r.decoration], ['Remark', r.remark],
+    ],
   },
   {
     key: 'appointment', label: 'Appointment', bundleKey: 'appointment', noun: 'Posting', addLabel: 'Add Posting', icon: 'ship', pdf: true, look: 'timeline',
