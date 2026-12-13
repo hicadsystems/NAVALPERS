@@ -368,7 +368,8 @@ async function apiFlow(browser, db) {
   const names = byName.body.data.map((x) => x.surname);
   check(names.every((n, i) => i === 0 || names[i - 1].localeCompare(n, 'en', { sensitivity: 'base' }) <= 0), 'All Personnel: Sort By name');
   const byRank = await api(page, 'GET', `${R}/personnel?sort=rank&status=current`);
-  check(/RADM|CDRE|CAPT/.test(byRank.body.data[0].rankCode), 'All Personnel: Sort By rank puts the highest first', byRank.body.data[0].rankCode);
+  // LB2's seed has an Admiral (NN/1109), the top rank
+  check(/^(ADM|VADM|RADM|CDRE|CAPT)$/.test(byRank.body.data[0].rankCode), 'All Personnel: Sort By rank puts the highest first', byRank.body.data[0].rankCode);
   check(pAll.body.data.every((x) => x.status === 'current' || !x.ship), 'All Personnel: a former officer shows no ship');
   // one query: the screen, the PDF and the workbook
   const q = `status=current&commandId=${western.id}`;

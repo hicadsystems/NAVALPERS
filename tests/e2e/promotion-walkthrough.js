@@ -753,7 +753,7 @@ async function layoutPass(browser, viewport, theme, state) {
   for (const [route, openMain] of plan) {
     await go(page, route);
     await noOverflow(page, `${label} ${route}`);
-    await shot(page, `${viewport.width}-${theme}-${route.replace(/\//g, '-')}`);
+    await shot(page, `${viewport.width}-${theme}-${route.replace(/[/?=]/g, '-')}`);
     await openMain();
     await dialogOf(page).waitFor();
     await page.waitForFunction(() => !document.querySelector('#overlay-root')?.textContent.includes('Loading'), null, { timeout: 10000 });
@@ -762,7 +762,7 @@ async function layoutPass(browser, viewport, theme, state) {
     check(fits, `${label} ${route}: its dialog fits`);
     const words = `${await main(page).innerText()} ${await dialogOf(page).innerText()}`;
     check(!/\b(null|undefined|NaN|\[object Object\])\b/.test(words), `${label} ${route}: no null, undefined or NaN on the page or in the dialog`);
-    await shot(page, `${viewport.width}-${theme}-${route.replace(/\//g, '-')}-dialog`);
+    await shot(page, `${viewport.width}-${theme}-${route.replace(/[/?=]/g, '-')}-dialog`);
     await closeAll(page);
   }
   if (phone) {

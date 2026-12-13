@@ -180,7 +180,13 @@ async function pickOfficer(page, scope, label, text, sn) {
   await option.waitFor();
   await option.click();
 }
-const chooseIn = (page, name, index) => dialogOf(page).locator(`select[name="${name}"]`).first().evaluate((el, i) => { el.value = el.options[i].value; el.dispatchEvent(new Event('change', { bubbles: true })); }, index);
+// the dialog's dropdowns: the index counts the placeholder as 0, so 1 is the first grade
+async function chooseIn(page, name, index) {
+  await dialogOf(page).locator(`.custom-dropdown-wrapper[name="${name}"] input:not(.custom-dropdown-hidden)`).first().click();
+  const options = page.locator('.custom-dropdown-list:visible .custom-dropdown-item:not(.cdd-placeholder)');
+  await options.first().waitFor();
+  await options.nth(index - 1).click();
+}
 const ddmmyyyy = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
 
 // ---- the rules through the API ------------------------------------------------------------------------

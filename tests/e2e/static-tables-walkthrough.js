@@ -932,7 +932,7 @@ const SPEC = {
   genotype: { fields: { name: [150, true], description: [30, false] } },
   country: { fields: { name: [50, true], code: [3, true], capital: [50, false], continent: [null, false], telephone_code: [15, false], internet_code: [15, false], currency_name: [50, false], currency_code: [15, false] } },
   qualification: { fields: { name: [50, true], code: [10, true], type_code: [5, false], type: [50, false] } },
-  'appraisal-ratings': { fields: { scale: [null, true], code: [5, true], name: [50, true] } },
+  'appraisal-ratings': { fields: { name: [50, true], code: [5, true], scale: [null, true] } },
   branch: { fields: { name: [150, true], code: [2, true] } },
   'exit-type': { fields: { name: [150, true], code: [2, true], keeps_current: [null, false], is_death: [null, false] } },
   'entry-mode': { fields: { name: [150, true], code: [5, true], sort_order: [1, true] } },

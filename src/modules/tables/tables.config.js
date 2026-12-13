@@ -290,9 +290,9 @@ const TABLES = [
     table: 'ref_appraisal_rating',
     // two grade scales: Character (A to F) and Efficiency (A to D); a code and a name are unique within the scale
     columns: [
-      select('scale', 'Scale', ['Character', 'Efficiency'], { required: true, list: true, hint: 'Character is graded A to F, Efficiency A to D' }),
-      code(5, { required: true, list: true, scope: ['scale'] }),
       nameColumn('Grade', 50, { scope: ['scale'] }),
+      code(5, { required: true, list: true, scope: ['scale'] }),
+      select('scale', 'Scale', ['Character', 'Efficiency'], { required: true, list: true, hint: 'Character is graded A to F, Efficiency A to D' }),
     ],
     order: "FIELD(t.scale, 'Character', 'Efficiency'), t.code ASC, t.name ASC",
   },
