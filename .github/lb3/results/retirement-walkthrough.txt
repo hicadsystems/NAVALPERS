@@ -1,0 +1,100 @@
+
+Administrator, desktop, light: the whole cycle
+  ok    the officer with an account is signed in
+  ok    Exit / Retirement has lost its Soon badge
+  ok    the module opens on List Of Officers Due
+  ok    tab: List Of Officers Due
+  ok    tab: Data Processing
+  ok    tab: Retirement List
+  ok    tab: Retirement Report
+  ok    tab: Excel Upload
+  ok    tab: Print Service Details
+  ok    tab: Verification Forms
+  ok    Ctrl K finds and opens Excel Upload
+  ok    Due list: the count and how many are already in a proposal
+  ok    Due list: 25 a page from the server, the oldest first
+  ok    Due list: a closed retirement and a running re-engagement are left out
+  ok    Due list: a pending disciplinary case shows as a pill
+  ok    Due list: the dialog warns of the pending case, and says nothing blocks
+  ok    Due list: details read as label and value rows
+  ok    Due list: the dialog writes nothing
+  ok    Due list: reading, searching and opening make no proposal
+  ok    Create Proposal: the number and how many officers go in
+  ok    Create Proposal: Cancel writes nothing
+  ok    Create Proposal: made when confirmed
+  ok    Create Proposal: the officer is in the proposal, pending
+  ok    Create Proposal: a proposal changes no officer
+  ok    Create Proposal: Data Processing opens with the new proposal chosen
+  ok    Proposals: the new proposal holds its one officer
+  ok    Proposals: a row opens the officer with its proposal
+  ok    Proposals: the dialog has Process
+  ok    Proposals: the dialog has Re-engage
+  ok    Proposals: the dialog has Remove
+  ok    Proposals: the dialog has Open Record
+  ok    Process: the death documents stay hidden until a Death exit type is chosen
+  ok    Process: an empty form shows its errors under the fields
+  ok    Process: the reason field takes 100 characters at most
+  ok    Process: saved as Pending
+  ok    Process: a pending retirement changes nothing else
+  ok    Proposals: the row now shows its exit type
+  ok    Process: Closed asks first, says it is final, and that a later date is scheduled
+  ok    Process: a future exit date closes as Scheduled
+  ok    Scheduled: through src/shared/scheduled, for the exit date
+  ok    Scheduled: the officer stays current until the date
+  ok    Record: a scheduled retirement shows Leaves dd/mm/yyyy in the header
+  ok    Record: a re-engaged officer shows Re-engaged to dd/mm/yyyy in the header
+  ok    Record: a former officer shows neither
+  ok    Add Officer: a current officer is found with the officer search and added
+  ok    Add Officer: the row is pending
+  ok    Add Officer: an officer already in a proposal is refused, with the proposal named
+  ok    Process: Closed without an exit date is refused
+  ok    Process: an exit date before the Date Enlisted (no Date of Commission) is refused
+  ok    Process: Closed with today as the exit date says the officer becomes Former now
+  ok    Process: closed
+  ok    Closing: the officer is Former with its exit type, date and reason
+  ok    Closing: its open posting ended
+  ok    Closing: its user account is deactivated
+  ok    Closing: its sessions ended
+  ok    Closing: the signed-in officer is refused at its next request (401)
+  ok    Closing: and cannot sign in again
+  ok    Closing: Manage Users shows the account as inactive
+  ok    Former Officers: the retired officer is listed
+  ok    Current Officers: and no longer listed
+  ok    Process: a pending case warns in the officer's dialog
+  ok    Process: and in the form
+  ok    Process: the retirement closes (nothing blocks)
+  ok    Process: the officer is Former and its case stays pending, as decided
+  ok    Re-engage: an empty form shows its errors
+  ok    Re-engage: recorded
+  ok    Re-engage: the officer stays current, with no exit type
+  ok    Re-engage: ends after the period
+  ok    Re-engage: not a retirement: the row leaves the proposal
+  ok    Re-engage: not due while it runs
+  ok    Remove: asks first
+  ok    Remove: the officer leaves the proposal
+  ok    Remove: and stays current
+  ok    Scheduled: a seeded pending retirement is scheduled for its exit date
+  ok    Scheduled: nothing takes effect before its date
+  ok    Scheduled: on their dates the scheduled retirements take effect
+  ok    Scheduled: the officers are Former
+  ok    Scheduled: and their retirement rows are closed
+  ok    Scheduled: the exit is in the audit trail, by SYSTEM
+  ok    Process: the page still draws after the exits
+  ok    Print Service Details: a former officer is found, with its details as label and value rows
+  ok    Service Details: opens in the preview with its pages (1 page)
+  ok    Service Details: no browser PDF viewer
+  ok    Print Service Details: Reset clears the search
+locator.waitFor: Error: strict mode violation: locator('#app-main').getByText('Current', { exact: true }) resolved to 2 elements:
+    1) <span class="inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-2xs font-semibold bg-success-soft text-success">Current</span> aka locator('span').filter({ hasText: 'Current' })
+    2) <dd class="min-w-0 break-words">Current</dd> aka getByRole('definition').filter({ hasText: 'Current' })
+
+Call log:
+  - waiting for locator('#app-main').getByText('Current', { exact: true }) to be visible
+
+    at adminFlow (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/retirement-walkthrough.js:506:58)
+    at async main_ (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/retirement-walkthrough.js:1223:5) {
+  log: [
+    "  - waiting for locator('#app-main').getByText('Current', { exact: true }) to be visible"
+  ]
+}
+RESULT retirement-walkthrough: FAILED (exit 1) in 25 s
