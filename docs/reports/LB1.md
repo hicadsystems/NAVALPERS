@@ -2,7 +2,7 @@
 
 - Package: LB1 Appointment (`docs/waves/wave-3-lead-build.md`, LB1, with PLAN 9a decisions 1 to 12; LD1's design)
 - Branch: `appointment`, from `main` at e947188
-- Last commit: see `git log -1` on the branch (this note is committed after 3747523, "LB1: remove the check workflow
+- Last commit: see `git log -1` on the branch (this note is committed after af42ec5, "LB1: remove the check workflow
   and its scripts"); the app is in 62d36d0, the guide in e975489, the fixes from the checks in 3d65102 and cb364df
 - Done by: swizfcodes
 - Date: 13/12/2026
@@ -83,7 +83,7 @@
 ## Checks
 
 On GitHub Actions, on `appointment` itself, a fresh MySQL 8.0 database per walkthrough. The last run, at cb364df
-(3747523 after it only removes the workflow and keeps the results in `docs/reports/LB1-shots/results/`):
+(af42ec5 after it only removes the workflow and keeps the results in `docs/reports/LB1-shots/results/`):
 
 - appointment-walkthrough: 235 passed, 0 failed, in 72 s. New: the due rule from Settings (a Lieutenant at 20 months
   leaves one officer out, then back to 18), APPT- codes, Edit Posting needing New Ship and Appointed As, Print
@@ -109,7 +109,7 @@ On GitHub Actions, on `appointment` itself, a fresh MySQL 8.0 database per walkt
 - service-number-walkthrough: 97 passed, 0 failed, in 32 s
 - static-tables-walkthrough: 2084 passed, 0 failed, in 180 s
 - officers-documents-walkthrough: failed once at cb364df (160 passed, 4 failed in 42 s: the officer search select
-  still showed "Loading"), then passed on the same commit (164 passed, 0 failed, in 41 s). It passed at 3d65102 too.
+  still showed "Loading"), then passed on the same commit (164 passed, 0 failed, in 41 s; the file in `results/` is the second run). It passed at 3d65102 too.
 - installable-walkthrough (fails now and then on main; not fixed), three runs each: at cb364df failed in 61 s
   ("390px light: the service worker registers and controls the page"), failed in 49 s and failed in 78 s (both
   "390px light: Reload activates the new worker and reloads"); at 3d65102 passed, passed, failed ("390px dark: the
