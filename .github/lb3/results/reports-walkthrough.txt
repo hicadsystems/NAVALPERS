@@ -1,0 +1,107 @@
+
+Administrator: the screens at 1440 px, light
+  ok    Reports: the menu item has lost its Soon badge
+  ok    Reports: the seven tabs in the live order
+  ok    Ctrl K finds and opens Nominal Roll
+  ok    Ctrl K finds and opens Manning State
+  ok    Ctrl K finds and opens Retirement Forecast
+  ok    Ctrl K finds and opens Ship History
+  ok    Ctrl K finds and opens All Personnel
+  ok    Ctrl K finds and opens Disposition
+  ok    Ctrl K finds and opens Ten Appointments
+  ok    Ship History: without a ship it asks for one
+  ok    Ship History: Export Excel is off until a ship is picked
+  ok    Ship History: Print PDF is off until a ship is picked
+  ok    Ship History: the figures (postings, aboard now, average tour) and the list
+  ok    Ship History: an open posting says Aboard
+  ok    Ship History: a From after To shows an error and switches the workbook off
+  ok    Ship History: a row opens with the posting and Open Record
+  ok    Ship History: opens in the preview with its pages (3 pages)
+  ok    Ship History: no browser PDF viewer
+  ok    Ship History: Export Excel downloads a workbook
+  ok    All Personnel: the figures (personnel, current, RTD)
+  ok    All Personnel: 25 a page
+  ok    All Personnel: the status says All, spelled properly
+  ok    All Personnel: Exit Type is hidden until RTD is chosen
+  ok    All Personnel: Status RTD lists the officers who have left, marked RTD
+  ok    All Personnel: Exit Type shows with RTD
+  ok    All Personnel: Exit Type RETIRED lists its 5
+  ok    All Personnel: Exit Type hides again (and clears) without RTD
+  ok    All Personnel: Command and Status together
+  ok    All Personnel: a row opens the officer's details as label and value rows
+  ok    All Personnel: Local Government waits for a State
+  ok    All Personnel: a State opens its Local Governments
+  ok    All Personnel: Local Government lists only that State's
+  ok    All Personnel: Apapa lists its 7
+  ok    All Personnel: a Rank From above Rank To says so and lists nothing
+  ok    Officers Report: opens in the preview with its pages (20 pages)
+  ok    Officers Report: no browser PDF viewer
+  ok    All Personnel: Export Excel downloads a workbook
+  ok    Disposition: the figures and the rank strip
+  ok    Disposition: ships and units, each with its officers and share
+  ok    Disposition: the key columns are ship/establishment, officers and share
+  ok    Disposition: the As At line
+  ok    Disposition: without a Specialisation it says how to list officers by name
+  ok    Disposition: a row opens its counts by rank
+  ok    Disposition: Nominal Roll from a ship opens with that ship picked
+  ok    Disposition Report: opens in the preview with its pages (13 pages)
+  ok    Disposition Report: no browser PDF viewer
+  ok    Disposition: Export Excel downloads a workbook
+  ok    Disposition: the Command filter
+  ok    Disposition: a Specialisation offers Counts by Ship and List Officers
+  ok    Disposition: List Officers lists Western's 21 navigators by name
+  ok    Disposition: the list's columns
+  ok    Disposition: an officer opens with Open Record
+  ok    Disposition Report of one specialisation: opens in the preview with its pages (2 pages)
+  ok    Disposition Report of one specialisation: no browser PDF viewer
+  ok    Disposition (list): Export Excel downloads a workbook
+  ok    Disposition: Counts by Ship comes back
+  ok    Ten Appointments: the figures
+  ok    Ten Appointments: 25 a page
+  ok    Ten Appointments: the columns
+  ok    Ten Appointments: the Branch filter (Marine Engineering, 45)
+  ok    Ten Appointments: NN/1671 opens with its latest ten of 14, newest first
+  ok    Ten Appointments: the officer's details and Open Record
+  ok    Ten Appointments: HICO001 says None on file
+  ok    Ten Appointments: and its dialog says so
+  ok    Ten Appointments Report: opens in the preview with its pages (11 pages)
+  ok    Ten Appointments Report: no browser PDF viewer
+  ok    Ten Appointments: Export Excel downloads a workbook
+  ok    Dashboard: a tile per active branch with its current officers, matching the tables
+  ok    Dashboard: the Seaman tile opens the Current Officers List for that branch (101)
+  ok    Nominal Roll: without a ship or a command it asks for one
+  ok    Nominal Roll: Print PDF is off until one is picked
+  ok    Nominal Roll: choosing a command narrows the ships to its own
+  ok    Nominal Roll: a command lists every ship's officers, with the total and the rank groups
+  ok    Nominal Roll: across a command each row names its ship
+  ok    Nominal Roll: one ship
+  ok    Nominal Roll: a row opens the officer with Open Record
+  ok    Nominal Roll: Open Record opens the officer's record
+  ok    Nominal Roll: opens in the preview with its pages (2 pages)
+  ok    Nominal Roll: no browser PDF viewer
+  ok    Nominal Roll: Export Excel downloads a workbook
+  ok    Nominal Roll: the Rank filter
+  ok    Manning State: the figures (ships, required, borne, short)
+  ok    Manning State: the key columns
+  ok    Manning State: the difference pills (short red, over amber)
+  ok    Manning State: Short only leaves the ships that are short
+  ok    Manning State: a row opens the ship's lines by rank and specialisation
+  ok    Manning State: opens in the preview with its pages (2 pages)
+  ok    Manning State: no browser PDF viewer
+  ok    Manning State: Export Excel downloads a workbook
+  ok    Retirement Forecast: 12 months is the default
+  ok    Retirement Forecast: the figures, one for those already due today
+  ok    Retirement Forecast: the figure for each quarter
+  ok    Retirement Forecast: each row says when and why (age or service)
+  ok    Retirement Forecast: 24 months lists more, with eight quarters
+  ok    Retirement Forecast: the dialog holds the dates and Open Record
+  ok    Retirement Forecast: opens in the preview with its pages (2 pages)
+  ok    Retirement Forecast: no browser PDF viewer
+  ok    Retirement Forecast: Export Excel downloads a workbook
+page.waitForFunction: Timeout 30000ms exceeded.
+    at screensFlow (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/reports-walkthrough.js:975:14)
+    at async main_ (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/reports-walkthrough.js:1066:5) {
+  log: [],
+  name: 'TimeoutError'
+}
+RESULT reports-walkthrough: FAILED (exit 1) in 63 s
