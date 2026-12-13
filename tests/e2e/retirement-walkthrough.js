@@ -895,7 +895,7 @@ async function lb3Flow(browser, db) {
   await page.locator('#rail nav a', { hasText: 'Retirement' }).first().click();
   await page.waitForFunction(() => location.hash === '#retirement/due');
   await settle(page);
-  const tabs = (await page.locator('#module-tabs a').allInnerTexts()).map((t) => t.replace(/\s+/g, ' ').trim());
+  const tabs = [...new Set((await page.locator('#module-tabs a').allInnerTexts()).map((t) => t.replace(/\s+/g, ' ').trim()))]; // the strip draws each tab twice (desktop and phone)
   check(tabs.length === MENU.length && MENU.every((t, i) => tabs[i] === t), 'Menu: the module opens on List Of Officers Due, with decision 21\'s seven pages in its order', JSON.stringify(tabs));
   for (const t of MENU) {
     await page.locator('#module-tabs a', { hasText: t }).first().click();
@@ -1075,10 +1075,10 @@ async function lb3Flow(browser, db) {
   check(/4 retirements imported/.test(await toastText(page, /imported/)), 'Upload: imported');
   const done = (await main(page).locator('[data-upload-done]').innerText()).replace(/\s+/g, ' ');
   check(/3 closed and 1 scheduled/.test(done) && /2 came with warnings/.test(done) && /Retirement List/.test(done), 'Upload: the result counts the closed, the scheduled and the warnings, and points to the Retirement List', done);
-  const after = await all(db, "SELECT o.service_number AS sn, o.status, g.name AS gender, k.code AS rank FROM officers o JOIN ref_rank k ON k.id = o.rank_id LEFT JOIN ref_gender g ON g.id = o.gender_id WHERE o.service_number IN ('NN/1207','NN/1208','NN/1209','NN/1210','NN/1211','NN/1212') ORDER BY 1");
+  const after = await all(db, "SELECT o.service_number AS sn, o.status, g.name AS gender, k.code AS rank_code FROM officers o JOIN ref_rank k ON k.id = o.rank_id LEFT JOIN ref_gender g ON g.id = o.gender_id WHERE o.service_number IN ('NN/1207','NN/1208','NN/1209','NN/1210','NN/1211','NN/1212') ORDER BY 1");
   const by = Object.fromEntries(after.map((r) => [r.sn, r]));
   check(by['NN/1207'].status === 'former' && by['NN/1208'].status === 'former' && by['NN/1209'].status === 'former' && by['NN/1212'].status === 'current' && by['NN/1210'].status === 'current' && by['NN/1211'].status === 'current', 'Upload: past dates are Former, a later date stays current, the rows with errors are left alone', JSON.stringify(after));
-  check(by['NN/1208'].gender === 'Female' && by['NN/1209'].rank === 'LT', 'Upload: a warning keeps the record\'s details');
+  check(by['NN/1208'].gender === 'Female' && by['NN/1209'].rank_code === 'LT', 'Upload: a warning keeps the record\'s details');
   check((await one(db, "SELECT COUNT(*) AS n FROM scheduled_changes WHERE service_number = 'NN/1212' AND kind = 'retirement' AND status = 'scheduled'")).n === 1, 'Upload: the later date is scheduled');
   check((await api(page, 'GET', '/api/retirement/list?q=NN%2F12&pageSize=50')).body.data.items.filter((x) => ['NN/1207', 'NN/1208', 'NN/1209', 'NN/1212'].includes(x.serviceNumber)).length === 4, 'Upload: the imported rows are on the Retirement List');
 
@@ -1127,7 +1127,7 @@ async function lb3Flow(browser, db) {
     check((await rs(m, u, d)) === 403, `Due list reader: ${m} ${u} is 403`);
   }
   await go(reader.page, 'retirement/due');
-  const readerTabs = (await reader.page.locator('#module-tabs a').allInnerTexts()).map((t) => t.trim());
+  const readerTabs = [...new Set((await reader.page.locator('#module-tabs a').allInnerTexts()).map((t) => t.trim()))];
   check(readerTabs.length <= 1 && await main(reader.page).getByRole('button', { name: 'Create Proposal' }).count() === 0, 'Due list reader: one page, and no Create Proposal', JSON.stringify(readerTabs));
   check(reader.errors.length === 0, 'Due list reader: no browser errors', reader.errors.join(' | '));
   await reader.context.close();
@@ -1140,7 +1140,7 @@ async function lb3Flow(browser, db) {
     check((await ps(m, u, d)) === 403, `Proposer: ${m} ${u} is 403`);
   }
   await go(proposer.page, 'retirement/due');
-  const propTabs = (await proposer.page.locator('#module-tabs a').allInnerTexts()).map((t) => t.replace(/\s+/g, ' ').trim());
+  const propTabs = [...new Set((await proposer.page.locator('#module-tabs a').allInnerTexts()).map((t) => t.replace(/\s+/g, ' ').trim()))];
   check(propTabs.join('|') === 'List Of Officers Due|Retirement List', 'Proposer: the menu shows only its two pages', JSON.stringify(propTabs));
   await findOne(proposer.page, 'NN/1202');
   await main(proposer.page).getByRole('button', { name: 'Create Proposal' }).click();
