@@ -31,6 +31,9 @@ export async function mountAdminSettings(outlet, { info } = {}) {
 
   const note = h('div', { className: 'mb-4 rounded-card border border-border bg-subtle px-4 py-3 text-sm text-muted-foreground', dataset: { settingsNote: '' }, text: 'These are stand-in rules until Hicad confirms the real ones. A change applies at once, everywhere the rule is used, and is kept in the Audit Trail.' });
   const list = h('div', { className: 'grid grid-cols-1 gap-4 desk:grid-cols-2' });
+  // the per-rank card's sub-heading and Edit buttons (declared before the first draw)
+  const SUB = 'min-w-0 flex-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground';
+  const editBtn = (label, onClick) => (canEdit ? button({ label: 'Edit', icon: 'pencil', variant: 'outline', ariaLabel: label, onClick }) : null);
   outlet.replaceChildren(pageHeader({ title: info ? info.title : 'Settings', subtitle: info ? info.subtitle : '' }), note, list);
   draw();
 
@@ -44,8 +47,6 @@ export async function mountAdminSettings(outlet, { info } = {}) {
   }
 
   // ---- a group with a value per rank (Appointment): the ranks, the bands and the Changes log ----
-  const SUB = 'min-w-0 flex-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground';
-  const editBtn = (label, onClick) => (canEdit ? button({ label: 'Edit', icon: 'pencil', variant: 'outline', ariaLabel: label, onClick }) : null);
 
   function perRankCard(g) {
     const p = g.perRank;
