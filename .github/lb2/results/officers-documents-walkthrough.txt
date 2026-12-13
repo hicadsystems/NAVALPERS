@@ -171,7 +171,7 @@ The screens at 390 px, dark
   ok    without-390-dark: the record's Documents tab lists no confidential document
   ok    without-390-dark: the record's Documents tab does not scroll sideways
   ok    without-390-dark: no browser errors
-  ok    the walk-through ran within five minutes (41 s)
+  ok    the walk-through ran within five minutes (45 s)
 
 164 passed, 0 failed
-RESULT officers-documents-walkthrough: passed in 41 s
+RESULT officers-documents-walkthrough: passed in 46 s

@@ -322,7 +322,7 @@ Administrator: the API
   ok    All Personnel: the shipId filter
   ok    All Personnel: filters combine
   ok    All Personnel: Sort By name
-  FAIL  All Personnel: Sort By rank puts the highest first: ADM
+  ok    All Personnel: Sort By rank puts the highest first
   ok    All Personnel: a former officer shows no ship
   ok    All Personnel: the workbook holds every row of the screen's query
   ok    All Personnel: the workbook headers
@@ -427,6 +427,6 @@ Administrator: the API
   ok    Exclusions: (the forecast had officers to start with)
   ok    Admin API: no browser errors
 
-Total time 152 s (limit 300 s).
-405 checks passed, 1 failed.
-RESULT reports-walkthrough: FAILED (exit 1) in 152 s
+Total time 187 s (limit 300 s).
+406 checks passed, 0 failed.
+RESULT reports-walkthrough: passed in 187 s

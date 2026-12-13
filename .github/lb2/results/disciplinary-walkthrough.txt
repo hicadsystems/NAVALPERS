@@ -218,6 +218,6 @@ Roles that may not do everything
   ok    API: nor the two lists
   ok    no browser errors
 
-Total time 62 s (limit 300 s).
+Total time 69 s (limit 300 s).
 207 checks passed, 0 failed.
-RESULT disciplinary-walkthrough: passed in 62 s
+RESULT disciplinary-walkthrough: passed in 69 s

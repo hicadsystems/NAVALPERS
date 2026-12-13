@@ -333,24 +333,104 @@ Settings, desktop, light
   ok    Settings: a card for Promotion
   ok    Settings: a card for Retirement
   ok    Settings: Appointment has 18 months for every rank
-  FAIL  Settings: Promotion and Retirement list their 11 settings
-  FAIL  Settings: Appointment lists a value for each rank
-  FAIL  Settings: Appointment shows the three colour bands and the Changes log
+  ok    Settings: Retirement lists its 8 settings
+  ok    Settings: Appointment lists a value for each rank
+  ok    Settings: Appointment shows the three colour bands and the Changes log
+  ok    Settings: Promotion lists months in rank for each rank, and its three bands
   ok    Settings: no sideways scroll
   ok    Settings: a decimal is refused under the field
   ok    Settings: the confirmation states what changes
   ok    Settings: a toast follows the save
-locator.innerText: Error: strict mode violation: locator('#app-main').locator('[data-rank="LT"] [data-value]') resolved to 2 elements:
-    1) <b data-value="">12</b> aka getByText('12', { exact: true })
-    2) <b data-value="">48</b> aka getByText('48').nth(2)
+  ok    Settings: the page shows the new value for the rank
+  ok    Settings: the Changes log shows the change
+  ok    Settings: an amber band not above the green band is refused by the server, under its field
+  ok    Settings: a refused save changes nothing
+  ok    Settings: an unknown key is refused
+  ok    Settings: a key of another group is refused
+  ok    Settings: an unknown group is 404
+  ok    Settings: months below 1 is refused
+  ok    Settings: months above 120 is refused
+  ok    Settings: months text is refused
+  ok    Settings: months empty is refused
+  ok    Settings: months negative is refused
+  ok    Settings: an amber band not above the green band is refused
+  ok    Settings: age 15 is refused
+  ok    Settings: age 71 is refused
+  ok    Settings: 51 years is refused
+  ok    Settings: a retirement band not above the one before is refused
+  ok    Settings: the last service band must exceed the second
+  ok    Settings: one bad value saves none of the others
+  ok    Settings: the audit trail holds before and after for each changed key
+  ok    Settings: changing the ranks' months changes the due list at once
+  ok    Settings: the stand-in numbers are put back
+  ok    Settings: Ctrl K finds it
+  ok    no browser errors
 
-Call log:
-  - waiting for locator('#app-main').locator('[data-rank="LT"] [data-value]')
+Settings, desktop, dark
+  ok    Settings: the note about stand-in rules
+  ok    Settings: a card for Appointment
+  ok    Settings: a card for Promotion
+  ok    Settings: a card for Retirement
+  ok    Settings: Appointment has 18 months for every rank
+  ok    Settings: Retirement lists its 8 settings
+  ok    Settings: Appointment lists a value for each rank
+  ok    Settings: Appointment shows the three colour bands and the Changes log
+  ok    Settings: Promotion lists months in rank for each rank, and its three bands
+  ok    Settings: no sideways scroll
+  ok    Settings: the dialog has a number for each rank
+  ok    no browser errors
 
-    at settingsSuite (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/system-admin-walkthrough.js:1195:82)
-    at async main (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/system-admin-walkthrough.js:1306:7) {
-  log: [
-    `  - waiting for locator('#app-main').locator('[data-rank="LT"] [data-value]')`
-  ]
-}
-RESULT system-admin-walkthrough: FAILED (exit 1) in 90 s
+Settings, phone, light
+  ok    Settings: the note about stand-in rules
+  ok    Settings: a card for Appointment
+  ok    Settings: a card for Promotion
+  ok    Settings: a card for Retirement
+  ok    Settings: Appointment has 18 months for every rank
+  ok    Settings: Retirement lists its 8 settings
+  ok    Settings: Appointment lists a value for each rank
+  ok    Settings: Appointment shows the three colour bands and the Changes log
+  ok    Settings: Promotion lists months in rank for each rank, and its three bands
+  ok    Settings: no sideways scroll
+  ok    Settings: the dialog has a number for each rank
+  ok    no browser errors
+
+Settings, phone, dark
+  ok    Settings: the note about stand-in rules
+  ok    Settings: a card for Appointment
+  ok    Settings: a card for Promotion
+  ok    Settings: a card for Retirement
+  ok    Settings: Appointment has 18 months for every rank
+  ok    Settings: Retirement lists its 8 settings
+  ok    Settings: Appointment lists a value for each rank
+  ok    Settings: Appointment shows the three colour bands and the Changes log
+  ok    Settings: Promotion lists months in rank for each rank, and its three bands
+  ok    Settings: no sideways scroll
+  ok    Settings: the dialog has a number for each rank
+  ok    no browser errors
+
+Settings, an account without the grant
+  ok    Settings: the page shows the not-allowed state
+  ok    GET /api/settings: 403
+  ok    PUT /api/settings/appointment: 403
+  ok    Settings: the refused write changed nothing
+  ok    no browser errors
+
+The audit trail
+  ok    an account added is in the trail (INSERT users)
+  ok    an account edited, deactivated, reactivated or reset is in the trail (UPDATE users)
+  ok    a role added is in the trail (INSERT roles)
+  ok    a role edited is in the trail (UPDATE roles)
+  ok    a role deleted is in the trail (DELETE roles)
+  ok    every row names who and where from
+  ok    no password or one-time password is in the audit trail
+  ok    no password field or hash is in the audit trail
+  ok    a reset is recorded, with the sessions it ended
+  ok    a role edit records the privileges added and removed
+  ok    a refused write leaves no audit row
+  ok    DELETE /api/audit/81: no such route
+  ok    PUT /api/audit/81: no such route
+  ok    POST /api/audit: no such route
+  ok    no browser errors
+
+399 passed, 0 failed, 101 s
+RESULT system-admin-walkthrough: passed in 102 s

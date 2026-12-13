@@ -61,16 +61,51 @@ The screens (Career & Advancement Officer, 1440 px, light)
   ok    Appraisal Input shows how many current officers are appraised
   ok    Record Appraisal: nothing chosen is refused under the fields
   ok    Record Appraisal shows the officer’s Appointed As at the time
-locator.evaluate: Timeout 30000ms exceeded.
-Call log:
-  - waiting for locator('#overlay-root [role="dialog"]').last().locator('select[name="characterGradeId"]').first()
+  ok    an appraisal is recorded on Appraisal Input
+  ok    the officer now shows as appraised
+  ok    the appraisal shows the rank and Appointed As at the time
+  ok    the record’s Promotion tab offers Record Appraisal
+  ok    an appraisal is recorded from the record
+  ok    Cancel Appraisal needs a reason
+  ok    the appraisal is cancelled
+  ok    Appraisal Review opens
+  ok    Edit: no change is refused
+  ok    an edit is saved
+  ok    the appraisal lists its changes
+  ok    Appraisal Review filters by Character
+  ok    Appraisal Report shows the figures and a count table per scale (6 Character, 4 Efficiency)
+  ok    Print PDF opens the printout in the preview
+  ok    Export Excel downloads a workbook
+  ok    Add Period: an empty form is refused
+  ok    a period is added
+  ok    a period is closed after the confirmation
+  ok    a closed period is read-only
+  ok    View Appraisals opens Appraisal Review for that period
+  ok    the dashboard’s Appraisals tile counts appraisals
+  ok    no browser errors
 
-    at chooseIn (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/career-walkthrough.js:183:98)
-    at screens (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/career-walkthrough.js:351:9)
-    at async main_ (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/career-walkthrough.js:556:5) {
+Privileges
+  ok    the recorder may not cancel an appraisal
+  ok    the recorder may edit on Appraisal Review (an unchanged edit reaches the rules)
+  ok    the recorder may not add a period
+  ok    the recorder may not close a period
+  ok    the recorder reads the report
+  ok    Add Period is hidden from the recorder
+  ok    the recorder sees Edit and no Cancel Appraisal
+  ok    Appraisal Input only: the input list opens
+  ok    Appraisal Input only: Appraisal Review is refused (403)
+  ok    Appraisal Input only: an edit is refused (403)
+  ok    Appraisal Input only: a cancel is refused (403)
+  ok    Appraisal Input only: no Appraisal Review tab
+locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('#app-main table tbody tr[tabindex]').first()
+
+    at privileges (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/career-walkthrough.js:502:45)
+    at async main_ (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/career-walkthrough.js:563:5) {
   log: [
-    `  - waiting for locator('#overlay-root [role="dialog"]').last().locator('select[name="characterGradeId"]').first()`
+    "  - waiting for locator('#app-main table tbody tr[tabindex]').first()"
   ],
   name: 'TimeoutError'
 }
-RESULT career-walkthrough: FAILED (exit 1) in 40 s
+RESULT career-walkthrough: FAILED (exit 1) in 61 s
