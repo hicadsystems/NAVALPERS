@@ -498,8 +498,14 @@ async function privileges(browser, db) {
     check((await api(input.page, 'POST', `/api/career/appraisals/${first.id}/cancel`, { reason: 'x' })).status === 403, 'Appraisal Input only: a cancel is refused (403)');
     await go(input.page, 'career/grading');
     check(await input.page.locator('#app-main a[href="#career/review"], nav a[href="#career/review"]').count() === 0, 'Appraisal Input only: no Appraisal Review tab');
+    await filterText(input.page, 'q', 'NN/0098');
     await filterSelect(input.page, 'status', 'Appraised');
-    await rowsOf(input.page, false).first().click();
+    const appraised = rowsOf(input.page, false).filter({ hasText: 'NN/0098' }).first();
+    try { await appraised.waitFor({ timeout: 10000 }); } catch (err) {
+      console.log(`    (the list shows: ${(await input.page.locator('#app-main').innerText()).replace(/\s+/g, ' ').slice(0, 600)} | errors: ${input.errors.join(' | ')})`);
+      throw err;
+    }
+    await appraised.click();
     await dialogOf(input.page).waitFor();
     check(await input.page.getByRole('button', { name: 'Edit', exact: true }).count() === 0 && await input.page.getByRole('button', { name: 'Cancel Appraisal' }).count() === 0, 'Appraisal Input only: an appraisal opens with no Edit and no Cancel');
     await closeAll(input.page);
