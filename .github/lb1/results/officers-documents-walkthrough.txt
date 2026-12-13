@@ -42,10 +42,10 @@ The screens at 1440 px, light
   ok    with-1440-light: Personal Records has the View Confidential Doc tab
   ok    with-1440-light: View Confidential Doc asks for an officer
   ok    with-1440-light: the empty page does not scroll sideways
-  FAIL  with-1440-light: the officer search select opens the officer, with the count: Loading
-  FAIL  with-1440-light: only the confidential documents are listed
-  FAIL  with-1440-light: the Description shows under the file name
-  FAIL  with-1440-light: each carries the lock
+  ok    with-1440-light: the officer search select opens the officer, with the count
+  ok    with-1440-light: only the confidential documents are listed
+  ok    with-1440-light: the Description shows under the file name
+  ok    with-1440-light: each carries the lock
   ok    with-1440-light: the list does not scroll sideways
   ok    with-1440-light: the first document shows beside the list, with the Confidential pill and its Description
   ok    with-1440-light: the upload dialog has the notice and the Description
@@ -171,7 +171,7 @@ The screens at 390 px, dark
   ok    without-390-dark: the record's Documents tab lists no confidential document
   ok    without-390-dark: the record's Documents tab does not scroll sideways
   ok    without-390-dark: no browser errors
-  ok    the walk-through ran within five minutes (42 s)
+  ok    the walk-through ran within five minutes (40 s)
 
-160 passed, 4 failed
-RESULT officers-documents-walkthrough: FAILED (exit 1) in 42 s
+164 passed, 0 failed
+RESULT officers-documents-walkthrough: passed in 41 s

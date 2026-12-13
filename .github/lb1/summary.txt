@@ -7,7 +7,7 @@ RESULT disciplinary-walkthrough: passed in 60 s
 RESULT installable-walkthrough: FAILED (exit 1) in 61 s
 RESULT installable-walkthrough~2: FAILED (exit 1) in 49 s
 RESULT installable-walkthrough~3: FAILED (exit 1) in 78 s
-RESULT officers-documents-walkthrough: FAILED (exit 1) in 42 s
+RESULT officers-documents-walkthrough: passed in 41 s
 RESULT officers-record-fields-walkthrough: passed in 46 s
 RESULT promotion-walkthrough: passed in 64 s
 RESULT provisional-appointment-walkthrough: passed in 37 s
