@@ -169,7 +169,7 @@ export async function openAppraisalForm({ appraisal = null, officer = null, peri
       atTime(a),
     ]);
   } else {
-    const first = open.find((p) => p.id === Number(period)) || open[0];
+    const first = open.find((p) => p.id === Number(period)) || open.find((p) => p.start <= o.today && o.today <= p.end) || open[0];
     const periodControl = selectInput({ name: 'periodId', options: open.map((p) => ({ value: p.id, label: p.name })), value: first.id, placeholder: '-- Select Period --', 'aria-label': 'Period' });
     let seq = 0;
     const showOfficer = async () => {
@@ -222,9 +222,11 @@ export async function mountGrading(outlet, { info, query = {} } = {}) {
     })));
     return;
   }
-  let period = open.find((p) => p.id === Number(query.period)) || open[0];
+  // the period asked for, else the open period that holds today, else the latest one
+  const current = open.find((p) => p.start <= o.today && o.today <= p.end) || open[0];
+  let period = open.find((p) => p.id === Number(query.period)) || current;
   const picker = selectInput({ name: 'inputPeriod', options: open.map((p) => ({ value: p.id, label: `${p.name} · ${fmt(p.start)} to ${fmt(p.end)}` })), value: period.id, 'aria-label': 'Open Period' });
-  picker.addEventListener('change', () => { period = open.find((p) => p.id === Number(picker.value)) || open[0]; lv.reload({ resetPage: true }); });
+  picker.addEventListener('change', () => { period = open.find((p) => p.id === Number(picker.value)) || current; lv.reload({ resetPage: true }); });
   const pickerBox = h('div', { className: 'mb-4 desk:w-96' }, [h('span', { className: 'mb-1 block text-xs font-semibold text-muted-foreground', text: 'Open Period' }), picker]);
   const fillBar = h('div', { className: 'navalpers-progress-bar' });
   const progressText = h('span', { className: 'whitespace-nowrap text-xs text-muted-foreground', dataset: { progress: '' } });
