@@ -204,7 +204,7 @@ The rules, the privileges and the audit trail
   ok    no browser errors
 
 LB3, Administrator, desktop, light: the rule per rank, the menu, the Retirement List, the old sheet
-  FAIL  Menu: the module opens on List Of Officers Due, with decision 21's seven pages in its order: ["List Of Officers Due","Data Processing","Retirement List","Retirement Report","Excel Upload","Print Service Details","Verification Forms","List Of Officers Due","Data Processing","Retirement List","Retirement Report","Excel Upload","Print Service Details","Verification Forms"]
+  ok    Menu: the module opens on List Of Officers Due, with decision 21's seven pages in its order
   ok    Menu: each of the seven opens its own page, with its name as the heading
   ok    Due list: the rule from Settings in one line, with the amber and red bands for age and years
   ok    Due by age: a Lieutenant of 51 with 12 years from the Date of Commission
@@ -255,14 +255,192 @@ LB3, Administrator, desktop, light: the rule per rank, the menu, the Retirement 
   ok    Upload: Import says the rows with warnings go in and keep the record
   ok    Upload: imported
   ok    Upload: the result counts the closed, the scheduled and the warnings, and points to the Retirement List
-Error: You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'rank FROM officers o JOIN ref_rank k ON k.id = o.rank_id LEFT JOIN ref_gender g ' at line 1
-    at all (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/retirement-walkthrough.js:228:55)
-    at lb3Flow (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/retirement-walkthrough.js:1078:23)
-    at async main_ (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/retirement-walkthrough.js:1225:5) {
-  code: 'ER_PARSE_ERROR',
-  errno: 1064,
-  sqlState: '42000',
-  sqlMessage: "You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'rank FROM officers o JOIN ref_rank k ON k.id = o.rank_id LEFT JOIN ref_gender g ' at line 1",
-  sql: "SELECT o.service_number AS sn, o.status, g.name AS gender, k.code AS rank FROM officers o JOIN ref_rank k ON k.id = o.rank_id LEFT JOIN ref_gender g ON g.id = o.gender_id WHERE o.service_number IN ('NN/1207','NN/1208','NN/1209','NN/1210','NN/1211','NN/1212') ORDER BY 1"
-}
-RESULT retirement-walkthrough: FAILED (exit 1) in 80 s
+  ok    Upload: past dates are Former, a later date stays current, the rows with errors are left alone
+  ok    Upload: a warning keeps the record's details
+  ok    Upload: the later date is scheduled
+  ok    Upload: the imported rows are on the Retirement List
+  ok    Rank History: each rank held, from the commission to now, from when to when
+  ok    Print Service Details: the Date of Commission, the years and the age
+  ok    Service Details with the Rank History: opens in the preview with its pages (1 page)
+  ok    Service Details with the Rank History: no browser PDF viewer
+  ok    Nigerian Navy Officers Profile: opens in the preview with its pages (2 pages)
+  ok    Nigerian Navy Officers Profile: no browser PDF viewer
+  ok    Printouts: each is a PDF (7 of 7)
+  ok    Due list reader: reads List Of Officers Due
+  ok    Due list reader: POST /api/retirement/proposals is 403
+  ok    Due list reader: GET /api/retirement/proposals/rows is 403
+  ok    Due list reader: GET /api/retirement/list is 403
+  ok    Due list reader: GET /api/retirement/list/excel is 403
+  ok    Due list reader: GET /api/retirement/report is 403
+  ok    Due list reader: GET /api/retirement/upload/template is 403
+  ok    Due list reader: one page, and no Create Proposal
+  ok    Due list reader: no browser errors
+  ok    Proposer: reads the Retirement List and its workbook
+  ok    Proposer: GET /api/retirement/proposals/rows is 403
+  ok    Proposer: POST /api/retirement/proposals/9/officers is 403
+  ok    Proposer: PUT /api/retirement/proposals/9/officers/NN%2F1200 is 403
+  ok    Proposer: GET /api/retirement/report is 403
+  ok    Proposer: the menu shows only its two pages
+  ok    Proposer: no way to Data Processing
+  ok    Proposer: may make a proposal from the due list
+  ok    Proposer: stays on the due list, and the officer is in the proposal
+  ok    Proposer: no browser errors
+  ok    no browser errors
+
+Layout 1440px light
+  ok    1440px light retirement/due: nothing scrolls sideways
+  ok    1440px light retirement/due: its dialog fits
+  ok    1440px light retirement/due: no null, undefined or NaN on the page or in the dialog
+  ok    1440px light retirement/process: nothing scrolls sideways
+  ok    1440px light retirement/process: its dialog fits
+  ok    1440px light retirement/process: no null, undefined or NaN on the page or in the dialog
+  ok    1440px light retirement/list: nothing scrolls sideways
+  ok    1440px light retirement/list: its dialog fits
+  ok    1440px light retirement/list: no null, undefined or NaN on the page or in the dialog
+  ok    1440px light retirement/service: nothing scrolls sideways
+  ok    1440px light Service Details: opens in the preview with its pages (1 page)
+  ok    1440px light Service Details: no browser PDF viewer
+  ok    1440px light retirement/service: its dialog fits
+  ok    1440px light retirement/service: no null, undefined or NaN on the page or in the dialog
+  ok    1440px light retirement/forms: nothing scrolls sideways
+  ok    1440px light Re-engagement Verification: opens in the preview with its pages (1 page)
+  ok    1440px light Re-engagement Verification: no browser PDF viewer
+  ok    1440px light retirement/forms: its dialog fits
+  ok    1440px light retirement/forms: no null, undefined or NaN on the page or in the dialog
+  ok    1440px light retirement/report: nothing scrolls sideways
+  ok    1440px light retirement/report: its dialog fits
+  ok    1440px light retirement/report: no null, undefined or NaN on the page or in the dialog
+  ok    1440px light retirement/upload: nothing scrolls sideways
+  ok    1440px light retirement/upload: its dialog fits
+  ok    1440px light retirement/upload: no null, undefined or NaN on the page or in the dialog
+  ok    1440px light retirement/upload#columns: nothing scrolls sideways
+  ok    1440px light retirement/upload#columns: its dialog fits
+  ok    1440px light retirement/upload#columns: no null, undefined or NaN on the page or in the dialog
+  ok    1440px light admin/settings: nothing scrolls sideways
+  ok    1440px light admin/settings: its dialog fits
+  ok    1440px light admin/settings: no null, undefined or NaN on the page or in the dialog
+  ok    1440px light record NN/0040: nothing scrolls sideways
+  ok    1440px light record NN/0079: nothing scrolls sideways
+  ok    1440px light: the record header shows Leaves and Re-engaged to
+  ok    1440px light: a row shows the View Details tooltip
+  ok    1440px light: no browser errors
+
+Layout 1440px dark
+  ok    1440px dark retirement/due: nothing scrolls sideways
+  ok    1440px dark retirement/due: its dialog fits
+  ok    1440px dark retirement/due: no null, undefined or NaN on the page or in the dialog
+  ok    1440px dark retirement/process: nothing scrolls sideways
+  ok    1440px dark retirement/process: its dialog fits
+  ok    1440px dark retirement/process: no null, undefined or NaN on the page or in the dialog
+  ok    1440px dark retirement/list: nothing scrolls sideways
+  ok    1440px dark retirement/list: its dialog fits
+  ok    1440px dark retirement/list: no null, undefined or NaN on the page or in the dialog
+  ok    1440px dark retirement/service: nothing scrolls sideways
+  ok    1440px dark Service Details: opens in the preview with its pages (1 page)
+  ok    1440px dark Service Details: no browser PDF viewer
+  ok    1440px dark retirement/service: its dialog fits
+  ok    1440px dark retirement/service: no null, undefined or NaN on the page or in the dialog
+  ok    1440px dark retirement/forms: nothing scrolls sideways
+  ok    1440px dark Re-engagement Verification: opens in the preview with its pages (1 page)
+  ok    1440px dark Re-engagement Verification: no browser PDF viewer
+  ok    1440px dark retirement/forms: its dialog fits
+  ok    1440px dark retirement/forms: no null, undefined or NaN on the page or in the dialog
+  ok    1440px dark retirement/report: nothing scrolls sideways
+  ok    1440px dark retirement/report: its dialog fits
+  ok    1440px dark retirement/report: no null, undefined or NaN on the page or in the dialog
+  ok    1440px dark retirement/upload: nothing scrolls sideways
+  ok    1440px dark retirement/upload: its dialog fits
+  ok    1440px dark retirement/upload: no null, undefined or NaN on the page or in the dialog
+  ok    1440px dark retirement/upload#columns: nothing scrolls sideways
+  ok    1440px dark retirement/upload#columns: its dialog fits
+  ok    1440px dark retirement/upload#columns: no null, undefined or NaN on the page or in the dialog
+  ok    1440px dark admin/settings: nothing scrolls sideways
+  ok    1440px dark admin/settings: its dialog fits
+  ok    1440px dark admin/settings: no null, undefined or NaN on the page or in the dialog
+  ok    1440px dark record NN/0040: nothing scrolls sideways
+  ok    1440px dark record NN/0079: nothing scrolls sideways
+  ok    1440px dark: the record header shows Leaves and Re-engaged to
+  ok    1440px dark: a row shows the View Details tooltip
+  ok    1440px dark: no browser errors
+
+Layout 390px light
+  ok    390px light retirement/due: nothing scrolls sideways
+  ok    390px light retirement/due: its dialog fits
+  ok    390px light retirement/due: no null, undefined or NaN on the page or in the dialog
+  ok    390px light retirement/process: nothing scrolls sideways
+  ok    390px light retirement/process: its dialog fits
+  ok    390px light retirement/process: no null, undefined or NaN on the page or in the dialog
+  ok    390px light retirement/list: nothing scrolls sideways
+  ok    390px light retirement/list: its dialog fits
+  ok    390px light retirement/list: no null, undefined or NaN on the page or in the dialog
+  ok    390px light retirement/service: nothing scrolls sideways
+  ok    390px light Service Details: opens in the preview with its pages (1 page)
+  ok    390px light Service Details: no browser PDF viewer
+  ok    390px light retirement/service: its dialog fits
+  ok    390px light retirement/service: no null, undefined or NaN on the page or in the dialog
+  ok    390px light retirement/forms: nothing scrolls sideways
+  ok    390px light Re-engagement Verification: opens in the preview with its pages (1 page)
+  ok    390px light Re-engagement Verification: no browser PDF viewer
+  ok    390px light retirement/forms: its dialog fits
+  ok    390px light retirement/forms: no null, undefined or NaN on the page or in the dialog
+  ok    390px light retirement/report: nothing scrolls sideways
+  ok    390px light retirement/report: its dialog fits
+  ok    390px light retirement/report: no null, undefined or NaN on the page or in the dialog
+  ok    390px light retirement/upload: nothing scrolls sideways
+  ok    390px light retirement/upload: its dialog fits
+  ok    390px light retirement/upload: no null, undefined or NaN on the page or in the dialog
+  ok    390px light retirement/upload#columns: nothing scrolls sideways
+  ok    390px light retirement/upload#columns: its dialog fits
+  ok    390px light retirement/upload#columns: no null, undefined or NaN on the page or in the dialog
+  ok    390px light admin/settings: nothing scrolls sideways
+  ok    390px light admin/settings: its dialog fits
+  ok    390px light admin/settings: no null, undefined or NaN on the page or in the dialog
+  ok    390px light record NN/0040: nothing scrolls sideways
+  ok    390px light record NN/0079: nothing scrolls sideways
+  ok    390px light: the record header shows Leaves and Re-engaged to
+  ok    390px light: the filters fold into a Filters button
+  ok    390px light: the lists are cards
+  ok    390px light: no browser errors
+
+Layout 390px dark
+  ok    390px dark retirement/due: nothing scrolls sideways
+  ok    390px dark retirement/due: its dialog fits
+  ok    390px dark retirement/due: no null, undefined or NaN on the page or in the dialog
+  ok    390px dark retirement/process: nothing scrolls sideways
+  ok    390px dark retirement/process: its dialog fits
+  ok    390px dark retirement/process: no null, undefined or NaN on the page or in the dialog
+  ok    390px dark retirement/list: nothing scrolls sideways
+  ok    390px dark retirement/list: its dialog fits
+  ok    390px dark retirement/list: no null, undefined or NaN on the page or in the dialog
+  ok    390px dark retirement/service: nothing scrolls sideways
+  ok    390px dark Service Details: opens in the preview with its pages (1 page)
+  ok    390px dark Service Details: no browser PDF viewer
+  ok    390px dark retirement/service: its dialog fits
+  ok    390px dark retirement/service: no null, undefined or NaN on the page or in the dialog
+  ok    390px dark retirement/forms: nothing scrolls sideways
+  ok    390px dark Re-engagement Verification: opens in the preview with its pages (1 page)
+  ok    390px dark Re-engagement Verification: no browser PDF viewer
+  ok    390px dark retirement/forms: its dialog fits
+  ok    390px dark retirement/forms: no null, undefined or NaN on the page or in the dialog
+  ok    390px dark retirement/report: nothing scrolls sideways
+  ok    390px dark retirement/report: its dialog fits
+  ok    390px dark retirement/report: no null, undefined or NaN on the page or in the dialog
+  ok    390px dark retirement/upload: nothing scrolls sideways
+  ok    390px dark retirement/upload: its dialog fits
+  ok    390px dark retirement/upload: no null, undefined or NaN on the page or in the dialog
+  ok    390px dark retirement/upload#columns: nothing scrolls sideways
+  ok    390px dark retirement/upload#columns: its dialog fits
+  ok    390px dark retirement/upload#columns: no null, undefined or NaN on the page or in the dialog
+  ok    390px dark admin/settings: nothing scrolls sideways
+  ok    390px dark admin/settings: its dialog fits
+  ok    390px dark admin/settings: no null, undefined or NaN on the page or in the dialog
+  ok    390px dark record NN/0040: nothing scrolls sideways
+  ok    390px dark record NN/0079: nothing scrolls sideways
+  ok    390px dark: the record header shows Leaves and Re-engaged to
+  ok    390px dark: the filters fold into a Filters button
+  ok    390px dark: the lists are cards
+  ok    390px dark: no browser errors
+
+Total time 119 s (limit 300 s).
+428 checks passed, 0 failed.
+RESULT retirement-walkthrough: passed in 120 s
