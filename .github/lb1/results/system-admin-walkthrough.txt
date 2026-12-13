@@ -334,8 +334,8 @@ Settings, desktop, light
   ok    Settings: a card for Retirement
   ok    Settings: Appointment has 18 months for every rank
   ok    Settings: Promotion and Retirement list their 11 settings
-  FAIL  Settings: Appointment lists a value for each rank
-  FAIL  Settings: Appointment shows the three colour bands and the Changes log
+  ok    Settings: Appointment lists a value for each rank
+  ok    Settings: Appointment shows the three colour bands and the Changes log
   ok    Settings: no sideways scroll
   ok    Settings: a decimal is refused under the field
   ok    Settings: the confirmation states what changes
@@ -372,8 +372,8 @@ Settings, desktop, dark
   ok    Settings: a card for Retirement
   ok    Settings: Appointment has 18 months for every rank
   ok    Settings: Promotion and Retirement list their 11 settings
-  FAIL  Settings: Appointment lists a value for each rank
-  FAIL  Settings: Appointment shows the three colour bands and the Changes log
+  ok    Settings: Appointment lists a value for each rank
+  ok    Settings: Appointment shows the three colour bands and the Changes log
   ok    Settings: no sideways scroll
   ok    Settings: the dialog has a number for each rank
   ok    no browser errors
@@ -385,8 +385,8 @@ Settings, phone, light
   ok    Settings: a card for Retirement
   ok    Settings: Appointment has 18 months for every rank
   ok    Settings: Promotion and Retirement list their 11 settings
-  FAIL  Settings: Appointment lists a value for each rank
-  FAIL  Settings: Appointment shows the three colour bands and the Changes log
+  ok    Settings: Appointment lists a value for each rank
+  ok    Settings: Appointment shows the three colour bands and the Changes log
   ok    Settings: no sideways scroll
   ok    Settings: the dialog has a number for each rank
   ok    no browser errors
@@ -398,8 +398,8 @@ Settings, phone, dark
   ok    Settings: a card for Retirement
   ok    Settings: Appointment has 18 months for every rank
   ok    Settings: Promotion and Retirement list their 11 settings
-  FAIL  Settings: Appointment lists a value for each rank
-  FAIL  Settings: Appointment shows the three colour bands and the Changes log
+  ok    Settings: Appointment lists a value for each rank
+  ok    Settings: Appointment shows the three colour bands and the Changes log
   ok    Settings: no sideways scroll
   ok    Settings: the dialog has a number for each rank
   ok    no browser errors
@@ -428,5 +428,5 @@ The audit trail
   ok    POST /api/audit: no such route
   ok    no browser errors
 
-387 passed, 8 failed, 99 s
-RESULT system-admin-walkthrough: FAILED (exit 1) in 99 s
+395 passed, 0 failed, 83 s
+RESULT system-admin-walkthrough: passed in 83 s

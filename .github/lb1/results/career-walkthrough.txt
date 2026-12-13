@@ -118,6 +118,6 @@ Layout 390px dark
   ok    390px dark dashboard: nothing scrolls sideways
   ok    390px dark: no browser errors
 
-Total time 32 s (limit 300 s).
+Total time 38 s (limit 300 s).
 105 checks passed, 0 failed.
-RESULT career-walkthrough: passed in 33 s
+RESULT career-walkthrough: passed in 38 s

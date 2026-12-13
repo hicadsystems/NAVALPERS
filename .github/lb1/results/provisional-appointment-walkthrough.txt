@@ -2,7 +2,7 @@
 Provisional Appointment Officer, desktop, light: Provisional Appointment and Excel Upload
   ok    Provisional Appointment: the page opens
   ok    Provisional Appointment: nine appointments, three scheduled, six Signal Codes
-  FAIL  Provisional Appointment: the three figures show
+  ok    Provisional Appointment: the three figures show
   ok    Provisional Appointment: the list shows them
   ok    Provisional Appointment: New Provisional Appointment and Appointment Letter in the header
   ok    Filter: one Signal Code lists its three officers
@@ -130,6 +130,6 @@ Layout: 390 px dark
   ok    390 px dark Excel Upload: no null, undefined or NaN
   ok    390 px dark: no browser errors
 
-Total time 42 s (limit 300 s).
-116 checks passed, 1 failed.
-RESULT provisional-appointment-walkthrough: FAILED (exit 1) in 43 s
+Total time 36 s (limit 300 s).
+117 checks passed, 0 failed.
+RESULT provisional-appointment-walkthrough: passed in 37 s

@@ -31,9 +31,9 @@ Administrator, desktop, light: the whole cycle
   ok    Proposal: the legend shows the rule from Settings
   ok    Proposal: a Lieutenant 19 months aboard is not due at 20 months; one 24 months aboard is
   ok    Settings: back to 18 months
-  FAIL  Proposal: one number for every rank, and the colour bands
-  FAIL  Proposal: the Medical branch lists its five due officers: NN/0011 SLT SULEIMAN HALIMA ZAINAB Female NHQ ABUJA 33 mo | NN/1009 LT EKANEM IMAOBONG SUNDAY Female NNS BEECROFT 24 mo | NN/0033 SLT TANKO HADIZA AMINA Female NHQ ABUJA 19 mo | NN/0035 MID AKPAN ANIEKAN JOSEPH Male NNS BEECROFT 18 mo
-  FAIL  Proposal: the count
+  ok    Proposal: one number for every rank, and the colour bands
+  ok    Proposal: the Medical branch lists its five due officers
+  ok    Proposal: the count
   ok    Proposal: a search makes no batch (the list only reads)
   ok    Proposal: months on the ship as a coloured band from the settings
   ok    Proposal: a row opens the officer with its postings
@@ -58,7 +58,7 @@ Administrator, desktop, light: the whole cycle
   ok    Add Personnel: added (officer search select)
   ok    Add Personnel: the request is saved
   ok    Review: a New Ship and Appointed As through the API too
-  FAIL  Review: progress 4 of 4 (the not recommended one left out)
+  ok    Review: progress 4 of 4 (the not recommended one left out)
   ok    Review: Close Batch waits for the department's approval
   ok    Movement List: opens in the preview with its pages (1 page)
   ok    Movement List: no browser PDF viewer
@@ -246,6 +246,6 @@ Layout 390px dark
   ok    390px dark: the lists are cards
   ok    390px dark: no browser errors
 
-Total time 79 s (limit 300 s).
-231 checks passed, 4 failed.
-RESULT appointment-walkthrough: FAILED (exit 1) in 79 s
+Total time 72 s (limit 300 s).
+235 checks passed, 0 failed.
+RESULT appointment-walkthrough: passed in 72 s
