@@ -596,8 +596,10 @@ async function apiFlow(browser, db) {
 
   // ---- 6. Retirement Forecast
   console.log('  Retirement Forecast');
-  const [settings] = await db.query("SELECT setting_key, value FROM settings WHERE setting_key IN ('retirement.age_due','retirement.service_due')");
+  // LB3: who is due is a pair per rank (retirement.age_due.<rank> and retirement.service_due.<rank>), the years from the Date of Commission
+  const [settings] = await db.query("SELECT setting_key, value FROM settings WHERE setting_key LIKE 'retirement.age_due%' OR setting_key LIKE 'retirement.service_due%'");
   const rule = Object.fromEntries(settings.map((s) => [s.setting_key, Number(s.value)]));
+  const ruleOf = (kind, code) => rule[`retirement.${kind}_due.${code}`] ?? rule[`retirement.${kind}_due`];
   check((await api(page, 'GET', `${R}/retirement-forecast?months=5`)).status === 422, 'Retirement Forecast: only 6, 12 or 24 months');
   const f12 = await api(page, 'GET', `${R}/retirement-forecast`);
   const f6 = await api(page, 'GET', `${R}/retirement-forecast?months=6`);
@@ -608,12 +610,12 @@ async function apiFlow(browser, db) {
   check(dates.every((d, i) => i === 0 || dates[i - 1] <= d), 'Retirement Forecast: soonest first');
   check(f24.body.data.every((x) => ['age', 'service', 'both'].includes(x.why) && x.whyText), 'Retirement Forecast: each says why (age or service)');
   // the rule, from the settings: the date is the sooner of the two
-  const [seeded] = await db.query("SELECT service_number, date_of_birth, date_employed FROM officers WHERE service_number IN ('NN/0113', 'NN/0115', 'NN/0120')");
+  const [seeded] = await db.query("SELECT o.service_number, o.date_of_birth, COALESCE(o.commission_date, o.date_employed) AS service_from, k.code FROM officers o JOIN ref_rank k ON k.id = o.rank_id WHERE o.service_number IN ('NN/0113', 'NN/0115', 'NN/0120')");
   for (const r of seeded) {
     const row = f24.body.data.find((x) => x.serviceNumber === r.service_number);
-    const age = addYears(iso(r.date_of_birth), rule['retirement.age_due']);
-    const svc = addYears(iso(r.date_employed), rule['retirement.service_due']);
-    check(row && row.dueOn === (age < svc ? age : svc), `Retirement Forecast: ${r.service_number} becomes due on the sooner of age ${rule['retirement.age_due']} and ${rule['retirement.service_due']} years' service`, row ? `${row.dueOn} vs ${age}/${svc}` : 'missing');
+    const age = addYears(iso(r.date_of_birth), ruleOf('age', r.code));
+    const svc = addYears(iso(r.service_from), ruleOf('service', r.code));
+    check(row && row.dueOn === (age < svc ? age : svc), `Retirement Forecast: ${r.service_number} becomes due on the sooner of age ${ruleOf('age', r.code)} and ${ruleOf('service', r.code)} years from the Date of Commission (${r.code})`, row ? `${row.dueOn} vs ${age}/${svc}` : 'missing');
   }
   check(f24.body.data.find((x) => x.serviceNumber === 'NN/0113').why === 'age' && f24.body.data.find((x) => x.serviceNumber === 'NN/0115').why === 'service' && f24.body.data.find((x) => x.serviceNumber === 'NN/0120').why === 'both', 'Retirement Forecast: age, service and both');
   // nobody List Of Officers Due already lists as due today is listed here, and the figure is List Of Officers Due's own count
@@ -639,13 +641,16 @@ async function apiFlow(browser, db) {
 
   // the rule is read from the settings: a lower age brings more officers into the forecast (and puts the value back)
   const dueBefore = f12.body.summary.due;
-  await db.query("UPDATE settings SET value = '49' WHERE setting_key = 'retirement.age_due'");
+  const code113 = seeded.find((r) => r.service_number === 'NN/0113').code;
+  const key113 = `retirement.age_due.${code113}`;
+  const was113 = String(ruleOf('age', code113));
+  await db.query("UPDATE settings SET value = '49' WHERE setting_key = ?", [key113]);
   try {
     const f49 = await api(page, 'GET', `${R}/retirement-forecast`);
-    check(f49.status === 200 && f49.body.summary.ageDue === 49 && f49.body.summary.dueToday >= f12.body.summary.dueToday, 'Retirement Forecast: a changed setting changes the rule with no code change');
+    check(f49.status === 200 && String(f49.body.summary.ageDue).startsWith('49') && f49.body.summary.dueToday >= f12.body.summary.dueToday, `Retirement Forecast: a changed setting (${code113}'s age) changes the rule with no code change`, String(f49.body.summary.ageDue));
     check(f49.body.data.find((x) => x.serviceNumber === 'NN/0113') === undefined || f49.body.data.find((x) => x.serviceNumber === 'NN/0113').dueOn < f12.body.data.find((x) => x.serviceNumber === 'NN/0113').dueOn, 'Retirement Forecast: NN/0113 now falls due a year sooner or is due today');
   } finally {
-    await db.query("UPDATE settings SET value = ? WHERE setting_key = 'retirement.age_due'", [String(rule['retirement.age_due'])]);
+    await db.query('UPDATE settings SET value = ? WHERE setting_key = ?', [was113, key113]);
   }
 
   const [[auditAfter]] = await db.query('SELECT COUNT(*) AS n FROM audit_trail');

@@ -122,6 +122,18 @@ async function due(q = {}) {
     })),
     meta: meta(x.total, page, pageSize),
     inProposalCount: x.inProposal,
+    rule: ruleSummary(rl),
+  };
+}
+
+/** What the due list's line says of the rule: the span of the ranks' values, and the amber and red bands. */
+function ruleSummary(rl) {
+  const span = (vals) => { const lo = Math.min(...vals); const hi = Math.max(...vals); return lo === hi ? `${lo}` : `${lo} to ${hi}`; };
+  const ages = rl.ranks.length ? rl.ranks.map((r) => r.age) : [rl.age];
+  const services = rl.ranks.length ? rl.ranks.map((r) => r.service) : [rl.service];
+  return {
+    age: span(ages), service: span(services), same: new Set(ages).size === 1 && new Set(services).size === 1,
+    ageAmber: rl.ageAmber, ageRed: rl.ageRed, serviceAmber: rl.serviceAmber, serviceRed: rl.serviceRed,
   };
 }
 
@@ -507,8 +519,9 @@ async function verification(sn) {
   const officer = await repo.officerBasic(text(sn).toUpperCase());
   if (!officer) throw notFound('That officer was not found.', 'OFFICER_NOT_FOUND');
   const reengagements = await repo.reengagementHistory(officer.service_number);
+  const [leaving] = officer.status === 'current' ? await scheduled.forOfficer(officer.service_number, 'retirement') : [];
   return {
-    officer: { ...officer, date_of_commission: commissionOf(officer), from_enlistment: !officer.commission_date },
+    officer: { ...officer, date_of_commission: commissionOf(officer), from_enlistment: !officer.commission_date, leaves_on: leaving ? String(leaving.effective_date).slice(0, 10) : null },
     reengagement: reengagements[0] || null,
     reengagements,
     retirement: await repo.verificationRetirement(officer.service_number),

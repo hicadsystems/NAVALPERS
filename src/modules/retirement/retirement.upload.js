@@ -91,7 +91,6 @@ async function read(buffer) {
     if (cols.every((c) => !x[c.key])) continue;
     rows.push(x);
   }
-  if (!rows.length) throw badRequest('The workbook has no rows under the headings. Add the rows and choose the file again.', 'WORKBOOK_NO_ROWS');
   return { rows, layout };
 }
 
@@ -136,8 +135,7 @@ async function review(read, conn) {
     const sn = x.sn.toUpperCase();
     const issue = (field, problem, result = 'error') => issues.push({ row: x.row, serviceNumber: sn, field, problem: `${tag}${problem}`, result });
     if (!sn) { issue(label(cSn), `${label(cSn)} is empty: give the officer's Service Number`); continue; }
-    if (seen.has(sn)) { issue(label(cSn), 'The officer appears twice in this file; the first row is kept', 'skipped'); continue; }
-    seen.add(sn);
+    if (seen.has(sn)) { issue(label(cSn), 'The officer is in this file more than once; only the first ready row is used', 'skipped'); continue; }
     const officer = await repo.officerBasic(sn, conn);
     if (!officer) { issue(label(cSn), `${sn} is not on the roll`); continue; }
     const name = [officer.surname, officer.first_name, officer.middle_name].filter(Boolean).join(' ').toUpperCase();
@@ -152,7 +150,7 @@ async function review(read, conn) {
     if (!type) { issue(label(cType), `"${x.exitType}" is not in Static Tables, Exit Type`); continue; }
     if (!x.exitDate) { issue(label(cDate), `${label(cDate)} is empty: give the exit date`); continue; }
     const exitDate = dateOf(x.exitDate);
-    if (!exitDate) { issue(label(cDate), `${x.exitDate} is not a date`); continue; }
+    if (!exitDate) { issue(label(cDate), `"${x.exitDate}" is not a date: use dd/mm/yyyy`); continue; }
     const from = officer.commission_date || officer.date_employed ? String(officer.commission_date || officer.date_employed).slice(0, 10) : null;
     if (from && exitDate < from) {
       issue(label(cDate), `${dmyOf(exitDate)} is before the officer's ${officer.commission_date ? 'Date of Commission' : 'Date Enlisted (no Date of Commission on the record)'} (${dmyOf(from)})`);
@@ -162,6 +160,7 @@ async function review(read, conn) {
     if (until) { issue(label(cSn), `Re-engaged until ${dmyOf(until)}: a retirement cannot be closed while it runs`); continue; }
     if (x.comment.length > 500) { issue(label(cComment), 'Use at most 500 characters'); continue; }
     if (old) for (const w of oldSheetWarnings(x, officer)) issue(w.field, w.problem, 'warning');
+    seen.add(sn);
     ready.push({ row: x.row, serviceNumber: sn, exitTypeId: type.id, exitDate, exitReason: type.name, authority: x.authority, approvedBy: x.approvedBy, comment: x.comment });
   }
   return { ready, issues };

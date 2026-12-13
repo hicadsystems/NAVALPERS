@@ -703,8 +703,8 @@ export async function mountRetirementForecast(outlet, { info } = {}) {
     load: async ({ page }) => {
       const res = await api.get(`${BASE}/retirement-forecast?${qs({ ...bar.query(), page })}`);
       const s = res.summary;
-      const retirementLink = can('retirement.process', 'view')
-        ? h('a', { href: '#retirement/process', className: 'mt-1 inline-flex items-center gap-1 text-xs font-medium text-brand hover:underline', dataset: { dueTodayLink: '' } }, ['Open List Of Officers Due', icon('arrow-right', 'icon h-3.5 w-3.5')])
+      const retirementLink = can('retirement.due', 'view')
+        ? h('a', { href: '#retirement/due', className: 'mt-1 inline-flex items-center gap-1 text-xs font-medium text-brand hover:underline', dataset: { dueTodayLink: '' } }, ['Open List Of Officers Due', icon('arrow-right', 'icon h-3.5 w-3.5')])
         : null;
       stats.replaceChildren(figures([[`Due in ${s.months} Months`, s.due.toLocaleString(), 'primary'], ['Already Due Today', s.dueToday.toLocaleString(), s.dueToday ? 'warning' : undefined, retirementLink]]));
       strip.replaceChildren(countStrip('Each Quarter', s.quarters, 'quarterStrip'));

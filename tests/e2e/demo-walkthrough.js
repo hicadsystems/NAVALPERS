@@ -199,12 +199,12 @@ async function palette(browser) {
   check(labels.some((l) => l.label.startsWith('Appointment')) && labels.some((l) => l.label.startsWith('Career')) && labels.some((l) => /Provisional Appointment/.test(l.label)), 'the screens include Appointment, Provisional Appointment and Career & Advancement');
 
   // a screen opens on Enter
-  await optionsFor('Retirement · Discharge Report');
+  await optionsFor('Retirement · Retirement Report');
   await page.waitForFunction(() => document.querySelector('#palette-results [role="option"]'));
   await page.keyboard.press('Enter');
   await page.waitForFunction(() => location.hash === '#retirement/report');
   check(true, 'Enter opens the chosen screen');
-  await page.waitForFunction(() => document.querySelector('#app-main h1')?.textContent === 'Discharge Report');
+  await page.waitForFunction(() => document.querySelector('#app-main h1')?.textContent === 'Retirement Report');
 
   // officers by service number and by name
   const byNumber = await optionsFor('NN/0005');

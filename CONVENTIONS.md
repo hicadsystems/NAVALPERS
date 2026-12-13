@@ -605,9 +605,10 @@ module.exports = {
     `<module>.<rule>` (`appointment.due_months`, `appointment.band_green_to`, `appointment.band_amber_to`); a package adds its
     rows with `INSERT IGNORE` in its seed, so a value someone changed is kept.
     **To add a setting** a package adds its seed row and one entry (label, unit, limits) in the group list of the Settings page, `src/modules/settings/settings.groups.js`, so the real value can be entered under System Administration > Settings.
-- **Exit / Retirement** (`src/modules/retirement/`, WP5): screens `retirement.process` (view; **add** makes a
-  proposal and adds an officer; **edit** processes and re-engages; **delete** removes an officer), `retirement.service`,
-  `retirement.forms` and `retirement.report` (view) and `retirement.upload` (view; **add** imports). `applyExit(tx, actor,
+- **Exit / Retirement** (`src/modules/retirement/`, WP5, LB3): screens `retirement.due` (view; **add** makes a proposal),
+  `retirement.process` (view; **add** makes a proposal and adds an officer; **edit** processes and re-engages; **delete**
+  removes an officer), `retirement.list`, `retirement.report`, `retirement.service` and `retirement.forms` (view) and
+  `retirement.upload` (view; **add** imports), in the live menu's order (PLAN 9a decision 21). `applyExit(tx, actor,
   serviceNumber, { exitTypeId, exitDate, exitReason })` in `retirement.service.js` is the only place an officer leaves:
   Former (status, exit type, date, reason), the open `officer_appointment` posting ends on the exit date, the user
   account is deactivated and its sessions end, and every other scheduled change of the officer dated on or after the exit date is cancelled (`scheduled.cancel`), each step audited, all in the caller's transaction; Process, Upload
@@ -615,8 +616,12 @@ module.exports = {
   `scheduled.schedule(tx, actor, { kind: 'retirement', ... })` and the handler registered for `retirement` applies it (or,
   if the officer can no longer leave, puts the row back to pending). Re-engagement is its own table
   (`retirement_reengagements`) and never changes the officer. Exit types offered are the ones with `keeps_current = 0`;
-  the death documents are kept only for `is_death`. The due rule and its pill bands are settings
-  (`retirement.age_due`, `retirement.service_due`, `retirement.age_band_1` to `3`, `retirement.service_band_1` to `3`).
+  the death documents are kept only for `is_death`. The due rule is a pair of settings per rank (LB3),
+  `retirement.age_due.<rank code>` and `retirement.service_due.<rank code>`, on Settings' Exit / Retirement card
+  (`perRank` with a `pair`); `retirement.age_due` and `retirement.service_due` are only the fallback of a rank with no row.
+  Years of service count from the Date of Commission, else from `date_employed` (`SERVICE_FROM`). The pills' amber and
+  red start at `retirement.age_band_2` / `3` and `retirement.service_band_2` / `3`; under the rank's own value no colour.
+  `rule()`, `rankValue` and `dueRule` in the service and repo are the one place the rule is read.
   Demo officers and the Retirement account (`NN/0061`) are in `009_retirement.sql` (service numbers `NN/0061` to `NN/0080`):
   a seed takes service numbers no other seed uses, because `INSERT IGNORE` would otherwise quietly keep the earlier
   seed's officer and account.
@@ -653,8 +658,8 @@ module.exports = {
   `reports.documents.js`). One filtered query feeds a page, its PDF and its workbook, and nothing is written, the audit
   trail included. Two parts are borrowed, never copied: **who is aboard** (Manning State reads `appointment.repo.allManning`,
   the query Update Manning Requirement lists with, so the two pages never disagree) and **who is due** (Retirement Forecast
-  reads Retirement's settings `retirement.age_due` and `retirement.service_due` through `retirement.service.rule`, and its due
-  rule and exclusions exported from `retirement.repo.js`, `DUE_RULE`, `DUE_EXCLUSIONS` and `dueWhere`). Ship History is a
+  reads Retirement's pair of settings per rank through `retirement.service.rule`, and its due rule and exclusions exported
+  from `retirement.repo.js`, `rankValue`, `dueRule`, `SERVICE_FROM`, `DUE_EXCLUSIONS` and `dueWhere`). Ship History is a
   workbook only. A PDF holds 3,000 lines at most and a workbook 50,000 (a 422 asks for narrower filters).
 - **User Guide** (`src/modules/guide/`, wave U): the chapters are Markdown files in `docs/manual/` with their pictures in
   `docs/manual/img/<chapter>/` (`docs/manual/README.md` is the writers' page). `guide.format.js` reads a chapter (sections with a `screen`, tasks and
@@ -698,7 +703,7 @@ module.exports = {
 Every screen has both layouts (desktop 761 px and up, phone 760 px and below) and is found by Ctrl K (`tests/e2e/demo-walkthrough.js` opens every page of every module and checks that Ctrl K finds each).
 
 Static Tables is built (22 tabs, `tables.<slug>`), and so is System Administration (4 tabs: `admin/users`, `admin/roles`, `admin/password`, `admin/audit`).
-Exit / Retirement is built (WP5: 5 tabs, `retirement/process`, `service`, `forms`, `report`, `upload`).
+Exit / Retirement is built (WP5, LB3: 7 tabs, `retirement/due`, `process`, `list`, `report`, `upload`, `service`, `forms`).
 Appointment is built (WP7a: 6 tabs, `appointment/manning`, `proposal`, `review`, `approval`, `close`, `wef`; WP7b: 3 report tabs, `appointment/batches` (and `appointment/batches/:id`), `history`, `report`).
 Promotion is built (WP8: 7 tabs, `promotion/due`, `review`, `approval`, `close`, `board`, `promoted`, `upload`).
 Provisional Appointment is built (WP11: 3 of Appointment's tabs, `appointment/provisional`, `provisional-report`, `upload`).
