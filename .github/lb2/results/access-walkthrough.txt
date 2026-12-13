@@ -34,7 +34,7 @@ Administrator, desktop, light
   ok    the page underneath is hidden and inert
   ok    the other tab locks too
   ok    the other tab hides its data
-  FAIL  the server refuses data while locked (423)
+  ok    the server refuses data while locked (423)
   ok    a wrong password is refused
   ok    still locked after a wrong password
   ok    the right password unlocks
@@ -81,7 +81,7 @@ Administrator, desktop, dark
   ok    the page underneath is hidden and inert
   ok    the other tab locks too
   ok    the other tab hides its data
-  FAIL  the server refuses data while locked (423)
+  ok    the server refuses data while locked (423)
   ok    a wrong password is refused
   ok    still locked after a wrong password
   ok    the right password unlocks
@@ -200,5 +200,5 @@ Server-side idle lock (tab closed)
   ok    the page draws once unlocked
   ok    no browser errors
 
-175 passed, 2 failed
-RESULT access-walkthrough: FAILED (exit 1) in 96 s
+177 passed, 0 failed
+RESULT access-walkthrough: passed in 80 s
