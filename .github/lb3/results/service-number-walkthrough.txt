@@ -48,7 +48,7 @@ The "/" in paths, query strings and file names
   ok    every suggestion starts with NN/00
   ok    the dossier PDF has no "/" in its name
   ok    a record tab’s PDF has no "/" in its name
-  FAIL  Personnel Details has no "/" in its name: inline; filename="Service Details NN-0065.pdf"
+  ok    Service Details has no "/" in its name
   ok    Appointment History for one officer has no "/" in its name
   ok    …and its Excel
   ok    the audit trail is searched by the number as written (NN/0005)
@@ -112,6 +112,6 @@ Signing in
   ok    HICO001 still signs in
   ok    no browser errors for the Administrator (the provoked 409 and 422 aside)
 
-Total time 29 s (limit 300 s).
-96 checks passed, 1 failed.
-RESULT service-number-walkthrough: FAILED (exit 1) in 29 s
+Total time 23 s (limit 300 s).
+97 checks passed, 0 failed.
+RESULT service-number-walkthrough: passed in 23 s

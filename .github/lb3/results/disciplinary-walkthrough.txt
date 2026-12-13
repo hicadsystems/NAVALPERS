@@ -27,7 +27,7 @@ Administrator, desktop, light: every action
   ok    the box takes 4,000 characters in paragraphs
   ok    a valid case opens, with a case number DC-YYYY-NNNN
   ok    the new case is first on Pending Cases
-  FAIL  the number follows the year's last (DC-2026-0012): DC-2026-1204
+  ok    the number follows the year's last (DC-2026-0012)
   ok    API: only a current officer can have a case opened
   ok    API: an unknown officer is refused
   ok    API: a future incident date is refused
@@ -218,6 +218,6 @@ Roles that may not do everything
   ok    API: nor the two lists
   ok    no browser errors
 
-Total time 45 s (limit 300 s).
-206 checks passed, 1 failed.
-RESULT disciplinary-walkthrough: FAILED (exit 1) in 46 s
+Total time 50 s (limit 300 s).
+207 checks passed, 0 failed.
+RESULT disciplinary-walkthrough: passed in 51 s
