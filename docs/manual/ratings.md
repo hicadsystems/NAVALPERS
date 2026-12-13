@@ -176,7 +176,7 @@ Fields with a star are required. Dates are dd/mm/yyyy. Names are kept as you typ
 - The same course with the same start date cannot be added twice for one officer. **Decoration/Award** on a course takes up to 50 characters.
 - An education entry brought in from the old system may show **Qualification (as recorded)**, the old text. It cannot be typed over. Pick a **Qualification** to replace it on the screens and the printouts.
 - On **Appointment**, picking the **Ship or Unit** fills its **Command**. You may change it. **Branch** starts as the officer's branch and **Status** starts as **Active**.
-- **Authority** is the signal that posted the officer, for example `NHQ/NP/DOD/135/2026`.
+- **Authority** is the signal that posted the officer, for example `NHQ/NP/APPT/135/2026`.
 - When an appointment takes effect, the new posting is made for you with the ship's command, the officer's branch, the batch's authority and the status **Active**.
 
 ![Adding a posting](shot:ratings-add-posting)

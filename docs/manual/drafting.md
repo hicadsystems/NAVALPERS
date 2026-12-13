@@ -1,6 +1,6 @@
 ---
 title: Appointment
-summary: Move officers between ships. Make an appointment batch, review it, approve it, close it and date each posting.
+summary: Move officers between ships. Make an appointment batch, give each officer a New Ship and Appointed As, approve it, close it and date each posting.
 order: 30
 module: appointment
 ---
@@ -8,12 +8,12 @@ module: appointment
 Appointment moves officers from one ship or unit to another. The work goes through a cycle, one page for each stage:
 
 1. **List Of Officers Due** shows who is due and makes a batch.
-2. **Movement Of Officers** is where you choose each officer's new ship.
+2. **Movement Of Officers** is where you give each officer a **New Ship** and what the officer is **Appointed As**.
 3. **Approval** is where each department approves its part.
-4. **Close** closes the batch with its authority.
+4. **Close Batch**, on Movement Of Officers, closes the batch with its **Signal Code**.
 5. **Update New Appointment** gives each posting its date, and the officer moves on that date.
 
-**Update Manning Requirement**, **Batch/Signal Content**, **Appointment History** and **Appointment Report** help you plan and read the results.
+**Update Manning Requirement**, **Batch/Signal Content**, **Report** and **Appointment History** help you plan and read the results. To move one officer outside a batch, see [Provisional Appointment](#special-drafting-proposal).
 
 > **Important:** If your account is tied to a department, you see only that department's officers, batches and approvals.
 
@@ -26,9 +26,9 @@ The stages in order, from the first list to the last date.
 1. Open [List Of Officers Due](#appointment/proposal) to see who is due.
 2. {needs="appointment.proposal add"} Press **Create Appointment Batch** and confirm. See [Make an appointment batch](#drafting-make-batch).
 3. Open [Movement Of Officers](#appointment/review).
-4. {needs="appointment.review edit"} Choose the proposed ship of each officer. See [Review a batch](#drafting-review-batch).
+4. {needs="appointment.review edit"} Give each officer a New Ship and Appointed As. See [Review a batch](#drafting-review-batch).
 5. {needs="appointment.approval approve"} Open [Approval](#appointment/approval) and approve each department. See [Approve a department](#drafting-approve-department).
-6. {needs="appointment.close edit"} Open [Close](#appointment/close) and close the batch with its authority. See [Close a batch](#drafting-close-batch).
+6. {needs="appointment.review edit"} Back on [Movement Of Officers](#appointment/review), press **Close Batch** and give the Signal Code. See [Close a batch](#drafting-close-batch).
 7. {needs="appointment.wef edit"} Open [Update New Appointment](#appointment/wef) and date each posting. See [Set the WEF](#drafting-set-wef).
 8. Open [Batch/Signal Content](#appointment/batches) to see how many officers have reported.
 
@@ -62,7 +62,7 @@ If the page says the requirement already exists, the ship has a line for that ra
 
 ## List Of Officers Due {#drafting-proposal screen=appointment.proposal}
 
-This page lists the officers who are due for an appointment. An officer is due after a set number of months on a ship. The number is kept in [Settings](#admin/settings). The **On Ship** column shows the months, as a coloured pill: green is newly due, amber has waited longer and red is long overdue. The colours only guide your order of work.
+This page lists the officers who are due for an appointment. An officer is due after a set number of months on a ship, and each rank has its own number. The numbers are kept in [Settings](#admin/settings), and the line above the list says what they are. The **On Ship** column shows the months, as a coloured pill: green is newly due, amber has waited longer and red is long overdue. The colours only guide your order of work.
 
 ![Officers due for an appointment](shot:drafting-proposal-list)
 
@@ -75,7 +75,7 @@ This page lists the officers who are due for an appointment. An officer is due a
 5. Read the dialog: the batch number, your filters and **Officers to Add**.
 6. Press **Create Batch**.
 
-A batch number looks like `DOD-LG-ALL-ALL-000001`. If an open batch with the same filters exists, the officers are added to it. An officer already in a batch is left out, and the dialog says how many.
+A batch number looks like `APPT-LG-ALL-ALL-000001`. If an open batch with the same filters exists, the officers are added to it. An officer already in a batch is left out, and the dialog says how many.
 
 If the page says **Nobody on this list can be added**, everyone due is already in a batch, or nobody is due. Review that batch, or change the filters.
 
@@ -83,7 +83,7 @@ If the page says **Nobody on this list can be added**, everyone due is already i
 
 ## Movement Of Officers {#drafting-review screen=appointment.review}
 
-Here you choose where each officer goes. Pick a batch at the top. The page shows the batch, its progress and its officers.
+Here you give each officer a New Ship and what the officer is Appointed As, then close the batch. Pick a batch at the top. The page shows the batch, its progress, what is still missing before it can close, and its officers.
 
 ![Reviewing a batch](shot:drafting-review-page)
 
@@ -91,11 +91,11 @@ Here you choose where each officer goes. Pick a batch at the top. The page shows
 
 1. Open [Movement Of Officers](#appointment/review).
 2. Choose the batch in **Batch Number**.
-3. Read **Progress**. It says how many officers have a proposed ship.
+3. Read **Progress**. It says how many officers have a New Ship and Appointed As.
 4. Press an officer. Its dialog opens.
-5. {needs="appointment.review edit"} Press **Edit Posting**. Choose the proposed ship, the vice or deployment if it applies, and a remark. Press **Save**.
-6. Read **Manning at the Proposed Ship** in the dialog. It says, for example, **Needs 1, will have 1**. Beside the ship in the list, a pill says **Over by 1** or **Under by 1**. This advises only.
-7. {needs="appointment.review edit"} Press **Not Recommended** to hold an officer back. Type the **Reason**, then press **Not Recommended** again. The row is struck out and the Appointment Form shows it struck out.
+5. {needs="appointment.review edit"} Press **Edit Posting**. Choose the **New Ship** and **Appointed As**, and add a remark if you need one. Press **Save Posting**.
+6. Read **Manning at the New Ship** in the dialog. It says, for example, **Needs 1, will have 1**. Beside the ship in the list, a pill says **Over by 1** or **Under by 1**. This advises only.
+7. {needs="appointment.review edit"} Press **Not Recommended** to hold an officer back. Type the **Reason**, then press **Not Recommended** again. The row is struck out and the Movement List shows it struck out.
 8. {needs="appointment.review delete"} Press **Remove** to take the officer out of the batch.
 
 If the page says **This officer is not recommended. Remove the row, or add the officer again.**, an officer you held back cannot be given a ship. Remove it, or add it again.
@@ -111,17 +111,33 @@ If the page says **This officer is not recommended. Remove the row, or add the o
 
 An officer already in a batch cannot be added.
 
-### Print or export the appointment {#drafting-print-draft needs="appointment.review view"}
+### Print or export the Movement List {#drafting-print-draft needs="appointment.review view"}
 
-1. Press **Print Appointment** to open the Appointment Form in the preview.
+1. Press **Print Movement List** to open the batch's Movement List in the preview.
 2. Press **Export Excel** to save the batch as a workbook.
 
 ### Clear a batch {#drafting-clear-batch needs="appointment.review delete"}
 
-1. Press **Clear Appointment**.
+1. Press **Clear Batch**.
 2. Read the question and confirm.
 
-> **Important:** Clear Appointment removes every officer from the open batch. Use it only when the whole batch was made by mistake.
+> **Important:** Clear Batch removes every officer from the open batch. Use it only when the whole batch was made by mistake.
+
+### Close a batch {#drafting-close-batch needs="appointment.review edit"}
+
+Closing ends the review. The **Close Batch** box above the officers says what is still missing, or **Ready to close**. A batch is ready when every officer has a New Ship and Appointed As, and every department has approved. Closing needs the **Close Batch** privilege; without it the box says so and shows no button.
+
+1. Open [Movement Of Officers](#appointment/review) and choose the batch.
+2. Press **Close Batch**.
+3. Type the **Signal Code**, the signal that authorises the appointment, for example `NHQ/NP/APPT/135/2026`. A Signal Code is used once, by one batch or by provisional appointments.
+4. Check the **Close Date**. It starts as today. It cannot be in the future or before the batch began.
+5. Press **Close Batch** in the dialog.
+
+If the box says **Not yet approved**, or that an officer has no New Ship or Appointed As, finish that and try again.
+
+> **Important:** A closed batch is final and is never reopened. A correction is made on the officer's record, and the Audit Trail keeps it.
+
+![The Close Batch dialog](shot:drafting-close-dialog)
 
 ## Approval {#drafting-approval screen=appointment.approval}
 
@@ -143,27 +159,6 @@ If the page says **This department has no officers in an open batch to approve**
 
 1. Press **Export Excel All Departments** at the top, or **Export Excel** in a department's dialog.
 
-## Close {#drafting-close screen=appointment.close}
-
-Closing ends the review. The page shows each batch and whether it is **Ready**. A batch is ready when every officer has a proposed ship and every department has approved.
-
-![Batches ready to close](shot:drafting-close-list)
-
-### Close a batch {#drafting-close-batch needs="appointment.close edit"}
-
-1. Open [Close](#appointment/close).
-2. Press a batch that says **Ready**. Its dialog shows the readiness checks.
-3. Press **Close Appointment**.
-4. Type the **Authority**, the signal that authorises the appointment. Each authority is used once.
-5. Type the **Close Date**. It cannot be in the future or before the batch began.
-6. Press **Close Appointment** again.
-
-If the page says **This batch cannot be closed yet**, the dialog lists what is missing: a ship, or a department's approval. Finish that and try again.
-
-> **Important:** A closed batch is final and is never reopened. A correction is made on the officer's record, and the Audit Trail keeps it.
-
-![The close dialog](shot:drafting-close-dialog)
-
 ## Update New Appointment {#drafting-wef screen=appointment.wef}
 
 WEF is the date a posting takes effect. An officer moves to the new ship on that date. A date today or earlier moves the officer at once. A later date is scheduled, and the system moves the officer on that day.
@@ -177,7 +172,7 @@ WEF is the date a posting takes effect. An officer moves to the new ship on that
 3. Press an officer.
 4. Press **Set WEF**, choose the date and save.
 
-To date a whole department: press **Set WEF for Department**, choose the **Department**, choose the **WEF Date** and press **Save WEF**. The date cannot be before the authority's date. Officers with no proposed ship are left out.
+To date a whole department: press **Set WEF for Department**, choose the **Department**, choose the **WEF Date** and press **Save WEF**. The date cannot be before the Signal Code's date. Officers with no New Ship are left out. A WEF is never before the officer's Date of Commission.
 
 If the page says **This officer's WEF is already set**, it was dated before and is final.
 
@@ -190,14 +185,14 @@ This page lists every appointment batch with its signal code, its status and how
 ### Read a batch {#drafting-read-batch needs="appointment.batches view"}
 
 1. Open [Batch/Signal Content](#appointment/batches).
-2. Narrow the list with **Branch**, **Rank**, **Signal Code** and **Batch No**.
-3. Press a batch to see its officers with the old ship, the new ship and the date reported.
-4. Press **Print Appointment Report** or **Export Excel** on that page.
+2. Narrow the list with **Branch**, **Rank**, **Signal Code** and **Batch No or Code**. Signal Code and batch number or code match exactly: `APPT-SM-ALL-ALL` finds that code's batches only.
+3. Press a batch to see its officers with the Old Ship, the New Ship, Appointed As, the remark and the date reported.
+4. Press **Print Batch Content** or **Export Excel** on that page.
 5. Press **Print Summary** or **Export Excel** on the list to take every batch you see.
 
 ## Appointment History {#drafting-history screen=appointment.history}
 
-This page shows every appointment of every officer, newest first, with the old and new ship, the date reported and the batch number.
+This page shows every appointment of every officer, newest first: the batch (or **Provisional**) with its Signal Code, the New Ship with Appointed As, the date reported and the status.
 
 ### Read an officer's appointments {#drafting-read-history needs="appointment.history view"}
 
@@ -208,14 +203,14 @@ This page shows every appointment of every officer, newest first, with the old a
 
 A date in the future reads **Scheduled**. A posting with no date yet reads **Pending**. If more than 2,000 appointments match, a message asks you to use the search first.
 
-## Appointment Report {#drafting-report screen=appointment.report}
+## Report {#drafting-report screen=appointment.report}
 
-The Appointment Report lists every posting that has reported, by WEF.
+The Report lists every appointment with its WEF in the dates you choose, from the batches and the provisional appointments together. A WEF still to come is marked **Scheduled**. Pressing a row shows NAVPERS's eleven columns: batch (or Provisional), name, rank, sex, service number, present ship, DOJ, Signal Code, Appointed To, Appointed As and WEF.
 
-### Print the Appointment Report {#drafting-print-report needs="appointment.report view"}
+### Print the Report {#drafting-print-report needs="appointment.report view"}
 
-1. Open [Appointment Report](#appointment/report).
-2. Choose a **Specialisation**, an **Authority**, and dates in **From** and **To**.
+1. Open [Report](#appointment/report).
+2. Type dates in **From** and **To**, and a **Signal Code** if you want one signal.
 3. Press **Print Report** for a PDF or **Export Excel** for a workbook.
 
 ```shot drafting-manning-list
@@ -255,7 +250,7 @@ crop: #app-main
 height: 560
 marks:
   1: role combobox "Batch Number" | Choose the batch
-  2: button "Print Appointment" | Open the Appointment Form
+  2: button "Print Movement List" | Open the Movement List
 ```
 
 ```shot drafting-review-row
@@ -266,7 +261,7 @@ do:
   - wait: button "Edit Posting"
 crop: modal
 marks:
-  1: button "Edit Posting" | Choose the proposed ship
+  1: button "Edit Posting" | Choose the New Ship and Appointed As
   2: button "Not Recommended" | Hold the officer back
 ```
 
@@ -277,23 +272,17 @@ crop: #app-main
 height: 480
 ```
 
-```shot drafting-close-list
-open: #appointment/close
-as: admin
-crop: #app-main
-height: 380
-```
-
 ```shot drafting-close-dialog
-open: #appointment/close
+open: #appointment/review
 as: admin
 do:
-  - click: text "DOD-ME-ALL-ALL-000001"
-  - click: button "Close Appointment"
-  - wait: label "Authority"
+  - click: role combobox "Batch Number"
+  - click: text "APPT-ME-ALL-ALL-000001"
+  - click: button "Close Batch"
+  - wait: label "Signal Code"
 crop: modal
 marks:
-  1: label "Authority" | The signal that authorises the appointment
+  1: label "Signal Code" | The signal that authorises the appointment
   2: label "Close Date" | Today or earlier
 ```
 
