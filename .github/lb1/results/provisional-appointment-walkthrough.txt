@@ -1,0 +1,19 @@
+
+Provisional Appointment Officer, desktop, light: the three screens
+  ok    Proposal: the page opens
+  FAIL  Proposal: six appointments wait to be printed
+  FAIL  Proposal: the list shows them
+  FAIL  Proposal: Search finds one by service number
+locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('#app-main').locator('.custom-dropdown-wrapper[name="postingType"] input:not(.custom-dropdown-hidden)').first()
+
+    at choose (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/provisional-appointment-walkthrough.js:137:110)
+    at officerFlow (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/provisional-appointment-walkthrough.js:231:9)
+    at async main_ (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/provisional-appointment-walkthrough.js:508:5) {
+  log: [
+    `  - waiting for locator('#app-main').locator('.custom-dropdown-wrapper[name="postingType"] input:not(.custom-dropdown-hidden)').first()`
+  ],
+  name: 'TimeoutError'
+}
+RESULT provisional-appointment-walkthrough: FAILED (exit 1) in 33 s

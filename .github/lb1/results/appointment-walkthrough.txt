@@ -1,0 +1,41 @@
+
+Administrator, desktop, light: the whole cycle
+  ok    Appointment has lost its Soon badge
+  ok    the module opens on List Of Officers Due
+  ok    tab: Update Manning Requirement
+  ok    tab: List Of Officers Due
+  ok    tab: Movement Of Officers
+  ok    tab: Approval
+  FAIL  tab: Close
+  ok    tab: Update New Appointment
+  ok    Ctrl K finds and opens Update New Appointment
+  ok    Manning: the figures (27 requirements)
+  ok    Manning: 25 a page with Required, Aboard and the difference
+  ok    Manning: an empty form shows its errors under the fields
+  ok    Manning: a quantity over 99 is refused
+  ok    Manning: a duplicate ship, rank and specialisation is refused
+  ok    Manning: a requirement is added
+  ok    Manning: the ship filter
+  ok    Manning: a row opens its record
+  ok    Manning: a quantity of 0 is refused
+  ok    Manning: edited
+  ok    Manning: delete asks first
+  ok    Manning: deleted
+  ok    Manning Requirement Report: opens in the preview with its pages (1 page)
+  ok    Manning Requirement Report: no browser PDF viewer
+  ok    Manning: the report for all ships is a PDF
+  FAIL  Proposal: the Medical branch lists its four due officers: NN/0011 SLT SULEIMAN HALIMA ZAINAB Female NHQ ABUJA 33 mo | NN/1009 LT EKANEM IMAOBONG SUNDAY Female NNS BEECROFT 24 mo | NN/0034 LT OBI NKECHI RITA Female NAVTRAC EBUTE-ERO 19 mo | NN/0033 SLT TANKO HADIZA AMINA Female NHQ ABUJA 19 mo | NN/0035 MID AKPAN ANIEKAN JOSEPH Male NNS BEECROFT 18 mo
+  FAIL  Proposal: the count
+  ok    Proposal: a search makes no batch (the list only reads)
+  ok    Proposal: months on the ship as a coloured band from the settings
+  ok    Proposal: a row opens the officer with its postings
+  FAIL  Proposal: Create Appointment Batch shows the batch number, the filters and the count: Create Appointment Batch Batch Number APPT-MD-ALL-ALL-000001 Branch Medical Specialisation All specialisations Rank All ranks Officers to Add 5 Cancel Create Batch
+  FAIL  Proposal: the batch is made only when confirmed
+  ok    Proposal: everyone in a batch is left out of a new one (409)
+  FAIL  Proposal: the new batch holds the four officers
+  FAIL  Review: opens on the new batch
+  FAIL  Review: progress 0 of 4
+TypeError: Cannot read properties of undefined (reading 'id')
+    at adminFlow (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/appointment-walkthrough.js:299:70)
+    at async main_ (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/appointment-walkthrough.js:609:5)
+RESULT appointment-walkthrough: FAILED (exit 1) in 17 s

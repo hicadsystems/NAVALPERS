@@ -1,0 +1,38 @@
+
+Administrator, desktop, light: every action
+  ok    Disciplinary Action has lost its Soon badge
+  ok    the module opens on Initiate Incident
+  ok    tab: Initiate Incident
+  ok    tab: Pending Cases
+  ok    tab: Concluded Cases
+  ok    tab: Disciplinary Report
+  ok    Ctrl K finds Disciplinary Report
+  ok    Ctrl K opens it
+  ok    Initiate: starts with "Find an Officer"
+  ok    Initiate: a former officer is not offered (only current officers are listed)
+  ok    Initiate: no match says so
+  FAIL  Initiate: a partial name offers the current officer: NN/1014 — LCDR EFFIONG ARCHIBONG OKON|NN/1000 — LT OKONJO EMEKA CHIDI|NN/0005 — LCDR OKONKWO CHUKWUEMEKA IFEANYI
+  FAIL  the officer dialog warns of the pending case (nothing blocks)
+  ok    the officer dialog shows the Commission Date (SB5)
+  ok    Open Case shows the case form
+  ok    What Happened takes up to 4,000 characters (SB5)
+  ok    rule: the incident date is required
+  ok    rule: 4,001 characters of What Happened are refused (or the box stops at 4,000)
+  ok    rule: the offence is required
+  ok    rule: what happened and reported by are required
+  ok    rule: an incident in the future is refused
+  FAIL  rule: an incident before the officer joined is refused: EFFIONG ARCHIBONG OKON joined on 13/12/2022. The incident cannot be earlier.
+  ok    rule: a date that is not a date is refused
+  FAIL  rule: the same officer, offence and incident date twice is refused
+locator.fill: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('#overlay-root [role="dialog"]').last().locator('[name="incident_date"]')
+
+    at adminFlow (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/disciplinary-walkthrough.js:315:58)
+    at async main_ (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/disciplinary-walkthrough.js:786:5) {
+  log: [
+    `  - waiting for locator('#overlay-root [role="dialog"]').last().locator('[name="incident_date"]')`
+  ],
+  name: 'TimeoutError'
+}
+RESULT disciplinary-walkthrough: FAILED (exit 1) in 111 s

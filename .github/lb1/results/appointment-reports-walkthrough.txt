@@ -1,0 +1,43 @@
+
+Administrator: the API
+  ok    Batches: the total is every DOD batch and no other flow
+  ok    Batches: the open and closed figures
+  FAIL  Batches: every number starts DOD- (no promotion batch)
+  ok    Batches: total = reported + not reported
+  FAIL  Batches: the Signal Code filter
+  ok    Batches: the Batch No filter
+  ok    Batches: the Rank filter matches the batch rank or an officer inside it
+  ok    Batches: the Branch filter
+  ok    Batches: a filter that matches nothing is an empty list
+  ok    Batch: the facts
+  ok    Batch: every officer of the batch is listed (not recommended too)
+  ok    Batch: the Service No filter
+  ok    Batch: the name filter
+  ok    Batch: an unknown batch is a 404
+  ok    Batch: a promotion batch is not an appointment batch (404)
+  ok    History: an unknown number is a 404
+  FAIL  Appointment Report: every posting that has reported, and only those: 15 vs 5
+  ok    Appointment Report: each has a WEF and a proposed ship
+  ok    Appointment Report: From and To (inclusive)
+  ok    Appointment Report: a From after To is refused
+  ok    Appointment Report: a bad date is refused
+  FAIL  Appointment Report: the Authority filter
+  FAIL  Appointment Report: the Specialisation filter
+  ok    Printout: batch summary PDF
+  ok    Printout: batch summary workbook
+  ok    Printout: appointment report (batch) PDF
+  ok    Printout: appointment report (batch) workbook
+  ok    Printout: appointment report PDF
+  ok    Printout: appointment report workbook
+  FAIL  Workbook: the headers are spelled right, WEF and Deployment/Vice are there
+Error: 0 is out of bounds. Excel supports columns from 1 to 16384
+    at Object.n2l (/home/runner/work/NAVALPERS/NAVALPERS/node_modules/exceljs/lib/utils/col-cache.js:103:13)
+    at Object.encodeAddress (/home/runner/work/NAVALPERS/NAVALPERS/node_modules/exceljs/lib/utils/col-cache.js:261:21)
+    at Row.getCell (/home/runner/work/NAVALPERS/NAVALPERS/node_modules/exceljs/lib/doc/row.js:69:27)
+    at /home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/appointment-reports-walkthrough.js:285:89
+    at /home/runner/work/NAVALPERS/NAVALPERS/node_modules/exceljs/lib/doc/worksheet.js:564:11
+    at Array.forEach (<anonymous>)
+    at Worksheet.eachRow (/home/runner/work/NAVALPERS/NAVALPERS/node_modules/exceljs/lib/doc/worksheet.js:562:18)
+    at adminFlow (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/appointment-reports-walkthrough.js:285:38)
+    at async main_ (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/appointment-reports-walkthrough.js:603:20)
+RESULT appointment-reports-walkthrough: FAILED (exit 1) in 6 s

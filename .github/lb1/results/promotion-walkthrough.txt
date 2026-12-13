@@ -1,0 +1,67 @@
+
+Administrator, desktop, light: the whole cycle
+  ok    Promotion has lost its Soon badge
+  ok    the module opens on List Of Officers Due
+  ok    tab: List Of Officers Due
+  ok    tab: Update of List
+  ok    tab: Approval
+  ok    tab: Close
+  ok    tab: Report For Board
+  ok    tab: Update New Promotions
+  ok    tab: Excel Upload
+  ok    Ctrl K finds and opens Report For Board
+  ok    Due: 25 a page with the months in rank
+  ok    Due: the Naval Police branch lists its three due officers
+  ok    Due: the count
+  ok    Due: a search makes no batch (the list only reads)
+  ok    Due: months in rank as a pill, 48-50 green, 51-54 amber, over 54 red (from the settings)
+  ok    Due: under 48 months and the top rank are not due
+  ok    Due: an officer not recommended is back on the due list
+  ok    Due: a row opens the officer; a pending case is shown as information only
+  ok    Due: Create Promotion Batch shows the batch number (DOA-NP-ALL-ALL-000001), the filters and the count
+  ok    Due: the batch is made only when confirmed
+  ok    Due: everyone in a batch is left out of a new one (409)
+  ok    Due: the new batch holds the three officers
+  ok    Review: opens on the new batch
+  ok    Review: progress 0 of 3
+  ok    Approval: refused while an officer has no new rank (409)
+  ok    Review: an officer is promoted one rank at a time; a skip is refused (422)
+  ok    Review: Set New Rank shows the next rank (LCDR to CDR) and offers no choice
+  ok    Review: no rank list to choose from
+  ok    Review: Set New Rank saved with remarks
+  ok    Review: remarks are optional
+  ok    Review: Not Recommended needs a reason
+  ok    Review: Not Recommended saved
+  ok    Review: the officer is struck out with the reason
+  ok    Review: progress 2 of 2
+  ok    Review: Add Personnel refuses an officer already in a batch (naming it)
+  ok    Review: Add Personnel adds an officer (picked with the officer search select)
+  ok    Review: Remove asks first
+  ok    Review: Remove removes
+  ok    Promotion Form: opens in the preview with its pages (1 page)
+  ok    Promotion Form: no browser PDF viewer
+  ok    Review: the Promotion Form is a PDF
+  ok    Review: Export Excel gives the workbook
+  ok    Approval: the figures
+  ok    Approval: the totals by new rank (from the Ranks table)
+  ok    Approval: the department's officers (the one not recommended left out)
+  ok    Approval: rank, name and appointment are required
+  ok    Approval: the department is approved
+  ok    Approval: approving again warns it replaces the earlier approval
+  ok    Approval: the button is off while a new rank is missing
+  ok    Close: the batch is ready
+  ok    Close: an authority already used is refused (naming the batch)
+  FAIL  Close: the authority is unique across appointment and promotion
+locator.fill: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('#overlay-root [role="dialog"]').last().locator('[name="authority"]').first()
+
+    at fillIn (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/promotion-walkthrough.js:189:90)
+    at adminFlow (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/promotion-walkthrough.js:371:9)
+    at async main_ (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/promotion-walkthrough.js:680:5) {
+  log: [
+    `  - waiting for locator('#overlay-root [role="dialog"]').last().locator('[name="authority"]').first()`
+  ],
+  name: 'TimeoutError'
+}
+RESULT promotion-walkthrough: FAILED (exit 1) in 90 s
