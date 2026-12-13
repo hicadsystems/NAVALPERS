@@ -1199,7 +1199,7 @@ async function layoutPass(browser, viewport, theme, upload) {
     await go(page, `officers/edit/${encodeURIComponent(sn)}`);
     await main(page).locator('[data-retirement-pills]').getByText(pillText).waitFor();
     await noOverflow(page, `${label} record ${sn}`);
-    await shot(page, `${viewport.width}-${theme}-record-${sn}`);
+    await shot(page, `${viewport.width}-${theme}-record-${sn.replace(/\//g, '-')}`);
   }
   check(true, `${label}: the record header shows Leaves and Re-engaged to`);
   if (phone) {
