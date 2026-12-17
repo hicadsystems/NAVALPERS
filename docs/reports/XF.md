@@ -64,7 +64,7 @@ the merge if it belongs to another package.
 ## Checks
 All on GitHub Actions, on walkthrough-fixes, each run on its own fresh MySQL 8.0 database (the results are in
 `docs/reports/XF-shots/results`, with `summary.txt`). The workflow was LB3's (d2f1776), renamed for XF, run on push to
-walkthrough-fixes only, without the smoke and the guide check.
+walkthrough-fixes only, without the smoke and the guide check. (Removed in F2 on 17/12/2026 with the other check pictures; the earlier commits keep them.)
 
 - installable-walkthrough, 10 runs: 136 passed, 0 failed each, in 25 to 30 s.
 - access-walkthrough, 5 runs: 177 passed, 0 failed each, in 79 to 85 s.

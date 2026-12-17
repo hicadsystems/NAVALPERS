@@ -13,12 +13,12 @@
 
 1. List Of Officers Due with its legend and the Due By column:
    `docs/reports/LB3-shots/retirement-walkthrough/lb3-desktop-light-due.png`, and the same page on a phone and in
-   dark: `390-light-retirement-due.png`, `1440-dark-retirement-due.png`.
+   dark: `390-light-retirement-due.png`, `1440-dark-retirement-due.png`. (Removed in F2 on 17/12/2026 with the other check pictures; the earlier commits keep them.)
 2. Settings, the Exit / Retirement card with an age and years of service for each rank:
-   `lb3-desktop-light-settings-pairs.png`, `1440-light-admin-settings-dialog.png`, `390-dark-admin-settings-dialog.png`.
-3. The Retirement List and its dialog: `lb3-desktop-light-list.png`, `lb3-desktop-light-list-dialog.png`.
+   `lb3-desktop-light-settings-pairs.png`, `1440-light-admin-settings-dialog.png`, `390-dark-admin-settings-dialog.png`. (Removed in F2 on 17/12/2026 with the other check pictures; the earlier commits keep them.)
+3. The Retirement List and its dialog: `lb3-desktop-light-list.png`, `lb3-desktop-light-list-dialog.png`. (Removed in F2 on 17/12/2026 with the other check pictures; the earlier commits keep them.)
 4. The old NAVPERS sheet on Excel Upload: `lb3-desktop-light-upload-columns.png` (the 13 headers) and
-   `lb3-desktop-light-upload-old-sheet.png` (ready, with warnings, skipped, errors).
+   `lb3-desktop-light-upload-old-sheet.png` (ready, with warnings, skipped, errors). (Removed in F2 on 17/12/2026 with the other check pictures; the earlier commits keep them.)
 5. The printouts read back as text: `printout-service-details-NN-1201.txt` (with the Rank History),
    `printout-service-details-NN-1202-from-enlistment.txt`, `printout-officers-profile-NN-1201.txt`,
    `printout-retirement-routine-NN-1203.txt`, `printout-engagement-form-NN-1201.txt`,
@@ -99,7 +99,7 @@
 - The seeded pending case is numbered in 2025 (DC-2025-1203), so a new 2026 case still follows the year's last
   number in the disciplinary walkthrough.
 - Guide pictures: the chapter's pictures were not retaken (62 are listed as to retake, as after LB2); the
-  walkthrough's pictures in `docs/reports/LB3-shots/` show the new pages.
+  walkthrough's pictures in `docs/reports/LB3-shots/` show the new pages. (Removed in F2 on 17/12/2026 with the other check pictures; the earlier commits keep them.)
 
 ## What the design lacks
 
@@ -112,7 +112,7 @@
 ## Checks
 
 On GitHub Actions, on `retirement` itself, a fresh MySQL 8.0 database per walkthrough, every walkthrough under 5
-minutes. The last run is at 6a68de0 (run 49078759266); its output is in `docs/reports/LB3-shots/results/`:
+minutes. The last run is at 6a68de0 (run 49078759266); its output is in `docs/reports/LB3-shots/results/` (Removed in F2 on 17/12/2026 with the other check pictures; the earlier commits keep them.):
 
 - retirement-walkthrough: 428 passed, 0 failed, in 140 s. New: decision 21's seven pages in order, each opening with
   its heading; the legend; due by age (NN/1200) and by years (NN/1201), from enlistment (NN/1202), both in red
@@ -169,7 +169,7 @@ enlistment", "LCDR: age 50, or 20 years"), and the Settings dialog with every ra
 - The due list on a live database: it depends on the Dates of Commission there; officers without one count from the
   Date Enlisted.
 - Most of the pictures in `docs/reports/LB3-shots/` were not opened one by one; the walkthrough checks that nothing
-  scrolls sideways and every dialog fits.
+  scrolls sideways and every dialog fits. (Removed in F2 on 17/12/2026 with the other check pictures; the earlier commits keep them.)
 
 ## Files outside the package's own module
 

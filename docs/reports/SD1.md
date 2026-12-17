@@ -86,7 +86,7 @@ NN/1501 (no optional field, so N/A shows), NN/1502 to NN/1504, NN/1505 (former, 
     dark. `npm run guide:check` and `npm run printouts:render` (26 PDFs) passed in the same runs.
 - **Screenshots** (`docs/reports/SD1-shots/`, 316 JPEGs, every SD1 screen and dialog in the four views): looked at the
   record tabs, dialogs, documents with and without the privilege, New Officer steps and errors, template columns,
-  tables, the officer cards and the profile preview, at 1440 light and 390 dark, and the roles table after the fix.
+  tables, the officer cards and the profile preview, at 1440 light and 390 dark, and the roles table after the fix. (Removed in F2 on 17/12/2026 with the other check pictures; the earlier commits keep them.)
 - **PDFs**: read the text of all 26; the profile and the dossier in full. No old words, no empty template values.
 - **Grep of the added lines** for the ratings words and `B` numbers: none (the `appraisal-ratings` slug aside); no hex,
   white or palette colours added. `npm run guide:check` passes locally. `public/js/core/choices.js` untouched.

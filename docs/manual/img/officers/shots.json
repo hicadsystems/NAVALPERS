@@ -1,0 +1,98 @@
+{
+  "officers-add-next-of-kin": {
+    "spec": "2c6da78e77f9d0d6",
+    "source": "8e7ba088e5e69ba4",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "officers-add-posting": {
+    "spec": "8e31b2bf9275944e",
+    "source": "8e7ba088e5e69ba4",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "officers-add-promotion": {
+    "spec": "7ce82c064ddfbf3a",
+    "source": "8e7ba088e5e69ba4",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "officers-batch-upload": {
+    "spec": "027fa074e1c79394",
+    "source": "259edc2533e9a7a0",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "officers-confidential-page": {
+    "spec": "cb02a01b865e31f8",
+    "source": "ccef1c7a561643ac",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "officers-current-list": {
+    "spec": "4d38e5247d7bfaa2",
+    "source": "d39b626cc44d4620",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "officers-documents-page": {
+    "spec": "2488822fa4200056",
+    "source": "e1b7741afea00f63",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "officers-former-list": {
+    "spec": "4dada479075e1333",
+    "source": "d39b626cc44d4620",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "officers-my-details-page": {
+    "spec": "bab9019b1a44c995",
+    "source": "8e7ba088e5e69ba4",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "officers-new-officer-dialog": {
+    "spec": "8a98885ab743f703",
+    "source": "d39b626cc44d4620",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "officers-record": {
+    "spec": "eb1651ef526969b0",
+    "source": "8e7ba088e5e69ba4",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "officers-view-details": {
+    "spec": "38f73a6b0b6a1a41",
+    "source": "8e7ba088e5e69ba4",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  }
+}

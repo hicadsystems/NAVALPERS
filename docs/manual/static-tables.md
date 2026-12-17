@@ -61,7 +61,7 @@ If the page says **This ... is in use** and names where, for example **(5 office
 | **Staff Branch** | May belong to a **Command**. The officer form's Staff Branch list follows the chosen command |
 | **Specialisation** | A **Code** of up to 15 characters. It appears in the batch numbers. It may belong to a **Branch** |
 | **Blood Group**, **Genotype** | A name, such as `O+` or `AA`, and an optional **Description** |
-| **Country** | A three letter **Code**, such as `NGA`, and its **Continent**, **Capital**, **Telephone Code**, **Internet Code** and currency. The list shows the name, code and continent: press a row to see every field in **View Details**, then **Edit** to change it |
+| **Country** | A three letter **Code**, such as `NGA`, and its **Continent**, **Capital**, **Telephone Code**, **Internet Code** and currency. The list shows the name, code and continent: press a row to see every field and where the country is in use, then **Edit** to change it. See the picture under the table |
 | **States** | A **Code**, a **Geo-Political Zone** and a **Country**. The officer form fills the zone from the state |
 | **Local Government** | Belongs to a **State**. A name is unique within its state |
 | **Institution** | A **Code**, **Location** and **Type**, such as University or Training Base. A course picks one |
@@ -74,6 +74,8 @@ If the page says **This ... is in use** and names where, for example **(5 office
 | **Relationship** | A name only. Next of kin entries pick one as their **Relationship** |
 | **Appraisal Ratings** | Each grade has a name, a **Code** and a **Scale**, **Character** (A to F) or **Efficiency** (A to D). A code is used once within its scale. The grades feed [Appraisal Input](#career/grading) |
 | **Qualification** | A **Code** of up to ten letters, such as `HND`, and its **Type Code** and **Type**, such as `DIP` and Diploma |
+
+![A country's details](shot:tables-country-details)
 
 > **Tip:** The optional codes (Commands' unit code, Disciplinary Offence, Institution, Local Government, Relationship, Staff Branch and Training) may be left empty, but two rows never share a code.
 
@@ -96,4 +98,16 @@ do:
 crop: modal
 marks:
   1: button "Save" | Save the value
+```
+
+```shot tables-country-details
+open: #tables/country
+as: admin
+do:
+  - click: css #app-main tbody tr, #app-main div.space-y-2 > button
+  - wait: text "Currency Code"
+crop: modal
+marks:
+  1: text "Currency Code" | Every field of the country
+  2: button "Edit" | Change it
 ```

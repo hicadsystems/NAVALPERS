@@ -46,7 +46,7 @@ The same officer, offence and incident date cannot be opened twice. The page ref
 
 ## Pending Cases {#disciplinary-pending screen=disciplinary.pending}
 
-The page lists the cases that wait for a decision. Under each offence is the first line of **What Happened**; the case shows the whole text. Press **Print List** for them as a PDF.
+The page lists the cases that wait for a decision, with a count above the list, for example **15 cases are waiting for a decision**. Each row shows the officer, the rank at the time and the case number. Under each offence is the first line of **What Happened**; the case shows the whole text. Press **Print List** for them as a PDF.
 
 ![The pending cases](shot:disciplinary-pending-list)
 
@@ -93,7 +93,7 @@ The page lists decided cases, each with its sanction and the first line of the *
 ### Correct a case {#disciplinary-correct needs="disciplinary.concluded edit"}
 
 1. Open [Concluded Cases](#disciplinary/concluded).
-2. Press the case. Read **Corrections**, if any, at the bottom.
+2. Press the case. Read **Corrections**, if any, at the bottom. **Print Case** prints its Case Sheet.
 3. Press **Correct**.
 4. Change the fields that are wrong. Every field but the officer can change.
 5. Type the **Reason for the Correction**. It is required.
@@ -103,7 +103,9 @@ The case keeps the before and after of each change. If the page says **Nothing w
 
 ## Disciplinary Report {#disciplinary-report screen=disciplinary.report}
 
-The report counts concluded cases for a period.
+The report counts concluded cases for a period and lists them, with a count such as **17 cases in this report**. Pressing a case shows it whole.
+
+![The Disciplinary Report](shot:disciplinary-report-page)
 
 ### Read and print the report {#disciplinary-read-report needs="disciplinary.report view"}
 
@@ -162,4 +164,14 @@ open: #disciplinary/concluded
 as: admin
 crop: #app-main
 height: 480
+```
+
+```shot disciplinary-report-page
+open: #disciplinary/report
+as: admin
+crop: #app-main
+height: 560
+marks:
+  1: button "Print PDF" | Print the report
+  2: button "Export Excel" | The report as a workbook
 ```

@@ -13,11 +13,11 @@
 
 1. Update of List with its Close Batch box and the Board List printout:
    `docs/reports/LB2-shots/promotion-walkthrough/1440-light-promotion-review-batch-17.png` and
-   `promotion-board-list.txt` (the printout read back as text).
+   `promotion-board-list.txt` (the printout read back as text). (Removed in F2 on 17/12/2026 with the other check pictures; the earlier commits keep them.)
 2. The other printouts read back as text: `promotion-walkthrough/promotion-summary-report.txt`,
    `promotion-batch-summary.txt`, `record-promotion-tab.txt`, and `career-walkthrough/appraisal-report.txt`.
-3. Appraisal Input and Appraisal Review: `career-walkthrough/input.png`, `record-appraisal.png`, `review.png`.
-4. Settings with months in rank per rank: the smoke's `page-admin-settings-*.jpg`.
+3. Appraisal Input and Appraisal Review: `career-walkthrough/input.png`, `record-appraisal.png`, `review.png`. (Removed in F2 on 17/12/2026 with the other check pictures; the earlier commits keep them.)
+4. Settings with months in rank per rank: the smoke's `page-admin-settings-*.jpg`. (Removed in F2 on 17/12/2026 with the other check pictures; the earlier commits keep them.)
 5. The decisions below, and what the design lacks.
 
 ## Built (against the LB2 scope)
@@ -107,7 +107,7 @@
 
 On GitHub Actions, on `promotion-career` itself, a fresh MySQL 8.0 database per walkthrough, every walkthrough
 under 5 minutes. The last run is at b7c0af1 (run 49053886514); its output is in `docs/reports/LB2-shots/results/`
-(copied from the job logs, since the step that saves the results could not start, see below):
+(copied from the job logs, since the step that saves the results could not start, see below) (Removed in F2 on 17/12/2026 with the other check pictures; the earlier commits keep them.):
 
 - promotion-walkthrough: 267 passed, 0 failed, in 71 s. New: months in rank from Settings and the Seniority Date (a
   Lieutenant due at 30 months, then back to 48), the legend; APPTP- codes; the next rank on every row; Edit Remarks;
@@ -163,7 +163,7 @@ the app in b7c0af1.
 
 The screenshots and printouts in `docs/reports/LB2-shots/` are from the run at c655946 (the last whose results could
 be saved); the only change after it is Appraisal Input's starting period. The career walkthrough's layout pictures
-are not there (that run stopped before them).
+are not there (that run stopped before them). (Removed in F2 on 17/12/2026 with the other check pictures; the earlier commits keep them.)
 
 Screens looked at, from the pictures: Update of List with the Close Batch box waiting (a Gunnery batch, 1440 px
 light), and Appraisal Input at 1440 px light, which shows the future period that b7c0af1 no longer opens first.

@@ -1,7 +1,15 @@
 {
   "tables-add-ship": {
     "spec": "bb75a89021522790",
-    "source": "3261bd81d61380ce",
+    "source": "0bdfafc96907457a",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "tables-country-details": {
+    "spec": "f3266daadf281933",
+    "source": "0bdfafc96907457a",
     "devices": [
       "desktop",
       "phone"
@@ -9,7 +17,7 @@
   },
   "tables-ships-list": {
     "spec": "79df616aa7e0ba26",
-    "source": "3261bd81d61380ce",
+    "source": "0bdfafc96907457a",
     "devices": [
       "desktop",
       "phone"

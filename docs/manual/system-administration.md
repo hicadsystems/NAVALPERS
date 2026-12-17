@@ -117,25 +117,30 @@ The **Officer** column shows the officer a change belongs to: a change to the of
 
 ## Settings {#admin-settings screen=admin.settings}
 
-Settings holds the numbers behind the due rules. There is one card for **Appointment**, **Promotion** and **Retirement**. They are stand-in rules until the real ones are confirmed. A change applies at once, everywhere the rule is used, and the Audit Trail keeps it.
+Settings holds the numbers behind the due rules. There is one card each for **Appointment**, **Promotion** and **Exit / Retirement**. A note at the top says they are stand-in rules until the real ones are confirmed. A change applies at once, everywhere the rule is used, and the Audit Trail keeps it.
+
+Each card has two parts, each with its own **Edit**: a table with one value for each rank, then the colour bands of the pill. Under them, **Changes** lists every change made to the card, or says **No change since the starting values were set**.
 
 ![Settings](shot:admin-settings-page)
 
 ### Change a rule {#admin-change-setting needs="admin.settings edit"}
 
 1. Open [Settings](#admin/settings).
-2. Read **What this means now** on the card.
-3. Press **Edit** on the card.
-4. Change the numbers.
+2. Find the card and the part to change: the values by rank, or the colour bands.
+3. Press **Edit** beside that part.
+4. Change the numbers. Each must be a whole number in the range the line under the field gives.
 5. Press **Save**.
+6. Read the list of changes in **Change ... Settings?**, then press **Change**.
 
-| Card | The numbers |
-|---|---|
-| **Appointment** | Due after (months on a ship), shown green up to, shown amber up to. Above the amber limit the pill is red |
-| **Promotion** | Due after (months in the current rank), shown green up to, shown amber up to |
-| **Exit / Retirement** | For each rank, the age and the years of service (from the Date of Commission) at which an officer is due; then where amber and red start, for the age pill and for the years pill |
+| Card | The values by rank | The colour bands |
+|---|---|---|
+| **Appointment** | **Months on a Ship** before an officer is due | **Duration on current ship**: green up to, amber up to; above it the pill is red |
+| **Promotion** | **Months in Rank** before an officer is due, counted from the Seniority Date. An Admiral has no next rank | **Months in Rank**: green up to, amber up to; above it the pill is red |
+| **Exit / Retirement** | The **Age** and the **Years of Service** at which an officer is due; either one makes the officer due. Years count from the Date of Commission | **Age and Years of Service**: where amber and red start, for the age and for the years |
 
-If the dialog refuses a number, read the line under the field. For example, the amber limit must be higher than the green limit.
+Below the value that makes an officer due, the figure shows without a colour.
+
+If the dialog refuses a number, read the line under the field. For example, the amber limit must be higher than the green limit. If nothing changed, the dialog closes and says **Nothing has changed**.
 
 ```shot admin-users-list
 open: #admin/users

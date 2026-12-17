@@ -16,19 +16,6 @@ Reports are read-only pages. They change no record. The tabs come in this order:
 3. Press **Print PDF**. The report opens in the preview. Press **Download PDF** or **Print**.
 4. Or press **Export Excel** to save a workbook.
 
-## Ship History Report {#reports-ship-history screen=reports.ship-history}
-
-The report shows the officers posted to one ship or unit over a period, with the dates, and **Aboard** for those still there. It also shows the number of postings, how many are aboard now and the average tour.
-
-![The Ship History Report](shot:reports-ship-history-page)
-
-### Read a ship's history {#reports-read-ship-history needs="reports.ship-history view"}
-
-1. Open [Ship History](#reports/ship-history).
-2. Choose the **Ship or Unit**. The page asks you to pick one first.
-3. Choose **From** and **To** if you want a period.
-4. Read the list: Service Number, name, rank, from, to.
-
 ## All Personnel {#reports-all-personnel screen=reports.all-personnel}
 
 The Officers Report lists officers with the filters you choose. It shows the Service Number, the name and rank, the branch and specialisation, the ship or establishment, and the status: **Current**, or **RTD** for an officer who has left the service.
@@ -50,7 +37,9 @@ The Officers Report lists officers with the filters you choose. It shows the Ser
 
 ## Disposition Report {#reports-disposition screen=reports.disposition}
 
-The report shows where the current officers serve, as at today: each ship or establishment with its count and its share, and the count of each rank. For one specialisation, it can also list the officers by name.
+The report shows where the current officers serve, as at today: each ship or establishment with its count and its share, and the count of each rank under **By Rank**. For one specialisation, it can also list the officers by name.
+
+![The Disposition Report](shot:reports-disposition-page)
 
 ### Read the disposition {#reports-read-disposition needs="reports.disposition view"}
 
@@ -71,6 +60,8 @@ The report shows where the current officers serve, as at today: each ship or est
 
 The report lists the current officers by branch, the highest rank first, then by seniority. For each officer it shows the latest ten appointments, newest first. Each appointment reads: Appointed As, the ship or establishment, and the date it started. When an officer has more than ten on file, the older ones are left out. An officer with fewer than ten shows them all.
 
+![The Ten Appointments Report](shot:reports-ten-appointments-page)
+
 ### Read the latest ten appointments {#reports-read-ten-appointments needs="reports.ten-appointments view"}
 
 1. Open [Ten Appointments Report](#reports/ten-appointments).
@@ -79,6 +70,19 @@ The report lists the current officers by branch, the highest rank first, then by
 4. Read **Latest Appointment** and how many appointments each officer has on file.
 5. Press a row to see the officer's details and the latest ten appointments, numbered from the newest.
 6. Press **Print PDF** for the printed report, grouped by branch, or **Export Excel** for a workbook with one row for each officer and a column for each of the ten appointments.
+
+## Ship History Report {#reports-ship-history screen=reports.ship-history}
+
+The report shows the officers posted to one ship or unit over a period, with the dates, and **Aboard** for those still there. It also shows the number of postings, how many are aboard now and the average tour.
+
+![The Ship History Report](shot:reports-ship-history-page)
+
+### Read a ship's history {#reports-read-ship-history needs="reports.ship-history view"}
+
+1. Open [Ship History](#reports/ship-history).
+2. Choose the **Ship or Unit**. The page asks you to pick one first.
+3. Choose **From** and **To** if you want a period.
+4. Read the list: Service Number, name, rank, from, to.
 
 ## Nominal Roll {#reports-nominal-roll screen=reports.nominal-roll}
 
@@ -105,7 +109,7 @@ Manning State sets each ship's manning requirement against the officers borne. T
 
 1. Open [Manning State](#reports/manning-state).
 2. Choose a **Command**, **Ship or Unit**, **Rank** or **Specialisation**. Choose **Show** to see only the ships that are short.
-3. Read **Required**, **Borne** and **Difference**.
+3. Read the figures **Ships**, **Required**, **Borne** and **Short**, then each ship's **Required**, **Borne** and **Difference**.
 4. Press a row to see the ship's lines by rank and specialisation.
 
 ## Retirement Forecast {#reports-retirement-forecast screen=reports.retirement-forecast}
@@ -159,4 +163,28 @@ crop: #app-main
 height: 560
 marks:
   1: button "Print PDF" | Print the report
+```
+
+```shot reports-disposition-page
+open: #reports/disposition
+as: admin
+do:
+  - phone click: button "Filters"
+crop: #app-main
+height: 560
+marks:
+  1: label "Specialisation" | Choose one to list its officers by name
+  2: button "Print PDF" | Print the report
+```
+
+```shot reports-ten-appointments-page
+open: #reports/ten-appointments
+as: admin
+do:
+  - phone click: button "Filters"
+crop: #app-main
+height: 560
+marks:
+  1: label "Branch" | Narrow it to one branch
+  2: button "Export Excel" | One row for each officer, ten appointment columns
 ```

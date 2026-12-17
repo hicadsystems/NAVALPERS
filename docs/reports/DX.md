@@ -40,11 +40,11 @@ Children table at 390 px (its first column may now wrap on a phone).
 ## What the owner should look at first
 
 1. The dashboard at 1440 px, light and dark (`docs/reports/DX-shots/dashboard-1440-light.jpg`, `-dark.jpg`): the
-   teal sidebar, the blue pill, the group labels.
-2. A disciplinary case (`dlg-disciplinary-concluded-row-1440-light.jpg`): Case, Offence and Decision panels.
-3. The same on a phone in dark (`dlg-disciplinary-concluded-row-390-dark.jpg`).
-4. The sign-in page as it stays (`signin-*.jpg`) beside a teal accent (`signin-teal-accent-*.jpg`).
-5. A printout preview's file name (`dlg-pdf-preview-1440-light.jpg`) and any PDF in `docs/design/printouts/pdf/`.
+   teal sidebar, the blue pill, the group labels. (Removed in F2 on 17/12/2026 with the other check pictures; the earlier commits keep them.)
+2. A disciplinary case (`dlg-disciplinary-concluded-row-1440-light.jpg`): Case, Offence and Decision panels. (Removed in F2 on 17/12/2026 with the other check pictures; the earlier commits keep them.)
+3. The same on a phone in dark (`dlg-disciplinary-concluded-row-390-dark.jpg`). (Removed in F2 on 17/12/2026 with the other check pictures; the earlier commits keep them.)
+4. The sign-in page as it stays (`signin-*.jpg`) beside a teal accent (`signin-teal-accent-*.jpg`). (Removed in F2 on 17/12/2026 with the other check pictures; the earlier commits keep them.)
+5. A printout preview's file name (`dlg-pdf-preview-1440-light.jpg`) and any PDF in `docs/design/printouts/pdf/`. (Removed in F2 on 17/12/2026 with the other check pictures; the earlier commits keep them.)
 
 ## Final colour values and contrast
 
@@ -71,7 +71,7 @@ The sign-in page keeps its sky and sea in both modes. Its accent (icon badge, Si
 both ways: the current blue `#2563eb` to `#1e40af` (on-fill 4.89:1) and a teal `#00a89e` badge with a `#00897f` to
 `#00635d` button (on-fill 4.07:1 and 6.75:1). The teal works on the day sea but is not clearly better, and on the
 night sea the teal footer link fades into the water, so **the blue is kept**, as the brief asks when the teal is not
-clearly better. Shots: `signin-{1440,390}-{light,dark}.jpg` and `signin-teal-accent-{1440,390}-{light,dark}.jpg`.
+clearly better. Shots: `signin-{1440,390}-{light,dark}.jpg` and `signin-teal-accent-{1440,390}-{light,dark}.jpg`. (Removed in F2 on 17/12/2026 with the other check pictures; the earlier commits keep them.)
 
 ## Decisions taken where the brief and the design were silent
 
@@ -106,7 +106,7 @@ clearly better. Shots: `signin-{1440,390}-{light,dark}.jpg` and `signin-teal-acc
     `npm run printouts:render` (26 PDFs) and a read of every PDF's text passed in the same runs.
 - **Screenshots** (`docs/reports/DX-shots/`, 110 JPEGs): looked at the dashboard, the case, proposal, Ten
   Appointments, spouse entry, user card, batch facts and printout preview, and the sign-in both ways, at 1440 and 390
-  px, light and dark.
+  px, light and dark. (Removed in F2 on 17/12/2026 with the other check pictures; the earlier commits keep them.)
 - **PDFs**: read the text of all 26: every one has "NIGERIAN NAVY — NAVPERS" in its header and "RESTRICTED — Nigerian
   Navy NAVPERS" in its footer, none says NAVALPERS, the samples' e-mail addresses are `@navpers.example`, and every
   Service Number is NN/ and four digits. The printout preview's file name is `NAVPERS_Appointment_Batch_Summary.pdf`.

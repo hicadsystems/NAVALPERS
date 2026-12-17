@@ -12,12 +12,12 @@
 ## What the owner should look at first
 
 1. The two printouts for NN/1500, an officer with every tab filled: `docs/reports/SB2-shots/SB2-officers-profile-NN-1500.pdf`
-   and `SB2-dossier-NN-1500.pdf`, beside the samples in `docs/design/printouts/`.
+   and `SB2-dossier-NN-1500.pdf`, beside the samples in `docs/design/printouts/`. (Removed in F2 on 17/12/2026 with the other check pictures; the earlier commits keep them.)
 2. The New Officer dialog and its refusals: `SB2-shots/walkthrough/new-officer-step1.jpg`, `new-officer-errors.jpg`,
-   `new-officer-390-dark.jpg`.
+   `new-officer-390-dark.jpg`. (Removed in F2 on 17/12/2026 with the other check pictures; the earlier commits keep them.)
 3. The record's Details tab and the new entry dialogs: `record-Details-1440-light.jpg`,
-   `dlg-record-Appointment-3-1440-light.jpg`, `dlg-record-Training-2-390-dark.jpg`, `walkthrough/spouse-details-390-light.jpg`.
-4. The Batch Upload's View Columns and the RTD list: `walkthrough/upload-columns.jpg`, `walkthrough/officers-rtd.jpg`.
+   `dlg-record-Appointment-3-1440-light.jpg`, `dlg-record-Training-2-390-dark.jpg`, `walkthrough/spouse-details-390-light.jpg`. (Removed in F2 on 17/12/2026 with the other check pictures; the earlier commits keep them.)
+4. The Batch Upload's View Columns and the RTD list: `walkthrough/upload-columns.jpg`, `walkthrough/officers-rtd.jpg`. (Removed in F2 on 17/12/2026 with the other check pictures; the earlier commits keep them.)
 
 ## Built (against the SB2 scope)
 
@@ -128,9 +128,9 @@ On GitHub Actions, on `officers-record-fields` itself, a fresh MySQL 8.0 databas
 - Printouts read: the profile has the service and personal sections, Children, Next of Kin, Education, Appointment
   newest first (No. 3, 2, 1), Rank History, Training and the two signatures; the dossier (4 pages) shows Nationality,
   Office Address, Commission Type and Date, Awards, Date of Marriage and "No. 3: NNS UNITY" with Appointed As and Staff
-  Branch. Both PDFs are in `docs/reports/SB2-shots/`.
+  Branch. Both PDFs are in `docs/reports/SB2-shots/`. (Removed in F2 on 17/12/2026 with the other check pictures; the earlier commits keep them.)
 - Screens looked at: the officers pages and every record tab and entry dialog at 1440 and 390 px, light and dark
-  (`docs/reports/SB2-shots/`), and the walkthrough's own shots (`SB2-shots/walkthrough/`).
+  (`docs/reports/SB2-shots/`), and the walkthrough's own shots (`SB2-shots/walkthrough/`). (Removed in F2 on 17/12/2026 with the other check pictures; the earlier commits keep them.)
 
 ## Not verified
 

@@ -11,10 +11,10 @@
 
 1. Movement Of Officers with the Close Batch box ready, New Ship and Appointed As on each row:
    `docs/reports/LB1-shots/appointment-walkthrough/desktop-light-close-batch.png`, and the smoke's
-   `page-appointment-review-*.jpg` and `dlg-appointment-review-*.jpg`.
+   `page-appointment-review-*.jpg` and `dlg-appointment-review-*.jpg`. (Removed in F2 on 17/12/2026 with the other check pictures; the earlier commits keep them.)
 2. The printouts read back as text: `appointment-walkthrough/appointment-report.txt` (the Report on one Signal Code),
    `movement-list.txt`, `appointment-letter.txt`, and `provisional-appointment-walkthrough/appointment-letter.txt`.
-3. Settings with the months per rank: `page-admin-settings-*.jpg`.
+3. Settings with the months per rank: `page-admin-settings-*.jpg`. (Removed in F2 on 17/12/2026 with the other check pictures; the earlier commits keep them.)
 4. The decisions below, and what the design lacks.
 
 ## Built (against the LB1 scope)
@@ -83,7 +83,7 @@
 ## Checks
 
 On GitHub Actions, on `appointment` itself, a fresh MySQL 8.0 database per walkthrough. The last run, at cb364df
-(af42ec5 after it only removes the workflow and keeps the results in `docs/reports/LB1-shots/results/`):
+(af42ec5 after it only removes the workflow and keeps the results in `docs/reports/LB1-shots/results/`) (Removed in F2 on 17/12/2026 with the other check pictures; the earlier commits keep them.):
 
 - appointment-walkthrough: 235 passed, 0 failed, in 72 s. New: the due rule from Settings (a Lieutenant at 20 months
   leaves one officer out, then back to 18), APPT- codes, Edit Posting needing New Ship and Appointed As, Print

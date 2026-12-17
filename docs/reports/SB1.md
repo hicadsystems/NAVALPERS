@@ -12,10 +12,10 @@
 
 1. Country's View Details, the one new kind of screen: `docs/reports/SB1-shots/dlg-tables-country-1440-light.jpg`
    (Nigeria, with "In use: 37 states.") and `walkthrough/country-details-phone-dark.png` (empty fields read N/A),
-   beside the demo's Country page.
+   beside the demo's Country page. (Removed in F2 on 17/12/2026 with the other check pictures; the earlier commits keep them.)
 2. The tabs in live order with the six new pages: `page-tables-appointment-390-dark.jpg`,
-   `page-tables-commands-1440-dark.jpg`, `page-tables-country-1440-light.jpg`.
-3. Training after the cut: `dlg-tables-training-1440-light.jpg` (Code, Course, Institution, Qualification, Status).
+   `page-tables-commands-1440-dark.jpg`, `page-tables-country-1440-light.jpg`. (Removed in F2 on 17/12/2026 with the other check pictures; the earlier commits keep them.)
+3. Training after the cut: `dlg-tables-training-1440-light.jpg` (Code, Course, Institution, Qualification, Status). (Removed in F2 on 17/12/2026 with the other check pictures; the earlier commits keep them.)
 
 ## Built (against the SB1 scope)
 
@@ -127,7 +127,7 @@ the last run (on 823cc8a):
 - Screens looked at against the demo: Countries (1440 light), Country's View Details (1440 light, 390 dark),
   Commands (1440 dark), Appointments (390 dark), the Training dialog (1440 light). The pictures of the new and
   changed pages are in `docs/reports/SB1-shots/` (page- and dlg-, 1440 and 390, light and dark; `walkthrough/` holds
-  Country's View Details and the Training dialog).
+  Country's View Details and the Training dialog). (Removed in F2 on 17/12/2026 with the other check pictures; the earlier commits keep them.)
 
 ## Not verified
 
