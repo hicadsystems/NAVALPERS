@@ -9,7 +9,7 @@ Career & Advancement records an appraisal of each officer for an appraisal perio
 
 ## Appraisal Input {#career-grading screen=career.grading}
 
-This page lists the current officers for the open period and shows who is appraised. The line above the list counts them, for example **12 of 40 current officers appraised**.
+This page lists the current officers for an open period and shows who is appraised. Choose the period in **Open Period** at the top. The line above the list counts them, for example **22 of 391 current officers appraised**.
 
 ![Appraisal Input](shot:career-grading-list)
 
@@ -36,13 +36,15 @@ If the page says the officer already has an appraisal in that period, it names t
 
 ## Appraisal Review {#career-review screen=career.review}
 
-This page lists every appraisal recorded. Each row shows the officer, the period and the two grades.
+This page lists every appraisal recorded, with a count above the list, for example **231 appraisals**. Each row shows the officer, the ship, the period with its status, and the two grades.
+
+![Appraisal Review](shot:career-review-list)
 
 ### Find an appraisal {#career-find-review needs="career.review view"}
 
 1. Open [Appraisal Review](#career/review).
 2. Type a **Service No or Name**, or choose a **Period**, **Ship**, **Rank at the Time**, **Character** or **Efficiency**.
-3. Press a row to read the appraisal: the grades, the rank, Appointed As and ship at the time, the CO's name and the remark.
+3. Press a row to read the appraisal: the grades, the rank, Appointed As and ship at the time, the CO's name, who recorded it and the remark. **Open Record** opens the officer's record.
 
 ### Edit an appraisal {#career-edit needs="career.review edit"}
 
@@ -79,7 +81,7 @@ The report shows the appraisals of a period with three figures and the **Grade C
 
 ## Appraisal Period Setup {#career-periods screen=career.periods}
 
-A period is a stretch of dates in which appraisals are recorded, for example **2026 Second Half**.
+A period is a stretch of dates in which appraisals are recorded, for example **2026 Second Half**. The page counts the open and closed periods and the appraisals, and lists each period with its dates, its appraisals and its status.
 
 ![The appraisal periods](shot:career-periods-list)
 
@@ -140,4 +142,13 @@ crop: #app-main
 height: 440
 marks:
   1: button "Add Period" | Add a period
+```
+
+```shot career-review-list
+open: #career/review
+as: admin
+crop: #app-main
+height: 520
+marks:
+  1: text "231 appraisals" | How many appraisals the filters find
 ```
