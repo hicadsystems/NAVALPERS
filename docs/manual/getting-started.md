@@ -95,7 +95,7 @@ Every screen has the same parts, so once you know them you can find your way any
 
 > **Tip:** On a phone, a record opens with a back arrow at the top left. Press it to return to the list.
 
-> **Tip:** On a phone, a list's filters are folded under **Filters** above the list. Press **Filters** to open them, and again to fold them away.
+> **Tip:** On a phone, a list's filters are folded away. Press **Filters** above the list, or **Filter** beside its search box, to open them, and press it again to fold them away.
 
 ## Searching {#getting-started-search}
 
