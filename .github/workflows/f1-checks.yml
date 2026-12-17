@@ -1,0 +1,116 @@
+name: F1 checks
+on:
+  push:
+    branches: [demo-finish]
+permissions:
+  contents: write
+concurrency:
+  group: f1-checks
+  cancel-in-progress: true
+jobs:
+  run:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        name:
+          - smoke
+          - access-walkthrough
+          - appointment-reports-walkthrough
+          - appointment-walkthrough
+          - career-walkthrough
+          - demo-walkthrough
+          - disciplinary-walkthrough
+          - installable-walkthrough
+          - promotion-walkthrough
+          - provisional-appointment-walkthrough
+          - record-fields-walkthrough
+          - reports-walkthrough
+          - retirement-walkthrough
+          - service-number-walkthrough
+          - static-tables-walkthrough
+          - officers-record-fields-walkthrough
+          - officers-documents-walkthrough
+          - system-admin-walkthrough
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root_change_me
+          MYSQL_DATABASE: navpers
+          MYSQL_USER: navpers
+          MYSQL_PASSWORD: change_me
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot_change_me"
+          --health-interval=5s --health-timeout=5s --health-retries=30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm i --no-save playwright@1.63.0
+      - run: npx playwright install --with-deps chromium
+      - run: sudo apt-get install -y -q poppler-utils
+      - run: npm run css:build
+      - name: The committed output.css matches input.css
+        run: git diff --stat --exit-code public/css/output.css
+      - name: .env from .env.example
+        run: |
+          cp .env.example .env
+          CHROMIUM=$(node -e "console.log(require('playwright').chromium.executablePath())")
+          sed -i "s#^PDF_CHROMIUM_PATH=.*#PDF_CHROMIUM_PATH=$CHROMIUM#" .env
+      - run: bash .github/f1/run.sh ${{ matrix.name }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: f1-${{ matrix.name }}
+          path: .github/f1/out
+          if-no-files-found: ignore
+  guide:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - run: mkdir -p .github/f1/out/results && set -o pipefail && npm run guide:check 2>&1 | tee .github/f1/out/results/guide-check.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: f1-guide-check
+          path: .github/f1/out
+  save:
+    needs: [run, guide]
+    if: always() && github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      # the branch as it is now (an earlier run may have saved its results since this run started)
+      - uses: actions/checkout@v4
+        with:
+          ref: demo-finish
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: f1-*
+          path: artifacts
+          merge-multiple: true
+      - name: Save the results on this branch
+        run: |
+          rm -rf .github/f1/results docs/reports/F1-shots
+          mkdir -p .github/f1/results docs/reports/F1-shots
+          cp -r artifacts/results/. .github/f1/results/ 2>/dev/null || true
+          cp -r artifacts/shots/. docs/reports/F1-shots/ 2>/dev/null || true
+          ( cd .github/f1/results && grep -h '^RESULT' *.txt | sort ) > .github/f1/summary.txt || true
+          cat .github/f1/summary.txt
+          git config user.name swizfcodes
+          git config user.email 191121624+swizfcodes@users.noreply.github.com
+          git add -A .github/f1 docs/reports/F1-shots
+          git commit -m "F1 checks: results of the run" || true
+          git pull --rebase origin demo-finish || true
+          git push

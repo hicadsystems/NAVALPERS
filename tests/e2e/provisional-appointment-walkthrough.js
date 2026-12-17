@@ -254,7 +254,7 @@ async function officerFlow(browser, db) {
   check(first.summary.appointments === N && first.summary.scheduled === Number(base.scheduled) && first.summary.signals === Number(base.signals) && N >= 9, `Provisional Appointment: ${N} appointments, ${base.scheduled} scheduled, ${base.signals} Signal Codes, as in the data`, JSON.stringify(first.summary));
   await main(page).locator('[data-stats]').waitFor();
   const words = await main(page).locator('[data-stats]').textContent();
-  check(new RegExp(`Appointments\\s*${N}\\b`).test(words) && new RegExp(`Scheduled\\s*${base.scheduled}\\b`).test(words) && new RegExp(`Signal Codes\\s*${base.signals}\\b`).test(words), 'Provisional Appointment: the three figures show', words);
+  check(new RegExp(`Appointments\\s*${N}(?!\\d)`).test(words) && new RegExp(`Scheduled\\s*${base.scheduled}(?!\\d)`).test(words) && new RegExp(`Signal Codes\\s*${base.signals}(?!\\d)`).test(words), 'Provisional Appointment: the three figures show', words);
   check((await rowTexts(page, false)).length === Math.min(N, 25), 'Provisional Appointment: the list shows them');
   check((await main(page).getByRole('button', { name: 'New Provisional Appointment' }).count()) === 1 && (await main(page).getByRole('button', { name: 'Appointment Letter' }).count()) === 1, 'Provisional Appointment: New Provisional Appointment and Appointment Letter in the header');
   await filterSelect(page, false, 'signal', 'NHQ/NP/APPT/151/2026');

@@ -535,10 +535,10 @@ INSERT INTO officer_appointment (service_number, ship_id, appointment_id, rank_i
   authority, command_id, exit_type_id, remarks)
 SELECT x.sn, (SELECT id FROM ref_ship WHERE name = x.ship COLLATE utf8mb4_unicode_ci), (SELECT id FROM ref_appointment WHERE name = x.appt COLLATE utf8mb4_unicode_ci),
        (SELECT id FROM ref_rank WHERE code = x.rk COLLATE utf8mb4_unicode_ci), r.branch_id, r.staff_branch_id, r.state_id, x.sd, x.ed,
-       CASE x.how WHEN 'B' THEN CONCAT('NHQ/NP/APPT/160/', YEAR(x.sd)) WHEN 'P' THEN CONCAT('NHQ/NP/APPT/162/', YEAR(x.sd)) ELSE CONCAT('NHQ/NP/APPT/', LPAD(x.no, 3, '0'), '/', YEAR(x.sd)) END,
+       CASE x.how WHEN 'B' THEN CONCAT('NHQ/NP/APPT/190/', YEAR(x.sd)) WHEN 'P' THEN CONCAT('NHQ/NP/APPT/191/', YEAR(x.sd)) ELSE CONCAT('NHQ/NP/APPT/', LPAD(x.no, 3, '0'), '/', YEAR(x.sd)) END,
        (SELECT c.id FROM ref_ship s JOIN ref_command c ON c.id = s.command_id WHERE s.name = x.ship COLLATE utf8mb4_unicode_ci),
        (SELECT id FROM ref_exit_type WHERE name = 'Active'),
-       CASE x.how WHEN 'B' THEN CONCAT('Appointed under NHQ/NP/APPT/160/', YEAR(x.sd)) WHEN 'P' THEN CONCAT('Appointed under NHQ/NP/APPT/162/', YEAR(x.sd)) END
+       CASE x.how WHEN 'B' THEN CONCAT('Appointed under NHQ/NP/APPT/190/', YEAR(x.sd)) WHEN 'P' THEN CONCAT('Appointed under NHQ/NP/APPT/191/', YEAR(x.sd)) END
   FROM (
     SELECT y.*, IF(y.sw IS NULL, DATE_SUB(CURDATE(), INTERVAL y.sm MONTH), GREATEST(MAKEDATE(YEAR(CURDATE()), 1), DATE_SUB(CURDATE(), INTERVAL y.sw DAY))) AS sd,
            CASE WHEN y.em IS NOT NULL THEN DATE_SUB(DATE_SUB(CURDATE(), INTERVAL y.em MONTH), INTERVAL 1 DAY)
@@ -2149,7 +2149,7 @@ SELECT p.id, r.service_number,
  WHERE r.service_number IN ('NN/1300', 'NN/1301', 'NN/1302', 'NN/1303', 'NN/1304', 'NN/1305', 'NN/1306', 'NN/1307', 'NN/1308', 'NN/1309', 'NN/1310', 'NN/1311', 'NN/1312', 'NN/1313', 'NN/1314', 'NN/1315', 'NN/1316', 'NN/1317', 'NN/1318', 'NN/1319', 'NN/1320', 'NN/1321', 'NN/1322', 'NN/1323', 'NN/1324', 'NN/1325', 'NN/1326', 'NN/1327', 'NN/1328', 'NN/1329', 'NN/1330', 'NN/1331', 'NN/1332', 'NN/1333', 'NN/1334', 'NN/1335', 'NN/1336', 'NN/1337', 'NN/1338', 'NN/1339', 'NN/1340', 'NN/1341', 'NN/1342', 'NN/1343', 'NN/1344', 'NN/1345', 'NN/1346', 'NN/1347', 'NN/1348', 'NN/1349', 'NN/1350', 'NN/1351', 'NN/1352', 'NN/1353', 'NN/1354', 'NN/1355', 'NN/1356', 'NN/1357', 'NN/1358', 'NN/1359', 'NN/1360', 'NN/1361', 'NN/1362', 'NN/1363', 'NN/1364', 'NN/1365', 'NN/1366', 'NN/1367', 'NN/1368', 'NN/1369', 'NN/1370', 'NN/1371', 'NN/1372', 'NN/1373', 'NN/1374', 'NN/1375', 'NN/1376', 'NN/1377') AND r.status = 'current'
    AND NOT EXISTS (SELECT 1 FROM appraisals x WHERE x.period_id = p.id AND x.service_number = r.service_number);
 
--- ---- an Education batch closed this year under NHQ/NP/APPT/160/<year>: NN/1322, NN/1334, NN/1352 reported to their new
+-- ---- an Education batch closed this year under NHQ/NP/APPT/190/<year>: NN/1322, NN/1334, NN/1352 reported to their new
 -- establishment twelve days ago (never before 1 January) ----
 INSERT INTO batch_approvals (flow, specialisation_id, approver_rank, approver_name, appointment, approved_by, approved_at)
 SELECT 'DOD', s.id, 'RADM', 'D. Afolabi', 'Chief of Naval Personnel', (SELECT id FROM users WHERE username = 'NN/0021'), DATE_SUB(NOW(), INTERVAL 60 DAY)
@@ -2160,7 +2160,7 @@ INSERT INTO batches (flow, batch_number, batch_code, sequence, branch_id, status
 SELECT 'DOD', 'APPT-ED-ALL-ALL-000001', 'APPT-ED-ALL-ALL', 1, (SELECT id FROM ref_branch WHERE code = 'ED'), 'closed',
        (SELECT id FROM users WHERE username = 'NN/1757'), TIMESTAMP(DATE_SUB(t.wef, INTERVAL 40 DAY), '10:00:00'),
        (SELECT id FROM users WHERE username = 'NN/0021'), TIMESTAMP(DATE_SUB(t.wef, INTERVAL 20 DAY), '12:00:00'), DATE_SUB(t.wef, INTERVAL 20 DAY),
-       CONCAT('NHQ/NP/APPT/160/', YEAR(t.wef))
+       CONCAT('NHQ/NP/APPT/190/', YEAR(t.wef))
   FROM (SELECT GREATEST(MAKEDATE(YEAR(CURDATE()), 1), DATE_SUB(CURDATE(), INTERVAL 12 DAY)) AS wef) t
  WHERE EXISTS (SELECT 1 FROM officers r WHERE r.service_number = 'NN/1322')
    AND NOT EXISTS (SELECT 1 FROM batches b WHERE b.batch_number = 'APPT-ED-ALL-ALL-000001');
@@ -2178,11 +2178,11 @@ SELECT b.id, r.service_number, r.rank_id, r.specialisation_id, old.ship_id, old.
   ) x
   JOIN batches b ON b.batch_number = 'APPT-ED-ALL-ALL-000001'
   JOIN officers r ON r.service_number = x.sn COLLATE utf8mb4_unicode_ci
-  JOIN officer_appointment neu ON neu.service_number = r.service_number AND neu.end_date IS NULL AND neu.authority LIKE 'NHQ/NP/APPT/160/%'
+  JOIN officer_appointment neu ON neu.service_number = r.service_number AND neu.end_date IS NULL AND neu.authority LIKE 'NHQ/NP/APPT/190/%'
   JOIN officer_appointment old ON old.service_number = r.service_number AND old.end_date = DATE_SUB(neu.start_date, INTERVAL 1 DAY)
  WHERE NOT EXISTS (SELECT 1 FROM appointment_rows d WHERE d.batch_id = b.id AND d.service_number = r.service_number);
 
--- ---- two provisional appointments on NHQ/NP/APPT/162/<year> that moved NN/1342 and NN/1320 this year ----
+-- ---- two provisional appointments on NHQ/NP/APPT/191/<year> that moved NN/1342 and NN/1320 this year ----
 INSERT INTO provisional_appointments (service_number, rank_id, current_ship_id, joined_on, months_on_ship, ship_id, appointment_id, authority, wef,
                                       vice, remark, status, source, posting_id, created_by, created_at)
 SELECT r.service_number, r.rank_id, old.ship_id, old.start_date, TIMESTAMPDIFF(MONTH, old.start_date, DATE_SUB(neu.start_date, INTERVAL 2 DAY)),
@@ -2193,6 +2193,6 @@ SELECT r.service_number, r.rank_id, old.ship_id, old.start_date, TIMESTAMPDIFF(M
     UNION ALL SELECT 'NN/1320', NULL, 'Ship''s logistics review'
   ) x
   JOIN officers r ON r.service_number = x.sn COLLATE utf8mb4_unicode_ci
-  JOIN officer_appointment neu ON neu.service_number = r.service_number AND neu.end_date IS NULL AND neu.authority LIKE 'NHQ/NP/APPT/162/%'
+  JOIN officer_appointment neu ON neu.service_number = r.service_number AND neu.end_date IS NULL AND neu.authority LIKE 'NHQ/NP/APPT/191/%'
   JOIN officer_appointment old ON old.service_number = r.service_number AND old.end_date = DATE_SUB(neu.start_date, INTERVAL 1 DAY)
  WHERE NOT EXISTS (SELECT 1 FROM provisional_appointments d WHERE d.service_number = r.service_number);

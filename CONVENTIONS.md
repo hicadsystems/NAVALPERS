@@ -306,6 +306,9 @@ Each work package numbers its migrations in its own block, `20261120_WW####_name
   (MySQL commits schema changes immediately, so a failed file can be half-applied — fix forward.)
 - No "if column exists" guards — the migrations table already tracks what ran.
 - Seeds live in `src/db/seeds/`, insert only missing rows (`INSERT IGNORE` / `WHERE NOT EXISTS` + name subqueries), and never live inside migrations.
+- Demo dates count back from the day the seed runs (`DATE_SUB(CURDATE(), INTERVAL ...)`), and a number that runs by year
+  (`DC-YYYY-NNNN`, `DIS-YYYY-NNNN`) takes that year's next free number, so the demo stays this year's whenever it is
+  seeded (F1). A walk-through reads the dates, numbers and counts it checks from the data, never a fixed year.
 
 ## Frontend
 
@@ -691,7 +694,7 @@ module.exports = {
 | Screen ID | Screen |
 |---|---|
 | `auth.login` | Login (`public/index.html`) |
-| `dashboard.home` | Dashboard: five live tiles (Members, Appointment, Disciplinary, Retirement, Appraisals), each counted from its own tables in `dashboard.repo.js`; Recently Enlisted; Current Officers by Rank |
+| `dashboard.home` | Dashboard: five live tiles (Officers, Appointment, Disciplinary, Retirement, Appraisals), each counted from its own tables in `dashboard.repo.js` and equal to the list its foot line opens; Current Officers by Branch; Recently Commissioned; Current Officers by Rank |
 | `officers.list` | Current / Former Officers (one screen, `status`): search, Rank and Ship filters, 25 a page, the picked officer beside the list (1280 px and up) or in a dialog or sheet; Export (Copy Rows, Excel, PDF, CSV) and New Officer |
 | `officers.new` | New Officer: a dialog with the four steps (Basic Details, Contact, Health, Official); `#officers/new` opens it over the current list |
 | `officers.edit` | The officer's record: head row, completeness bar, ten tabs (Details as four cards with Edit dialogs; Next of Kin, Spouse, Children, Promotion, Appointment, Training, Education, Language with Add / Edit / Delete; Documents) |
@@ -702,12 +705,12 @@ module.exports = {
 
 Every screen has both layouts (desktop 761 px and up, phone 760 px and below) and is found by Ctrl K (`tests/e2e/demo-walkthrough.js` opens every page of every module and checks that Ctrl K finds each).
 
-Static Tables is built (22 tabs, `tables.<slug>`), and so is System Administration (4 tabs: `admin/users`, `admin/roles`, `admin/password`, `admin/audit`).
+Static Tables is built (22 tabs, `tables.<slug>`), and so is System Administration (5 tabs: `admin/users`, `admin/roles`, `admin/password`, `admin/audit`, `admin/settings`).
 Exit / Retirement is built (WP5, LB3: 7 tabs, `retirement/due`, `process`, `list`, `report`, `upload`, `service`, `forms`).
-Appointment is built (WP7a: 6 tabs, `appointment/manning`, `proposal`, `review`, `approval`, `close`, `wef`; WP7b: 3 report tabs, `appointment/batches` (and `appointment/batches/:id`), `history`, `report`).
-Promotion is built (WP8: 7 tabs, `promotion/due`, `review`, `approval`, `close`, `board`, `promoted`, `upload`).
-Provisional Appointment is built (WP11: 3 of Appointment's tabs, `appointment/provisional`, `provisional-report`, `upload`).
-Career & Advancement is built (WP12: 3 tabs, `career/grading`, `report`, `periods`; screens `career.*`).
+Appointment is built (10 tabs in the live order: `appointment/proposal`, `review`, `wef`, `provisional`, `upload`, `batches` (and `appointment/batches/:id`), `report`, `manning`, `approval`, `history`; closing a batch is `appointment.close`, with no tab of its own).
+Promotion is built (6 tabs in the live order: `promotion/due`, `review`, `board`, `promoted`, `upload`, `approval`; closing a batch is `promotion.close`, with no tab of its own).
+Provisional Appointment is built (WP11, LB1: 2 of Appointment's tabs, `appointment/provisional` and `upload`).
+Career & Advancement is built (WP12, LB2: 4 tabs, `career/grading`, `review`, `report`, `periods`; screens `career.*`).
 Report is built (WP9, SB4: 7 tabs in the live order, `reports/all-personnel`, `disposition`, `ten-appointments`, `ship-history`, `nominal-roll`, `manning-state`, `retirement-forecast`; screens `reports.*`).
 
 ## Open items

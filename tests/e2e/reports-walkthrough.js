@@ -277,8 +277,8 @@ async function apiFlow(browser, db) {
     check(after.body.summary.postings === afterExpect, 'Ship History: From keeps the postings still on or ending after it', `${after.body.summary.postings} vs ${afterExpect}`);
   }
   // the day before the ship's first posting, read from the data
-  const first = await db.query('SELECT DATE_SUB(MIN(start_date), INTERVAL 1 DAY) AS d FROM officer_appointment WHERE ship_id = ?', [aradu.id]);
-  const before = await api(page, 'GET', `${R}/ship-history?shipId=${aradu.id}&to=${iso(first[0][0].d)}`);
+  const firstPosting = await db.query('SELECT DATE_SUB(MIN(start_date), INTERVAL 1 DAY) AS d FROM officer_appointment WHERE ship_id = ?', [aradu.id]);
+  const before = await api(page, 'GET', `${R}/ship-history?shipId=${aradu.id}&to=${iso(firstPosting[0][0].d)}`);
   check(before.status === 200 && before.body.summary.postings === 0, 'Ship History: a period before any posting is an empty list');
   check((await api(page, 'GET', `${R}/ship-history?shipId=${aradu.id}&from=2026-12-01&to=2026-01-01`)).status === 422, 'Ship History: a From after To is refused');
   check((await api(page, 'GET', `${R}/ship-history?shipId=${aradu.id}&from=31/02/2026`)).status === 422, 'Ship History: a bad date is refused');

@@ -370,7 +370,7 @@ async function adminFlow(browser, db, state) {
   await dialogOf(page).waitFor();
   await pickOfficer(page, dialogOf(page), 'Add Officer', 'NN/0072', 'NN/0072');
   await dialogOf(page).getByText(/OGBU/).first().waitFor();
-  await chooseIn(page, 'proposalId', 'DIS-');
+  await chooseIn(page, 'proposalId', /DIS-\d{4}-0002/); // seed 062's proposal, which the steps below open
   await press(page, 'Add Officer');
   check(/added/i.test(await toastText(page, /added/i)), 'Add Officer: a current officer is found with the officer search and added');
   await settle(page);

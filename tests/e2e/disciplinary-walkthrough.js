@@ -550,11 +550,11 @@ async function adminFlow(browser, state) {
   // ---- Disciplinary Report
   await go(page, 'disciplinary/report'); await waitRows(page);
   const figures = await page.locator('#app-main [data-figures]').innerText();
-  check(new RegExp(`CASES\\s*${concludedAll}\\b`, 'i').test(figures), 'Report: the Cases figure is every concluded case', figures.replace(/\s+/g, ' '));
+  check(new RegExp(`CASES\\s*${concludedAll}(?!\\d)`, 'i').test(figures), 'Report: the Cases figure is every concluded case', figures.replace(/\s+/g, ' '));
   check(/MOST COMMON OFFENCE/i.test(figures) && /MOST COMMON SANCTION/i.test(figures), 'Report: the common offence and sanction figures');
   await openFilters(page, false);
   await filterSelect(page, 'sanctionId', 'Fine'); await waitRows(page);
-  check((await rowTexts(page, false)).length === Math.min(fines, 25) && new RegExp(`CASES\\s*${fines}\\b`, 'i').test(await page.locator('#app-main [data-figures]').innerText()), 'Report: the sanction filter, and the figures follow it');
+  check((await rowTexts(page, false)).length === Math.min(fines, 25) && new RegExp(`CASES\\s*${fines}(?!\\d)`, 'i').test(await page.locator('#app-main [data-figures]').innerText()), 'Report: the sanction filter, and the figures follow it');
   await filterSelect(page, 'sanctionId', 'All Sanctions'); await waitRows(page);
   // last year: the period from the day of the run, the counts (and the ship and rank to filter by) from the data
   const lastFrom = `${YEAR - 1}-01-01`; const lastTo = `${YEAR - 1}-12-31`;
