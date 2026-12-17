@@ -1,6 +1,6 @@
 # Creating and Maintaining Modules
 
-This is the guide for adding a feature to NAVALPERS from the database to the screen, changing it later, and removing it. It is written as a tutorial you can follow with copy and paste. Every file in it was built from this text and tested against a running copy of the application.
+This is the guide for adding a feature to NAVPERS from the database to the screen, changing it later, and removing it. It is written as a tutorial you can follow with copy and paste. Every file in it was built from this text and tested against a running copy of the application.
 
 **You will build the Notice Board:** a screen where staff post short notices. It is small on purpose, but it uses every layer a real module uses: a table, an API, privileges, an audit trail, a navigation entry and a screen with a list, a form, validation messages and a delete confirmation.
 
@@ -65,7 +65,7 @@ Responses always use one envelope: `{ "data": ... }` on success (with `"meta"` f
 2. Sign in once at `http://localhost:3000` as `HICO001` / `Admin@123` to confirm everything works.
 3. Use a **disposable development database**. The steps below create a table and rows.
 
-Your editor should save files with the same line endings as the files around them (the repository uses Windows `CRLF`). Either is fine for the tutorial.
+Your editor should save files with the same line endings as the files around them (the repository uses `LF`). Either is fine for the tutorial.
 
 ---
 
@@ -372,7 +372,7 @@ curl -i http://localhost:3000/api/notices
 
 ```text
 HTTP/1.1 401 Unauthorized
-{"error":{"code":"UNAUTHORIZED","message":"Authentication required."}}
+{"error":{"code":"UNAUTHORIZED","message":"Your session has expired or you are not signed in."}}
 ```
 
 `404 Endpoint not found: GET /api/notices` means the module is not mounted: the manifest is misnamed, in the wrong folder, or the server was not restarted. If the server refuses to start, the first lines of its output name the problem. The common ones are in [Troubleshooting](../runbooks/incident-troubleshooting.md#the-server-will-not-start).
@@ -382,7 +382,7 @@ HTTP/1.1 401 Unauthorized
 The Administrator already has every notice privilege. Other roles get access in one of two ways:
 
 - **In the application:** sign in as the administrator, open **Manage Roles**, and tick the Notice Board privileges for a role. This is how real roles are maintained.
-- **In a seed file:** for development and demo roles. Seeds live in `src/db/seeds/`, run in filename order, and are re-run every time, so they must be safe to repeat. Use the next number after the last file in that folder. Create `src/db/seeds/015_notices.sql` (use a higher number if `015` is taken):
+- **In a seed file:** for development and demo roles. Seeds live in `src/db/seeds/`, run in filename order, and are re-run every time, so they must be safe to repeat. Use the next number after the last file in that folder: the last is `063_demo_finish.sql`, so create `src/db/seeds/064_notices.sql`:
 
 ```sql
 -- Notice Board (tutorial module): two demo notices and the privileges of the Records Officer role.

@@ -1,6 +1,6 @@
 # Developer Onboarding
 
-This guide is for engineers working on the NAVALPERS Node.js/MySQL application.
+This guide is for engineers working on the NAVPERS Node.js/MySQL application.
 
 ## Start here
 
@@ -16,7 +16,7 @@ When something breaks, go to [Troubleshooting](../runbooks/incident-troubleshoot
 
 ## Project in one minute
 
-NAVALPERS is a browser-based personnel management system with a vanilla JavaScript SPA in `public/` and an Express 4 API in `src/`. MySQL 8 stores application data. The server serves both the browser files and `/api/*` routes.
+NAVPERS is a browser-based personnel management system with a vanilla JavaScript SPA in `public/` and an Express 4 API in `src/`. MySQL 8 stores application data. The server serves both the browser files and `/api/*` routes.
 
 The application uses:
 
@@ -25,7 +25,7 @@ The application uses:
 - CommonJS JavaScript on the server
 - Vanilla JavaScript ES modules in the browser
 - Tailwind CSS v3 with a precompiled stylesheet
-- MySQL 8 or compatible MariaDB
+- MySQL 8.0.14 or later (some reports use `LATERAL` joins, which MariaDB does not have)
 - `mysql2/promise` with parameterised SQL
 - JWT authentication in an HttpOnly session cookie
 - Role and action privileges
