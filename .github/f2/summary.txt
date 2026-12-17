@@ -1,2 +1,0 @@
-RESULT demo-walkthrough: passed in 52 s
-RESULT guide: passed

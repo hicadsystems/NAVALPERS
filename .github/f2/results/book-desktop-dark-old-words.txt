@@ -1,6 +1,0 @@
-815:RTD Officers lists officers who have left the service by retirement, discharge or death. The page's title is
-2143:Character grade from A to F and an Efficiency grade from A to D. The two scales are kept in Appraisal Ratings
-2637:An officer who is not due can still be proposed, for a medical discharge or a death. If the dialog says This
-2797:officer's record: a difference only warns, and the record is kept. dischargeid names the row in the list of rows to
-2877:Ratings and Qualification.
-3006: Appraisal Ratings                 Each grade has a name, a Code and a Scale, Character (A to F) or Efficiency (A to D). A code is used once
