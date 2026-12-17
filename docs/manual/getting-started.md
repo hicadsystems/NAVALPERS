@@ -95,6 +95,8 @@ Every screen has the same parts, so once you know them you can find your way any
 
 > **Tip:** On a phone, a record opens with a back arrow at the top left. Press it to return to the list.
 
+> **Tip:** On a phone, a list's filters are folded under **Filters** above the list. Press **Filters** to open them, and again to fold them away.
+
 ## Searching {#getting-started-search}
 
 The search finds any screen you may open. If you may open the officers lists, it also finds an officer by Service Number or name.
@@ -102,7 +104,7 @@ The search finds any screen you may open. If you may open the officers lists, it
 ### Search for a screen or an officer {#getting-started-search-find}
 
 1. On a desktop, hold `Ctrl` and press `K`. On a phone, press the magnifier at the top.
-2. Type a few letters of what you want, for example `reports`.
+2. Type a few letters of what you want, for example `report`.
 3. {needs="officers.list view, officers.edit view"} To find an officer, type its Service Number or any part of its name.
 4. Press the arrow keys to move down the list, then press `Enter`. You can also press a result.
 5. Press `Esc` to close the search without choosing.
@@ -333,7 +335,7 @@ as: admin
 do:
   - desktop press: Control+k
   - phone click: button "Search"
-  - fill: role combobox "Search officers and screens" = reports
+  - fill: role combobox "Search officers and screens" = report
   - wait: css #palette-item-0
 crop: modal
 marks:
@@ -372,10 +374,10 @@ marks:
 ```
 
 ```shot getting-started-pdf-preview
-open: #guide
+open: #disciplinary/pending
 as: admin
 do:
-  - click: button "Download PDF"
+  - click: button "Print List"
   - wait: css [data-pdf-stage][data-ready="1"]
 crop: modal
 marks:
