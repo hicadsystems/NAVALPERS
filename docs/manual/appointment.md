@@ -70,7 +70,7 @@ This page lists the officers who are due for an appointment. An officer is due a
 
 1. Open [List Of Officers Due](#appointment/proposal).
 2. Choose a **Branch**, **Specialisation** and **Rank** to narrow the list. Each has **All**. The list only reads.
-3. Read the line above the list, for example **63 officers are due, 12 already in a batch**.
+3. Read the line above the list, for example **57 officers are due, 12 already in a batch**.
 4. Press **Create Appointment Batch**.
 5. Read the dialog: the batch number, your filters and **Officers to Add**.
 6. Press **Create Batch**.
@@ -192,7 +192,9 @@ This page lists every appointment batch with its signal code, its status and how
 
 ## Appointment History {#appointment-history screen=appointment.history}
 
-This page shows every appointment of every officer, newest first: the batch (or **Provisional**) with its Signal Code, the New Ship with Appointed As, the date reported and the status.
+This page shows every appointment of every officer, newest first: the batch (or **Provisional**) with its Signal Code, the New Ship with Appointed As and the ship the officer came from, the date reported and the status.
+
+![Appointment History](shot:appointment-history-list)
 
 ### Read an officer's appointments {#appointment-read-history needs="appointment.history view"}
 
@@ -206,6 +208,8 @@ A date in the future reads **Scheduled**. A posting with no date yet reads **Pen
 ## Report {#appointment-report screen=appointment.report}
 
 The Report lists every appointment with its WEF in the dates you choose, from the batches and the provisional appointments together. A WEF still to come is marked **Scheduled**. Pressing a row shows NAVPERS's eleven columns: batch (or Provisional), name, rank, sex, service number, present ship, DOJ, Signal Code, Appointed To, Appointed As and WEF.
+
+![The Report](shot:appointment-report-page)
 
 ### Print the Report {#appointment-print-report needs="appointment.report view"}
 
@@ -273,11 +277,9 @@ height: 480
 ```
 
 ```shot appointment-close-dialog
-open: #appointment/review
+open: #appointment/review?batch=2
 as: admin
 do:
-  - click: role combobox "Batch Number"
-  - click: text "APPT-ME-ALL-ALL-000001"
   - click: button "Close Batch"
   - wait: label "Signal Code"
 crop: modal
@@ -300,4 +302,24 @@ open: #appointment/batches
 as: admin
 crop: #app-main
 height: 480
+```
+
+```shot appointment-history-list
+open: #appointment/history
+as: admin
+crop: #app-main
+height: 520
+marks:
+  1: label "Officer" | Find one officer
+  2: button "Print PDF" | Print the list
+```
+
+```shot appointment-report-page
+open: #appointment/report
+as: admin
+crop: #app-main
+height: 520
+marks:
+  1: button "Print Report" | Print the Report
+  2: button "Export Excel" | The same rows as a workbook
 ```

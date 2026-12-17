@@ -46,6 +46,8 @@ A WEF after today reads **Scheduled**. The system moves the officer on that day.
 
 Excel Upload adds many provisional appointments from NAVPERS's workbook, one row for each officer, found by **Svc_No**.
 
+![Excel Upload for provisional appointments](shot:provisional-appointment-upload-page)
+
 ### Upload provisional appointments {#provisional-appointment-upload-rows needs="appointment.upload add"}
 
 1. Open [Excel Upload](#appointment/upload).
@@ -77,4 +79,13 @@ do:
 crop: modal
 marks:
   1: button "Appoint" | Save the appointment
+```
+
+```shot provisional-appointment-upload-page
+open: #appointment/upload
+as: admin
+crop: #app-main
+marks:
+  1: button "Download Template" | NAVPERS's sheet
+  2: button "Choose an .xlsx workbook" | Then choose the filled workbook
 ```
