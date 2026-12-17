@@ -22,7 +22,7 @@ Promotion promotes officers to the next rank. It works like the appointment cycl
 
 ## List Of Officers Due {#promotion-due screen=promotion.due}
 
-The page lists officers who are due for the next rank. **Months in Rank** is the time since the officer's **Seniority Date**, the date of the last promotion. The page only reads. The number of months is kept for each rank in [Settings](#admin/settings), under Promotion.
+The page lists officers who are due for the next rank. **Months in Rank** is the time since the officer's **Seniority Date**, the date of the last promotion. The page only reads. The line above the filters says how many months make an officer due, for example **Due after 48 months in rank, counted from the Seniority Date**, with the colours of **Months in Rank**: **Up to 50**, **51 to 54** and **Above 54**. The number of months is kept for each rank in [Settings](#admin/settings), under Promotion; the **Settings** link opens it.
 
 ![Officers due for promotion](shot:promotion-due-list)
 
@@ -30,7 +30,7 @@ The page lists officers who are due for the next rank. **Months in Rank** is the
 
 1. Open [List Of Officers Due](#promotion/due).
 2. Choose a **Branch**, **Specialisation** and **Current Rank** to narrow the list. Each has **All**.
-3. Read the line above the list, for example **51 officers are due, 8 already in an open batch**.
+3. Read the line above the list, for example **58 officers are due, 8 already in an open batch**.
 4. Press **Create Promotion Batch**.
 5. Read the dialog: the batch number, the filters and **Officers to Add**.
 6. Press **Create Batch**.
@@ -49,7 +49,7 @@ Pick a batch to see its officers with the months in rank and the new rank. The n
 
 1. Open [Update of List](#promotion/review).
 2. Choose the batch in **Batch Number**.
-3. Press an officer.
+3. Press an officer. The panel shows the officer, the months in rank, the new rank, the reason and any approval. **Open Record** opens the officer's record.
 4. {needs="promotion.review edit"} Press **Edit Remarks** to see the new rank and type **Remarks**. Press **Save**.
 5. {needs="promotion.review edit"} Press **Not Recommended** to hold an officer back. Type the **Reason**, then press **Not Recommended** again. The row is struck out and the board list shows it. The officer is on the due list again next time.
 6. {needs="promotion.review delete"} Press **Remove** to take the officer out of the batch.
@@ -63,7 +63,9 @@ If the page says an officer **is now** at another rank, **no longer** the one it
 
 ## Approval {#promotion-approval screen=promotion.approval}
 
-Each department approves its own officers. The page shows one row for each department with its total and its status.
+Each department approves its own officers. The page shows how many departments there are, how many approved and how many are waiting, then one row for each department with its total, its status and who approved it. Pressing a row shows the officers by new rank. **Export Excel All Departments** saves the list as a workbook.
+
+![Approval](shot:promotion-approval-list)
 
 ### Approve a department {#promotion-approve-department needs="promotion.approval approve"}
 
@@ -77,7 +79,7 @@ If the page says **This department has no officers in an open promotion batch to
 
 ### Close a batch {#promotion-close-batch needs="promotion.review view"}
 
-Closing needs the Close Promotion Batch privilege. The box above the list says whether the batch is ready: every department has approved.
+Closing needs the Close Promotion Batch privilege. The box above the list says whether the batch is ready: every department has approved. A ready batch reads **Approved: ready to close**.
 
 ![Closing a batch](shot:promotion-close-box)
 
@@ -87,13 +89,13 @@ Closing needs the Close Promotion Batch privilege. The box above the list says w
 4. Check the **Close Date**. It cannot be in the future or before the batch began.
 5. Press **Close Batch** again.
 
-If the box says **Not yet**, it names the departments still to approve. Without the privilege the box shows where the batch stands, with no button.
+If the box says **Not yet**, it names what is still missing, such as the departments still to approve. Without the privilege the box shows where the batch stands, with no button.
 
 > **Important:** A closed batch is final and is never reopened. A correction is made on the officer's record.
 
 ## Report For Board {#promotion-board screen=promotion.board}
 
-The board's approval date makes the new rank take effect. The officer's rank, the Seniority Date and the Promotion tab change at once. The date cannot be in the future, before the batch was closed, or before the officer's Seniority Date.
+The page is headed **Returns From Promotion Board**. The board's approval date makes the new rank take effect. The officer's rank, the Seniority Date and the Promotion tab change at once. The date cannot be in the future, before the batch was closed, or before the officer's Seniority Date.
 
 ![Entering board dates](shot:promotion-board-list)
 
@@ -101,14 +103,16 @@ The board's approval date makes the new rank take effect. The officer's rank, th
 
 1. Open [Report For Board](#promotion/board).
 2. Choose a closed batch in **Batch Number**.
-3. Press an officer, then press **Set Date**. Choose the **Board Approval Date** and save.
+3. Press an officer, then press **Set Date** in the panel. Choose the **Board Approval Date** and save.
 4. To date the whole batch, press **Set Date for Batch**, choose the **Board Approval Date** and press **Save Date**. Dates already entered stay as they are.
 
 If the page says **Only a closed batch with its Signal Code gets board dates**, close the batch first.
 
 ## Update New Promotions {#promotion-promoted screen=promotion.promoted}
 
-This page lists every promotion batch, its Signal Code and how many officers were promoted. An officer with no board date yet reads **Pending**.
+The page is headed **Promotion Summary Report**. It lists every promotion batch with its Signal Code, its status and how many officers were promoted, for example **0 of 3**. An officer with no board date yet reads **Pending**.
+
+![Promotion Summary Report](shot:promotion-summary-list)
 
 ### Read the promoted ranks {#promotion-read-promoted needs="promotion.promoted view"}
 
@@ -119,15 +123,17 @@ This page lists every promotion batch, its Signal Code and how many officers wer
 
 ## Excel Upload {#promotion-upload screen=promotion.upload}
 
-This page loads past promotions for many officers from one workbook.
+This page loads past promotions for many officers from one workbook, in three steps on the page: the template, the file, then the review.
+
+![Excel Upload for promotions](shot:promotion-upload-page)
 
 ### Upload promoted ranks {#promotion-upload-ranks needs="promotion.upload add"}
 
 1. Open [Excel Upload](#promotion/upload).
 2. Press **Download Template**. The columns are NAVPERS's twelve: id, Name, svcno, fromdate, Old_rank, New_rank, sex, decoration, signal, Appointment, doj and Remark.
 3. Fill in one row for each promotion. **New_rank** must be the next rank after the record's, **fromdate** must come after the Seniority Date, and **signal** is required. Name, sex, Appointment and doj only warn when they differ from the record.
-4. Press **Choose an .xlsx workbook** and pick the file.
-5. Read the review. Every row is checked and each problem is named.
+4. Press **Choose a Workbook** and pick the file. Only .xlsx is taken.
+5. Read the review under **Review and Import**. Every row is checked and each problem is named.
 6. Press **Import**.
 
 If the page says **Column ... was not found in row 1**, download the template again and copy your rows into it.
@@ -178,4 +184,33 @@ crop: #app-main
 height: 520
 marks:
   1: button "Set Date for Batch" | Date the whole batch
+```
+
+```shot promotion-approval-list
+open: #promotion/approval
+as: admin
+crop: #app-main
+height: 520
+marks:
+  1: button "Export Excel All Departments" | Save the list as a workbook
+```
+
+```shot promotion-summary-list
+open: #promotion/promoted
+as: admin
+crop: #app-main
+height: 520
+marks:
+  1: button "Print Summary Report" | Print the summary
+  2: button "Export Excel" | The same list as a workbook
+```
+
+```shot promotion-upload-page
+open: #promotion/upload
+as: admin
+crop: #app-main
+height: 760
+marks:
+  1: button "Download Template" | The twelve columns
+  2: css [data-choose-file] | Pick the filled workbook
 ```
