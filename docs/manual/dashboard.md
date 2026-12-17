@@ -19,7 +19,7 @@ The page has four parts: the five tiles at the top, **Current Officers by Branch
 2. Read the five tiles at the top: **Officers**, **Appointment**, **Disciplinary**, **Retirement** and **Appraisals**.
 3. Press the small line at the foot of a tile to open the page that line counts. For example, the line under **Disciplinary** opens [Pending Cases](#disciplinary/pending).
 4. Read **Current Officers by Branch**: one tile for each branch in use, with its number of current officers.
-5. {needs="officers.list view"} Press a branch's tile to open the [Current Officers List](#officers/current) for that branch.
+5. {needs="officers.list view"} Press a branch's tile to open the [Current Officers List](#officers/current) for that branch. **View All** beside the heading opens the whole list.
 6. Read **Recently Commissioned** for the officers commissioned most recently. Press **View All** to open the [Current Officers List](#officers/current) list.
 7. Read **Current Officers by Rank** for the number of serving officers at each rank, from Midshipman (MID) to Admiral (ADM).
 8. {needs="officers.new add"} Press **New Officer** at the top right to add an officer. See [Add an officer](#officers-add-officer).
