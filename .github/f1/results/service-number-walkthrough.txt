@@ -112,6 +112,6 @@ Signing in
   ok    HICO001 still signs in
   ok    no browser errors for the Administrator (the provoked 409 and 422 aside)
 
-Total time 28 s (limit 300 s).
+Total time 26 s (limit 300 s).
 97 checks passed, 0 failed.
-RESULT service-number-walkthrough: passed in 28 s
+RESULT service-number-walkthrough: passed in 27 s

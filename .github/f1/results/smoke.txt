@@ -1,8 +1,8 @@
 Every page (77) in four layouts
-  ok    390-light: the light theme's sidebar is DX's teal (0 168 158)
   ok    390-dark: the dark theme's sidebar is DX's teal (11 61 58)
-  ok    1440-dark: the dark theme's sidebar is DX's teal (11 61 58)
+  ok    390-light: the light theme's sidebar is DX's teal (0 168 158)
   ok    1440-light: the light theme's sidebar is DX's teal (0 168 158)
+  ok    1440-dark: the dark theme's sidebar is DX's teal (11 61 58)
   ok    390-light: all 77 pages draw
   ok    390-light: nothing scrolls sideways
   note  390-light: tables that scroll inside their card: record Language 3
@@ -28,6 +28,6 @@ Every page (77) in four layouts
   ok    1440-light: "NAVALPERS" is nowhere on the screen or in a title
   ok    1440-light: no browser errors
 
-Total time 98 s (limit 300 s).
+Total time 87 s (limit 300 s).
 24 checks passed, 0 failed.
-RESULT smoke: passed in 98 s
+RESULT smoke: passed in 88 s

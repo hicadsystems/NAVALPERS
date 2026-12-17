@@ -246,6 +246,6 @@ Layout 390px dark
   ok    390px dark: the lists are cards
   ok    390px dark: no browser errors
 
-Total time 63 s (limit 300 s).
+Total time 51 s (limit 300 s).
 235 checks passed, 0 failed.
-RESULT appointment-walkthrough: passed in 63 s
+RESULT appointment-walkthrough: passed in 51 s
