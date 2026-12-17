@@ -130,6 +130,6 @@ Layout: 390 px dark
   ok    390 px dark Excel Upload: no null, undefined or NaN
   ok    390 px dark: no browser errors
 
-Total time 25 s (limit 300 s).
+Total time 24 s (limit 300 s).
 117 checks passed, 0 failed.
 RESULT provisional-appointment-walkthrough: passed in 25 s

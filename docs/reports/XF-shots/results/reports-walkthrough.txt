@@ -427,6 +427,6 @@ Administrator: the API
   ok    Exclusions: (the forecast had officers to start with)
   ok    Admin API: no browser errors
 
-Total time 117 s (limit 300 s).
+Total time 109 s (limit 300 s).
 406 checks passed, 0 failed.
-RESULT reports-walkthrough: passed in 118 s
+RESULT reports-walkthrough: passed in 110 s

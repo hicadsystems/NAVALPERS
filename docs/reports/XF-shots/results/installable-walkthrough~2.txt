@@ -145,5 +145,5 @@ The worker, the cache, offline and updates at 390px light
   ok    390px light: Try Again opens the app once the network is back
   ok    390px light: no browser errors
 
-PASSED in 27 s
-RESULT installable-walkthrough~2: passed in 27 s
+PASSED in 28 s
+RESULT installable-walkthrough~2: passed in 28 s
