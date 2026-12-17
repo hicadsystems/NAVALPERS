@@ -1,0 +1,160 @@
+
+The rules through the API (Career & Advancement Officer)
+  ok    two grade scales: Character A to F and Efficiency A to D
+  ok    the options hold open and closed periods
+  ok    a period is added and open
+  ok    a second period with that name is refused
+  ok    an end before the start is refused
+  ok    a period that overlaps another is refused
+  ok    an open period is edited
+  ok    a second period is added
+  ok    no officer is refused
+  ok    an unknown officer is refused
+  ok    a closed period is refused
+  ok    a grade that is not in the table is refused
+  ok    an Efficiency grade given as the Character is refused
+  ok    a Character grade given as the Efficiency is refused (Character E, Efficiency stops at D)
+  ok    no CO is refused
+  ok    an appraisal is recorded with the rank and ship at the time
+  ok    a second appraisal for the officer and period is refused, naming the first
+  ok    Record Appraisal shows the rank, Appointed As and ship at the time (NN/1104: LT, Navigating Officer, NHQ ABUJA)
+  ok    the appraisal keeps the rank and the Appointed As
+  ok    the officer is promoted through the record (LT to LCDR)
+  ok    after the promotion the appraisal still shows LT and Navigating Officer
+  ok    a new appraisal would take LCDR, and the officer already has one in the period
+  ok    the promotion is taken back (LT again)
+  ok    Appraisal Input lists every current officer, split into to appraise and appraised
+  ok    each row says whether the officer is appraised, with both grades
+  ok    the search finds an officer and the appraisal recorded for them
+  ok    an edit that changes nothing is refused
+  ok    an edit with a grade from the other scale is refused
+  ok    an edit is saved
+  ok    the audit trail lists the change with before and after
+  ok    the appraisal shows its edit
+  ok    cancelling without a reason is refused
+  ok    an appraisal is cancelled with a reason
+  ok    a cancelled appraisal cannot be cancelled again
+  ok    a cancelled appraisal cannot be edited
+  ok    the cancelled appraisal has left Appraisal Review
+  ok    the officer can be appraised again for that period
+  ok    a period is closed
+  ok    a closed period cannot be closed again
+  ok    a closed period cannot be edited
+  ok    an appraisal in a closed period cannot be edited
+  ok    an appraisal in a closed period cannot be cancelled
+  ok    Appraisal Review: the Character filter
+  ok    Appraisal Review: the Efficiency filter
+  ok    Appraisal Review: Rank at the Time finds NN/1104 as LT
+  ok    each scale’s counts add up to the appraisals
+  ok    the count tables list Character A to F and Efficiency A to D
+  ok    the figures give the share graded A or B
+  ok    the report’s Character filter
+  ok    Print PDF is a PDF
+  ok    Export Excel is a workbook
+  ok    the record lists the officer’s appraisals and can record one (WT Period A2 is open and NN/0098 has none in it)
+  ok    the dashboard counts the appraisals this month and the open periods
+  ok    a former officer cannot be appraised
+  ok    no browser errors
+
+The screens (Career & Advancement Officer, 1440 px, light)
+  ok    Appraisal Input opens
+  ok    Appraisal Input shows how many current officers are appraised
+  ok    Record Appraisal: nothing chosen is refused under the fields
+  ok    Record Appraisal shows the officer’s Appointed As at the time
+  ok    an appraisal is recorded on Appraisal Input
+  ok    the officer now shows as appraised
+  ok    the appraisal shows the rank and Appointed As at the time
+  ok    the record’s Promotion tab offers Record Appraisal
+  ok    an appraisal is recorded from the record
+  ok    Cancel Appraisal needs a reason
+  ok    the appraisal is cancelled
+  ok    Appraisal Review opens
+  ok    Edit: no change is refused
+  ok    an edit is saved
+  ok    the appraisal lists its changes
+  ok    Appraisal Review filters by Character
+  ok    Appraisal Report shows the figures and a count table per scale (6 Character, 4 Efficiency)
+  ok    Print PDF opens the printout in the preview
+  ok    Export Excel downloads a workbook
+  ok    Add Period: an empty form is refused
+  ok    a period is added
+  ok    a period is closed after the confirmation
+  ok    a closed period is read-only
+  ok    View Appraisals opens Appraisal Review for that period
+  ok    the dashboard’s Appraisals tile counts appraisals
+  ok    no browser errors
+
+Privileges
+  ok    the recorder may not cancel an appraisal
+  ok    the recorder may edit on Appraisal Review (an unchanged edit reaches the rules)
+  ok    the recorder may not add a period
+  ok    the recorder may not close a period
+  ok    the recorder reads the report
+  ok    Add Period is hidden from the recorder
+  ok    the recorder sees Edit and no Cancel Appraisal
+  ok    Appraisal Input only: the input list opens
+  ok    Appraisal Input only: Appraisal Review is refused (403)
+  ok    Appraisal Input only: an edit is refused (403)
+  ok    Appraisal Input only: a cancel is refused (403)
+  ok    Appraisal Input only: no Appraisal Review tab
+  ok    Appraisal Input only: an appraisal opens with no Edit and no Cancel
+  ok    Appraisal Input only: no browser errors
+  ok    an officer may not open /api/career/options
+  ok    an officer may not open /api/career/input
+  ok    an officer may not open /api/career/appraisals
+  ok    an officer may not open /api/career/periods
+  ok    an officer may not open /api/career/report
+  ok    an officer may not open /api/career/officer/NN%2F0005/appraisals
+  ok    My Details shows no appraisals
+
+Layout 1440px light
+
+Layout 1440px dark
+
+Layout 390px light
+
+Layout 390px dark
+  ok    390px light career/grading: nothing scrolls sideways
+  ok    1440px light career/grading: nothing scrolls sideways
+  ok    1440px dark career/grading: nothing scrolls sideways
+  ok    390px light career/review: nothing scrolls sideways
+  ok    390px dark career/grading: nothing scrolls sideways
+  ok    1440px light career/review: nothing scrolls sideways
+  ok    1440px dark career/review: nothing scrolls sideways
+  ok    390px light career/report: nothing scrolls sideways
+  ok    390px dark career/review: nothing scrolls sideways
+  ok    1440px light career/report: nothing scrolls sideways
+  ok    1440px dark career/report: nothing scrolls sideways
+  ok    390px light career/periods: nothing scrolls sideways
+  ok    390px dark career/report: nothing scrolls sideways
+  ok    1440px light career/periods: nothing scrolls sideways
+  ok    1440px dark career/periods: nothing scrolls sideways
+  ok    390px dark career/periods: nothing scrolls sideways
+  ok    390px light appraisal: the dialog fits the screen
+  ok    1440px light appraisal: the dialog fits the screen
+  ok    1440px dark appraisal: the dialog fits the screen
+  ok    390px dark appraisal: the dialog fits the screen
+  ok    1440px light Record Appraisal: the dialog fits the screen
+  ok    390px light Record Appraisal: the dialog fits the screen
+  ok    1440px dark Record Appraisal: the dialog fits the screen
+  ok    390px dark Record Appraisal: the dialog fits the screen
+  ok    1440px light period: the dialog fits the screen
+  ok    1440px dark period: the dialog fits the screen
+  ok    390px light period: the dialog fits the screen
+  ok    390px dark period: the dialog fits the screen
+  ok    390px light record appraisals: nothing scrolls sideways
+  ok    1440px light record appraisals: nothing scrolls sideways
+  ok    1440px dark record appraisals: nothing scrolls sideways
+  ok    390px light dashboard: nothing scrolls sideways
+  ok    390px light: no browser errors
+  ok    1440px light dashboard: nothing scrolls sideways
+  ok    1440px light: no browser errors
+  ok    390px dark record appraisals: nothing scrolls sideways
+  ok    1440px dark dashboard: nothing scrolls sideways
+  ok    1440px dark: no browser errors
+  ok    390px dark dashboard: nothing scrolls sideways
+  ok    390px dark: no browser errors
+
+Total time 31 s (limit 300 s).
+142 checks passed, 0 failed.
+RESULT career-walkthrough: passed in 32 s
