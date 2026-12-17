@@ -2,7 +2,7 @@
 
 ## Database conventions
 
-- MySQL 8 or compatible MariaDB
+- MySQL 8.0.14 or later (some reports use `LATERAL` joins, which MariaDB does not have)
 - `utf8mb4_unicode_ci`
 - Real `DATE` and `DATETIME` values
 - `officers.service_number` is the natural primary key
@@ -102,10 +102,9 @@ Use only in development or test environments:
 
 ```bash
 npm run migrate:fresh
-npm run seed
 ```
 
-This refuses to run when `NODE_ENV=production`.
+It drops every table, runs every migration and then loads the seeds, so no separate `npm run seed` is needed. It refuses to run when `NODE_ENV=production`.
 
 ## Transactions
 

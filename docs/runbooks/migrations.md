@@ -92,7 +92,6 @@ Only on a disposable development database. Drops everything and rebuilds it:
 
 ```bash
 npm run migrate:fresh
-npm run seed
 ```
 
-It refuses to run when `NODE_ENV=production`.
+It drops every table, runs every migration and then loads the seeds (so no separate `npm run seed`). It refuses to run when `NODE_ENV=production`.

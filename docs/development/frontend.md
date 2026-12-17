@@ -1,6 +1,6 @@
 # Frontend Setup and Maintenance
 
-The NAVALPERS browser application is a zero-framework SPA built with HTML5, Tailwind CSS, and vanilla JavaScript ES modules. It does not use React, Vue, Vite, or a bundler.
+The NAVPERS browser application is a zero-framework SPA built with HTML5, Tailwind CSS, and vanilla JavaScript ES modules. It does not use React, Vue, Vite, or a bundler.
 
 ## Frontend layout
 
@@ -180,7 +180,7 @@ Important components include:
 - `facts.js`
 - `officer-search.js`
 - `toast.js`
-- `table.js`
+- `list-view.js`
 - `pill.js`
 
 The component catalogue and signatures are documented in [components.md](../design/components.md).

@@ -92,7 +92,7 @@ curl -i http://localhost:3000/api/health
 ```
 
 - `503 {"error":{"code":"DB_UNAVAILABLE","message":"Database connection is unavailable."}}` means the server cannot reach the database.
-- While the database is down, other API calls answer `500 INTERNAL_ERROR` ("An unexpected server error occurred."). The server log shows `[NAVALPERS Unhandled Error] Error: connect ECONNREFUSED ...`.
+- While the database is down, other API calls answer `500 INTERNAL_ERROR` ("An unexpected server error occurred. Please try again."). The server log shows `[NAVALPERS Unhandled Error] Error: connect ECONNREFUSED ...`.
 
 Check the database itself:
 
@@ -113,13 +113,13 @@ docker compose exec db mysqladmin ping -h 127.0.0.1 -unavpers -pnavpers_password
 | What happens | Meaning | What to do |
 |---|---|---|
 | `401 INVALID_CREDENTIALS` "Invalid username or password." | Wrong username or password, or the account does not exist | Check the service number and password. A reset is done by an administrator on **Manage Users**. Re-running seeds does not reset an unknown password |
-| `ACCOUNT_DISABLED` | The account is disabled | An administrator re-enables it in **Manage Users** |
+| `403 ACCOUNT_DISABLED` "This user account has been deactivated. Contact HICO Administration." | The account is deactivated | An administrator reactivates it in **Manage Users** |
 | Someone says the *Forgot password?* e-mail never came | The page always answers the same, so it cannot say. A code is sent only to an active account with an e-mail address, 3 an hour; with no `SMTP_HOST` set nothing is sent (development writes it to `storage/mail/`; production logs a warning at start) | Check the account has an e-mail address on **Manage Users**, that `SMTP_HOST` is set, and the server log for `An e-mail could not be sent` or the start-up warning. The Audit Trail shows each request and why no code was sent. Or give the person a one-time password on **Manage Password** |
 | `403 PASSWORD_CHANGE_REQUIRED` | The account must choose a new password before doing anything else | Complete the forced password change. It is not a missing privilege |
 | `429 TOO_MANY_ATTEMPTS` "Too many failed password attempts. Please wait 15 minutes and try again." | 25 failed attempts from one address within 15 minutes | Wait 15 minutes. The counter is held in memory, so **restarting the application clears it**. Find out why so many attempts failed |
 | `423 SESSION_LOCKED` with `"fields":{"reason":"idle"}` | The session was idle longer than `SESSION_IDLE_MINUTES` (default 15) and is locked. **This is intentional** | The person unlocks it with their password, or signs out. Do not restart the server |
 | Everyone was signed out at once | `JWT_SECRET` changed, or the application was redeployed with a different secret | Keep the secret stable between deployments. People sign in again |
-| Signed in but the person's officer is missing | Sign-in needs the account's officer record | Check the user's service number exists in `officers` |
+| **Manage Users** refuses a new account with "No officer has this service number." | Every account belongs to an officer, found by service number | Add the officer first (or check the service number), then make the account |
 
 Lock behaviour is controlled by `SESSION_IDLE_MINUTES` (default 15) and `SESSION_SERVER_GRACE_SECONDS` (default 120). While a session is locked, `GET /api/auth/me` still works but data calls answer 423.
 
@@ -134,7 +134,7 @@ fetch('/api/auth/me', { credentials: 'include' }).then(async (r) => console.log(
 Every error has the same shape:
 
 ```json
-{ "error": { "code": "FORBIDDEN", "message": "You do not have permission to perform this action." } }
+{ "error": { "code": "FORBIDDEN", "message": "You do not have permission to do this." } }
 ```
 
 `code` tells you what kind it is. `fields` appears on validation errors.
@@ -327,7 +327,7 @@ Review, in order:
 3. **Reached the route?** Look for the request in the Network tab and its status.
 4. **Storage.** `UPLOAD_DIR` exists and the application user can write to it. With Docker the volume is mounted at `/app/storage/uploads`.
 5. **Does the feature import on upload?** The Officers batch upload (`POST /api/officers/batch-upload`) validates and commits accepted rows in one request. It is not a preview.
-6. **Rejected rows.** The response lists `inserted`, `skippedDuplicates` and `errors`, each row with its reason.
+6. **Rejected rows.** The response gives `totalRows`, `insertedCount`, `skippedDuplicateCount` and `errorCount`, then the lists `inserted`, `skippedDuplicates` and `errors`, each row with its reason.
 
 More in [Uploads and storage](storage-and-uploads.md).
 

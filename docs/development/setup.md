@@ -4,7 +4,7 @@
 
 - Node.js 20 or later (`node >=20`)
 - npm
-- MySQL 8, or the Docker Compose MySQL service
+- MySQL 8.0.14 or later, or the Docker Compose MySQL service
 - Docker Desktop if using Compose
 - Playwright only for browser walk-through tests
 - Chromium or Chrome for local PDF generation
