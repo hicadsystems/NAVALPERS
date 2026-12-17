@@ -1,0 +1,44 @@
+F1 checks: results
+
+GitHub Actions, on demo-finish, each check on its own fresh MySQL 8.0 database (the logs in this folder are the second run's):
+run 50023325408 at 8608612 and run 50027745590 at 16f40ab: every job passed in both.
+
+Second run (16f40ab):
+  access-walkthrough: 177 passed, 0 failed, in 86 s
+  appointment-reports-walkthrough: 181 checks passed, 0 failed, in 28 s
+  appointment-walkthrough: 235 checks passed, 0 failed, in 51 s
+  career-walkthrough: 142 checks passed, 0 failed, in 26 s
+  demo-walkthrough: 89 checks passed, 0 failed, in 58 s
+  disciplinary-walkthrough: 208 checks passed, 0 failed, in 48 s
+  installable-walkthrough: 136 passed, 0 failed, in 26 s
+  officers-documents-walkthrough: 164 passed, 0 failed, in 32 s
+  officers-record-fields-walkthrough: 138 passed, 0 failed, in 36 s
+  promotion-walkthrough: 267 checks passed, 0 failed, in 47 s
+  provisional-appointment-walkthrough: 117 checks passed, 0 failed, in 29 s
+  record-fields-walkthrough: 145 checks passed, 0 failed, in 33 s
+  reports-walkthrough: 406 checks passed, 0 failed, in 145 s
+  retirement-walkthrough: 428 checks passed, 0 failed, in 119 s
+  service-number-walkthrough: 97 checks passed, 0 failed, in 27 s
+  smoke: 24 checks passed, 0 failed, in 88 s
+  static-tables-walkthrough: 2084 passed, 0 failed, in 101 s
+  system-admin-walkthrough: 399 passed, 0 failed, in 78 s
+  guide:check: passed (it lists the 62 pictures F2 retakes)
+
+With the clock set to 5 January 2027 (libfaketime on MySQL 8.0.46, the server, the walkthrough and its browser), on my own machine, at 16f40ab, each on a fresh database:
+  access-walkthrough: 177 passed, 0 failed, exit 0 in 101 s
+  appointment-reports-walkthrough: 181 checks passed, 0 failed, exit 0 in 49 s
+  appointment-walkthrough: 235 checks passed, 0 failed, exit 0 in 88 s
+  career-walkthrough: 142 checks passed, 0 failed, exit 0 in 31 s
+  demo-walkthrough: 89 checks passed, 0 failed, exit 0 in 104 s
+  disciplinary-walkthrough: 208 checks passed, 0 failed, exit 0 in 75 s
+  installable-walkthrough: 136 passed, 0 failed, exit 0 in 36 s
+  officers-documents-walkthrough: 164 passed, 0 failed, exit 0 in 46 s
+  officers-record-fields-walkthrough: 138 passed, 0 failed, exit 0 in 46 s
+  promotion-walkthrough: 267 checks passed, 0 failed, exit 0 in 77 s
+  provisional-appointment-walkthrough: 117 checks passed, 0 failed, exit 0 in 51 s
+  record-fields-walkthrough: 145 checks passed, 0 failed, exit 0 in 44 s
+  reports-walkthrough: 406 checks passed, 0 failed, exit 0 in 183 s
+  retirement-walkthrough: 428 checks passed, 0 failed, exit 0 in 174 s
+  service-number-walkthrough: 97 checks passed, 0 failed, exit 0 in 37 s
+  static-tables-walkthrough: 2084 passed, 0 failed, exit 0 in 130 s
+  system-admin-walkthrough: 399 passed, 0 failed, exit 0 in 124 s
