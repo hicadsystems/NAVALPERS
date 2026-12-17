@@ -242,7 +242,9 @@ async function rules(browser, db) {
   const admin = await open(browser, { viewport: DESKTOP, theme: 'light' });
   await signIn(admin.page, ADMIN);
   const today = new Date().toISOString().slice(0, 10);
-  const line = await api(admin.page, 'POST', '/api/officers/NN%2F1104/records/promotion', { rank_id: rankId('LCDR'), start_date: today, authority: 'NHQ/NP/PROM/WT1/2026', remark: 'Walk-through' });
+  // promoted inside the open period (today, or the period's last day once the period has ended), so the rank at its end is LCDR (F1)
+  const promoted = openPeriod.end < today ? openPeriod.end : today;
+  const line = await api(admin.page, 'POST', '/api/officers/NN%2F1104/records/promotion', { rank_id: rankId('LCDR'), start_date: promoted, authority: 'NHQ/NP/PROM/WT1/2026', remark: 'Walk-through' });
   check(line.status === 201, 'the officer is promoted through the record (LT to LCDR)', JSON.stringify(line.body));
   const kept = (await api(page, 'GET', `/api/career/appraisals/${a2.body.data.id}`)).body.data;
   check(kept.rankCode === 'LT' && kept.appointedAs === 'Navigating Officer' && kept.ship === 'NHQ ABUJA', 'after the promotion the appraisal still shows LT and Navigating Officer', JSON.stringify({ rank: kept.rankCode, appointedAs: kept.appointedAs, ship: kept.ship }));
@@ -474,6 +476,9 @@ async function privileges(browser, db) {
   await signIn(clerk.page, CLERK);
   const first = (await api(clerk.page, 'GET', '/api/career/appraisals')).body.data.find((a) => a.periodOpen);
   const opts = (await api(clerk.page, 'GET', '/api/career/options')).body.data;
+  // the open period that holds NN/0098's seeded appraisal: Appraisal Input is opened on it, since from January the
+  // seeded period no longer holds today and the input would open on the latest open period (F1)
+  const seeded = (await api(clerk.page, 'GET', '/api/career/appraisals?serviceNumber=NN%2F0098')).body.data.find((a) => a.periodOpen);
   check(first && (await api(clerk.page, 'POST', `/api/career/appraisals/${first.id}/cancel`, { reason: 'x' })).status === 403, 'the recorder may not cancel an appraisal');
   const unchanged = { characterGradeId: first.character.id, efficiencyGradeId: first.efficiency.id, remark: first.remark, coName: first.coName };
   check((await api(clerk.page, 'PUT', `/api/career/appraisals/${first.id}`, unchanged)).status === 422, 'the recorder may edit on Appraisal Review (an unchanged edit reaches the rules)');
@@ -496,7 +501,7 @@ async function privileges(browser, db) {
     check((await api(input.page, 'GET', '/api/career/appraisals')).status === 403, 'Appraisal Input only: Appraisal Review is refused (403)');
     check((await api(input.page, 'PUT', `/api/career/appraisals/${first.id}`, { characterGradeId: first.character.id })).status === 403, 'Appraisal Input only: an edit is refused (403)');
     check((await api(input.page, 'POST', `/api/career/appraisals/${first.id}/cancel`, { reason: 'x' })).status === 403, 'Appraisal Input only: a cancel is refused (403)');
-    await go(input.page, 'career/grading');
+    await go(input.page, `career/grading?period=${seeded.periodId}`);
     check(await input.page.locator('#app-main a[href="#career/review"], nav a[href="#career/review"]').count() === 0, 'Appraisal Input only: no Appraisal Review tab');
     await filterText(input.page, 'q', 'NN/0098');
     await filterSelect(input.page, 'status', 'Appraised');

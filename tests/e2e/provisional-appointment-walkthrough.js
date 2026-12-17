@@ -248,11 +248,14 @@ async function officerFlow(browser, db) {
   await go(page, 'appointment/provisional');
   check(await page.locator('h1', { hasText: 'Provisional Appointment' }).isVisible(), 'Provisional Appointment: the page opens');
   const first = (await api(page, 'GET', '/api/provisional-appointment/appointments')).body;
-  check(first.summary.appointments === 9 && first.summary.scheduled === 3 && first.summary.signals === 6, 'Provisional Appointment: nine appointments, three scheduled, six Signal Codes', JSON.stringify(first.summary));
+  // the figures are read from the data (the demo seeds add appointments of their own)
+  const [[base]] = await db.query("SELECT COUNT(*) AS n, SUM(status = 'scheduled') AS scheduled, COUNT(DISTINCT authority) AS signals FROM provisional_appointments WHERE status IN ('scheduled','moved','cancelled')");
+  const N = Number(base.n);
+  check(first.summary.appointments === N && first.summary.scheduled === Number(base.scheduled) && first.summary.signals === Number(base.signals) && N >= 9, `Provisional Appointment: ${N} appointments, ${base.scheduled} scheduled, ${base.signals} Signal Codes, as in the data`, JSON.stringify(first.summary));
   await main(page).locator('[data-stats]').waitFor();
   const words = await main(page).locator('[data-stats]').textContent();
-  check(/Appointments\s*9/.test(words) && /Scheduled\s*3/.test(words) && /Signal Codes\s*6/.test(words), 'Provisional Appointment: the three figures show', words);
-  check((await rowTexts(page, false)).length === 9, 'Provisional Appointment: the list shows them');
+  check(new RegExp(`Appointments\\s*${N}(?!\\d)`).test(words) && new RegExp(`Scheduled\\s*${base.scheduled}(?!\\d)`).test(words) && new RegExp(`Signal Codes\\s*${base.signals}(?!\\d)`).test(words), 'Provisional Appointment: the three figures show', words);
+  check((await rowTexts(page, false)).length === Math.min(N, 25), 'Provisional Appointment: the list shows them');
   check((await main(page).getByRole('button', { name: 'New Provisional Appointment' }).count()) === 1 && (await main(page).getByRole('button', { name: 'Appointment Letter' }).count()) === 1, 'Provisional Appointment: New Provisional Appointment and Appointment Letter in the header');
   await filterSelect(page, false, 'signal', 'NHQ/NP/APPT/151/2026');
   check((await rowTexts(page, false)).length === 3, 'Filter: one Signal Code lists its three officers');
@@ -298,7 +301,7 @@ async function officerFlow(browser, db) {
   await press(page, 'Remove');
   check(/is removed/.test(await toastText(page, /is removed/)), 'Remove: the scheduled move is removed');
   await settle(page);
-  check((await rowTexts(page, false)).length === 8, 'Remove: eight appointments left');
+  check((await rowTexts(page, false)).length === Math.min(N - 1, 25), 'Remove: one appointment fewer');
   const [[sc1019]] = await db.query("SELECT COUNT(*) AS n FROM scheduled_changes WHERE service_number = 'NN/1019' AND status = 'scheduled'");
   check(Number(sc1019.n) === 0, 'Remove: the move to come is cancelled');
 
@@ -345,7 +348,7 @@ async function officerFlow(browser, db) {
   await press(page, 'Appoint');
   check(/will move to NNS KADA on/.test(await toastText(page, /NNS KADA/)), 'New: a later WEF schedules the move');
   await settle(page);
-  check((await rowTexts(page, false)).length === 10, 'New: the list has ten');
+  check((await rowTexts(page, false)).length === Math.min(N + 1, 25), 'New: the list has one more than at the start');
   const late = await api(page, 'POST', '/api/provisional-appointment/appointments', { serviceNumber: 'NN/1022', signal: SIGNAL, shipId: 1, appointmentId: 1, wef: isoOf(dayFrom(400)) });
   check(late.status === 422 && /more than a year ahead/.test(late.body.error.fields.wef || ''), 'New: a WEF more than a year ahead is refused');
   const [[st1021]] = await db.query("SELECT status, scheduled_change_id FROM provisional_appointments WHERE service_number = 'NN/1021'");

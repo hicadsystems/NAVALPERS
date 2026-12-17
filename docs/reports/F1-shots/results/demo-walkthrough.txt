@@ -1,0 +1,101 @@
+
+The rules through the API (Administrator)
+  ok    the summary has no Memos and Mails
+  ok    Members: every officer
+  ok    Members: current and former add up
+  ok    Appointment: reported this year, from a batch or a provisional appointment
+  ok    Appointment: open batches
+  ok    Disciplinary: pending
+  ok    Disciplinary: concluded this year
+  ok    Retirement: this year
+  ok    Retirement: proposed
+  ok    Appraisals: open periods
+  ok    demo data: there is something to count for appointments this year
+  ok    demo data: there is something to count for open batches
+  ok    demo data: there is something to count for pending cases
+  ok    demo data: there is something to count for retirements this year
+  ok    demo data: there is something to count for appraisals this month
+  ok    every demo name is in capitals
+  ok    every account belongs to an officer
+  ok    every user name is its officer’s service number
+  ok    an officer’s service number can change
+  ok    the account’s user name followed the new service number
+  ok    the change of user name is in the audit trail
+  ok    a number another officer holds is refused (409)
+  ok    the number put back, the user name with it
+  ok    the account signs in again with the restored user name
+  ok    the dashboard needs a sign-in (401)
+  ok    a role without officers.edit may not change an officer (403)
+  ok    a role without the dashboard grant is refused its numbers (403)
+
+The dashboard against the lists it links to
+  ok    Officers: current equals the Current Officers list
+  ok    Officers: RTD equals the Former Officers list
+  ok    Officers by rank: each of 10 ranks equals the list filtered by it
+  ok    Officers by branch: each of 10 branches equals the list it links to
+  ok    Appointment: this year equals the Appointment Report from 1 January to today
+  ok    Appointment: open batches equal the open and approved batches on Batch Review
+  ok    Disciplinary: pending equals Pending Cases
+  ok    Disciplinary: concluded this year equals Concluded Cases decided this year
+  ok    Retirement: this year equals the Retirement Report for the year
+  ok    Retirement: proposed equals the officers waiting in the proposals on Data Processing
+  ok    Appraisals: this month equals the appraisals added this month on Appraisal Review
+  ok    Appraisals: open periods equal the open periods on Appraisal Periods
+  ok    Recently Commissioned lists officers
+
+Ctrl K
+  ok    Ctrl K reaches all 72 screens of every module
+  ok    the screens include Appointment, Provisional Appointment and Career & Advancement
+  ok    Enter opens the chosen screen
+  ok    an officer is found by service number
+  ok    an officer is found by name
+  ok    an officer found opens its record
+  ok    a role without the grant is not offered Disciplinary Action’s screens
+  ok    but is offered the Career & Advancement screens
+  ok    Ctrl K: no browser errors
+  ok    every one of the 71 menu items is walked
+
+Every page (76), desktop and phone, light and dark, side by side
+  ok    the record has its 11 tabs
+  ok    every tab of the record opens
+  ok    record tabs: no browser errors
+  ok    1440px dark: all 76 pages draw a heading
+  ok    1440px dark: nothing scrolls sideways
+  ok    1440px dark: every page with a list or an add button opens its dialog (61 opened)
+  ok    1440px dark: every dialog fits the screen
+  ok    1440px dark: no label breaks inside a word
+  ok    1440px dark: no dialog lays a lone panel out in half its width
+  ok    1440px dark: the dashboard shows its five tiles and no Memos and Mails
+  ok    1440px dark dashboard: nothing scrolls sideways
+  ok    1440px dark: no browser errors
+  ok    1440px light: all 76 pages draw a heading
+  ok    1440px light: nothing scrolls sideways
+  ok    1440px light: every page with a list or an add button opens its dialog (61 opened)
+  ok    1440px light: every dialog fits the screen
+  ok    1440px light: no label breaks inside a word
+  ok    1440px light: no dialog lays a lone panel out in half its width
+  ok    1440px light: the dashboard shows its five tiles and no Memos and Mails
+  ok    1440px light dashboard: nothing scrolls sideways
+  ok    1440px light: no browser errors
+  ok    390px dark: all 76 pages draw a heading
+  ok    390px dark: nothing scrolls sideways
+  ok    390px dark: every page with a list or an add button opens its dialog (61 opened)
+  ok    390px dark: every dialog fits the screen
+  ok    390px dark: no label breaks inside a word
+  ok    390px dark: no dialog lays a lone panel out in half its width
+  ok    390px dark: the dashboard shows its five tiles and no Memos and Mails
+  ok    390px dark dashboard: nothing scrolls sideways
+  ok    390px dark: no browser errors
+  ok    390px light: all 76 pages draw a heading
+  ok    390px light: nothing scrolls sideways
+  ok    390px light: every page with a list or an add button opens its dialog (61 opened)
+  ok    390px light: every dialog fits the screen
+  ok    390px light: no label breaks inside a word
+  ok    390px light: no dialog lays a lone panel out in half its width
+  ok    390px light: the dashboard shows its five tiles and no Memos and Mails
+  ok    390px light dashboard: nothing scrolls sideways
+  ok    390px light: no browser errors
+
+Total time 58 s (limit 300 s).
+89 checks passed, 0 failed.
+RESULT demo-walkthrough: passed in 58 s

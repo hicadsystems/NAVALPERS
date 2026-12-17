@@ -16,8 +16,11 @@
  * its account's user name (audited), and a number another account holds is refused; privileges (no sign-in 401, a role
  * without the grant 403). Ctrl K: every screen of every module is found by its label, officers are found by service
  * number and by name, Enter opens the screen, a role sees only the screens it may open.
- * Then every page of every module is opened (the Administrator, desktop 1440 px light and phone 390 px dark, side by
- * side), each page's main dialog is opened, nothing scrolls sideways, label and value rows
+ * F1: the dashboard's figures equal the lists its links open (officers by status, rank and branch, the Appointment
+ * Report from 1 January, open batches, pending and concluded cases, the Retirement Report for the year, the officers
+ * waiting in proposals, the appraisals added this month and the open periods), every menu item is among the pages walked.
+ * Then every page of every module is opened (the Administrator, desktop 1440 px and phone 390 px, light and dark, side
+ * by side), each page's main dialog is opened, nothing scrolls sideways, label and value rows
  * never break inside a word, the dashboard shows its five tiles; no browser errors anywhere.
  * The six Reports pages are walked like every other (from the router's own list); WP9's reports-walkthrough does their rules.
  */
@@ -120,7 +123,7 @@ async function rules(browser, db) {
   const year = 'YEAR(CURDATE())';
   check(summary.members.total === await one('SELECT COUNT(*) FROM officers'), 'Members: every officer', JSON.stringify(summary.members));
   check(summary.members.current + summary.members.former === summary.members.total, 'Members: current and former add up');
-  check(summary.appointment.reportedThisYear === await one(`SELECT COUNT(*) FROM appointment_rows WHERE status='reported' AND YEAR(wef)=${year}`), 'Appointment: reported this year', JSON.stringify(summary.appointment));
+  check(summary.appointment.reportedThisYear === await one(`SELECT (SELECT COUNT(*) FROM appointment_rows d JOIN batches b ON b.id = d.batch_id AND b.flow='DOD' WHERE d.status='reported' AND YEAR(d.wef)=${year}) + (SELECT COUNT(*) FROM provisional_appointments WHERE status='moved' AND YEAR(wef)=${year})`), 'Appointment: reported this year, from a batch or a provisional appointment', JSON.stringify(summary.appointment));
   check(summary.appointment.openBatches === await one("SELECT COUNT(*) FROM batches WHERE flow='DOD' AND status IN ('open','approved')"), 'Appointment: open batches');
   check(summary.discipline.pending === await one("SELECT COUNT(*) FROM discipline_cases WHERE status='pending'"), 'Disciplinary: pending', JSON.stringify(summary.discipline));
   check(summary.discipline.concludedThisYear === await one(`SELECT COUNT(*) FROM discipline_cases WHERE status='concluded' AND YEAR(decision_date)=${year}`), 'Disciplinary: concluded this year');
@@ -166,7 +169,59 @@ async function rules(browser, db) {
   check((await api(viewer.page, 'PUT', '/api/officers/NN%2F0005', { first_name: 'X' })).status === 403, 'a role without officers.edit may not change an officer (403)');
   check((await api(viewer.page, 'GET', '/api/dashboard/summary')).status === 403, 'a role without the dashboard grant is refused its numbers (403)');
   await viewer.context.close();
+  await counts(page, summary);
   await context.close();
+}
+
+// ---- the dashboard's figures against the lists its links open (F1) -------------------------------------------
+async function counts(page, summary) {
+  console.log('\nThe dashboard against the lists it links to');
+  const pad = (n) => String(n).padStart(2, '0');
+  const now = new Date();
+  const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  const jan1 = `${now.getFullYear()}-01-01`;
+  const dec31 = `${now.getFullYear()}-12-31`;
+  const total = async (url) => { const r = await api(page, 'GET', url); return r.body && r.body.meta ? Number(r.body.meta.total) : NaN; };
+  const m = summary.members;
+  check(await total('/api/officers?status=current&pageSize=1') === m.current, 'Officers: current equals the Current Officers list', `${m.current}`);
+  check(await total('/api/officers?status=former&pageSize=1') === m.former, 'Officers: RTD equals the Former Officers list', `${m.former}`);
+  const ranks = [];
+  for (const r of summary.currentByRank || []) {
+    const n = await total(`/api/officers?status=current&rankId=${r.rankId}&pageSize=1`);
+    if (n !== r.total) ranks.push(`${r.rank} ${r.total} vs ${n}`);
+  }
+  check((summary.currentByRank || []).length >= 9 && ranks.length === 0, `Officers by rank: each of ${(summary.currentByRank || []).length} ranks equals the list filtered by it`, ranks.join(' | '));
+  const branches = [];
+  for (const b of summary.currentByBranch || []) {
+    const n = await total(`/api/officers?status=current&branchId=${b.branchId}&pageSize=1`);
+    if (n !== b.total) branches.push(`${b.branch} ${b.total} vs ${n}`);
+  }
+  check((summary.currentByBranch || []).length >= 8 && branches.length === 0, `Officers by branch: each of ${(summary.currentByBranch || []).length} branches equals the list it links to`, branches.join(' | '));
+  const appt = await api(page, 'GET', `/api/appointment/report/postings?from=${jan1}&to=${today}&pageSize=1`);
+  check(Number(appt.body.meta.total) === summary.appointment.reportedThisYear, 'Appointment: this year equals the Appointment Report from 1 January to today', `${summary.appointment.reportedThisYear} vs ${appt.body.meta.total}`);
+  const batches = await api(page, 'GET', '/api/appointment/batches?pageSize=100');
+  const openB = (batches.body.data || []).filter((b) => ['open', 'approved'].includes(b.status)).length;
+  check(openB === summary.appointment.openBatches, 'Appointment: open batches equal the open and approved batches on Batch Review', `${summary.appointment.openBatches} vs ${openB}`);
+  check(await total('/api/disciplinary/cases/pending?pageSize=1') === summary.discipline.pending, 'Disciplinary: pending equals Pending Cases', `${summary.discipline.pending}`);
+  check(await total(`/api/disciplinary/cases/concluded?from=${jan1}&to=${dec31}&pageSize=1`) === summary.discipline.concludedThisYear, 'Disciplinary: concluded this year equals Concluded Cases decided this year', `${summary.discipline.concludedThisYear}`);
+  const ret = (await api(page, 'GET', `/api/retirement/report?from=${jan1}&to=${dec31}`)).body.data;
+  check(Number(ret.summary.retirements) === summary.retirement.thisYear, 'Retirement: this year equals the Retirement Report for the year', `${summary.retirement.thisYear} vs ${JSON.stringify(ret.summary)}`);
+  const props = await api(page, 'GET', '/api/retirement/proposals');
+  const waiting = ((props.body.data || {}).items || []).reduce((n, x) => n + Number(x.pending || 0), 0);
+  check(waiting === summary.retirement.proposed, 'Retirement: proposed equals the officers waiting in the proposals on Data Processing', `${summary.retirement.proposed} vs ${waiting}`);
+  let month = 0;
+  const thisMonth = (v) => { const d = new Date(v); return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth(); };
+  for (let p = 1, more = true; more && p <= 40; p += 1) {
+    const r = await api(page, 'GET', `/api/career/appraisals?page=${p}&pageSize=100`);
+    month += (r.body.data || []).filter((a) => a.createdAt && thisMonth(a.createdAt)).length;
+    more = p < Number(r.body.meta.totalPages);
+  }
+  check(month === summary.appraisals.month, 'Appraisals: this month equals the appraisals added this month on Appraisal Review', `${summary.appraisals.month} vs ${month}`);
+  const periods = await api(page, 'GET', '/api/career/periods');
+  const openP = (periods.body.data || []).filter((x) => x.status === 'open' || x.open === true).length;
+  check(openP === summary.appraisals.openPeriods, 'Appraisals: open periods equal the open periods on Appraisal Periods', `${summary.appraisals.openPeriods} vs ${openP}`);
+  const recent = summary.recentlyCommissioned || summary.recent || [];
+  check(Array.isArray(recent) && recent.length > 0, 'Recently Commissioned lists officers', JSON.stringify(Object.keys(summary)));
 }
 
 // ---- Ctrl K -----------------------------------------------------------------------------------------------
@@ -336,16 +391,22 @@ async function main_() {
     // every page the router knows without a parameter, then one of each with a parameter (Reports included)
     const probe = await open(browser, { viewport: DESKTOP, theme: 'light' });
     await signIn(probe.page, ADMIN);
-    const routes = await probe.page.evaluate(async () => {
-      const { PAGES } = await import('/js/core/nav.js');
-      return PAGES.filter((p) => !p.pattern.includes(':') && p.screen !== 'soon' && p.pattern !== 'officers/new').map((p) => p.pattern);
+    const { routes, menu } = await probe.page.evaluate(async () => {
+      const { PAGES, MODULES } = await import('/js/core/nav.js');
+      const menuRoutes = [];
+      MODULES.forEach((mod) => { if (mod.soon) return; if (mod.tabs.length) mod.tabs.forEach((t) => menuRoutes.push(t.route)); else if (mod.route) menuRoutes.push(mod.route); });
+      return { routes: PAGES.filter((p) => !p.pattern.includes(':') && p.screen !== 'soon' && p.pattern !== 'officers/new').map((p) => p.pattern), menu: menuRoutes };
     });
+    // every menu item (each module and each of its tabs) is among the pages walked
+    const clean = (r) => String(r || '').replace(/^#/, '').split('?')[0];
+    const notWalked = menu.map(clean).filter((r) => r && !routes.includes(r));
+    check(menu.length >= 40 && notWalked.length === 0, `every one of the ${menu.length} menu items is walked`, notWalked.join(' '));
     await probe.context.close();
     const [[batch]] = await db.query("SELECT id FROM batches WHERE flow='DOD' ORDER BY id LIMIT 1");
     const [[adv]] = await db.query("SELECT id FROM batches WHERE flow='DOA' ORDER BY id LIMIT 1");
     const withIds = [...routes, 'officers/edit/NN%2F0005', `appointment/batches/${batch.id}`, `promotion/promoted/${adv.id}`];
-    console.log(`\nEvery page (${withIds.length}), desktop light and phone dark side by side`);
-    await Promise.all([pagesIn(browser, DESKTOP, 'light', withIds), pagesIn(browser, PHONE, 'dark', withIds), recordTabs(browser)]);
+    console.log(`\nEvery page (${withIds.length}), desktop and phone, light and dark, side by side`);
+    await Promise.all([pagesIn(browser, DESKTOP, 'light', withIds), pagesIn(browser, DESKTOP, 'dark', withIds), pagesIn(browser, PHONE, 'light', withIds), pagesIn(browser, PHONE, 'dark', withIds), recordTabs(browser)]);
   } finally {
     await browser.close();
     await db.end();

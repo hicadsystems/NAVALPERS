@@ -68,11 +68,13 @@ async function getRecentlyCommissioned(limit) {
   );
 }
 
-// Appointment: officers who reported to their new ship this year (WEF in the year), and the batches still open
-// (open or approved, not yet closed).
+// Appointment: officers who reported to their new ship this year (WEF in the year), from a batch or by a provisional
+// appointment, as the Appointment Report lists them (F1); and the batches still open (open or approved, not yet closed).
 async function getAppointmentCounts() {
   const rows = await db.query(`SELECT
-      (SELECT COUNT(*) FROM appointment_rows WHERE status = 'reported' AND YEAR(wef) = YEAR(CURDATE())) AS reported_n,
+      (SELECT COUNT(*) FROM appointment_rows d JOIN batches b ON b.id = d.batch_id AND b.flow = 'DOD'
+        WHERE d.status = 'reported' AND YEAR(d.wef) = YEAR(CURDATE()))
+      + (SELECT COUNT(*) FROM provisional_appointments WHERE status = 'moved' AND YEAR(wef) = YEAR(CURDATE())) AS reported_n,
       (SELECT COUNT(*) FROM batches WHERE flow = 'DOD' AND status IN ('open', 'approved')) AS open_n`);
   return { reportedThisYear: Number(rows[0].reported_n) || 0, openBatches: Number(rows[0].open_n) || 0 };
 }
