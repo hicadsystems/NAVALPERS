@@ -111,7 +111,7 @@ No new demo officers were needed, so NN/1100 to NN/1149 is unused.
 - **Screenshots** (`docs/reports/LD3-shots/`, 240 JPEGs): looked at the due list, Settings (the card after a change),
   the Retirement List before and after the import, the upload preview and result, Template Columns, Add Officer on a
   phone, Process with Deceased, the Service Details preview and the Verification Forms, at 1440 light and dark and 390
-  light and dark.
+  light and dark. (Removed in F2 on 17/12/2026 with the other check pictures; the earlier commits keep them.)
 - **PDFs**: read the text of `service-details`, `retirement-report`, the three forms, `promotion-board-list`,
   `promotion-summary-report`, `personnel-details`, `personnel-dossier` and `ten-appointments-report`. Fixed after
   reading: the Summary Report's dates printed as yyyy-mm-dd; the Retirement Report's signatures fell on a second page

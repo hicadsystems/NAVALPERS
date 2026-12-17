@@ -96,7 +96,7 @@ NN/1000 to NN/1049 range is unused.
 - **Screenshots** (`docs/reports/LD1-shots/`, 284 JPEGs): looked at the Appointment pages, Settings, the dialogs and their
   errors, the provisional form, the upload, the history and the record tab, at 1440 light and dark and 390 light and
   dark. Fixed from them: the officer select showed the rank twice; Open Record squeezed the officer's name on a phone;
-  an imported sample row gave an officer who had just moved a second move.
+  an imported sample row gave an officer who had just moved a second move. (Removed in F2 on 17/12/2026 with the other check pictures; the earlier commits keep them.)
 - **PDFs**: read the text of the six Appointment PDFs. Fixed: Signal Codes wrapped in three of them (columns widened),
   sex did not match first names in two samples, and the letter's signatures fell onto a second page (now one page).
   No old words, no empty template values in any of the 25.

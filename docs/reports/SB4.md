@@ -13,12 +13,12 @@
 
 1. The two printed Ten Appointments Reports and their text, read back by the walkthrough:
    `docs/reports/SB4-shots/ten-appointments-seaman.pdf` (one branch, 63 officers, 8 pages) and
-   `ten-appointments-all.pdf` (every branch, 223 officers, 28 pages), with `ten-appointments-*.txt` beside them.
+   `ten-appointments-all.pdf` (every branch, 223 officers, 28 pages), with `ten-appointments-*.txt` beside them. (Removed in F2 on 17/12/2026 with the other check pictures; the earlier commits keep them.)
 2. The new page and its dialog: `page-reports-ten-appointments-1440-light.jpg`, `dlg-reports-ten-appointments-390-dark.jpg`
-   (and the walkthrough's `1440-light-reports-ten-appointments-dialog.png`, which shows the numbered ten).
+   (and the walkthrough's `1440-light-reports-ten-appointments-dialog.png`, which shows the numbered ten). (Removed in F2 on 17/12/2026 with the other check pictures; the earlier commits keep them.)
 3. The dashboard's branch tiles, and the list a tile opens: `page-dashboard-1440-light.jpg`, `page-dashboard-390-dark.jpg`
-   and `dashboard-tile-opens-current-officers.png`.
-4. The Disposition Report's new officer list: `1440-light-reports-disposition-list.png`, `390-dark-reports-disposition-list.png`.
+   and `dashboard-tile-opens-current-officers.png`. (Removed in F2 on 17/12/2026 with the other check pictures; the earlier commits keep them.)
+4. The Disposition Report's new officer list: `1440-light-reports-disposition-list.png`, `390-dark-reports-disposition-list.png`. (Removed in F2 on 17/12/2026 with the other check pictures; the earlier commits keep them.)
 5. The decisions below on Entry Mode's names and the Staff Branch filter, which the owner may want otherwise.
 
 ## Built (against the SB4 scope)
@@ -122,7 +122,7 @@ strips and read headings in one case only; a command's Nominal Roll's first page
 check reads its last page too; and seed 053 put officers in commands their ships are not in (fixed in 8376c8c).
 
 Screens looked at: the Ten Appointments page and dialog, the dashboard and Disposition list at 1440 px light and 390 px
-dark, from the screenshots in `docs/reports/SB4-shots/`.
+dark, from the screenshots in `docs/reports/SB4-shots/`. (Removed in F2 on 17/12/2026 with the other check pictures; the earlier commits keep them.)
 
 ## Not verified
 

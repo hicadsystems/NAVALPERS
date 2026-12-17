@@ -102,7 +102,7 @@ officers were needed, so NN/1050 to NN/1099 is unused.
   - Runs 3, 4 and 5 (last): 268 visits, 104 dialogs, **0 problems**, 94 s, 103 s and 105.9 s. `npm run guide:check` and `npm run printouts:render`
     (25 PDFs) passed in the same runs.
 - **Screenshots** (`docs/reports/LD2-shots/`, 256 JPEGs): looked at the Promotion pages, Settings, Career & Advancement, the
-  dialogs and their errors, the upload and the record tab, at 1440 light and dark and 390 light and dark.
+  dialogs and their errors, the upload and the record tab, at 1440 light and dark and 390 light and dark. (Removed in F2 on 17/12/2026 with the other check pictures; the earlier commits keep them.)
 - **PDFs**: read the text of the three LD2 PDFs and the dossier and profile. Fixed: a not-recommended line wrapped
   "NOT RECOMMENDED" into the New Rank column; the Summary Report's dates were printed as yyyy-mm-dd; one service number
   appeared twice in the appraisal sample; commanding officers junior to the officer appraised; the dossier's Promotion

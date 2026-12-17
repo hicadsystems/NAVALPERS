@@ -12,11 +12,11 @@
 
 1. The Case Sheet with What Happened and Decision at 4,000 characters each, read back from the PDF:
    `docs/reports/SB5-shots/disciplinary-walkthrough/case-sheet-4000.txt` (3 pages), and the Pending Cases printout
-   with seed 054's case of 3,778 characters beside it (`pending-cases.txt`, 5 pages).
+   with seed 054's case of 3,778 characters beside it (`pending-cases.txt`, 5 pages). (Removed in F2 on 17/12/2026 with the other check pictures; the earlier commits keep them.)
 2. The Audit Trail's Officer filter and column: `system-admin-walkthrough/audit-officer-desktop-light.png`,
-   `audit-officer-phone-dark.png`, and the smoke's `page-admin-audit-*.jpg` and `dlg-admin-audit-*.jpg`.
+   `audit-officer-phone-dark.png`, and the smoke's `page-admin-audit-*.jpg` and `dlg-admin-audit-*.jpg`. (Removed in F2 on 17/12/2026 with the other check pictures; the earlier commits keep them.)
 3. The lists' first line and the dialog's whole text: `disciplinary-walkthrough/1440-light-pending.png`,
-   `1440-light-concluded.png`, `1440-light-pending-case.png` (and the 390 px and dark pictures beside them).
+   `1440-light-concluded.png`, `1440-light-pending-case.png` (and the 390 px and dark pictures beside them). (Removed in F2 on 17/12/2026 with the other check pictures; the earlier commits keep them.)
 4. The demo roles below, and the decisions after them.
 
 ## Built (against the SB5 scope)
@@ -145,7 +145,7 @@ documents walkthrough did not expect the demo role for View Confidential Doc. Th
 texts ran to 7 pages, most nearly empty (each fact was kept whole); fixed in 8c28c2a.
 
 Screens looked at: the Audit Trail with the Officer filter at 1440 px light and 390 px dark; Pending Cases at 1440 px
-light, from the pictures in `docs/reports/SB5-shots/`.
+light, from the pictures in `docs/reports/SB5-shots/`. (Removed in F2 on 17/12/2026 with the other check pictures; the earlier commits keep them.)
 
 ## Not verified
 

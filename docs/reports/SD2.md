@@ -70,7 +70,7 @@ case (DC-2026-0012) and NN/1557 a long concluded one (DC-2025-0004).
 - Screens looked at (from `docs/reports/SD2-shots/`, 186 pictures): the dashboard at 1440 light and 390 dark; the branch-
   filtered Current Officers List; Ten Appointments list, officer dialog and PDF preview; All Personnel (RTD, Lagos and LGA,
   the bad range, course and sort); Disposition counts and list; the Audit Trail with and without the Officer filter; Pending
-  and Concluded cases, NN/1552's case dialog, Conclude, and the case sheet preview.
+  and Concluded cases, NN/1552's case dialog, Conclude, and the case sheet preview. (Removed in F2 on 17/12/2026 with the other check pictures; the earlier commits keep them.)
 - PDFs read as text: Ten Appointments, All Personnel, Disposition, Pending Cases, Disciplinary Report, Case Sheet. Sample
   fixes made after reading them: an incident date that matched its account, decided dates after incidents, the Officers
   count shown once, and each pending account fitting its offence.

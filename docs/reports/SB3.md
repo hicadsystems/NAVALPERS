@@ -12,13 +12,13 @@
 
 1. The new page with an officer chosen, the first document beside the list with its Confidential pill and
    Description: `docs/reports/SB3-shots/walkthrough/confidential-list-with-1440-light.jpg`, and on a phone
-   `confidential-open-with-390-dark.jpg`.
+   `confidential-open-with-390-dark.jpg`. (Removed in F2 on 17/12/2026 with the other check pictures; the earlier commits keep them.)
 2. The upload dialog with its notice, the category fixed to Confidential and the Description:
-   `walkthrough/confidential-upload-with-390-dark.jpg` and `-1440-light.jpg`.
+   `walkthrough/confidential-upload-with-390-dark.jpg` and `-1440-light.jpg`. (Removed in F2 on 17/12/2026 with the other check pictures; the earlier commits keep them.)
 3. The same officer seen by a user with the privilege and by one without: `walkthrough/documents-with-with-1440-light.jpg`
    (five documents, a Confidential chip of 2, a lock on each confidential row) against
-   `walkthrough/documents-without-without-1440-light.jpg` (three documents, no chip, no lock).
-4. The page by its address without the privilege: `walkthrough/confidential-not-allowed-without-1440-light.jpg`.
+   `walkthrough/documents-without-without-1440-light.jpg` (three documents, no chip, no lock). (Removed in F2 on 17/12/2026 with the other check pictures; the earlier commits keep them.)
+4. The page by its address without the privilege: `walkthrough/confidential-not-allowed-without-1440-light.jpg`. (Removed in F2 on 17/12/2026 with the other check pictures; the earlier commits keep them.)
 
 ## Built (against the SB3 scope)
 
@@ -114,7 +114,7 @@ On GitHub Actions, on `officers-documents` itself, a fresh MySQL 8.0 database pe
     of a confidential document" check matched the field name `confidential` itself. Fixed in fc2a3f7.
 - Screens looked at: the officers pages, the new page with and without an officer, and the record's Documents tab at
   1440 and 390 px, light and dark (`docs/reports/SB3-shots/`), and the walkthrough's own shots
-  (`SB3-shots/walkthrough/`).
+  (`SB3-shots/walkthrough/`). (Removed in F2 on 17/12/2026 with the other check pictures; the earlier commits keep them.)
 
 ## Not verified
 
