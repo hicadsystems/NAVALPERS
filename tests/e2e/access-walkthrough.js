@@ -103,6 +103,8 @@ async function latestAudit(page, query = '') {
 }
 
 const isLockShown = (page) => page.locator('#lock').isVisible();
+// the screen locks at once and tells the server alongside (public/js/shell/lock.js); the server's answer says it has the lock
+const lockAnswered = (page) => page.waitForResponse((r) => new URL(r.url()).pathname === '/api/auth/lock' && r.request().method() === 'POST');
 
 async function lockFromMenu(page, phone) {
   if (phone) {
@@ -110,8 +112,10 @@ async function lockFromMenu(page, phone) {
   } else {
     await page.click('#rail button[aria-haspopup="menu"]');
   }
+  const told = lockAnswered(page);
   await page.getByRole('menuitem', { name: 'Lock Screen' }).click();
   await page.waitForSelector('#lock', { state: 'visible' });
+  await told;
 }
 
 // ---------------------------------------------------------------------------
@@ -434,8 +438,10 @@ async function idleLock(browser, viewport, theme) {
   const phone = viewport.width < 700;
   console.log(`\nIdle lock, ${phone ? 'phone' : 'desktop'}, ${theme}`);
   const { context, page, errors } = await open(browser, { viewport, theme, base: IDLE_BASE });
+  const told = lockAnswered(page);
   await signIn(page, IDLE_BASE, ADMIN);
   await page.waitForSelector('#lock', { state: 'visible', timeout: 15000 });
+  await told;
   check(await isLockShown(page), 'the session locks after the idle time');
   check(await page.locator('#lock-reason').innerText() === 'Locked while you were away', 'it says it locked while you were away');
   await shot(page, `lock-idle-${phone ? 'phone' : 'desktop'}-${theme}`);

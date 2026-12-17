@@ -114,6 +114,9 @@ async function layout(browser, viewport, theme) {
   const { context, page, errors, state } = await open(browser, { viewport, theme });
   const phone = viewport.width < 700;
   await signIn(page);
+  // the first worker installs while the pages load; reload once it is active, so the worker controls the reloaded page from
+  // its first request (a worker that becomes active while a page is still loading never takes that page over)
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
   await page.reload();
   check(await controlled(page), `${label}: the service worker registers and controls the page`);
   const reg = await page.evaluate(async () => { const r = await navigator.serviceWorker.getRegistration(); return { scope: new URL(r.scope).pathname, script: new URL(r.active.scriptURL).pathname }; });
@@ -127,14 +130,16 @@ async function layout(browser, viewport, theme) {
     return { health: r.status, me: a ? a.status : 0 };
   });
   check(me.health === 200, `${label}: an /api/ request is answered`);
+  // each answer is read from its own finished request, so no listener outlives the check
   const served = [];
-  page.on('requestfinished', async (req) => {
+  for (const url of ['/api/access/privileges', '/api/health']) {
+    const [req] = await Promise.all([
+      page.waitForEvent('requestfinished', (r) => new URL(r.url()).pathname === url),
+      page.evaluate((u) => fetch(u, { credentials: 'include' }).then(() => true), url),
+    ]);
     const r = await req.response();
-    if (r && /\/api\//.test(req.url())) served.push(r.fromServiceWorker());
-  });
-  await page.evaluate(() => fetch('/api/access/privileges', { credentials: 'include' }));
-  await page.evaluate(() => fetch('/api/health', { credentials: 'include' }));
-  await page.waitForTimeout(300);
+    if (r) served.push(r.fromServiceWorker());
+  }
   check(served.length >= 2 && served.every((s) => s === false), `${label}: /api/ answers do not come from the service worker`, JSON.stringify(served));
   const caches_ = await cacheKeys(page);
   const stored = Object.values(caches_).flat();
@@ -189,7 +194,7 @@ async function layout(browser, viewport, theme) {
   const was = fs.statSync(touched);
   fs.utimesSync(touched, new Date(), new Date(Date.now() + 5000 * (viewport.width + (theme === 'dark' ? 1 : 0))));
   await page.waitForTimeout(2300); // the server looks at its files again every 2 seconds
-  await page.evaluate(async () => { (await navigator.serviceWorker.getRegistration()).update(); });
+  await page.evaluate(async () => { await (await navigator.serviceWorker.getRegistration()).update(); });
   const banner = page.locator('#update-banner');
   await banner.waitFor({ timeout: 15000 });
   check(/A new version of NAVPERS is ready\./.test(await banner.textContent()) && await banner.getByRole('button', { name: 'Reload' }).isVisible(), `${label}: a new version shows the update banner with Reload`);

@@ -98,13 +98,16 @@ if (navigator.onLine === false) window.addEventListener('DOMContentLoaded', show
 
 export function registerServiceWorker() {
   if (!('serviceWorker' in navigator)) return;
+  // the worker in charge of this page, followed as it changes: the first worker may take charge after the page has loaded
+  let controller = navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    // a new worker took over because Reload was pressed (the first install does not change a controller)
-    if (reloading || !hadController) return;
+    // a new worker took over from the old one because Reload was pressed (the first install does not replace a worker)
+    const replaced = !!controller;
+    controller = navigator.serviceWorker.controller;
+    if (reloading || !replaced) return;
     reloading = true;
     window.location.reload();
   });
-  const hadController = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.register('/sw.js', { scope: '/' }).then((reg) => {
     const watch = (worker) => {
       worker.addEventListener('statechange', () => {
