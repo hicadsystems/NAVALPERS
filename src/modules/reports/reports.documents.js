@@ -311,7 +311,7 @@ async function retirementForecastPdf({ items, total, quarters, months, ageDue, s
       rows: items.map((x, i) => ({ no: i + 1, sn: x.serviceNumber, name: x.name, rank: x.rankCode, ship: x.ship, due: x.dueOn, why: x.whyText })),
       empty: `No officer becomes due in the next ${months} months.`,
     },
-    note: `An officer is due at age ${ageDue} or after ${serviceDue} years of service, whichever comes first (the placeholder rule in Retirement's settings). ${dueToday} ${dueToday === 1 ? 'officer is' : 'officers are'} already due today and ${dueToday === 1 ? 'is' : 'are'} not listed: see List Of Officers Due.`,
+    note: `An officer is due at the rank's age (${ageDue}) or after the rank's years of service (${serviceDue}) from the Date of Commission, whichever comes first (the placeholder pairs in Exit / Retirement's settings). ${dueToday} ${dueToday === 1 ? 'officer is' : 'officers are'} already due today and ${dueToday === 1 ? 'is' : 'are'} not listed: see List Of Officers Due.`,
     signatures: SIGNATURES,
   });
 }
@@ -320,10 +320,10 @@ async function retirementForecastWorkbook({ items, total, quarters, months, ageD
   const wb = workbook(generatedBy);
   const ws = sheet(wb, 'Retirement Forecast', 'Retirement Forecast',
     [`Due in the next ${months} months: ${total}`, quarters.map((q) => `${q.label}: ${q.count}`).join('  '), `Already due today (not listed): ${dueToday}`,
-      `Rule: age ${ageDue} or ${serviceDue} years of service, whichever comes first`, `As at: ${dmy(asAt)}`],
-    ['Service Number', 'Name', 'Rank', 'Ship or Unit', 'Becomes Due', 'Why', 'Age Reached On', 'Service Reached On', 'Date of Birth', 'Date Joined'],
+      `Rule: the rank's age (${ageDue}) or years of service from the Date of Commission (${serviceDue}), whichever comes first`, `As at: ${dmy(asAt)}`],
+    ['Service Number', 'Name', 'Rank', 'Ship or Unit', 'Becomes Due', 'Why', 'Age Reached On', 'Service Reached On', 'Date of Birth', 'Date of Commission'],
     [15, 32, 8, 24, 14, 32, 16, 18, 14, 14]);
-  items.forEach((x) => ws.addRow([x.serviceNumber, x.name, x.rankCode, x.ship, dmy(x.dueOn), x.whyText, dmy(x.ageDueOn), dmy(x.serviceDueOn), dmy(x.dateOfBirth), dmy(x.dateEmployed)]));
+  items.forEach((x) => ws.addRow([x.serviceNumber, x.name, x.rankCode, x.ship, dmy(x.dueOn), x.whyText, dmy(x.ageDueOn), dmy(x.serviceDueOn), dmy(x.dateOfBirth), `${dmy(x.dateOfCommission)}${x.fromEnlistment ? ' (from enlistment)' : ''}`]));
   return buffer(wb);
 }
 

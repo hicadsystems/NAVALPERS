@@ -1,3 +1,11 @@
+/*
+ * Exit / Retirement's first two pages (decision 21): List Of Officers Due (reads only; Create Proposal) and Data
+ * Processing (the proposals: Process, Re-engage, Remove, Add Officer). Who is due is the rank's age or years of
+ * service from the Date of Commission, set per rank on the Settings page (decisions 1, 2 and 22).
+ *
+ *   mountDue(outlet)       retirement/due
+ *   mountProcess(outlet)   retirement/process
+ */
 import { api } from '../core/api.js';
 import { can } from '../core/access.js';
 import { navigate } from '../core/router.js';
@@ -14,13 +22,30 @@ import { facts } from '../ui/facts.js';
 import { field, textInput, selectInput, setFieldErrors, clearFieldErrors } from '../ui/field.js';
 import { pill } from '../ui/pill.js';
 import { toast } from '../ui/toast.js';
-import { inPageTabs } from '../ui/tabs.js';
 import { filterBar, rowTips } from './disciplinary-parts.js';
 
 const BASE = '/api/retirement';
 const fmt = (v) => formatDisplayDate(v) || '';
 const cell = (v) => fmt(v) || '—';
-const years = (n) => (n === null || n === undefined ? '' : `${n} ${n === 1 ? 'year' : 'years'}`);
+// the Age and Years of Service pills; the Date of Commission, marked when the record has none (counted from enlistment)
+const yrsPill = (n, tone) => pill(`${n ?? '—'} yrs`, tone || 'neutral');
+const commission = (r) => h('span', { className: 'inline-flex flex-wrap items-center gap-1.5' }, [
+  fmt(r.dateOfCommission) || '—',
+  r.fromEnlistment ? h('span', { title: 'No Date of Commission on the record: counted from the Date Enlisted' }, pill('From enlistment', 'neutral')) : null,
+]);
+const dueByText = (r) => h('div', { className: 'grid gap-0.5' }, [
+  h('span', { text: r.dueBy || 'Not due' }),
+  h('span', { className: 'text-xs text-muted-foreground', text: `${r.rank || r.rankName || ''}: age ${r.ageDue}, or ${r.serviceDue} years` }),
+]);
+const pendingText = (n) => (n > 1 ? `This officer has ${n} pending disciplinary cases. Nothing blocks the proposal.` : 'This officer has a pending disciplinary case. Nothing blocks the proposal.');
+// a proposal made on List Of Officers Due opens on Data Processing
+let openOnProcess = '';
+const canPropose = () => can('retirement.due', 'add') || can('retirement.process', 'add');
+
+/** Data Processing opens with this proposal chosen (Retirement List's Process). */
+export function openProposal(id) { openOnProcess = String(id || ''); }
+
+export function mountDue(outlet) { return mountRetirement(outlet, 'due'); }
 const nameOf = (r) => String(r.name || [r.surname, r.first_name, r.middle_name].filter(Boolean).join(' ')).toUpperCase();
 /** A name cell: the name, then the rank and what else helps tell two officers apart, then the pending-case warning. */
 const nameCell = (r, more) => h('div', { className: 'grid justify-items-start gap-1' }, [
@@ -37,21 +62,24 @@ const lookupOptions = (items) => items.map((x) => ({ value: x.id, label: x.name 
 const toQuery = (values) => new URLSearchParams(Object.entries(values).filter(([, v]) => v !== '' && v !== null && v !== undefined));
 const bodyText = (message) => h('p', { className: 'text-sm leading-relaxed', text: message });
 
-export async function mountProcess(outlet) {
+export function mountProcess(outlet) { return mountRetirement(outlet, 'proposals'); }
+
+async function mountRetirement(outlet, page) {
   const o = (await api.get(`${BASE}/options`)).data;
-  let activeTab = 'due';
+  const activeTab = page;
   let dueFilters = { q: '', branchId: '', rankId: '', entryModeId: '' };
   let proposalItems = [];
-  let selectedProposalId = '';
+  let selectedProposalId = page === 'proposals' ? openOnProcess : '';
+  openOnProcess = '';
   try {
-    proposalItems = (await loadProposals()).filter((p) => Number(p.pending) > 0);
+    if (page === 'proposals') proposalItems = (await loadProposals()).filter((p) => Number(p.pending) > 0);
   } catch (error) {
     toast(error.message || 'Could not load retirement proposals.', 'error');
   }
 
   function pendingCaseWarning(count, openPending) {
     return h('div', { className: 'flex flex-wrap items-center gap-2 rounded-card border border-warning/40 bg-warning/10 p-3 text-sm text-warning' }, [
-      h('span', { text: `This officer has ${count} pending disciplinary case(s). Nothing blocks retirement; review them before processing.` }),
+      h('span', { text: pendingText(count) }),
       can('disciplinary.pending', 'view')
         ? button({ label: 'Open Pending Cases', variant: 'ghost', onClick: openPending })
         : null,
@@ -59,20 +87,15 @@ export async function mountProcess(outlet) {
   }
 
   const dueSummary = h('p', { className: 'mb-3 text-sm text-muted-foreground', text: 'Loading due officers…' });
-  const tabs = inPageTabs({
-    tabs: [{ key: 'due', label: 'Due for Retirement' }, { key: 'proposals', label: 'Proposals' }],
-    active: activeTab,
-    pills: true,
-    onChange: (key) => { activeTab = key; draw(); },
-  });
-  let allDueCount = null;
-  tabs.setCount('proposals', proposalItems.reduce((sum, p) => sum + Number(p.pending || 0), 0));
+  const dueLegend = h('p', { className: 'mb-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground', dataset: { dueRule: '' } });
   const dueList = listView({
     columns: [
       { label: 'Service No', key: 'serviceNumber' },
       { label: 'Name', render: (r) => nameCell(r, r.branch) },
-      { label: 'Age', render: (r) => pill(`${r.age ?? '—'} years`, r.ageBand) },
-      { label: 'Service', render: (r) => pill(`${r.yearsService ?? '—'} years`, r.serviceBand) },
+      { label: 'Age', render: (r) => yrsPill(r.age, r.ageBand) },
+      { label: 'Years of Service', render: (r) => yrsPill(r.yearsService, r.serviceBand) },
+      { label: 'Date of Commission', render: commission },
+      { label: 'Due By', render: dueByText },
     ],
     load: async ({ page, pageSize }) => {
       const params = toQuery({ ...dueFilters, page, pageSize });
@@ -84,19 +107,26 @@ export async function mountProcess(outlet) {
         ` ${total === 1 ? 'officer is' : 'officers are'} due`,
         alreadyProposed ? `, ${alreadyProposed} already in a proposal` : '',
       );
-      if (!Object.values(dueFilters).some(Boolean)) {
-        allDueCount = total;
-        tabs.setCount('due', total);
-      } else if (allDueCount !== null) tabs.setCount('due', allDueCount);
+      if (res.data.rule) drawLegend(res.data.rule);
       return { data: res.data.items, meta: res.data.meta };
     },
     onPick: dueDetails,
     rowKey: (r) => r.serviceNumber,
-    card: { title: nameOf, subtitle: (r) => `${r.serviceNumber} · ${r.branch || '—'}`, aside: (r) => pill(`${r.yearsService ?? '—'} yrs`, r.serviceBand) },
+    card: { title: nameOf, subtitle: (r) => `${r.serviceNumber} · ${r.dueBy || '—'}`, aside: (r) => h('span', { className: 'flex gap-1' }, [yrsPill(r.age, r.ageBand), yrsPill(r.yearsService, r.serviceBand)]) },
     empty: { icon: 'users', title: 'Nobody Is Due', text: 'No officer matches these filters. Widen your search or change the filters.' },
     autoLoad: false,
   });
   rowTips(dueList.el);
+
+  // the rule in one line, with the amber and red bands and a link to the Settings page
+  function drawLegend(x) {
+    dueLegend.replaceChildren(
+      h('span', { text: `Due at age ${x.age} or after ${x.service} years of service${x.same ? ', for every rank' : ', set for each rank'}; years count from the Date of Commission.` }),
+      h('span', { text: 'Age' }), pill(`From ${x.ageAmber}`, 'warning'), pill(`From ${x.ageRed}`, 'error'),
+      h('span', { text: 'Service' }), pill(`From ${x.serviceAmber}`, 'warning'), pill(`From ${x.serviceRed}`, 'error'),
+      can('admin.settings', 'view') ? h('a', { href: '#admin/settings', className: 'text-secondary hover:underline', text: 'Settings' }) : null,
+    );
+  }
   const progressBar = h('div', { className: 'navalpers-progress-bar', dataset: { level: 'low' } });
   const progressText = h('p', { className: 'shrink-0 text-xs text-muted-foreground' }, [h('b', { className: 'text-foreground', text: '0' }), ' of 0 have an exit type']);
   const proposalProgress = h('section', { className: `${CARD} mb-3 flex items-center gap-3 p-3` }, [
@@ -122,7 +152,6 @@ export async function mountProcess(outlet) {
       progressBar.style.width = `${total ? Math.round((processed / total) * 100) : 0}%`;
       progressBar.dataset.level = processed === total && total ? 'high' : processed ? 'mid' : 'low';
       progressText.replaceChildren(h('b', { className: 'text-foreground', text: String(processed) }), ` of ${total} have an exit type`);
-      if (!selectedProposalId) tabs.setCount('proposals', total);
       return { data: res.data.items, meta: res.data.meta };
     },
     onPick: processRow,
@@ -152,33 +181,41 @@ export async function mountProcess(outlet) {
   });
   const dueFiltersPanel = dueBar.el;
 
-  const create = can('retirement.process', 'add')
+  const create = canPropose()
     ? button({ label: 'Create Proposal', icon: 'plus', variant: 'primary', onClick: createProposal })
     : null;
   const add = can('retirement.process', 'add')
     ? button({ label: 'Add Officer', icon: 'user-plus', variant: 'primary', onClick: addOfficer })
     : null;
   draw();
-  dueList.reload();
 
   function draw() {
     if (activeTab === 'due') {
       outlet.replaceChildren(
-        pageHeader({ title: 'List Of Officers Due', subtitle: 'Officers due for retirement; make a proposal of them', actions: create }),
-        tabs.el, dueFiltersPanel, dueSummary, dueList.el,
+        pageHeader({ title: 'List Of Officers Due', subtitle: 'Officers due for retirement by their rank\u2019s age or years of service; make a proposal of them', actions: create }),
+        dueLegend, dueFiltersPanel, dueSummary, dueList.el,
       );
+      dueList.reload();
       return;
     }
     outlet.replaceChildren(
-      pageHeader({ title: 'List Of Officers Due', subtitle: 'Process each officer in a proposal', actions: add }),
-      tabs.el, proposalSelector, proposalProgress, proposalRows.el,
+      pageHeader({ title: 'Data Processing', subtitle: 'Process each officer in a proposal: the exit type and date, a re-engagement, or removal', actions: add }),
+      proposalSelector, proposalProgress, proposalRows.el,
     );
     refreshProposalSelector();
     proposalRows.reload({ resetPage: true });
   }
 
+  // a proposal is processed on Data Processing: go there with it chosen
+  function goToProposal(id) {
+    if (activeTab === 'proposals') { selectedProposalId = String(id || ''); draw(); return; }
+    if (!can('retirement.process', 'view')) { dueList.reload(); return; }
+    openOnProcess = String(id || '');
+    navigate('#retirement/process');
+  }
+
   async function createProposal() {
-    if (!can('retirement.process', 'add')) return;
+    if (!canPropose()) return;
     try {
       const due = await getAllDue();
       if (!due.length) { toast('There are no officers matching these filters.', 'error'); return; }
@@ -203,7 +240,7 @@ export async function mountProcess(outlet) {
               navigate('#disciplinary/pending');
             } }) : null,
           ]) : null,
-          bodyText(fresh.length ? 'Every eligible officer matching these filters will be added. Creating a proposal does not change anyone’s service record.' : 'Everyone matching these filters is already in a proposal. Process them in Proposals, or change the filters.'),
+          bodyText(fresh.length ? 'Every eligible officer matching these filters will be added. Creating a proposal does not change anyone’s service record; each officer is processed on Data Processing.' : 'Everyone matching these filters is already in a proposal. Process them on Data Processing, or change the filters.'),
         ]),
       });
       dlg.setFooter([
@@ -213,12 +250,9 @@ export async function mountProcess(outlet) {
             const result = await api.post(`${BASE}/proposals`, { serviceNumbers: fresh.map((r) => r.serviceNumber) });
             toast(`Proposal ${result.data.proposalNumber} created.`);
             dlg.close();
-            await refreshProposals();
-            selectedProposalId = String(result.data.id);
-            activeTab = 'proposals';
-            draw();
+            goToProposal(result.data.id);
           } catch (error) { toast(error.message || 'Could not create proposal.', 'error'); }
-        } }) : button({ label: 'Go to Proposals', variant: 'primary', onClick: () => { dlg.close(); activeTab = 'proposals'; draw(); } }),
+        } }) : (can('retirement.process', 'view') ? button({ label: 'Go to Data Processing', variant: 'primary', onClick: () => { dlg.close(); goToProposal(''); } }) : button({ label: 'Close', variant: 'outline', onClick: () => dlg.close() })),
       ]);
     } catch (error) {
       toast(error.message || 'Could not load due officers.', 'error');
@@ -250,9 +284,10 @@ export async function mountProcess(outlet) {
           navigate('#disciplinary/pending');
         }) : null,
         facts([
-          ['Service No', r.serviceNumber], ['Rank', r.rank || ''], ['Branch', r.branch || ''],
-          ['Entry Mode', r.entryMode || ''], ['Date of Birth', fmt(r.dateOfBirth)], ['Age', years(r.age)],
-          ['Date Enlisted', fmt(r.dateEmployed)], ['Length of Service', years(r.yearsService)],
+          ['Service No', r.serviceNumber], ['Rank', r.rankName || r.rank || ''], ['Branch', r.branch || ''],
+          ['Entry Mode', r.entryMode || ''], ['Date of Birth', fmt(r.dateOfBirth)], ['Age', yrsPill(r.age, r.ageBand)],
+          ['Date of Commission', commission(r)], ['Years of Service', yrsPill(r.yearsService, r.serviceBand)],
+          ['Due By', dueByText(r)],
           ['Current Ship', r.currentShip || ''], ['Proposal', r.proposalNumber || ''],
           ['Last Re-engagement', r.lastReengagement ? `${fmt(r.lastReengagement.date)} for ${r.lastReengagement.periodMonths} months (ended ${fmt(r.lastReengagement.untilDate)})` : 'None'],
         ]),
@@ -260,11 +295,9 @@ export async function mountProcess(outlet) {
     });
     const actions = [
       can('officers.edit', 'view') ? button({ label: 'Open Record', icon: 'id-card', variant: 'outline', onClick: () => { dlg.close(); navigate(`#officers/edit/${encodeURIComponent(r.serviceNumber)}`); } }) : null,
-      r.proposalId ? button({ label: 'Go to Proposal', icon: 'list', variant: 'primary', onClick: () => {
-        selectedProposalId = String(r.proposalId);
-        activeTab = 'proposals';
+      r.proposalId && can('retirement.process', 'view') ? button({ label: 'Go to Proposal', icon: 'list', variant: 'primary', onClick: () => {
         dlg.close();
-        draw();
+        goToProposal(r.proposalId);
       } }) : button({ label: 'Close', variant: 'outline', onClick: () => dlg.close() }),
     ].filter(Boolean);
     dlg.setFooter(actionGroup(actions));
@@ -283,8 +316,8 @@ export async function mountProcess(outlet) {
         facts([
           ['Proposal', row.proposalNumber], ['Proposed By', row.proposedBy || ''],
           ['Service No', row.serviceNumber], ['Rank', row.rank || ''],
-          ['Age', years(row.age)], ['Length of Service', years(row.yearsService)],
-          ['Date Enlisted', fmt(row.dateEmployed)], ['Current Ship', row.currentShip || ''],
+          ['Age', yrsPill(row.age, row.ageBand)], ['Years of Service', yrsPill(row.yearsService, row.serviceBand)],
+          ['Date of Commission', commission(row)], ['Current Ship', row.currentShip || ''],
           ['Last Re-engagement', row.lastReengagement ? `${fmt(row.lastReengagement.date)} for ${row.lastReengagement.periodMonths} months (ended ${fmt(row.lastReengagement.untilDate)})` : 'None'],
           ['Exit Type', row.exitType || 'Not processed'], ['Exit Date', fmt(row.exitDate)],
           ['Exit Reason', row.exitReason || ''], ['Comment', row.comment || ''],
@@ -328,8 +361,8 @@ export async function mountProcess(outlet) {
         facts([
           ['Proposal', row.proposalNumber], ['Proposed By', row.proposedBy || ''],
           ['Service No', row.serviceNumber], ['Rank', row.rank || ''],
-          ['Age', years(row.age)], ['Length of Service', years(row.yearsService)],
-          ['Date Enlisted', fmt(row.dateEmployed)], ['Current Ship', row.currentShip || ''],
+          ['Age', yrsPill(row.age, row.ageBand)], ['Years of Service', yrsPill(row.yearsService, row.serviceBand)],
+          ['Date of Commission', commission(row)], ['Current Ship', row.currentShip || ''],
           ['Last Re-engagement', row.lastReengagement ? `${fmt(row.lastReengagement.date)} for ${row.lastReengagement.periodMonths} months (ended ${fmt(row.lastReengagement.untilDate)})` : 'None'],
         ]),
       ]),
@@ -360,7 +393,7 @@ export async function mountProcess(outlet) {
     body.append(deathFields);
 
     let dlg;
-    dlg = openDialog({ title: 'List Of Officers Due', size: 'lg', body });
+    dlg = openDialog({ title: `Process ${nameOf(row)}`, size: 'lg', body });
     const actions = [
       can('officers.edit', 'view') ? button({ label: 'Open Record', icon: 'id-card', variant: 'outline', onClick: () => { dlg.close(); navigate(`#officers/edit/${encodeURIComponent(row.serviceNumber)}`); } }) : null,
       can('retirement.process', 'edit') ? button({ label: 'Save', variant: 'primary', onClick: saveRow }) : null,
@@ -384,7 +417,7 @@ export async function mountProcess(outlet) {
       if (!data.exitTypeId) errors.exitTypeId = 'Choose an exit type.';
       if (body.querySelector('[name="exitDate"]').value && exitDate === null) errors.exitDate = 'Use a real date in dd/mm/yyyy format.';
       if (data.status === 'closed' && !exitDate) errors.exitDate = 'A closed retirement needs the exit date.';
-      if (exitDate && row.dateEmployed && exitDate < String(row.dateEmployed).slice(0, 10)) errors.exitDate = 'Exit date cannot be before the date enlisted.';
+      if (exitDate && row.dateOfCommission && exitDate < String(row.dateOfCommission).slice(0, 10)) errors.exitDate = `Exit date cannot be before the ${row.fromEnlistment ? 'Date Enlisted' : 'Date of Commission'} (${fmt(row.dateOfCommission)}).`;
       if (!data.exitReason) errors.exitReason = 'Give the reason the officer is leaving.';
       if (data.exitReason.length > 100) errors.exitReason = 'The reason is limited to 100 characters.';
       if (!['pending', 'closed'].includes(data.status)) errors.status = 'Choose Pending or Closed.';
@@ -457,7 +490,7 @@ export async function mountProcess(outlet) {
           }));
         }
         if (candidate.isReengaged) {
-          notes.push(h('p', { className: 'rounded-card border border-info/40 bg-info/10 p-3 text-sm text-info', text: `This officer is re-engaged until ${fmt(candidate.reengagementUntil)}.` }));
+          notes.push(h('p', { className: 'rounded-card border border-info/40 bg-info/10 p-3 text-sm text-info', dataset: { reengaged: '' }, text: `Re-engaged until ${fmt(candidate.reengagementUntil)}.` }));
         }
         if (!candidate.canAdd) {
           const reason = candidate.status !== 'current' ? 'This officer has already left the service.'
@@ -465,7 +498,11 @@ export async function mountProcess(outlet) {
               : 'This officer already has a retirement on file.';
           notes.push(h('p', { className: 'rounded-card border border-warning/40 bg-warning/10 p-3 text-sm text-warning', text: reason }));
         } else {
-          notes.push(h('p', { className: 'text-sm text-muted-foreground', text: `${candidate.name} · ${candidate.rank || '—'} · ${candidate.branch || '—'}` }));
+          notes.unshift(h('div', { className: 'flex flex-wrap items-center gap-2 text-sm', dataset: { candidate: '' } }, [
+            h('span', { className: 'text-muted-foreground', text: `${candidate.name} · ${candidate.rank || '—'} · ${candidate.branch || '—'}` }),
+            yrsPill(candidate.age, candidate.ageBand), yrsPill(candidate.yearsService, candidate.serviceBand),
+          ]));
+          if (!candidate.dueBy) notes.push(h('p', { className: 'rounded-card border border-info/40 bg-info/10 p-3 text-sm text-info', dataset: { notDue: '' }, text: `${candidate.name} is not due (${candidate.rank}: age ${candidate.ageDue}, or ${candidate.serviceDue} years of service). An officer can still be proposed, for a medical discharge or a death.` }));
         }
         candidateCanAdd = candidate.canAdd;
         addButton.disabled = !candidateCanAdd;
@@ -515,7 +552,7 @@ export async function mountProcess(outlet) {
         const approvedBy = fieldValue(form, 'approvedBy');
         const errors = {};
         if (!reengageDate) errors.reengageDate = 'Enter a real date in dd/mm/yyyy format.';
-        if (reengageDate && row.dateEmployed && reengageDate < String(row.dateEmployed).slice(0, 10)) errors.reengageDate = 'Re-engagement date cannot be before the date enlisted.';
+        if (reengageDate && row.dateOfCommission && reengageDate < String(row.dateOfCommission).slice(0, 10)) errors.reengageDate = `Re-engagement date cannot be before the ${row.fromEnlistment ? 'Date Enlisted' : 'Date of Commission'} (${fmt(row.dateOfCommission)}).`;
         if (!Number.isInteger(periodMonths) || periodMonths < 1 || periodMonths > 120) errors.periodMonths = 'Use a whole number from 1 to 120.';
         if (!approvedBy) errors.approvedBy = 'Say who approved the re-engagement.';
         if (Object.keys(errors).length) { setFieldErrors(form, errors); return; }
@@ -568,8 +605,7 @@ export async function mountProcess(outlet) {
       proposalItems = (await loadProposals()).filter((p) => Number(p.pending) > 0);
       const ids = new Set(proposalItems.map((p) => String(p.id)));
       if (selectedProposalId && !ids.has(String(selectedProposalId))) selectedProposalId = '';
-      tabs.setCount('proposals', proposalItems.reduce((sum, p) => sum + Number(p.pending || 0), 0));
-      dueList.reload();
+      if (activeTab === 'due') dueList.reload();
       if (activeTab === 'proposals') {
         refreshProposalSelector();
         proposalRows.reload({ resetPage: true });

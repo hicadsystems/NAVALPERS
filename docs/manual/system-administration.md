@@ -133,7 +133,7 @@ Settings holds the numbers behind the due rules. There is one card for **Appoint
 |---|---|
 | **Appointment** | Due after (months on a ship), shown green up to, shown amber up to. Above the amber limit the pill is red |
 | **Promotion** | Due after (months in the current rank), shown green up to, shown amber up to |
-| **Retirement** | Due at age, due after (years of service), and three thresholds each for the age pill and the service pill |
+| **Exit / Retirement** | For each rank, the age and the years of service (from the Date of Commission) at which an officer is due; then where amber and red start, for the age pill and for the years pill |
 
 If the dialog refuses a number, read the line under the field. For example, the amber limit must be higher than the green limit.
 

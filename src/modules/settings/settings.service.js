@@ -34,13 +34,14 @@ function legendOf(g, rows) {
       'The colours only guide the order of work. Nothing happens to an officer automatically.',
     ];
   }
+  // Exit / Retirement (LB3): the pair per rank is on the card; the bands in words
   const v = (k) => n(rows, `retirement.${k}`);
-  if ([v('age_due'), v('service_due'), v('age_band_1'), v('age_band_2'), v('age_band_3'), v('service_band_1'), v('service_band_2'), v('service_band_3')].includes(null)) return [];
+  if ([v('age_band_2'), v('age_band_3'), v('service_band_2'), v('service_band_3')].includes(null)) return [];
   return [
-    `Due: at age ${v('age_due')}, or after ${v('service_due')} years of service, whichever comes first.`,
-    `Age pill: GREEN from ${v('age_band_1')}, AMBER from ${v('age_band_2')}, RED from ${v('age_band_3')}. Younger shows no colour.`,
-    `Service pill: GREEN from ${v('service_band_1')} years, AMBER from ${v('service_band_2')}, RED from ${v('service_band_3')}. Fewer years show no colour.`,
-    'GREEN means newly due, begin the process. AMBER means deal with it soon. RED means deal with it first. The colours only guide the order of work; nothing happens to an officer automatically.',
+    "Due: at the rank's age, or after the rank's years of service from the Date of Commission, whichever comes first.",
+    `Age: GREEN from the rank's age, AMBER from ${v('age_band_2')}, RED from ${v('age_band_3')}. Younger shows no colour.`,
+    `Years of service: GREEN from the rank's years, AMBER from ${v('service_band_2')}, RED from ${v('service_band_3')}. Fewer years show no colour.`,
+    'The colours only guide the order of work. Nothing happens to an officer automatically.',
   ];
 }
 
@@ -51,14 +52,22 @@ const ranksOf = (p, ranks) => (p.skipTop ? ranks.slice(0, -1) : ranks);
 async function perRankOf(g, rows, ranks) {
   const p = g.perRank;
   const fallback = n(rows, p.fallback);
+  const q = p.pair;
+  const fallback2 = q ? n(rows, q.fallback) : null;
   return {
     label: p.label, unit: p.unit, min: p.min, max: p.max, help: p.help,
-    column: p.column, subtitle: p.subtitle, intro: p.intro, dialogTitle: p.dialogTitle, note: p.note,
-    bandsTitle: p.bandsTitle, bandsDialogTitle: p.bandsDialogTitle,
+    column: p.column, short: p.short, subtitle: p.subtitle, intro: p.intro, dialogTitle: p.dialogTitle, note: p.note,
+    bandsTitle: p.bandsTitle, bandsDialogTitle: p.bandsDialogTitle, bandsNote: p.bandsNote, bands: p.bands || null, plain: !!p.plain,
+    pair: q ? { column: q.column, short: q.short, unit: q.unit, min: q.min, max: q.max, help: q.help } : null,
     ranks: ranksOf(p, ranks).map((r) => {
       const key = `${p.prefix}${r.code}`;
       const v = n(rows, key);
-      return { key, rankId: r.id, code: r.code, name: r.name, value: v === null ? fallback : v };
+      const out = { key, rankId: r.id, code: r.code, name: r.name, value: v === null ? fallback : v };
+      if (q) {
+        const v2 = n(rows, `${q.prefix}${r.code}`);
+        Object.assign(out, { key2: `${q.prefix}${r.code}`, value2: v2 === null ? fallback2 : v2 });
+      }
+      return out;
     }),
   };
 }
@@ -67,6 +76,15 @@ async function perRankOf(g, rows, ranks) {
 async function changesOf(g, conn) {
   const labels = new Map(g.items.map((i) => [i.key, i.label]));
   const unit = g.perRank ? g.perRank.unit : 'months';
+  const p = g.perRank;
+  const withUnit = (v) => (p && p.plain ? `${v}` : `${v} ${unit}`);
+  // a per-rank key: the rank's code (Appointment, Promotion), or the code and which of the pair ("LT, age")
+  const rankLabel = (key) => {
+    if (!p) return null;
+    if (p.pair && key.startsWith(p.pair.prefix)) return `${key.slice(p.pair.prefix.length)}, ${p.pair.short}`;
+    if (key.startsWith(p.prefix)) return p.short ? `${key.slice(p.prefix.length)}, ${p.short}` : key.slice(p.prefix.length);
+    return null;
+  };
   const rows = await repo.changes(`${g.key}.`, 60, conn);
   const out = [];
   for (const r of rows) {
@@ -76,8 +94,9 @@ async function changesOf(g, conn) {
     const value = (Array.isArray(list) ? list : []).find((c) => c.field === 'value');
     if (!value) continue;
     const key = String(r.record_id || '');
-    const what = labels.get(key) || (g.perRank && key.startsWith(g.perRank.prefix) ? key.slice(g.perRank.prefix.length) : key);
-    const line = { setting: what, from: value.from === null || value.from === undefined ? '' : `${value.from} ${unit}`, to: `${value.to} ${unit}` };
+    if (!labels.has(key) && !rankLabel(key)) continue; // a setting the card no longer shows
+    const what = labels.get(key) || rankLabel(key);
+    const line = { setting: what, from: value.from === null || value.from === undefined ? '' : withUnit(value.from), to: withUnit(value.to) };
     const last = out[out.length - 1];
     if (last && last.by === r.username && last.at === at) last.changes.push(line);
     else out.push({ at, by: r.username, byName: r.full_name || r.username, changes: [line] });
@@ -119,29 +138,34 @@ async function updateGroup(groupKey, body, actor) {
   const errors = {};
   const known = new Map(group.items.map((i) => [i.key, i]));
   const p = group.perRank;
-  const ranks = p ? new Map(ranksOf(p, await repo.ranks()).map((r) => [`${p.prefix}${r.code}`, r])) : new Map();
-  for (const k of Object.keys(sent)) if (!known.has(k) && !ranks.has(k)) errors[k] = 'This is not a setting of this group.';
+  const rankList = p ? ranksOf(p, await repo.ranks()) : [];
+  const ranks = new Map(rankList.map((r) => [`${p.prefix}${r.code}`, r]));
+  // LB3: the second value of a pair per rank (years of service beside the age)
+  const ranks2 = p && p.pair ? new Map(rankList.map((r) => [`${p.pair.prefix}${r.code}`, r])) : new Map();
+  for (const k of Object.keys(sent)) if (!known.has(k) && !ranks.has(k) && !ranks2.has(k)) errors[k] = 'This is not a setting of this group.';
   if (Object.keys(errors).length) throw validationError('Unknown setting.', errors);
 
   return db.transaction(async (tx) => {
     // the per-rank values (LB1): each a whole number within the group's limits; a rank without its row gets one
     const perRank = [];
-    if (p) {
-      const stored = new Map((await settings.list(p.prefix, tx.connection)).map((r) => [r.key, r.value]));
-      const fallback = await settings.number(p.fallback, tx.connection);
-      for (const [key, r] of ranks) {
+    const readRanks = async (spec, map) => {
+      const stored = new Map((await settings.list(spec.prefix, tx.connection)).map((r) => [r.key, r.value]));
+      const fallback = await settings.number(spec.fallback, tx.connection);
+      for (const [key, r] of map) {
         if (!Object.prototype.hasOwnProperty.call(sent, key)) continue;
         const raw = sent[key];
         const text = typeof raw === 'number' ? String(raw) : typeof raw === 'string' ? raw.trim() : '';
         if (!/^\d+$/.test(text)) { errors[key] = 'Enter a whole number.'; continue; }
         const v = Number(text);
-        if (v < p.min || v > p.max) { errors[key] = `Use a whole number from ${p.min} to ${p.max}.`; continue; }
+        if (v < spec.min || v > spec.max) { errors[key] = `Use a whole number from ${spec.min} to ${spec.max}.`; continue; }
         const was = stored.has(key) ? Number(stored.get(key)) : fallback;
         if (stored.has(key) && v === was) continue;
         if (!stored.has(key) && v === fallback) continue;
-        perRank.push({ key, value: v, exists: stored.has(key), rank: r });
+        perRank.push({ key, value: v, exists: stored.has(key), rank: r, label: spec === p ? p.label : `${p.label} (${spec.short})` });
       }
-    }
+    };
+    if (p) await readRanks(p, ranks);
+    if (p && p.pair) await readRanks({ ...p.pair, label: p.label }, ranks2);
     const stored = new Map((await settings.list(`${group.key}.`, tx.connection)).map((r) => [r.key, r.value]));
     const next = {};
     for (const i of group.items) {
@@ -159,7 +183,7 @@ async function updateGroup(groupKey, body, actor) {
       if (i.atLeast && !errors[i.atLeast] && next[i.key] < next[i.atLeast]) {
         errors[i.key] = `Must not be below the due value (${next[i.atLeast]}).`;
       } else if (i.above && !errors[i.above] && next[i.key] <= next[i.above]) {
-        errors[i.key] = `Must be above the one before it (${next[i.above]}).`;
+        errors[i.key] = p && p.aboveText ? p.aboveText.replace('{value}', next[i.above]) : `Must be above the one before it (${next[i.above]}).`;
       }
     }
     if (Object.keys(errors).length) throw validationError('Check the highlighted fields.', errors);
@@ -167,7 +191,7 @@ async function updateGroup(groupKey, body, actor) {
     const changed = [];
     for (const x of perRank) {
       if (x.exists) await settings.set(tx, actor, x.key, String(x.value));
-      else await settings.add(tx, actor, x.key, String(x.value), `${p.label}: ${x.rank.name}`.slice(0, 255));
+      else await settings.add(tx, actor, x.key, String(x.value), `${x.label}: ${x.rank.name}`.slice(0, 255));
       changed.push(x.key);
     }
     for (const i of group.items) {

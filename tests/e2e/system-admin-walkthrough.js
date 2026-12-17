@@ -1163,7 +1163,9 @@ async function settingsSuite(browser, viewport, theme, full) {
   check(ranks.length >= 10 && !!lt && ranks.every((r) => Number(r.value) === 18), 'Settings: Appointment has 18 months for every rank', `${ranks.length}`);
   // Promotion is a per-rank card like Appointment (LB2): months in rank for each rank, and its bands
   const promoRanks = (await api(page, 'GET', '/api/settings')).body.data.find((g) => g.key === 'promotion').perRank.ranks;
-  check((await main.locator('[data-setting]').count()) === 8 && (await main.locator('[data-legend]').count()) === 1, 'Settings: Retirement lists its 8 settings');
+  // Exit / Retirement is a per-rank card too (LB3): the age and the years of service for each rank, and two rows of bands
+  const retRanks = (await api(page, 'GET', '/api/settings')).body.data.find((g) => g.key === 'retirement').perRank.ranks;
+  check(retRanks.length >= 10 && (await main.locator('[data-per-rank="retirement"] tbody tr').count()) === retRanks.length && (await main.locator('[data-per-rank="retirement"] [data-value2]').count()) === retRanks.length && (await main.locator('[data-group="retirement"] [data-bands] li').count()) === 2, 'Settings: Exit / Retirement lists the age and the years of service for each rank, and the bands for each', `${retRanks.length}`);
   check((await main.locator('[data-per-rank="appointment"] tbody tr').count()) === ranks.length && /Months on a ship before an officer is due/i.test(await main.innerText()), 'Settings: Appointment lists a value for each rank');
   check((await main.locator('[data-group="appointment"] [data-bands] li').count()) === 3 && /Changes/i.test(await main.locator('[data-group="appointment"]').innerText()), 'Settings: Appointment shows the three colour bands and the Changes log');
   check(promoRanks.length >= 9 && (await main.locator('[data-per-rank="promotion"] tbody tr').count()) === promoRanks.length && (await main.locator('[data-group="promotion"] [data-bands] li').count()) === 3, 'Settings: Promotion lists months in rank for each rank, and its three bands', `${promoRanks.length}`);
@@ -1223,20 +1225,20 @@ async function settingsSuite(browser, viewport, theme, full) {
   }
   r = await put('appointment', { 'appointment.band_amber_to': 20 });
   check(r.status === 422 && r.body.error.fields['appointment.band_amber_to'], 'Settings: an amber band not above the green band is refused');
-  r = await put('retirement', { 'retirement.age_due': 15 });
+  r = await put('retirement', { 'retirement.age_due.LT': 15 });
   check(r.status === 422, 'Settings: age 15 is refused');
-  r = await put('retirement', { 'retirement.age_due': 71 });
-  check(r.status === 422, 'Settings: age 71 is refused');
-  r = await put('retirement', { 'retirement.service_due': 51 });
-  check(r.status === 422, 'Settings: 51 years is refused');
-  r = await put('retirement', { 'retirement.age_band_2': 50 });
-  check(r.status === 422 && r.body.error.fields['retirement.age_band_2'], 'Settings: a retirement band not above the one before is refused');
+  r = await put('retirement', { 'retirement.age_due.LT': 81 });
+  check(r.status === 422, 'Settings: age 81 is refused');
+  r = await put('retirement', { 'retirement.service_due.LT': 61 });
+  check(r.status === 422, 'Settings: 61 years is refused');
+  r = await put('retirement', { 'retirement.age_band_3': 55 });
+  check(r.status === 422 && r.body.error.fields['retirement.age_band_3'], 'Settings: the age\'s red band must start after amber');
   r = await put('retirement', { 'retirement.service_band_3': 30 });
-  check(r.status === 422 && r.body.error.fields['retirement.service_band_3'], 'Settings: the last service band must exceed the second');
+  check(r.status === 422 && r.body.error.fields['retirement.service_band_3'], 'Settings: the service\'s red band must start after amber');
   // an all-or-nothing save: one bad value saves none of the others
-  r = await put('retirement', { 'retirement.age_due': 52, 'retirement.service_due': 99 });
-  const dis = (await api(page, 'GET', '/api/settings')).body.data.find((g) => g.key === 'retirement').items;
-  check(r.status === 422 && dis.find((i) => i.key === 'retirement.age_due').value === '50', 'Settings: one bad value saves none of the others');
+  r = await put('retirement', { 'retirement.age_due.LT': 52, 'retirement.service_due.LT': 99 });
+  const dis = (await api(page, 'GET', '/api/settings')).body.data.find((g) => g.key === 'retirement').perRank.ranks;
+  check(r.status === 422 && Number(dis.find((x) => x.code === 'LT').value) === 50, 'Settings: one bad value saves none of the others');
   // the audit row: before and after
   const trail = (await api(page, 'GET', '/api/audit?table=settings&pageSize=25')).body;
   const row = trail.data.find((e) => e.recordId === lt.key);

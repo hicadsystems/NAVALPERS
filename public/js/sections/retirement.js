@@ -19,7 +19,7 @@ import { openPdfPreview } from '../ui/pdf-preview.js';
 import { navigate } from '../core/router.js';
 import { icon } from '../core/icons.js';
 import { statTile } from '../ui/stat-tile.js';
-import { mountProcess as mountProcessDemo } from './retirement-process.js';
+import { mountProcess as mountProcessDemo, mountDue, openProposal } from './retirement-process.js';
 import { filterBar, rowTips } from './disciplinary-parts.js';
 
 const BASE = '/api/retirement';
@@ -71,21 +71,34 @@ const officerHead = (x) => h('div', { className: 'flex flex-wrap items-start jus
 ]);
 
 const preview = (url, title, filename) => openPdfPreview({ url, title, filename });
+// the Date of Commission, years of service, age and status of a found officer (LB3)
+const commissionText = (x) => `${fmt(x.date_of_commission) || '—'}${x.from_enlistment ? ' (from enlistment)' : ''}`;
+const statusText = (x) => (x.status === 'current' ? (x.leaves_on ? `Current, leaves ${fmt(x.leaves_on)}` : 'Current') : `Left ${fmt(x.exit_date)}`);
+const serviceFacts = (x) => facts([
+  ['Date of Commission', commissionText(x)], ['Years of Service', years(x.years_service)], ['Age', years(x.age)], ['Status', statusText(x)],
+]);
+const printCard = (title, text, action) => h('div', { className: 'flex flex-col rounded-card border border-border p-4' }, [
+  h('b', { className: 'text-sm', text: title }),
+  h('span', { className: 'mt-0.5 block flex-1 text-sm text-muted-foreground', text }),
+  h('div', { className: 'mt-3' }, action),
+]);
 
 export async function mountService(outlet) {
   finder(outlet, {
-    title: 'Print Service Details', subtitle: 'The personnel details sheet of one officer',
+    title: 'Print Service Details', subtitle: 'The service details of one officer, with the Rank History',
     show: async (sn) => {
       const x = (await api.get(`${BASE}/service-details/${encodeURIComponent(sn)}`)).data;
       return h('div', { className: 'grid gap-4 p-4' }, [
         officerHead(x),
-        facts([
-          ['Service No', x.service_number], ['Surname', x.surname], ['First Name', x.first_name], ['Middle Name', x.middle_name],
-          ['Date of Birth', fmt(x.date_of_birth)], ['Telephone', x.phone],
-          ['Rank History', x.rankHistory.length ? `${x.rankHistory.length} ${x.rankHistory.length === 1 ? 'line' : 'lines'}` : ''],
+        serviceFacts(x),
+        h('div', { className: 'grid grid-cols-2 gap-3 phone:grid-cols-1', dataset: { printouts: '' } }, [
+          printCard('Service Details', 'Service number, name, date of birth, telephone, Date of Commission and years of service, then the Rank History: each rank held, from when to when.',
+            button({ label: 'Print Service Details', icon: 'printer', variant: 'blue', onClick: () =>
+              preview(`${BASE}/service-details/${encodeURIComponent(sn)}/pdf`, 'Service Details', `Service Details ${fileSafe(sn)}.pdf`) })),
+          printCard('Nigerian Navy Officers Profile', 'Identity, service and personal details, then children, next of kin, education, appointments, Rank History and training.',
+            button({ label: 'Print Profile', icon: 'printer', variant: 'outline', onClick: () =>
+              preview(`${BASE}/service-details/${encodeURIComponent(sn)}/profile/pdf`, 'Nigerian Navy Officers Profile', `Officers Profile ${fileSafe(sn)}.pdf`) })),
         ]),
-        actionGroup([button({ label: 'Print Service Details', icon: 'printer', variant: 'blue', onClick: () =>
-          preview(`${BASE}/service-details/${encodeURIComponent(sn)}/pdf`, 'Personnel Details', `${fileSafe(sn)}-personnel-details.pdf`) })]),
       ]);
     },
   });
@@ -97,12 +110,13 @@ export async function mountForms(outlet) {
     show: async (sn) => {
       const data = (await api.get(`${BASE}/verification/${encodeURIComponent(sn)}`)).data;
       const forms = [
-        { kind: 'reengagement', title: 'Re-engagement Verification', available: !!data.reengagement, text: 'Verifies a re-engagement: its date, period and who approved it.', reason: 'No re-engagement is recorded. Use Re-engage on List Of Officers Due first.' },
-        { kind: 'retirement', title: 'Retirement Routine', available: !!data.retirement, text: 'The release and clearance routine for an officer who is leaving.', reason: 'This officer has no retirement on file. Propose it on List Of Officers Due first.' },
-        { kind: 'engagement', title: 'Engagement Form', available: true, text: 'Date employed, length of service and the engagement history.', reason: '' },
+        { kind: 'reengagement', title: 'Re-engagement Verification', available: !!data.reengagement, text: 'Verifies a re-engagement: its date, period and who approved it.', reason: 'No re-engagement is recorded. Use Re-engage on Data Processing first.' },
+        { kind: 'retirement', title: 'Retirement Routine', available: !!data.retirement, text: 'The release and clearance routine for an officer who is leaving.', reason: 'This officer has no retirement on file. Propose it from List Of Officers Due, or with Add Officer on Data Processing, first.' },
+        { kind: 'engagement', title: 'Engagement Form', available: true, text: 'Date of Commission, years of service and the engagement history.', reason: '' },
       ];
       return h('div', { className: 'grid gap-4 p-4' }, [
         officerHead({ ...data.officer, rank_name: data.officer.rank_name }),
+        serviceFacts(data.officer),
         h('div', { className: 'grid grid-cols-3 gap-3 phone:grid-cols-1' }, forms.map((f) => h('section', { className: `${CARD} flex flex-col gap-3 p-4` }, [
           h('h3', { className: 'font-semibold', text: f.title }),
           h('p', { className: 'flex-1 text-sm leading-relaxed text-muted-foreground', text: f.available ? f.text : f.reason }),
@@ -135,9 +149,9 @@ export async function mountReport(outlet) {
     notice.replaceChildren(...(message ? [h('div', { className: 'mb-3 flex gap-2 rounded-ctl bg-warning-soft px-3 py-2 text-sm text-warning', role: 'alert' }, [icon('triangle-alert', 'icon mt-0.5 flex-none'), message])] : []));
   };
   const printButton = button({ label: 'Print PDF', icon: 'printer', variant: 'blue', disabled: true, onClick: () =>
-    openPdfPreview({ url: `${BASE}/report/pdf?${toQuery(bar.query())}`, title: 'Discharge Report', filename: 'retirement-report.pdf' }) });
+    openPdfPreview({ url: `${BASE}/report/pdf?${toQuery(bar.query())}`, title: 'Retirement Report', filename: 'Retirement Report.pdf' }) });
   const exportButton = button({ label: 'Export Excel', icon: 'file-spreadsheet', variant: 'outline', disabled: true, onClick: () =>
-    downloadFile(`${BASE}/report/excel?${toQuery(bar.query())}`, 'retirement-report.xlsx').catch((error) => toast(error.message || 'Could not export the report.', 'error')) });
+    downloadFile(`${BASE}/report/excel?${toQuery(bar.query())}`, 'Retirement Report.xlsx').catch((error) => toast(error.message || 'Could not export the report.', 'error')) });
   const typePill = (r) => h('div', { className: 'grid justify-items-start gap-1' }, [
     pill(
       r.type === 'retirement' ? r.exit_type_name || 'Retirement' : 'Re-engagement',
@@ -171,7 +185,7 @@ export async function mountReport(outlet) {
   });
   rowTips(rows.el);
   outlet.replaceChildren(
-    pageHeader({ title: 'Discharge Report', subtitle: 'Closed retirements and re-engagements, by exit date', actions: [printButton, exportButton] }),
+    pageHeader({ title: 'Retirement Report', subtitle: 'Closed retirements and re-engagements, by exit date', actions: [printButton, exportButton] }),
     bar.el, notice, summary, rows.el,
   );
   function reportDetails(r) {
@@ -181,8 +195,8 @@ export async function mountReport(outlet) {
       ['Service No', r.service_number], ['Type', r.type === 'retirement' ? r.exit_type_name || 'Retirement' : 'Re-engagement'],
       ['Status', r.status === 'scheduled' ? 'Scheduled' : r.type === 'retirement' ? 'Retired' : 'Re-engaged'],
       [r.type === 'reengagement' ? 'Re-engagement Date' : 'Exit Date', fmt(r.exit_date || r.reengage_date)],
-      ['Rank', r.rank_name], ['Branch', r.branch_name], ['Date Employed', fmt(r.date_employed)],
-      ['Length of Service', years(r.years_service)],
+      ['Rank', r.rank_name], ['Branch', r.branch_name], ['Date of Commission', commissionText(r)],
+      ['Years of Service', years(r.years_service)],
       r.type === 'reengagement' ? ['Period', `${r.period_months} months`] : ['Exit Reason', r.exit_reason],
       r.type === 'reengagement' ? ['Ends', fmt(r.until_date)] : ['Proposal', proposal],
       ['Approved By', r.approved_by],
@@ -210,7 +224,125 @@ export async function mountReport(outlet) {
   rows.reload();
 }
 
+// Retirement List (decision 21): every officer processed from a proposal or an upload
+const LIST_STATUS = {
+  processed: ['Processed', 'warning', 'Exit type set; not closed yet'], scheduled: ['Scheduled', 'info', 'Closed; leaves on the exit date'],
+  closed: ['Closed', 'neutral', 'Closed; a former officer'], reengaged: ['Re-engaged', 'success', 'Stays current'],
+};
+const listPill = (r) => pill(LIST_STATUS[r.status][0], LIST_STATUS[r.status][1]);
+
+export async function mountList(outlet) {
+  const o = await options();
+  let proposals = [];
+  const waiting = statTile({ label: 'Waiting to Close', value: 0, icon: 'clipboard-check', tone: 'brand' });
+  const retired = statTile({ label: 'Retired and Scheduled', value: 0, icon: 'log-out', tone: 'primary' });
+  const reengaged = statTile({ label: 'Re-engaged', value: 0, icon: 'refresh-cw', tone: 'secondary' });
+  const figures = h('div', { className: 'mb-3 grid grid-cols-3 gap-3 phone:grid-cols-1', dataset: { figures: '' } }, [waiting, retired, reengaged]);
+  const proposalBox = h('div');
+  const bar = filterBar({
+    fields: [
+      { name: 'q', label: 'Service No or Name', type: 'text', placeholder: 'e.g. NN/0455 or Okafor', span: 'col-span-2 phone:col-span-1' },
+      { name: 'status', label: 'Status', type: 'select', options: Object.entries(LIST_STATUS).map(([value, v]) => ({ value, label: v[0] })), placeholder: 'All Statuses' },
+      { name: 'exitTypeId', label: 'Exit Type', type: 'select', options: [...lookupOptions(o.exitTypes.filter((x) => !x.keepsCurrent)), { value: 'reengagement', label: 'Re-engagement' }], placeholder: 'All Types' },
+      { name: 'rankId', label: 'Rank', type: 'select', options: lookupOptions(o.ranks), placeholder: 'All Ranks' },
+    ],
+    onChange: () => rows.reload({ resetPage: true }),
+  });
+  const proposalSelect = () => {
+    const select = h('select', { name: 'proposalId', className: 'w-full', 'aria-label': 'Proposal' }, [
+      h('option', { value: '', text: 'All Proposals' }), ...proposals.map((p) => h('option', { value: String(p.id), text: p.proposalNumber })),
+    ]);
+    return select;
+  };
+  let proposalId = '';
+  const query = () => ({ ...bar.query(), proposalId });
+  const exportButton = button({ label: 'Export Excel', icon: 'file-spreadsheet', variant: 'outline', disabled: true, onClick: () =>
+    downloadFile(`${BASE}/list/excel?${toQuery(query())}`, 'Retirement List.xlsx').catch((error) => toast(error.message || 'Could not export the list.', 'error')) });
+  const exitCell = (r) => h('div', { className: 'grid justify-items-start gap-1' }, [
+    r.type === 'reengagement' ? pill('Re-engagement', 'success') : pill(r.exitType || 'No exit type', o.exitTypes.find((x) => x.name === r.exitType)?.isDeath ? 'error' : 'info'),
+    h('span', { className: 'text-xs text-muted-foreground', text: r.exitDate ? `${{ reengaged: 'From', processed: 'To leave', scheduled: 'Leaves', closed: 'Left' }[r.status]} ${fmt(r.exitDate)}` : 'No exit date yet' }),
+  ]);
+  const rows = listView({
+    autoLoad: false,
+    columns: [
+      { label: 'Service No', key: 'serviceNumber' },
+      { label: 'Name', render: (r) => h('div', { className: 'grid justify-items-start gap-1' }, [h('span', { text: r.name }), h('span', { className: 'text-xs text-muted-foreground', text: r.rank }), r.pendingCases ? pill('Pending case', 'warning') : null]) },
+      { label: 'Exit Type', render: exitCell, className: 'whitespace-normal' },
+      { label: 'Status', render: listPill },
+      { label: 'Proposal', render: (r) => r.proposalNumber || '-' },
+    ],
+    load: async ({ page }) => {
+      const res = await api.get(`${BASE}/list?${toQuery({ ...query(), page })}`);
+      const f = res.data.figures || {};
+      waiting.setValue(f.processed ?? 0); retired.setValue(f.retired ?? 0); reengaged.setValue(f.reengaged ?? 0);
+      if (!proposals.length && res.data.proposals.length) { proposals = res.data.proposals; drawProposals(); }
+      exportButton.disabled = !res.data.meta.total;
+      return { data: res.data.items, meta: res.data.meta };
+    },
+    onPick: details,
+    rowKey: (r) => `${r.type}:${r.id}`,
+    card: { title: (r) => r.name, subtitle: (r) => `${r.serviceNumber} · ${r.proposalNumber || 'No proposal'}`, aside: listPill },
+    empty: { icon: 'list', title: 'Nobody in This List', text: 'No processed officer matches these filters.' },
+  });
+  rowTips(rows.el);
+  function drawProposals() {
+    const select = proposalSelect();
+    select.value = proposalId;
+    select.addEventListener('change', () => { proposalId = select.value; rows.reload({ resetPage: true }); });
+    proposalBox.replaceChildren(field({ label: 'Proposal', control: select, className: 'mb-3 w-full desk:w-72' }));
+  }
+  function details(r) {
+    const re = r.type === 'reengagement';
+    const dlg = openDialog({ title: r.name, size: 'md', body: h('div', { className: 'grid gap-3' }, [
+      r.pendingCases ? h('div', { className: 'rounded-card border border-warning/40 bg-warning/10 p-3 text-sm text-warning', text: 'This officer has a pending disciplinary case. Nothing blocks the retirement.' }) : null,
+      facts([
+        ['Service No', r.serviceNumber], ['Rank', r.rankName || r.rank],
+        ['Status', h('div', { className: 'grid justify-items-start gap-1' }, [listPill(r), h('span', { className: 'text-xs text-muted-foreground', text: LIST_STATUS[r.status][2] })])],
+        ['Proposal', r.proposalNumber || '-'], ['Date of Commission', `${fmt(r.dateOfCommission) || '—'}${r.fromEnlistment ? ' (from enlistment)' : ''}`],
+        ['Years of Service', years(r.yearsService)],
+        ...(re
+          ? [['Re-engagement Date', fmt(r.exitDate)], ['Period', `${r.periodMonths} months`], ['Ends', fmt(r.untilDate)], ['Approved By', r.approvedBy || '-']]
+          : [['Exit Type', r.exitType || '-'], ['Exit Date', fmt(r.exitDate) || '-'], ['Exit Reason', r.exitReason || '-'], ['Approved By', r.approvedBy || '-'],
+            ['Closed', r.status === 'processed' ? 'Not yet' : `${fmt(r.closedAt)}${r.closedBy ? ` by ${r.closedBy}` : ''}`]]),
+      ]),
+    ]) });
+    const form = re ? 'reengagement' : 'retirement';
+    dlg.setFooter(actionGroup([
+      can('officers.edit', 'view') ? button({ label: 'Open Record', icon: 'id-card', variant: 'outline', onClick: () => { dlg.close(); navigate(`#officers/edit/${encodeURIComponent(r.serviceNumber)}`); } }) : null,
+      r.status === 'processed' && can('retirement.process', 'view') ? button({ label: 'Process', icon: 'pencil', variant: 'outline', onClick: () => { dlg.close(); openProposal(r.proposalId); navigate('#retirement/process'); } }) : null,
+      can('retirement.forms', 'view') ? button({ label: re ? 'Re-engagement Verification' : 'Retirement Routine', icon: 'file-text', variant: 'blue', onClick: () => openPdfPreview({
+        url: `${BASE}/verification/${encodeURIComponent(r.serviceNumber)}/${form}/pdf`, title: re ? 'Re-engagement Verification' : 'Retirement Routine', filename: `${fileSafe(r.serviceNumber)}-${form}.pdf`,
+      }) }) : null,
+      button({ label: 'Close', variant: 'outline', onClick: () => dlg.close() }),
+    ].filter(Boolean)));
+  }
+  outlet.replaceChildren(
+    pageHeader({ title: 'Retirement List', subtitle: 'Every officer processed from a proposal or an upload: retired, scheduled, re-engaged, or waiting to be closed', actions: exportButton }),
+    bar.el, proposalBox, figures, rows.el,
+  );
+  rows.reload();
+}
+
 const UPLOAD_COLUMNS = ['Service No', 'Exit Type', 'Exit Date', 'Authority', 'Approved By', 'Comment'];
+// the old NAVPERS sheet's headers read in place of the template's columns (decision 23)
+const UPLOAD_ALIASES = [['Service No', 'svcno', 'The officer, found by Service Number'], ['Exit Type', 'exittype', 'Static Tables, Exit Type'], ['Exit Date', 'WEF', 'dd/mm/yyyy; a later date is scheduled'], ['Authority', 'authority', 'The signal or letter'], ['Approved By', 'approvedby', 'Optional'], ['Comment', 'comment', 'Optional']];
+const UPLOAD_OLD_ONLY = [['dischargeid', 'Labels the row in the list of problems; not stored'], ['name', 'Checked against the record; a difference only warns'], ['title', 'The rank: checked against the record, only warns'], ['sex', 'Checked against the record, only warns'], ['presentship', 'Checked against the current ship, only warns'], ['DOJ', 'Checked against the date the officer joined the current ship, only warns'], ['entrymode', 'Checked against the Entry Mode, only warns']];
+function uploadColumns() {
+  const dlg = openDialog({ title: 'Template Columns', size: 'lg', body: h('div', { dataset: { templateColumns: '' } }, [
+    h('p', { className: 'mb-3 text-sm text-muted-foreground', text: 'The template\u2019s columns, and the old sheet\u2019s header read in place of each. Columns are found by their header, in any order.' }),
+    h('table', { className: 'w-full text-sm' }, [
+      h('thead', { className: 'text-left' }, h('tr', {}, ['Column', 'Old Sheet Header', 'What It Holds'].map((t, i) => h('th', { className: `px-3 py-2 text-xs font-semibold text-muted-foreground${i === 2 ? ' phone:hidden' : ''}`, text: t })))),
+      h('tbody', {}, UPLOAD_ALIASES.map(([c, a, t]) => h('tr', { className: 'border-t border-border/70' }, [
+        h('td', { className: 'px-3 py-2' }, [h('b', { className: 'font-medium', text: c }), h('span', { className: 'block text-xs text-muted-foreground desk:hidden', text: t })]),
+        h('td', { className: 'px-3 py-2' }, h('code', { className: 'text-xs', text: a })),
+        h('td', { className: 'px-3 py-2 text-muted-foreground phone:hidden', text: t }),
+      ]))),
+    ]),
+    h('h3', { className: 'mb-2 mt-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground', text: 'Read only from the old NAVPERS sheet' }),
+    h('ul', { className: 'space-y-1.5 text-sm' }, UPLOAD_OLD_ONLY.map(([a, t]) => h('li', {}, [h('code', { className: 'text-xs', text: a }), ' ', h('span', { className: 'text-muted-foreground', text: t })]))),
+  ]) });
+  dlg.setFooter([button({ label: 'Close', variant: 'outline', onClick: () => dlg.close() })]);
+}
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 export async function mountUpload(outlet) {
@@ -251,7 +383,7 @@ export async function mountUpload(outlet) {
   async function importNow() {
     const ok = await confirmDialog({
       title: 'Import Retirements',
-      message: `Import ${plural(checked.ready, 'retirement')}? A past or today's exit date closes the retirement and the officer becomes Former at once; a later date is scheduled. ${checked.skipped} skipped and ${checked.errors} with errors are left out. A closed retirement is final.`,
+      message: `Import ${plural(checked.ready, 'retirement')}? A past or today's exit date closes the retirement and the officer becomes Former at once; a later date is scheduled. ${checked.skipped} skipped and ${checked.errors} with errors are left out.${checked.warnings ? ` ${plural(checked.warnings, 'row')} with warnings ${checked.warnings === 1 ? 'is' : 'are'} imported and the record's details are kept.` : ''} A closed retirement is final.`,
       confirmLabel: `Import ${checked.ready}`,
       danger: true,
       icon: 'lock',
@@ -272,19 +404,22 @@ export async function mountUpload(outlet) {
       h('h2', { className: 'text-sm font-semibold', text: title }),
     ]);
   }
-  const TONE = { success: 'bg-success-soft text-success', warning: 'bg-warning-soft text-warning', error: 'bg-error-soft text-error' };
+  const TONE = { success: 'bg-success-soft text-success', warning: 'bg-warning-soft text-warning', error: 'bg-error-soft text-error', neutral: 'bg-muted text-muted-foreground' };
   const count = (n, label, tone) => h('div', { className: `rounded-ctl p-2 text-center ${TONE[tone]}` }, [h('b', { className: 'block text-lg', text: String(n) }), h('span', { className: 'text-2xs', text: label })]);
-  const resultPill = (i) => (i.result === 'error' ? pill('Error', 'error') : pill('Skipped', 'warning'));
+  const resultPill = (i) => (i.result === 'error' ? pill('Error', 'error') : i.result === 'warning' ? pill('Warning', 'warning') : pill('Skipped', 'neutral'));
   const notice = (tone, ico, children) => h('div', { className: `flex items-start gap-2 rounded-card p-3 text-sm ${TONE[tone]}` }, [icon(ico, 'icon mt-0.5 h-4 w-4 flex-none'), h('p', {}, children)]);
 
   function draw() {
     const ok = !!checked;
     s1.replaceChildren(
       stepHead(1, 'Download Template', file ? 'done' : 'on'),
-      h('p', { className: 'text-sm text-muted-foreground', text: 'One row for each retirement, keyed by service number. The officer’s name, rank and ship are read from its record, and the exit type stands as the reason.' }),
-      h('div', { className: 'flex flex-wrap gap-1.5' }, UPLOAD_COLUMNS.map((c) => pill(c, 'neutral'))),
-      button({ label: 'Download Template', icon: 'file-spreadsheet', variant: 'blue', onClick: () =>
-        downloadFile(`${BASE}/upload/template`, 'Excel Upload.xlsx').catch((error) => toast(error.message || 'Could not download the template.', 'error')) }),
+      h('p', { className: 'text-sm text-muted-foreground', text: 'One row for each retirement, found by Service No. The old NAVPERS sheet is read too: its svcno, exittype, WEF, authority, approvedby and comment stand for the template\u2019s columns.' }),
+      h('div', { className: 'flex flex-wrap gap-1.5' }, UPLOAD_COLUMNS.map((c) => pill(c, c === 'Service No' ? 'info' : 'neutral'))),
+      h('div', { className: 'flex flex-wrap gap-2' }, [
+        button({ label: 'Download Template', icon: 'file-spreadsheet', variant: 'blue', onClick: () =>
+          downloadFile(`${BASE}/upload/template`, 'Excel Upload.xlsx').catch((error) => toast(error.message || 'Could not download the template.', 'error')) }),
+        button({ label: 'Columns', icon: 'list', variant: 'outline', onClick: uploadColumns }),
+      ]),
     );
     s2.replaceChildren(...[
       stepHead(2, 'Choose File', ok ? 'done' : 'on'),
@@ -302,8 +437,9 @@ export async function mountUpload(outlet) {
     ].filter(Boolean));
     s3.replaceChildren(...[
       stepHead(3, 'Review and Import', imported ? 'done' : ok ? 'on' : 'off'),
+      ok ? h('p', { className: 'text-xs text-muted-foreground', dataset: { uploadLayout: checked.layout || 'template' }, text: checked.layout === 'old' ? 'Read as the old NAVPERS sheet: its headers are aliases of the template\u2019s columns.' : 'Read as NAVPERS\u2019s template.' }) : null,
       ok
-        ? h('div', { className: 'grid grid-cols-3 gap-2', dataset: { uploadCounts: '' } }, [count(imported ? imported.imported : checked.ready, imported ? 'Imported' : 'Ready', 'success'), count(checked.skipped, 'Skipped', 'warning'), count(checked.errors, 'Errors', 'error')])
+        ? h('div', { className: 'grid grid-cols-2 gap-2', dataset: { uploadCounts: '' } }, [count(imported ? imported.imported : checked.ready, imported ? 'Imported' : 'Ready', 'success'), count(checked.warnings || 0, 'With Warnings', 'warning'), count(checked.skipped, 'Skipped', 'neutral'), count(checked.errors, 'Errors', 'error')])
         : h('p', { className: 'text-sm text-muted-foreground', text: 'Choose a workbook to see what will be imported.' }),
       ok ? button({
         label: imported ? 'Imported' : `Import ${plural(checked.ready, 'Retirement')}`, icon: 'check', variant: 'primary', className: 'w-full',
@@ -316,7 +452,7 @@ export async function mountUpload(outlet) {
     if (imported) {
       parts.push(h('div', { className: 'mt-4', dataset: { uploadDone: '' } }, notice('success', 'circle-check', [
         h('b', { text: `${plural(imported.imported, 'retirement')} imported` + (imported.proposalNumber ? ` in proposal ${imported.proposalNumber}. ` : '. ') }),
-        `${imported.closed} closed and ${imported.scheduled} scheduled; ${imported.skipped} skipped and ${imported.errors} not imported because of errors.`,
+        `${imported.closed} closed and ${imported.scheduled} scheduled; ${imported.warnings ? `${imported.warnings} came with warnings and kept the record's details; ` : ''}${imported.skipped} skipped and ${imported.errors} not imported because of errors. They are on the Retirement List.`,
       ])));
     }
     if (ok && checked.issues.length) {
@@ -325,19 +461,19 @@ export async function mountUpload(outlet) {
         columns: [
           { key: 'row', label: 'Row', render: (i) => String(i.row) },
           { key: 'serviceNumber', label: 'Service No', render: (i) => i.serviceNumber || '-' },
-          { key: 'problem', label: 'Problem', render: (i) => h('span', { className: 'whitespace-normal', text: `${i.field}: ${i.problem}` }), className: 'whitespace-normal' },
+          { key: 'problem', label: 'Problem', render: (i) => h('div', { className: 'grid gap-0.5 whitespace-normal' }, [h('span', { text: i.problem }), h('span', { className: 'text-xs text-muted-foreground', text: i.field })]), className: 'whitespace-normal' },
           { key: 'result', label: 'Result', render: resultPill },
         ],
         load: async ({ page }) => ({ data: issues.slice((page - 1) * 25, page * 25), meta: { page, pageSize: 25, total: issues.length, totalPages: Math.max(1, Math.ceil(issues.length / 25)) } }),
         rowKey: (i) => `${i.row}:${i.result}:${i.field}`,
-        onPick: (i) => openDialog({ title: `Row ${i.row}${i.serviceNumber ? ` · ${i.serviceNumber}` : ''}`, size: 'md', body: facts([['Row', String(i.row)], ['Service No', i.serviceNumber], ['Field', i.field], ['Result', resultPill(i)], ['Problem', i.problem]]) }),
+        onPick: (i) => openDialog({ title: `Row ${i.row}${i.serviceNumber ? ` · ${i.serviceNumber}` : ''}`, size: 'md', body: facts([['Row', String(i.row)], ['Service No', i.serviceNumber], ['Column', i.field], ['Result', resultPill(i)], ['Problem', i.problem]]) }),
         card: { title: (i) => `Row ${i.row} · ${i.serviceNumber || '-'}`, subtitle: (i) => i.problem, aside: resultPill },
         empty: { icon: 'circle-check', title: 'Every Row Is Ready' },
       });
       parts.push(h('div', { className: 'mt-4', dataset: { uploadIssues: '' } }, [
         h('div', { className: 'mb-2 flex items-center gap-3' }, [
-          h('h2', { className: 'text-sm font-semibold', text: imported ? 'Rows Not Imported' : 'Rows Not Ready' }),
-          h('div', { className: 'ml-auto' }, button({ label: 'Download Error Rows', icon: 'download', variant: 'ghost', onClick: () => downloadIssues(issues) })),
+          h('h2', { className: 'text-sm font-semibold', text: 'Rows to Check' }), pill(String(issues.length), 'neutral'),
+          h('div', { className: 'ml-auto' }, button({ label: 'Download These Rows', icon: 'download', variant: 'ghost', onClick: () => downloadIssues(issues) })),
         ]),
         lv.el,
       ]));
@@ -347,10 +483,10 @@ export async function mountUpload(outlet) {
 
   function downloadIssues(issues) {
     const quote = (value) => `"${String(value ?? '').replace(/^[=+\-@]/, "'$&").replace(/"/g, '""')}"`;
-    const rows = [['Row', 'Service No', 'Field', 'Result', 'Problem'], ...issues.map((x) => [x.row, x.serviceNumber, x.field, x.result, x.problem])];
+    const rows = [['Row', 'Service No', 'Column', 'Result', 'Problem'], ...issues.map((x) => [x.row, x.serviceNumber, x.field, x.result, x.problem])];
     const csv = rows.map((row) => row.map(quote).join(',')).join('\r\n');
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-    const link = h('a', { href: url, download: 'Retirement Rows Not Ready.csv' });
+    const link = h('a', { href: url, download: 'Retirement Rows to Check.csv' });
     document.body.appendChild(link);
     link.click();
     link.remove();
@@ -358,11 +494,11 @@ export async function mountUpload(outlet) {
   }
 
   outlet.replaceChildren(
-    pageHeader({ title: 'Excel Upload', subtitle: 'Close many retirements from one workbook' }),
+    pageHeader({ title: 'Excel Upload', subtitle: 'Close many retirements from one workbook, in NAVPERS\u2019s template or the old NAVPERS sheet' }),
     h('div', { className: 'grid grid-cols-3 gap-4 phone:grid-cols-1' }, [s1, s2, s3]),
     report,
   );
   draw();
 }
 
-export { mountProcessDemo as mountProcess };
+export { mountProcessDemo as mountProcess, mountDue };

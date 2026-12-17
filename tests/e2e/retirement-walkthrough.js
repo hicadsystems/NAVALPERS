@@ -2,14 +2,14 @@
 'use strict';
 
 /*
- * Walk-through of Exit / Retirement (WP5). Uses the Playwright installed on the machine (not a project
- * dependency):
+ * Walk-through of Exit / Retirement (WP5, extended for LB3). Uses the Playwright installed on the machine (not a
+ * project dependency):
  *
  *   npm run migrate:fresh                       # a fresh demo database (the walk-through closes officers for good)
  *   npm start                                   # the app on :3000
  *   NODE_PATH=$(npm root -g) node tests/e2e/retirement-walkthrough.js
  *
- * BASE changes the address; SHOTS=<dir> saves screenshots there. It reads .env for the database (the audit
+ * BASE changes the address; SHOTS=<dir> saves screenshots and the printouts (as PDF) there. It reads .env for the database (the audit
  * trail, the rows behind the screens, the accounts it makes), and runs the scheduled changes in this process
  * with a later date, to see a scheduled retirement take effect. Exits non-zero when a check fails. Browser
  * errors fail the run.
@@ -19,10 +19,16 @@
  * Pending, Closed in the future (Scheduled) and Closed today (the officer becomes Former, its posting ends, its
  * account is deactivated and its session ends), Add Officer, Re-engage, Remove); Print Service Details; Verification
  * Forms (off with the reason when the source is missing); Excel Upload (every state: refused files, review,
- * import, the same file again); Discharge Report (filters, figures, the printout with page 2, the workbook).
+ * import, the same file again); Retirement Report (filters, figures, the printout with page 2, the workbook).
  * Then the rules and privileges through the API (the due rule from the settings, every refusal, the Retirement
- * role, a role that may only read, an officer) and the audit trail; then each layout (1440 and 390 px, light and
- * dark) draws every page and its main dialog with nothing overflowing.
+ * role, a role that may only read, an officer) and the audit trail.
+ * LB3 (PLAN 9a decisions 1, 2, 21 to 24): decision 21's seven pages in its order; who is due by the rank's age or
+ * years of service from Settings (changed on the Settings page, with the refusals), years from the Date of
+ * Commission or else from enlistment; a pending disciplinary case warns and blocks nothing; a proposal through Data
+ * Processing to the Retirement List (Processed, Scheduled, Re-engaged, Closed, its figures and workbook); the old
+ * NAVPERS sheet's 13 headers keyed by svcno (a difference from the record only warns); the Rank History on Print
+ * Service Details; the printouts kept as PDF; the new pages' privileges (403 without). Then each layout (1440 and
+ * 390 px, light and dark) draws every page and its main dialog with nothing overflowing.
  */
 const fs = require('fs');
 const os = require('os');
@@ -36,7 +42,9 @@ const BASE = process.env.BASE || 'http://localhost:3000';
 const SHOTS = process.env.SHOTS || '';
 const ADMIN = { username: 'HICO001', password: 'Admin@123' };
 const OFFICER = { username: 'NN/0061', password: 'Admin@123' }; // Retirement
-const READER = { username: 'NN/0046', password: 'Admin@123' }; // made here: may only read the Discharge Report
+const READER = { username: 'NN/0046', password: 'Admin@123' }; // made here: may only read the Retirement Report
+const DUE_READER = { username: 'NN/0047', password: 'Admin@123' }; // made here: may only read List Of Officers Due
+const PROPOSER = { username: 'NN/0048', password: 'Admin@123' }; // made here: List Of Officers Due (view, add) and the Retirement List
 const MAKER = { username: 'NN/0072', password: 'Admin@123' }; // made here: an officer with an account, retired below
 const MEMBER = { username: 'NN/0005', password: 'Officer@123' };
 const DESKTOP = { width: 1440, height: 900 };
@@ -184,7 +192,6 @@ async function findDue(page, sn) {
   await main(page).getByRole('searchbox', { name: 'Service No or Name' }).fill(sn);
   await page.waitForFunction((x) => { const rows = document.querySelectorAll('#app-main table tbody tr[tabindex]'); return rows.length === 1 && rows[0].innerText.includes(x); }, sn);
 }
-const tab = (page, key) => main(page).locator(`[role="tab"][data-tab="${key}"]`).click();
 
 async function noOverflow(page, label) {
   const wide = await page.evaluate(() => {
@@ -243,8 +250,8 @@ async function adminFlow(browser, db, state) {
   check(await link.count() === 1 && !(await link.innerText()).includes('Soon'), 'Exit / Retirement has lost its Soon badge');
   await link.click();
   await settle(page);
-  check(page.url().endsWith('#retirement/process'), 'the module opens on List Of Officers Due', page.url());
-  for (const t of ['List Of Officers Due', 'Print Service Details', 'Verification Forms', 'Discharge Report', 'Excel Upload']) {
+  check(page.url().endsWith('#retirement/due'), 'the module opens on List Of Officers Due', page.url());
+  for (const t of ['List Of Officers Due', 'Data Processing', 'Retirement List', 'Retirement Report', 'Excel Upload', 'Print Service Details', 'Verification Forms']) {
     check(await page.locator('#module-tabs a', { hasText: t }).count() > 0, `tab: ${t}`);
   }
   await page.keyboard.press('Control+K');
@@ -255,7 +262,7 @@ async function adminFlow(browser, db, state) {
   check(true, 'Ctrl K finds and opens Excel Upload');
 
   // ---- 1. List Of Officers Due: the due list only reads
-  await go(page, 'retirement/process');
+  await go(page, 'retirement/due');
   const [[{ n: proposalsBefore }]] = await db.query('SELECT COUNT(*) AS n FROM retirement_proposals');
   const [[{ n: rowsBefore }]] = await db.query('SELECT COUNT(*) AS n FROM retirement_rows');
   const dueText = await main(page).innerText();
@@ -295,8 +302,10 @@ async function adminFlow(browser, db, state) {
   check((await one(db, "SELECT status FROM officers WHERE service_number = 'NN/0067'")).status === 'current', 'Create Proposal: a proposal changes no officer');
 
   // ---- 3. Process an officer: refusals, Pending, then Closed in the future (Scheduled)
-  await page.waitForFunction(() => /have an exit type/.test(document.querySelector('#app-main').innerText));
+  await page.waitForFunction(() => location.hash === '#retirement/process' && /have an exit type/.test(document.querySelector('#app-main').innerText), null, { timeout: 15000 });
   await settle(page);
+  await page.waitForFunction(() => document.querySelectorAll('#app-main table tbody tr[tabindex]').length > 0, null, { timeout: 15000 });
+  check(true, 'Create Proposal: Data Processing opens with the new proposal chosen');
   const proposalRows = await rowTexts(page, false);
   check(proposalRows.length === 1 && /NN\/0067/.test(proposalRows[0]), 'Proposals: the new proposal holds its one officer');
   await openRow(page, false, 'NN/0067');
@@ -348,8 +357,6 @@ async function adminFlow(browser, db, state) {
 
   // ---- 4. Add Officer, then close today: Former, posting ended, account deactivated, session ended
   await go(page, 'retirement/process');
-  await tab(page, 'proposals');
-  await settle(page);
   await main(page).getByRole('button', { name: 'Add Officer' }).click();
   await dialogOf(page).waitFor();
   await pickOfficer(page, dialogOf(page), 'Add Officer', 'NN/0066', 'NN/0066');
@@ -383,7 +390,7 @@ async function adminFlow(browser, db, state) {
   check(/A closed retirement needs the exit date/.test(await errorText(page, 'exitDate')), 'Process: Closed without an exit date is refused');
   await fillIn(page, 'exitDate', '01/01/2000');
   await press(page, 'Save');
-  check(/before the date enlisted/.test(await errorText(page, 'exitDate')), 'Process: an exit date before the date enlisted is refused');
+  check(/before the Date Enlisted/.test(await errorText(page, 'exitDate')), 'Process: an exit date before the Date Enlisted (no Date of Commission) is refused');
   await fillIn(page, 'exitDate', ddmmyyyy(today));
   await press(page, 'Save');
   check(/moves to Former Officers now/.test(await dialogOf(page).innerText()), 'Process: Closed with today as the exit date says the officer becomes Former now');
@@ -414,8 +421,6 @@ async function adminFlow(browser, db, state) {
 
   // ---- 5. A pending disciplinary case warns and blocks nothing
   await go(page, 'retirement/process');
-  await tab(page, 'proposals');
-  await settle(page);
   await openRow(page, false, 'NN/0014');
   check(/pending disciplinary case/.test(await dialogOf(page).innerText()), 'Process: a pending case warns in the officer\'s dialog');
   await press(page, 'Process');
@@ -480,25 +485,25 @@ async function adminFlow(browser, db, state) {
   check(lateRows.every((r) => r.status === 'closed'), 'Scheduled: and their retirement rows are closed');
   check((await one(db, "SELECT COUNT(*) AS n FROM audit_trail WHERE username = 'SYSTEM' AND table_name = 'officers' AND record_id = 'NN/0063'")).n === 1, 'Scheduled: the exit is in the audit trail, by SYSTEM');
   await go(page, 'retirement/service');
-  await go(page, 'retirement/process');
+  await go(page, 'retirement/due');
   const afterText = await main(page).innerText();
   check(/\d+ officers? (are|is) due/.test(afterText), 'Process: the page still draws after the exits', afterText.replace(/\s+/g, ' ').slice(0, 200));
 
   // ---- 9. Print Service Details
   await go(page, 'retirement/service');
   await pickOfficer(page, main(page), 'Service No or Name', 'NN/0074', 'NN/0074');
-  await main(page).getByText('Former', { exact: true }).waitFor();
+  await main(page).getByText('Former', { exact: true }).first().waitFor();
   const svc = await main(page).innerText();
-  check(/AKINWALE/.test(svc) && /Date of Birth\s*26\/01\/1972/.test(svc) && /Left /.test(svc), 'Print Service Details: a former officer is found, with its details as label and value rows');
+  check(/AKINWALE/.test(svc) && /Date of Commission/.test(svc) && /Years of Service/.test(svc) && /Left /.test(svc), 'Print Service Details: a former officer is found, with its details as label and value rows');
   await shot(page, 'desktop-light-service');
   await main(page).getByRole('button', { name: 'Print Service Details' }).click();
-  await previewOpens(page, 'Personnel Details');
+  await previewOpens(page, 'Service Details');
   await shot(page, 'desktop-light-service-pdf');
   await closeAll(page);
   await main(page).getByRole('button', { name: 'Reset' }).click();
   check(/Find an Officer/.test(await main(page).innerText()), 'Print Service Details: Reset clears the search');
   await pickOfficer(page, main(page), 'Service No or Name', 'NN/0005', 'NN/0005');
-  await main(page).getByText('Current', { exact: true }).waitFor();
+  await main(page).getByText('Current', { exact: true }).first().waitFor();
   check(true, 'Print Service Details: a current officer is found too');
 
   // ---- 10. Verification Forms: off with the reason when the source is missing
@@ -543,7 +548,7 @@ async function adminFlow(browser, db, state) {
   await main(page).locator('[data-upload-refused]').waitFor();
   check(/was not read/.test(await main(page).locator('[data-upload-refused]').innerText()), 'Upload: a file that is not a workbook is refused, with the reason');
   await send('wrong.xlsx', await workbook([['NN/0022', 'RETIRED']], ['Service No', 'Exit Type']));
-  await page.waitForFunction(() => /Column .* was not found/.test(document.querySelector('[data-upload-refused]')?.innerText || ''));
+  await page.waitForFunction(() => /Neither Exit Date nor WEF was found/.test(document.querySelector('[data-upload-refused]')?.innerText || ''));
   check(true, 'Upload: a workbook without the columns is refused');
   const rows = [];
   const dateOf = (n) => isoOf(dayFrom(n));
@@ -568,13 +573,13 @@ async function adminFlow(browser, db, state) {
   const counts = (await main(page).locator('[data-upload-counts]').innerText()).replace(/\s+/g, ' ');
   check(/23 Ready/.test(counts) && /4 Skipped/.test(counts) && /6 Errors/.test(counts), 'Upload: the whole file is read first: ready, skipped and errors', counts);
   const issues = await main(page).locator('[data-upload-issues]').innerText();
-  check(/Rows Not Ready/.test(issues) && /NN\/9999/.test(issues) && /not on the roll/.test(issues) && /already in a proposal or has been retired/.test(issues) && /already left the service/.test(issues) && /more than once/.test(issues) && /not an exit type/.test(issues), 'Upload: every problem row is listed with its row number and reason');
+  check(/Rows to Check/.test(issues) && /NN\/9999/.test(issues) && /not on the roll/.test(issues) && /In open proposal/.test(issues) && /Already retired/.test(issues) && /more than once/.test(issues) && /is not in Static Tables, Exit Type/.test(issues), 'Upload: every problem row is listed with its row number and reason');
   check((await one(db, "SELECT COUNT(*) AS n FROM retirement_uploads")).n === 0, 'Upload: reviewing changes nothing');
   await shot(page, 'desktop-light-upload-review');
   const issuesDl = page.waitForEvent('download');
-  await main(page).getByRole('button', { name: 'Download Error Rows' }).click();
+  await main(page).getByRole('button', { name: 'Download These Rows' }).click();
   const issuesFile = await issuesDl;
-  check(/Retirement Rows Not Ready/.test(issuesFile.suggestedFilename()), 'Upload: the problem rows download');
+  check(/Retirement Rows to Check/.test(issuesFile.suggestedFilename()), 'Upload: the problem rows download');
   await main(page).locator('[data-upload-issues] tbody tr[tabindex]').first().click();
   await dialogOf(page).waitFor();
   check(/Problem/.test(await dialogOf(page).innerText()), 'Upload: a problem row opens in a dialog');
@@ -602,7 +607,7 @@ async function adminFlow(browser, db, state) {
   check(await main(page).getByRole('button', { name: /Import 0/ }).isDisabled(), 'Upload: the same file again has nothing ready, and Import is off');
   await shot(page, 'desktop-light-upload-again');
 
-  // ---- 12. Discharge Report
+  // ---- 12. Retirement Report
   await go(page, 'retirement/report');
   const figures = (await main(page).locator('[data-figures]').innerText()).replace(/\s+/g, ' ');
   const [[{ n: closedN }]] = await db.query("SELECT COUNT(*) AS n FROM retirement_rows WHERE status = 'closed'");
@@ -648,8 +653,8 @@ async function adminFlow(browser, db, state) {
   await choose(page, main(page), 'exitTypeId', 'All Types');
   await settle(page);
   await main(page).getByRole('button', { name: 'Print PDF' }).click();
-  const reportPages = await previewOpens(page, 'Discharge Report');
-  check(reportPages >= 2, 'Discharge Report: the printout has a page 2', String(reportPages));
+  const reportPages = await previewOpens(page, 'Retirement Report');
+  check(reportPages >= 2, 'Retirement Report: the printout has a page 2', String(reportPages));
   await dialogOf(page).locator('canvas[data-pdf-page]').nth(1).scrollIntoViewIfNeeded();
   await shot(page, 'desktop-light-report-pdf');
   await closeAll(page);
@@ -687,17 +692,18 @@ async function rulesAndRules(browser, db) {
   };
 
   // the due rule is read from the settings
-  check(options.rule['retirement.age_due'] === 50 && options.rule['retirement.service_due'] === 20, 'Due rule: the placeholder is 50 years of age or 20 of service, from the settings');
-  await db.query("UPDATE settings SET value = '58' WHERE setting_key = 'retirement.age_due'");
-  await db.query("UPDATE settings SET value = '40' WHERE setting_key = 'retirement.service_due'");
+  const ranks = options.rule.ranks || [];
+  check(ranks.length >= 10 && ranks.every((r) => r.age === 50 && r.service === 20), 'Due rule: today\'s values for every rank, 50 years of age or 20 of service, from the settings', JSON.stringify(ranks.map((r) => `${r.code} ${r.age}/${r.service}`)));
+  await db.query("UPDATE settings SET value = '58' WHERE setting_key LIKE 'retirement.age\\_due.%'");
+  await db.query("UPDATE settings SET value = '40' WHERE setting_key LIKE 'retirement.service\\_due.%'");
   const narrow = (await api(page, 'GET', '/api/retirement/due')).body.data.items.map((x) => x.serviceNumber);
-  await db.query("UPDATE settings SET value = '50' WHERE setting_key = 'retirement.age_due'");
-  await db.query("UPDATE settings SET value = '20' WHERE setting_key = 'retirement.service_due'");
+  await db.query("UPDATE settings SET value = '50' WHERE setting_key LIKE 'retirement.age\\_due.%'");
+  await db.query("UPDATE settings SET value = '20' WHERE setting_key LIKE 'retirement.service\\_due.%'");
   check(narrow.length > 0 && narrow.length < 8 && narrow.includes('NN/0064'), 'Due rule: changing the settings changes who is due, with no code change', narrow.join(','));
-  await db.query("UPDATE settings SET value = '10' WHERE setting_key = 'retirement.age_band_1'");
+  await db.query("UPDATE settings SET value = '52' WHERE setting_key = 'retirement.age_band_2'");
   const banded = (await api(page, 'GET', '/api/retirement/due?q=NN/0068')).body.data.items[0];
-  await db.query("UPDATE settings SET value = '50' WHERE setting_key = 'retirement.age_band_1'");
-  check(banded && banded.ageBand === 'success', 'Due rule: the pill bands come from the settings too');
+  await db.query("UPDATE settings SET value = '55' WHERE setting_key = 'retirement.age_band_2'");
+  check(banded && banded.ageBand === 'warning', 'Due rule: the pill bands come from the settings too', JSON.stringify(banded));
 
   // proposals and the refusals
   const empty = await api(page, 'POST', '/api/retirement/proposals', { serviceNumbers: [] });
@@ -764,8 +770,8 @@ async function rulesAndRules(browser, db) {
     const f = await fileHead(page, `/api/retirement/verification/${encodeURIComponent(sn)}/${kind}/pdf`);
     check(f.status === 200 && f.head === '%PDF', `Printout: ${kind} form is a PDF`);
   }
-  check((await fileHead(page, '/api/retirement/service-details/NN%2F0068/pdf')).head === '%PDF', 'Printout: Personnel Details is a PDF');
-  check((await fileHead(page, '/api/retirement/report/pdf?exitTypeId=reengagement')).head === '%PDF' && (await api(page, 'GET', '/api/retirement/report?from=2026-02-01&to=2026-01-01')).status === 422, 'Printout: the Discharge Report is a PDF; a From after To is 422');
+  check((await fileHead(page, '/api/retirement/service-details/NN%2F0068/pdf')).head === '%PDF' && (await fileHead(page, '/api/retirement/service-details/NN%2F0068/profile/pdf')).head === '%PDF', 'Printout: Service Details and the Officers Profile are PDFs');
+  check((await fileHead(page, '/api/retirement/report/pdf?exitTypeId=reengagement')).head === '%PDF' && (await api(page, 'GET', '/api/retirement/report?from=2026-02-01&to=2026-01-01')).status === 422, 'Printout: the Retirement Report is a PDF; a From after To is 422');
 
   // the upload through the API
   check((await sendFile(page, '/api/retirement/upload/check', 'x.xlsx', Buffer.from('nope'))).status >= 400, 'Upload: a file that is not a workbook is refused');
@@ -774,7 +780,7 @@ async function rulesAndRules(browser, db) {
   check(empties.status === 200 && empties.body.data.imported === 0, 'Upload: a workbook with no rows imports nothing');
 
   // the privileges
-  await db.query("INSERT INTO roles (name, description, full_access) VALUES ('Retirement Reader (walk-through)', 'May only read the Discharge Report', 0)");
+  await db.query("INSERT INTO roles (name, description, full_access) VALUES ('Retirement Reader (walk-through)', 'May only read the Retirement Report', 0)");
   await db.query("INSERT INTO role_privileges (role_id, privilege_id) SELECT r.id, p.id FROM roles r JOIN privileges p ON (p.screen, p.action) IN (('dashboard.home', 'view'), ('retirement.report', 'view')) WHERE r.name = 'Retirement Reader (walk-through)'");
   const hash = (await one(db, "SELECT password_hash AS h FROM users WHERE username = 'HICO001'")).h;
   await db.query("INSERT INTO users (username, password_hash, role_id, service_number, is_active) VALUES (?, ?, (SELECT id FROM roles WHERE name = 'Retirement Reader (walk-through)'), ?, 1)", [READER.username, hash, READER.username]);
@@ -782,7 +788,7 @@ async function rulesAndRules(browser, db) {
   await signIn(reader.page, READER);
   const rr = async (m, u, d) => (await api(reader.page, m, u, d)).status;
   check((await rr('GET', '/api/retirement/report')) === 200 && (await rr('GET', '/api/retirement/options')) === 200, 'Reader: may read the report');
-  const noRoutes = [['GET', '/api/retirement/due'], ['GET', '/api/retirement/proposals'], ['GET', '/api/retirement/proposals/rows'], ['POST', '/api/retirement/proposals', { serviceNumbers: ['NN/0015'] }],
+  const noRoutes = [['GET', '/api/retirement/due'], ['GET', '/api/retirement/proposals'], ['GET', '/api/retirement/proposals/rows'], ['POST', '/api/retirement/proposals', { serviceNumbers: ['NN/0015'] }], ['GET', '/api/retirement/list'],
     ['GET', '/api/retirement/service-details/NN%2F0015'], ['GET', '/api/retirement/verification/NN%2F0015'], ['GET', '/api/retirement/upload/template']];
   for (const [m, u, d] of noRoutes) check((await rr(m, u, d)) === 403, `Reader: ${m} ${u} is 403`);
   await reader.context.close();
@@ -796,8 +802,10 @@ async function rulesAndRules(browser, db) {
   check((await orr('DELETE', `/api/retirement/proposals/${own.body.data.id}/officers/NN%2F0071`)) === 200, 'Retirement officer: may remove (delete)');
   const officerPage = await open(browser, { viewport: DESKTOP, theme: 'light' });
   await signIn(officerPage.page, OFFICER);
-  await go(officerPage.page, 'retirement/process');
+  await go(officerPage.page, 'retirement/due');
   check(await main(officerPage.page).getByRole('button', { name: 'Create Proposal' }).count() === 1, 'Retirement officer: sees Create Proposal');
+  await go(officerPage.page, 'retirement/process');
+  check(await main(officerPage.page).getByRole('button', { name: 'Add Officer' }).count() === 1, 'Retirement officer: sees Add Officer on Data Processing');
   await go(officerPage.page, 'retirement/upload');
   check(await main(officerPage.page).locator('[data-choose-file]').isEnabled(), 'Retirement officer: may choose a file to upload');
   await officerPage.context.close();
@@ -805,7 +813,7 @@ async function rulesAndRules(browser, db) {
   const readerScreens = await open(browser, { viewport: DESKTOP, theme: 'light' });
   await signIn(readerScreens.page, READER);
   await go(readerScreens.page, 'retirement/report');
-  check(await readerScreens.page.locator('#module-tabs a', { hasText: 'Excel Upload' }).count() === 0 && await readerScreens.page.locator('#module-tabs a', { hasText: 'List Of Officers Due' }).count() === 0, 'Reader: sees only the Discharge Report tab');
+  check(await readerScreens.page.locator('#module-tabs a', { hasText: 'Excel Upload' }).count() === 0 && await readerScreens.page.locator('#module-tabs a', { hasText: 'List Of Officers Due' }).count() === 0 && await readerScreens.page.locator('#module-tabs a', { hasText: 'Retirement List' }).count() === 0, 'Reader: sees only the Retirement Report tab');
   await readerScreens.context.close();
 
   const officerSession = await open(browser, { viewport: DESKTOP, theme: 'light' });
@@ -814,7 +822,8 @@ async function rulesAndRules(browser, db) {
     ['POST', '/api/retirement/proposals', { serviceNumbers: ['NN/0015'] }], ['GET', `/api/retirement/proposals/${pid}`], ['POST', `/api/retirement/proposals/${pid}/officers`, { serviceNumber: 'NN/0015' }],
     ['PUT', `/api/retirement/proposals/${pid}/officers/NN%2F0015`, {}], ['POST', `/api/retirement/proposals/${pid}/officers/NN%2F0015/reengage`, {}], ['DELETE', `/api/retirement/proposals/${pid}/officers/NN%2F0015`],
     ['GET', '/api/retirement/service-details/NN%2F0015'], ['GET', '/api/retirement/service-details/NN%2F0015/pdf'], ['GET', '/api/retirement/verification/NN%2F0015'], ['GET', '/api/retirement/verification/NN%2F0015/engagement/pdf'],
-    ['GET', '/api/retirement/report'], ['GET', '/api/retirement/report/pdf'], ['GET', '/api/retirement/report/excel'], ['GET', '/api/retirement/upload/template']];
+    ['GET', '/api/retirement/report'], ['GET', '/api/retirement/report/pdf'], ['GET', '/api/retirement/report/excel'], ['GET', '/api/retirement/upload/template'],
+    ['GET', '/api/retirement/list'], ['GET', '/api/retirement/list/excel'], ['GET', '/api/retirement/service-details/NN%2F0015/profile/pdf']];
   let refused = 0;
   for (const [m, u, d] of every) if ((await api(officerSession.page, m, u, d)).status === 403) refused += 1;
   check(refused === every.length, `An officer without the grants: every route is 403 (${refused} of ${every.length})`);
@@ -844,6 +853,311 @@ async function rulesAndRules(browser, db) {
 }
 
 // ---------------------------------------------------------------------------
+// LB3: who is due by the rank's age or years of service from Settings, decision 21's menu, a proposal to the Retirement
+// List, the old NAVPERS sheet's 13 headers, the pending-case warning, the Rank History, the printouts and the privileges
+// ---------------------------------------------------------------------------
+const MENU = ['List Of Officers Due', 'Data Processing', 'Retirement List', 'Retirement Report', 'Excel Upload', 'Print Service Details', 'Verification Forms'];
+const OLD_HEADERS = ['dischargeid', 'svcno', 'name', 'title', 'sex', 'presentship', 'DOJ', 'entrymode', 'exittype', 'WEF', 'authority', 'approvedby', 'comment'];
+
+/** The old NAVPERS sheet, with its 13 headers, as bytes. */
+async function oldSheet(rows) {
+  const wb = new ExcelJS.Workbook();
+  const ws = wb.addWorksheet('Sheet1');
+  ws.columns = OLD_HEADERS.map((header) => ({ header }));
+  rows.forEach((r) => ws.addRow(r));
+  return Buffer.from(await wb.xlsx.writeBuffer());
+}
+
+/** Fetches a printout as the page's session; keeps it in SHOTS (the checks save its text). */
+async function savePdf(page, url, name) {
+  const res = await page.context().request.get(`${BASE}${url}`);
+  const body = await res.body();
+  const ok = res.status() === 200 && body.slice(0, 4).toString() === '%PDF';
+  if (ok && SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); fs.writeFileSync(path.join(SHOTS, `${name}.pdf`), body); }
+  return ok;
+}
+
+/** Types into the page's search and waits until the list shows only that officer. */
+async function findOne(page, sn) {
+  await main(page).getByRole('searchbox', { name: 'Service No or Name' }).fill(sn);
+  await page.waitForFunction((x) => { const rows = document.querySelectorAll('#app-main table tbody tr[tabindex]'); return rows.length === 1 && rows[0].innerText.includes(x); }, sn, { timeout: 15000 });
+}
+
+async function lb3Flow(browser, db) {
+  console.log('\nLB3, Administrator, desktop, light: the rule per rank, the menu, the Retirement List, the old sheet');
+  const { context, page, errors } = await open(browser, { viewport: DESKTOP, theme: 'light' });
+  await signIn(page, ADMIN);
+  const dueOf = async (q) => (await api(page, 'GET', `/api/retirement/due?q=${encodeURIComponent(q)}`)).body.data.items;
+  const one1 = async (sn) => (await dueOf(sn))[0];
+
+  // ---- decision 21's menu, in its order; each page opens with its heading
+  await go(page, 'dashboard');
+  await page.locator('#rail nav a', { hasText: 'Retirement' }).first().click();
+  await page.waitForFunction(() => location.hash === '#retirement/due');
+  await settle(page);
+  const tabs = [...new Set((await page.locator('#module-tabs a').allInnerTexts()).map((t) => t.replace(/\s+/g, ' ').trim()))]; // the strip draws each tab twice (desktop and phone)
+  check(tabs.length === MENU.length && MENU.every((t, i) => tabs[i] === t), 'Menu: the module opens on List Of Officers Due, with decision 21\'s seven pages in its order', JSON.stringify(tabs));
+  for (const t of MENU) {
+    await page.locator('#module-tabs a', { hasText: t }).first().click();
+    await page.waitForFunction((x) => (document.querySelector('#app-main h1')?.textContent || '').trim() === x, t, { timeout: 15000 });
+    await settle(page);
+  }
+  check(true, 'Menu: each of the seven opens its own page, with its name as the heading');
+  await shot(page, 'lb3-desktop-light-verification-forms');
+
+  // ---- who is due: the rank's age or years of service, years from the Date of Commission
+  await go(page, 'retirement/due');
+  const legend = (await main(page).locator('[data-due-rule]').innerText()).replace(/\s+/g, ' ');
+  check(/Due at age 50 or after 20 years of service, for every rank/.test(legend) && /Date of Commission/.test(legend) && /From 55/.test(legend) && /From 60/.test(legend) && /From 30/.test(legend) && /From 35/.test(legend), 'Due list: the rule from Settings in one line, with the amber and red bands for age and years', legend);
+  const lt = await one1('NN/1200');
+  check(lt && lt.dueBy === 'Age' && lt.age === 51 && lt.yearsService === 12, 'Due by age: a Lieutenant of 51 with 12 years from the Date of Commission', JSON.stringify(lt));
+  const cdr = await one1('NN/1201');
+  check(cdr && cdr.dueBy === 'Years of service' && cdr.age === 44 && cdr.yearsService === 21 && !cdr.fromEnlistment, 'Due by years: a Commander of 44 with 21 years from the Date of Commission', JSON.stringify(cdr));
+  const enl = await one1('NN/1202');
+  check(enl && enl.dueBy === 'Years of service' && enl.fromEnlistment === true && enl.yearsService === 22, 'Due by years: with no Date of Commission the years count from enlistment, and say so', JSON.stringify(enl));
+  const red = await one1('NN/1206');
+  check(red && red.ageBand === 'error' && red.serviceBand === 'error' && red.dueBy === 'Age and years of service', 'Due: past both red bands, the age and the years show red', JSON.stringify(red));
+  check(!(await dueOf('NN/1204')).length && !(await dueOf('NN/1205')).length, 'Not due: a Lieutenant of 46 with 16 years, a Sub-Lieutenant of 27');
+  await findOne(page, 'NN/1200');
+  const ltRow = (await rowTexts(page, false))[0];
+  check(/Age/.test(ltRow) && /LT: age 50, or 20 years/.test(ltRow) && /51/.test(ltRow) && /12/.test(ltRow), 'Due list: the row shows the age, the years, the Date of Commission and what made the officer due', ltRow);
+  await findOne(page, 'NN/1202');
+  check(/From enlistment/i.test((await rowTexts(page, false))[0]), 'Due list: years from enlistment are marked');
+  await shot(page, 'lb3-desktop-light-due');
+
+  // ---- Settings: a Lieutenant's age at 45 makes NN/1204 due; a Commander's years at 25 takes NN/1201 off
+  await go(page, 'admin/settings');
+  const card = main(page).locator('[data-group="retirement"]');
+  check(await card.locator('[data-per-rank="retirement"] [data-rank="LT"] [data-value2]').count() === 1, 'Settings: Exit / Retirement shows the age and the years for each rank');
+  await card.getByRole('button', { name: 'Edit Age or years of service at which an officer is due' }).click();
+  await dialogOf(page).locator('[data-pairs]').waitFor();
+  check(await dialogOf(page).getByRole('textbox').count() === 20, 'Settings: the dialog has the age and the years of every rank');
+  const ltAge = dialogOf(page).getByRole('textbox', { name: 'Lieutenant, age', exact: true });
+  await ltAge.fill('81');
+  await press(page, 'Save');
+  await dialogOf(page).getByText('Use a number from 18 to 80.').waitFor();
+  check(true, 'Settings: an age over 80 is refused under the field');
+  await shot(page, 'lb3-desktop-light-settings-pairs');
+  await ltAge.fill('45');
+  await press(page, 'Save');
+  await dialogOf(page).getByText('LT, age: 50 to 45').waitFor();
+  check(true, 'Settings: the confirmation names the rank, the value and the change');
+  await press(page, 'Change');
+  check(/settings saved/.test(await toastText(page, /settings saved/)), 'Settings: saved');
+  await card.locator('[data-per-rank="retirement"] [data-rank="LT"]').getByText('45', { exact: true }).waitFor();
+  check(true, 'Settings: the card shows the Lieutenant\'s new age');
+  const ltDue = await one1('NN/1204');
+  check(ltDue && ltDue.dueBy === 'Age' && ltDue.ageDue === 45, 'Settings: with a Lieutenant\'s age at 45, NN/1204 (46) is due by age, with no code change', JSON.stringify(ltDue));
+  check(!(await dueOf('NN/1205')).length, 'Settings: another rank is not touched');
+  const cdr25 = await api(page, 'PUT', '/api/settings/retirement', { values: { 'retirement.service_due.CDR': 25 } });
+  check(cdr25.status === 200 && !(await dueOf('NN/1201')).length, 'Settings: with a Commander\'s years at 25, NN/1201 (21 years) is no longer due', `${cdr25.status}`);
+  await go(page, 'retirement/due');
+  check(/set for each rank/.test(await main(page).locator('[data-due-rule]').innerText()), 'Due list: the line says the rule is set for each rank once the ranks differ');
+  const restored = await api(page, 'PUT', '/api/settings/retirement', { values: { 'retirement.age_due.LT': 50, 'retirement.service_due.CDR': 20 } });
+  check(restored.status === 200 && !(await dueOf('NN/1204')).length && (await dueOf('NN/1201')).length === 1, 'Settings: back to 50 and 20, who is due is as before');
+  const audited = (await one(db, "SELECT COUNT(*) AS n FROM audit_trail WHERE table_name = 'settings' AND record_id IN ('retirement.age_due.LT', 'retirement.service_due.CDR')")).n;
+  check(audited >= 4, 'Settings: each change is in the audit trail', String(audited));
+
+  // ---- a pending disciplinary case warns, and blocks nothing; the proposal goes to Data Processing
+  await go(page, 'retirement/due');
+  await findOne(page, 'NN/1203');
+  check(/Pending case/.test((await rowTexts(page, false))[0]), 'Pending case: a pill on the due list');
+  await openRow(page, false, 'NN/1203');
+  check(/pending disciplinary case/.test(await dialogOf(page).innerText()) && /Nothing blocks/.test(await dialogOf(page).innerText()), 'Pending case: the officer\'s dialog warns, and says nothing blocks');
+  await closeAll(page);
+  await main(page).getByRole('button', { name: 'Create Proposal' }).click();
+  await dialogOf(page).waitFor();
+  const cpText = await dialogOf(page).innerText();
+  check(/Officers to Add\s*1/.test(cpText) && /pending disciplinary cases. This does not block the proposal/.test(cpText), 'Pending case: Create Proposal warns too', cpText.replace(/\s+/g, ' '));
+  await shot(page, 'lb3-desktop-light-create-proposal');
+  await press(page, 'Create Proposal');
+  const made = await toastText(page, /created/);
+  check(/Proposal DIS-\d{4}-\d{4} created/.test(made), 'Create Proposal: made', made);
+  await page.waitForFunction(() => location.hash === '#retirement/process' && (document.querySelector('#app-main h1')?.textContent || '').trim() === 'Data Processing', null, { timeout: 15000 });
+  await page.waitForFunction(() => { const r = document.querySelectorAll('#app-main table tbody tr[tabindex]'); return r.length === 1 && r[0].innerText.includes('NN/1203'); }, null, { timeout: 15000 });
+  check(true, 'Create Proposal: Data Processing opens with the new proposal chosen');
+  await openRow(page, false, 'NN/1203');
+  check(/pending disciplinary case/.test(await dialogOf(page).innerText()), 'Pending case: Data Processing warns in the officer\'s dialog');
+  await press(page, 'Process');
+  await dialogOf(page).locator('[name="exitReason"]').waitFor();
+  check(/pending disciplinary case/.test(await dialogOf(page).innerText()), 'Pending case: and in the form');
+  await chooseIn(page, 'exitTypeId', 'RETIRED');
+  await fillIn(page, 'exitReason', 'Statutory retirement');
+  await fillIn(page, 'approvedBy', 'Chief of Naval Staff');
+  await fillIn(page, 'exitDate', ddmmyyyy(dayFrom(-2)));
+  await press(page, 'Save');
+  check(/pending/i.test(await toastText(page, /pending/)), 'Process: saved as pending with its exit type');
+
+  // ---- the Retirement List: Processed, then Process from the list, then Closed
+  await go(page, 'retirement/list');
+  await findOne(page, 'NN/1203');
+  check(/Processed/.test((await rowTexts(page, false))[0]) && /To leave/.test((await rowTexts(page, false))[0]), 'Retirement List: a row with an exit type and not closed is Processed', (await rowTexts(page, false))[0]);
+  await openRow(page, false, 'NN/1203');
+  check(/Nothing blocks the retirement/.test(await dialogOf(page).innerText()), 'Retirement List: the pending case warns here too');
+  await shot(page, 'lb3-desktop-light-list-dialog');
+  await press(page, 'Process');
+  await page.waitForFunction(() => location.hash === '#retirement/process');
+  await page.waitForFunction(() => { const r = document.querySelectorAll('#app-main table tbody tr[tabindex]'); return r.length === 1 && r[0].innerText.includes('NN/1203'); }, null, { timeout: 15000 });
+  check(true, 'Retirement List: Process opens Data Processing on the officer\'s proposal');
+  await openRow(page, false, 'NN/1203');
+  await press(page, 'Process');
+  await dialogOf(page).locator('[name="exitReason"]').waitFor();
+  await chooseIn(page, 'status', 'Closed');
+  await press(page, 'Save');
+  await press(page, 'Close Retirement');
+  check(/closed/i.test(await toastText(page, /closed/i)), 'Process: the retirement closes though a case is pending');
+  check((await one(db, "SELECT status FROM officers WHERE service_number = 'NN/1203'")).status === 'former' && (await one(db, "SELECT COUNT(*) AS n FROM discipline_cases WHERE service_number = 'NN/1203' AND status = 'pending'")).n === 1, 'Process: the officer is Former, the case stays pending');
+
+  // a scheduled retirement and a re-engagement, through the API
+  const p = await api(page, 'POST', '/api/retirement/proposals', { serviceNumbers: ['NN/1200', 'NN/1201'] });
+  check(p.status === 201, 'Proposal: two more officers', `${p.status}`);
+  const retired = (await api(page, 'GET', '/api/retirement/options')).body.data.exitTypes.find((x) => x.name === 'RETIRED').id;
+  const later = await api(page, 'PUT', `/api/retirement/proposals/${p.body.data.id}/officers/NN%2F1200`, { exitTypeId: retired, exitReason: 'Statutory retirement', exitDate: isoOf(dayFrom(20)), status: 'closed' });
+  const re = await api(page, 'POST', `/api/retirement/proposals/${p.body.data.id}/officers/NN%2F1201/reengage`, { reengageDate: isoOf(dayFrom(-1)), periodMonths: 24, approvedBy: 'Chief of Naval Staff' });
+  check(later.status === 200 && re.status < 300, 'Proposal: one closed for a later date, one re-engaged', `${later.status} ${re.status}`);
+  const list = (await api(page, 'GET', '/api/retirement/list?q=NN%2F120&pageSize=50')).body.data;
+  const st = Object.fromEntries(list.items.map((x) => [x.serviceNumber, x.status]));
+  check(st['NN/1200'] === 'scheduled' && st['NN/1201'] === 'reengaged' && st['NN/1203'] === 'closed', 'Retirement List: scheduled, re-engaged and closed, each with its status', JSON.stringify(st));
+  const all_ = (await api(page, 'GET', '/api/retirement/list?pageSize=1')).body.data;
+  const reengagedOnly = (await api(page, 'GET', '/api/retirement/list?status=reengaged&pageSize=100')).body.data;
+  check(reengagedOnly.items.every((x) => x.status === 'reengaged') && reengagedOnly.meta.total === all_.figures.reengaged, 'Retirement List: the status filter, and the figure for it', `${reengagedOnly.meta.total} vs ${JSON.stringify(all_.figures)}`);
+  await go(page, 'retirement/list');
+  await page.waitForFunction(() => document.querySelectorAll('#app-main table tbody tr[tabindex]').length > 0, null, { timeout: 15000 });
+  const tiles = (await main(page).locator('[data-figures]').innerText()).replace(/\s+/g, ' ');
+  check(new RegExp(`WAITING TO CLOSE\\s*${all_.figures.processed}`, 'i').test(tiles) && new RegExp(`RETIRED AND SCHEDULED\\s*${all_.figures.retired}`, 'i').test(tiles) && new RegExp(`RE-ENGAGED\\s*${all_.figures.reengaged}`, 'i').test(tiles), 'Retirement List: the three figures', `${tiles} vs ${JSON.stringify(all_.figures)}`);
+  await shot(page, 'lb3-desktop-light-list');
+  const xl = page.waitForEvent('download');
+  await main(page).getByRole('button', { name: 'Export Excel' }).click();
+  const xlFile = await xl;
+  const xpath = path.join(os.tmpdir(), `retirement-list-${process.pid}.xlsx`);
+  await xlFile.saveAs(xpath);
+  const xwb = new ExcelJS.Workbook();
+  await xwb.xlsx.readFile(xpath);
+  fs.rmSync(xpath, { force: true });
+  check(xlFile.suggestedFilename() === 'Retirement List.xlsx' && xwb.worksheets[0].rowCount === 4 + all_.meta.total, 'Retirement List: Export Excel has a row for each in the list', `${xlFile.suggestedFilename()} ${xwb.worksheets[0].rowCount} vs ${all_.meta.total}`);
+
+  // ---- Excel Upload: the old NAVPERS sheet's 13 headers, keyed by svcno; a difference from the record only warns
+  await go(page, 'retirement/upload');
+  await main(page).getByRole('button', { name: 'Columns', exact: true }).click();
+  const cols = await dialogOf(page).locator('[data-template-columns]').innerText();
+  check(['svcno', 'exittype', 'WEF', 'authority', 'approvedby', 'comment', 'dischargeid', 'name', 'title', 'sex', 'presentship', 'DOJ', 'entrymode'].every((x) => cols.includes(x)), 'Upload: Columns lists the old sheet\'s 13 headers against the template\'s columns');
+  await shot(page, 'lb3-desktop-light-upload-columns');
+  await closeAll(page);
+  const doj = async (sn) => {
+    const r = await one(db, 'SELECT start_date AS d FROM officer_appointment WHERE service_number = ? AND end_date IS NULL ORDER BY id DESC LIMIT 1', [sn]);
+    return ddmmyyyy(new Date(`${r.d}T12:00:00`));
+  };
+  const past = ddmmyyyy(dayFrom(-3));
+  const rows = [
+    ['D-501', 'NN/1207', 'ANIEBO CHUKWUDI EMMANUEL', 'LT', 'M', 'NAVTRAC EBUTE-ERO', await doj('NN/1207'), 'Regular Recruitment', 'RT', past, 'NHQ/NP/RET/101', 'Chief of Naval Staff', 'Statutory retirement'],
+    ['D-502', 'NN/1208', 'ADESINA MODUPE FOLASADE', 'LCDR', 'M', 'NAVTRAC EBUTE-ERO', await doj('NN/1208'), 'Regular Recruitment', 'RETIRED', past, 'NHQ/NP/RET/101', 'Chief of Naval Staff', ''],
+    ['D-503', 'NN/1209', 'OBIORA KENNETH IGWEBUIKE', 'CDR', 'M', 'NNS ARADU', await doj('NN/1209'), 'Regular Recruitment', 'VD', past, 'NHQ/NP/RET/102', 'Chief of Naval Staff', ''],
+    ['D-504', 'NN/1210', 'ODUYEMI TEMITOPE ABIOLA', 'LCDR', 'F', 'NNS BEECROFT', '', '', 'XX', past, '', '', ''],
+    ['D-505', 'NN/1211', 'NWANKWOR IFEOMA GLADYS', 'LT', 'F', 'NHQ ABUJA', '', '', 'RT', 'not a date', '', '', ''],
+    ['D-506', 'NN/1212', 'BASSEY-DUKE ITA EFFIONG', 'CDR', 'M', 'NHQ ABUJA', '', '', 'RT', ddmmyyyy(dayFrom(20)), 'NHQ/NP/RET/103', 'Chief of Naval Staff', 'A later date: scheduled'],
+    ['D-507', 'NN/1203', 'AKINTOLA OLUSEGUN ADEBAYO', 'CAPT', 'M', '', '', '', 'RT', past, '', '', 'Closed above'],
+    ['D-508', 'NN/1207', 'ANIEBO CHUKWUDI EMMANUEL', 'LT', 'M', '', '', '', 'RT', past, '', '', 'The same officer again'],
+  ];
+  await main(page).locator('input[type="file"]').setInputFiles({ name: 'DISCHARGE.xlsx', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', buffer: await oldSheet(rows) });
+  await main(page).locator('[data-upload-counts]').waitFor();
+  check(await main(page).locator('[data-upload-layout="old"]').count() === 1, 'Upload: the file is read as the old NAVPERS sheet');
+  const counts = (await main(page).locator('[data-upload-counts]').innerText()).replace(/\s+/g, ' ');
+  check(/4 Ready/.test(counts) && /2 With Warnings/.test(counts) && /2 Skipped/.test(counts) && /2 Errors/.test(counts), 'Upload: 4 ready (2 with warnings), 2 skipped, 2 errors', counts);
+  const issues = (await main(page).locator('[data-upload-issues]').innerText()).replace(/\s+/g, ' ');
+  check(/dischargeid D-502/.test(issues) && /The file says M; the record says Female. The record is kept/.test(issues), 'Upload: a different sex only warns, with the dischargeid, and the record is kept', issues.slice(0, 400));
+  check(/The file says CDR; the record says LT/.test(issues) && /NNS ARADU/.test(issues), 'Upload: a different rank and ship only warn');
+  check(/"XX" is not in Static Tables, Exit Type/.test(issues) && /not a date/.test(issues) && /Already retired/.test(issues) && /more than once/.test(issues), 'Upload: the errors and the skipped rows, with their reasons');
+  check(!/D-503[^]*The file says "OBIORA/.test(issues), 'Upload: a name in another order is the same name');
+  await shot(page, 'lb3-desktop-light-upload-old-sheet');
+  await main(page).getByRole('button', { name: /Import 4 Retirements/ }).click();
+  check(/with warnings/.test(await dialogOf(page).innerText()), 'Upload: Import says the rows with warnings go in and keep the record');
+  await press(page, 'Import 4');
+  check(/4 retirements imported/.test(await toastText(page, /imported/)), 'Upload: imported');
+  const done = (await main(page).locator('[data-upload-done]').innerText()).replace(/\s+/g, ' ');
+  check(/3 closed and 1 scheduled/.test(done) && /2 came with warnings/.test(done) && /Retirement List/.test(done), 'Upload: the result counts the closed, the scheduled and the warnings, and points to the Retirement List', done);
+  const after = await all(db, "SELECT o.service_number AS sn, o.status, g.name AS gender, k.code AS rank_code FROM officers o JOIN ref_rank k ON k.id = o.rank_id LEFT JOIN ref_gender g ON g.id = o.gender_id WHERE o.service_number IN ('NN/1207','NN/1208','NN/1209','NN/1210','NN/1211','NN/1212') ORDER BY 1");
+  const by = Object.fromEntries(after.map((r) => [r.sn, r]));
+  check(by['NN/1207'].status === 'former' && by['NN/1208'].status === 'former' && by['NN/1209'].status === 'former' && by['NN/1212'].status === 'current' && by['NN/1210'].status === 'current' && by['NN/1211'].status === 'current', 'Upload: past dates are Former, a later date stays current, the rows with errors are left alone', JSON.stringify(after));
+  check(by['NN/1208'].gender === 'Female' && by['NN/1209'].rank_code === 'LT', 'Upload: a warning keeps the record\'s details');
+  check((await one(db, "SELECT COUNT(*) AS n FROM scheduled_changes WHERE service_number = 'NN/1212' AND kind = 'retirement' AND status = 'scheduled'")).n === 1, 'Upload: the later date is scheduled');
+  check((await api(page, 'GET', '/api/retirement/list?q=NN%2F12&pageSize=50')).body.data.items.filter((x) => ['NN/1207', 'NN/1208', 'NN/1209', 'NN/1212'].includes(x.serviceNumber)).length === 4, 'Upload: the imported rows are on the Retirement List');
+
+  // ---- Print Service Details: the Rank History, and the printouts kept as text
+  const svc = (await api(page, 'GET', '/api/retirement/service-details/NN%2F1201')).body.data;
+  const lines = svc.rankLines || [];
+  check(lines.map((x) => x.rankCode).join(',') === 'SLT,LT,LCDR,CDR' && lines[0].remark === 'Commissioned' && lines[lines.length - 1].to === null && lines.slice(0, -1).every((x, i) => x.to < lines[i + 1].from), 'Rank History: each rank held, from the commission to now, from when to when', JSON.stringify(lines));
+  await go(page, 'retirement/service');
+  await pickOfficer(page, main(page), 'Service No or Name', 'NN/1201', 'NN/1201');
+  await main(page).locator('[data-printouts]').waitFor();
+  const svcText = await main(page).innerText();
+  check(/Date of Commission/.test(svcText) && /Years of Service\s*21/.test(svcText) && /Age\s*44/.test(svcText), 'Print Service Details: the Date of Commission, the years and the age', svcText.replace(/\s+/g, ' ').slice(0, 300));
+  await shot(page, 'lb3-desktop-light-service');
+  await main(page).getByRole('button', { name: 'Print Service Details' }).click();
+  await previewOpens(page, 'Service Details with the Rank History');
+  await shot(page, 'lb3-desktop-light-service-pdf');
+  await closeAll(page);
+  await main(page).getByRole('button', { name: 'Print Profile' }).click();
+  await previewOpens(page, 'Nigerian Navy Officers Profile');
+  await closeAll(page);
+  const printouts = [
+    ['/api/retirement/service-details/NN%2F1201/pdf', 'printout-service-details-NN-1201'],
+    ['/api/retirement/service-details/NN%2F1202/pdf', 'printout-service-details-NN-1202-from-enlistment'],
+    ['/api/retirement/service-details/NN%2F1201/profile/pdf', 'printout-officers-profile-NN-1201'],
+    ['/api/retirement/verification/NN%2F1201/reengagement/pdf', 'printout-reengagement-verification-NN-1201'],
+    ['/api/retirement/verification/NN%2F1203/retirement/pdf', 'printout-retirement-routine-NN-1203'],
+    ['/api/retirement/verification/NN%2F1201/engagement/pdf', 'printout-engagement-form-NN-1201'],
+    ['/api/retirement/report/pdf', 'printout-retirement-report'],
+  ];
+  let saved = 0;
+  for (const [url, name] of printouts) if (await savePdf(page, url, name)) saved += 1;
+  check(saved === printouts.length, `Printouts: each is a PDF (${saved} of ${printouts.length})`);
+
+  // ---- the privileges of the new pages: List Of Officers Due may read, or read and propose; the Retirement List
+  await db.query("INSERT INTO roles (name, description, full_access) VALUES ('Due List Reader (walk-through)', 'May only read List Of Officers Due', 0), ('Due List Proposer (walk-through)', 'May read List Of Officers Due, propose, and read the Retirement List', 0)");
+  await db.query("INSERT INTO role_privileges (role_id, privilege_id) SELECT r.id, p.id FROM roles r JOIN privileges p ON (p.screen, p.action) IN (('dashboard.home', 'view'), ('retirement.due', 'view')) WHERE r.name = 'Due List Reader (walk-through)'");
+  await db.query("INSERT INTO role_privileges (role_id, privilege_id) SELECT r.id, p.id FROM roles r JOIN privileges p ON (p.screen, p.action) IN (('dashboard.home', 'view'), ('retirement.due', 'view'), ('retirement.due', 'add'), ('retirement.list', 'view')) WHERE r.name = 'Due List Proposer (walk-through)'");
+  const hash = (await one(db, "SELECT password_hash AS h FROM users WHERE username = 'HICO001'")).h;
+  await db.query("INSERT INTO users (username, password_hash, role_id, service_number, is_active) VALUES (?, ?, (SELECT id FROM roles WHERE name = 'Due List Reader (walk-through)'), ?, 1), (?, ?, (SELECT id FROM roles WHERE name = 'Due List Proposer (walk-through)'), ?, 1)", [DUE_READER.username, hash, DUE_READER.username, PROPOSER.username, hash, PROPOSER.username]);
+
+  const reader = await open(browser, { viewport: DESKTOP, theme: 'light' });
+  await signIn(reader.page, DUE_READER);
+  const rs = async (m, u, d) => (await api(reader.page, m, u, d)).status;
+  check((await rs('GET', '/api/retirement/due')) === 200, 'Due list reader: reads List Of Officers Due');
+  for (const [m, u, d] of [['POST', '/api/retirement/proposals', { serviceNumbers: ['NN/1205'] }], ['GET', '/api/retirement/proposals/rows'], ['GET', '/api/retirement/list'], ['GET', '/api/retirement/list/excel'], ['GET', '/api/retirement/report'], ['GET', '/api/retirement/upload/template']]) {
+    check((await rs(m, u, d)) === 403, `Due list reader: ${m} ${u} is 403`);
+  }
+  await go(reader.page, 'retirement/due');
+  const readerTabs = [...new Set((await reader.page.locator('#module-tabs a').allInnerTexts()).map((t) => t.trim()))];
+  check(readerTabs.length <= 1 && await main(reader.page).getByRole('button', { name: 'Create Proposal' }).count() === 0, 'Due list reader: one page, and no Create Proposal', JSON.stringify(readerTabs));
+  check(reader.errors.length === 0, 'Due list reader: no browser errors', reader.errors.join(' | '));
+  await reader.context.close();
+
+  const proposer = await open(browser, { viewport: DESKTOP, theme: 'light' });
+  await signIn(proposer.page, PROPOSER);
+  const ps = async (m, u, d) => (await api(proposer.page, m, u, d)).status;
+  check((await ps('GET', '/api/retirement/list')) === 200 && (await ps('GET', '/api/retirement/list/excel')) === 200, 'Proposer: reads the Retirement List and its workbook');
+  for (const [m, u, d] of [['GET', '/api/retirement/proposals/rows'], ['POST', `/api/retirement/proposals/${p.body.data.id}/officers`, { serviceNumber: 'NN/1205' }], ['PUT', `/api/retirement/proposals/${p.body.data.id}/officers/NN%2F1200`, {}], ['GET', '/api/retirement/report']]) {
+    check((await ps(m, u, d)) === 403, `Proposer: ${m} ${u} is 403`);
+  }
+  await go(proposer.page, 'retirement/due');
+  const propTabs = [...new Set((await proposer.page.locator('#module-tabs a').allInnerTexts()).map((t) => t.replace(/\s+/g, ' ').trim()))];
+  check(propTabs.join('|') === 'List Of Officers Due|Retirement List', 'Proposer: the menu shows only its two pages', JSON.stringify(propTabs));
+  await findOne(proposer.page, 'NN/1202');
+  await main(proposer.page).getByRole('button', { name: 'Create Proposal' }).click();
+  await dialogOf(proposer.page).waitFor();
+  check(await dialogOf(proposer.page).getByRole('button', { name: 'Go to Data Processing' }).count() === 0, 'Proposer: no way to Data Processing');
+  await press(proposer.page, 'Create Proposal');
+  check(/created/.test(await toastText(proposer.page, /created/)), 'Proposer: may make a proposal from the due list');
+  await settle(proposer.page);
+  check(proposer.page.url().endsWith('#retirement/due') && (await one(db, "SELECT COUNT(*) AS n FROM retirement_rows WHERE service_number = 'NN/1202' AND status = 'pending'")).n === 1, 'Proposer: stays on the due list, and the officer is in the proposal');
+  check(proposer.errors.length === 0, 'Proposer: no browser errors', proposer.errors.join(' | '));
+  await proposer.context.close();
+
+  check(errors.length === 0, 'no browser errors', errors.join(' | '));
+  await context.close();
+}
+
+// ---------------------------------------------------------------------------
 // Each layout: every page and its main dialog
 // ---------------------------------------------------------------------------
 async function layoutPass(browser, viewport, theme, upload) {
@@ -852,9 +1166,10 @@ async function layoutPass(browser, viewport, theme, upload) {
   const { context, page, errors, phone } = await open(browser, { viewport, theme });
   await signIn(page, ADMIN);
   const plan = [
-    ['retirement/process', async () => { await openRow(page, phone, 'NN/0066'); }],
-    ['retirement/process#proposals', async () => { await tab(page, 'proposals'); await settle(page); await openRow(page, phone, 'NN/0070'); await press(page, 'Process'); await dialogOf(page).locator('[name="exitReason"]').waitFor(); }],
-    ['retirement/service', async () => { await pickOfficer(page, main(page), 'Service No or Name', 'NN/0074', 'NN/0074'); await main(page).getByRole('button', { name: 'Print Service Details' }).click(); await previewOpens(page, `${label} Personnel Details`); }],
+    ['retirement/due', async () => { await openRow(page, phone, 'NN/1206'); }],
+    ['retirement/process', async () => { await openRow(page, phone, 'NN/0070'); await press(page, 'Process'); await dialogOf(page).locator('[name="exitReason"]').waitFor(); }],
+    ['retirement/list', async () => { await openRow(page, phone, 'NN/1200'); }],
+    ['retirement/service', async () => { await pickOfficer(page, main(page), 'Service No or Name', 'NN/1201', 'NN/1201'); await main(page).getByRole('button', { name: 'Print Service Details' }).click(); await previewOpens(page, `${label} Service Details`); }],
     ['retirement/forms', async () => { await pickOfficer(page, main(page), 'Service No or Name', 'NN/0079', 'NN/0079'); await main(page).getByRole('button', { name: 'Preview' }).first().click(); await previewOpens(page, `${label} Re-engagement Verification`); }],
     ['retirement/report', async () => { await rowsOf(page, phone).first().click(); }],
     ['retirement/upload', async () => {
@@ -862,10 +1177,11 @@ async function layoutPass(browser, viewport, theme, upload) {
       await main(page).locator('[data-upload-counts]').waitFor();
       await main(page).getByRole('button', { name: /^Import \d+ Retirement/ }).click();
     }],
+    ['retirement/upload#columns', async () => { await main(page).getByRole('button', { name: 'Columns', exact: true }).click(); }],
+    ['admin/settings', async () => { await main(page).locator('[data-group="retirement"]').getByRole('button', { name: 'Edit Age or years of service at which an officer is due' }).click(); await dialogOf(page).locator('[data-pairs]').waitFor(); }],
   ];
   for (const [route, openMain] of plan) {
     await go(page, route.split('#')[0]);
-    if (route.endsWith('#proposals')) { await tab(page, 'proposals'); await settle(page); }
     await noOverflow(page, `${label} ${route}`);
     await shot(page, `${viewport.width}-${theme}-${route.replace(/[/#]/g, '-')}`);
     await openMain();
@@ -883,15 +1199,15 @@ async function layoutPass(browser, viewport, theme, upload) {
     await go(page, `officers/edit/${encodeURIComponent(sn)}`);
     await main(page).locator('[data-retirement-pills]').getByText(pillText).waitFor();
     await noOverflow(page, `${label} record ${sn}`);
-    await shot(page, `${viewport.width}-${theme}-record-${sn}`);
+    await shot(page, `${viewport.width}-${theme}-record-${sn.replace(/\//g, '-')}`);
   }
   check(true, `${label}: the record header shows Leaves and Re-engaged to`);
   if (phone) {
-    await go(page, 'retirement/process');
+    await go(page, 'retirement/due');
     check(await page.locator('#app-main [data-filters] button', { hasText: 'Filters' }).isVisible(), `${label}: the filters fold into a Filters button`);
     check(await rowsOf(page, true).count() > 0, `${label}: the lists are cards`);
   } else {
-    await go(page, 'retirement/process');
+    await go(page, 'retirement/due');
     await rowsOf(page, false).first().hover();
     check(await page.locator('[role="tooltip"]', { hasText: 'View Details' }).isVisible(), `${label}: a row shows the View Details tooltip`);
   }
@@ -906,6 +1222,7 @@ async function main_() {
   try {
     await adminFlow(browser, db, state);
     await rulesAndRules(browser, db);
+    await lb3Flow(browser, db);
     const layoutFile = await workbook([['NN/0042', 'RETIRED', isoOf(dayFrom(-1)), '', '', 'Layout']]);
     for (const vp of [DESKTOP, PHONE]) for (const theme of ['light', 'dark']) await layoutPass(browser, vp, theme, layoutFile);
   } finally {

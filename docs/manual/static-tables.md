@@ -66,7 +66,7 @@ If the page says **This ... is in use** and names where, for example **(5 office
 | **Local Government** | Belongs to a **State**. A name is unique within its state |
 | **Institution** | A **Code**, **Location** and **Type**, such as University or Training Base. A course picks one |
 | **Training** | A course, with its **Code**, **Institution** and the **Qualification** it awards. Only the name is required |
-| **Exit Type** | A two letter **Code**. **Officer Stays Current** says whether the officer stays on the Current list. **Death** marks the exit type that asks for the death documents in [List Of Officers Due](#retirement/process) |
+| **Exit Type** | A two letter **Code**. **Officer Stays Current** says whether the officer stays on the Current list. **Death** marks the exit type that asks for the death documents on [Data Processing](#retirement/process) |
 | **Entry Mode** | A **Code** of up to five letters and a **Display Order**, lowest first |
 | **Disciplinary Offence** | An optional **Code** and a **Category**: **Conduct**, **Discipline**, **Duty** or **Property**. A case in [Disciplinary Action](#disciplinary/initiate) picks one |
 | **Disciplinary Sanction** | A **Severity**: **Minor** or **Major**. A concluded case picks one |

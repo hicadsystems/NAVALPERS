@@ -1,0 +1,283 @@
+
+Administrator, desktop, light: the whole cycle
+  ok    Promotion is in the sidebar
+  ok    the module opens on List Of Officers Due
+  ok    tab: List Of Officers Due
+  ok    tab: Update of List
+  ok    tab: Report For Board
+  ok    tab: Update New Promotions
+  ok    tab: Excel Upload
+  ok    tab: Approval
+  ok    no Close tab: a batch is closed inside Update of List
+  ok    Ctrl K finds and opens Report For Board
+  ok    Due: Lieutenants are due after 48 months (the setting for LT)
+  ok    Due: the rule has a value for each rank (LB1's per-rank setting)
+  ok    Settings: months in rank for Lieutenant set to 30
+  ok    Due: with 30 for LT, a Lieutenant with 30 months is due
+  ok    Due: the months are counted from the Seniority Date
+  ok    Due: the other ranks keep their own value
+  ok    Due: the legend reads the settings
+  ok    Due: back to 48, the officer is no longer due
+  ok    Due: 25 a page with the months in rank
+  ok    Due: the Naval Police branch lists its three due officers
+  ok    Due: the count
+  ok    Due: a search makes no batch (the list only reads)
+  ok    Due: months in rank as a pill, 48-50 green, 51-54 amber, over 54 red (from the settings)
+  ok    Due: under 48 months and the top rank are not due
+  ok    Due: a row opens the officer with the Seniority Date; a pending case is shown as information only
+  ok    Due: Create Promotion Batch shows the batch number (APPTP-NP-ALL-ALL-000001) and the count
+  ok    Due: the batch is made only when confirmed
+  ok    Due: everyone in a batch is left out of a new one (409)
+  ok    Due: the new batch holds the three officers
+  ok    Update of List: opens on the new batch
+  ok    Update of List: every officer has the next rank already (3 of 3)
+  ok    Update of List: the new rank is the next rank (LCDR to CDR, SLT to LT)
+  ok    Update of List: a skip to another rank is refused (422)
+  ok    Update of List: no Set New Rank: nothing to choose
+  ok    Update of List: Edit Remarks shows the next rank (Commander)
+  ok    Update of List: no rank list to choose from
+  ok    Update of List: remarks saved
+  ok    Update of List: Not Recommended needs a reason
+  ok    Update of List: Not Recommended saved
+  ok    Update of List: the officer is struck out with the reason
+  ok    Update of List: progress 2 of 2
+  ok    Add Personnel: an officer of another branch is not offered
+  ok    Add Personnel: the refusal names the branch
+  ok    Add Personnel: the officer is shown with the new rank and a notice that they are not yet due
+  ok    Add Personnel: the reason is required
+  ok    Add Personnel: Other needs the remarks
+  ok    Add Personnel: added with the reason, for the next rank
+  ok    Update of List: the row shows why the officer was added
+  ok    Update of List: Remove asks first
+  ok    Update of List: Remove removes
+  ok    Add Personnel: the officer can be added again
+  ok    Add Personnel: an officer already in a batch is refused, naming it
+  ok    Promotion Board List: opens in the preview with its pages (1 page)
+  ok    Promotion Board List: no browser PDF viewer
+  ok    Update of List: the Board List is a PDF
+  ok    Update of List: Export Excel gives the workbook
+  ok    Update of List: Close Batch waits for the approval
+  ok    Update of List: it says which department is missing
+  ok    Close: a batch not fully approved is refused (409)
+  ok    Approval: the figures
+  ok    Approval: the totals by new rank
+  ok    Approval: the department's officers (the one not recommended left out)
+  ok    Approval: rank, name and appointment are required
+  ok    Approval: the department is approved
+  ok    Approval: approving again warns it replaces the earlier approval
+  ok    Update of List: approved, ready to close
+  ok    Close: the form names the batch
+  ok    Close: the Signal Code and the close date are required
+  ok    Close: a Signal Code already used is refused (naming the batch)
+  ok    Close: the Signal Code is unique across appointment and promotion
+  ok    Close: a Signal Code used by provisional appointments is refused
+  ok    Close: a future close date is refused
+  ok    Close: a close date before the batch began is refused
+  ok    Close: the batch is closed
+  ok    Close: a closed batch is final (409, no reopen)
+  ok    Update of List: a closed batch can no longer be changed (409)
+  ok    Board: opens on the batch just closed
+  ok    Board: the officers to promote (not the one not recommended)
+  ok    Board: a date in the future is refused
+  ok    Board: a date before the close date is refused
+  ok    Board: a date today applies the new rank
+  ok    Board: the row is Promoted
+  ok    Board: the rank and the Seniority Date change; the Promotion tab gets the line with the Signal Code
+  ok    Set Date for Batch: says how many (dates already entered stay)
+  ok    Set Date for Batch: a future date is refused
+  ok    Set Date for Batch: the rest are promoted
+  ok    Board: the batch date promotes the officer, with the Promotion line
+  ok    Due: the officer not recommended is back on the due list; the promoted ones are not
+  ok    Board: the batch date before its close date is refused (naming it)
+  ok    Record: the current rank line moved to 10/12/2026
+  ok    Board: a date before the Seniority Date is refused
+  ok    Record: the Promotion tab shows the new line
+  ok    Record: the Promotion tab prints
+  ok    Report: every promotion batch (6)
+  ok    Report: the Signal Code filter, with total and promoted
+  ok    Report: the Signal Code must match exactly
+  ok    Report: the Batch No or Code filter (the code)
+  ok    Report: the Branch filter
+  ok    Report: the Rank filter
+  ok    Promotion Summary Report: opens in the preview with its pages (2 pages)
+  ok    Promotion Summary Report: no browser PDF viewer
+  ok    Report: the Summary Report is a PDF
+  ok    Report: a batch's officers; a missing board date shows Pending
+  ok    Report: the batch's Name filter
+  ok    Promotion Summary Report for the batch: opens in the preview with its pages (1 page)
+  ok    Promotion Summary Report for the batch: no browser PDF viewer
+  ok    Report: the batch's Summary Report is a PDF
+  ok    Report: the Summary Report takes the filters
+  ok    Upload: the page lists the 12 headers
+  ok    Upload: the template has NAVPERS's 12 headers in order
+  ok    Upload: a CSV is refused
+  ok    Upload: a workbook with no rows is refused
+  ok    Upload: a workbook with other headings is refused
+  ok    Upload: the whole file is read first: 2 ready (1 with a warning), 2 skipped, 14 errors
+  ok    Upload: not on the roll
+  ok    Upload: left the service
+  ok    Upload: Old_rank not the record's
+  ok    Upload: not the next rank
+  ok    Upload: no date
+  ok    Upload: a future date
+  ok    Upload: in an open batch
+  ok    Upload: not a date
+  ok    Upload: before the Seniority Date
+  ok    Upload: on the Seniority Date
+  ok    Upload: no Signal Code
+  ok    Upload: Remark too long
+  ok    Upload: New_rank empty
+  ok    Upload: Old_rank empty
+  ok    Upload: the officer twice (skipped)
+  ok    Upload: already on the record (skipped)
+  ok    Upload: a name that differs (warning)
+  ok    Upload: Import asks first
+  ok    Upload: the ready rows are imported
+  ok    Upload: one line for each imported row (checking wrote nothing)
+  ok    Upload: the rank, the Seniority Date and the line with its signal (the old line ends the day before)
+  ok    Upload: a row with a warning is imported and the record's details are kept
+  ok    Upload: each imported row is kept with its remark (promotion_uploads)
+  ok    Clear Batch asks first
+  ok    Clear Batch empties the batch
+  ok    no browser errors
+
+Privileges, departments and the audit trail
+  ok    Promotion role: the module is in the sidebar
+  ok    Promotion role: reads who is due
+  ok    Promotion role: may not approve a department (403)
+  ok    Promotion role: may not close a batch (Close Promotion Batch privilege) (403)
+  ok    Promotion role: may not enter a board date (403)
+  ok    Promotion role: may not import promoted ranks (403)
+  ok    Promotion role: Update of List shows where the batch stands, with no Close Batch button
+  ok    Promotion role: the approval dialog has no Approve button
+  ok    Promotion role: Upload offers the template only
+  ok    no browser errors
+  ok    Approver role: may not make a batch (403)
+  ok    Approver role: may not add personnel (403)
+  ok    Approver role: no Create Promotion Batch button
+  ok    Approver role: closes the approved batch (Close Promotion Batch privilege)
+  ok    no browser errors
+  ok    Department officer: sees only their department's approval
+  ok    Department officer: the due list is their department
+  ok    Department officer: other departments' batches are not listed
+  ok    Department officer: another department's batch is refused (403)
+  ok    Department officer: may not propose another department (403)
+  ok    Department officer: a batch is made for their department (APPTP-ALL-GUN-ALL-)
+  ok    Department officer: may not add an officer who does not fit the batch (422)
+  ok    Department officer: the page says which department
+  ok    no browser errors
+  ok    Officer: /api/promotion/options answers 403
+  ok    Officer: /api/promotion/due answers 403
+  ok    Officer: /api/promotion/batches?stage=open answers 403
+  ok    Officer: /api/promotion/approvals answers 403
+  ok    Officer: /api/promotion/report answers 403
+  ok    Officer: /api/promotion/upload/template answers 403
+  ok    Officer: /api/promotion/batches/16/board-list.pdf answers 403
+  ok    Officer: the page shows the not-allowed state
+  ok    no browser errors
+  ok    Audit trail: every write of the cycle is recorded
+  ok    No stored procedures, functions, views or triggers
+
+Layout 1440px light
+
+Layout 1440px dark
+
+Layout 390px light
+
+Layout 390px dark
+  ok    1440px dark promotion/due: nothing scrolls sideways
+  ok    1440px light promotion/due: nothing scrolls sideways
+  ok    390px light promotion/due: nothing scrolls sideways
+  ok    390px dark promotion/due: nothing scrolls sideways
+  ok    1440px light promotion/due: its dialog fits
+  ok    1440px dark promotion/due: its dialog fits
+  ok    1440px light promotion/due: no null, undefined or NaN on the page or in the dialog
+  ok    1440px dark promotion/due: no null, undefined or NaN on the page or in the dialog
+  ok    390px light promotion/due: its dialog fits
+  ok    390px light promotion/due: no null, undefined or NaN on the page or in the dialog
+  ok    390px dark promotion/due: its dialog fits
+  ok    390px dark promotion/due: no null, undefined or NaN on the page or in the dialog
+  ok    1440px light promotion/review?batch=17: nothing scrolls sideways
+  ok    390px dark promotion/review?batch=17: nothing scrolls sideways
+  ok    1440px dark promotion/review?batch=17: nothing scrolls sideways
+  ok    390px light promotion/review?batch=17: nothing scrolls sideways
+  ok    1440px light promotion/review?batch=17: its dialog fits
+  ok    1440px dark promotion/review?batch=17: its dialog fits
+  ok    390px light promotion/review?batch=17: its dialog fits
+  ok    1440px light promotion/review?batch=17: no null, undefined or NaN on the page or in the dialog
+  ok    390px dark promotion/review?batch=17: its dialog fits
+  ok    390px light promotion/review?batch=17: no null, undefined or NaN on the page or in the dialog
+  ok    1440px dark promotion/review?batch=17: no null, undefined or NaN on the page or in the dialog
+  ok    390px dark promotion/review?batch=17: no null, undefined or NaN on the page or in the dialog
+  ok    390px dark promotion/approval: nothing scrolls sideways
+  ok    1440px dark promotion/approval: nothing scrolls sideways
+  ok    390px light promotion/approval: nothing scrolls sideways
+  ok    1440px light promotion/approval: nothing scrolls sideways
+  ok    1440px light promotion/approval: its dialog fits
+  ok    1440px light promotion/approval: no null, undefined or NaN on the page or in the dialog
+  ok    1440px dark promotion/approval: its dialog fits
+  ok    1440px dark promotion/approval: no null, undefined or NaN on the page or in the dialog
+  ok    390px dark promotion/approval: its dialog fits
+  ok    390px dark promotion/approval: no null, undefined or NaN on the page or in the dialog
+  ok    390px light promotion/approval: its dialog fits
+  ok    390px light promotion/approval: no null, undefined or NaN on the page or in the dialog
+  ok    1440px light promotion/board: nothing scrolls sideways
+  ok    390px dark promotion/board: nothing scrolls sideways
+  ok    1440px dark promotion/board: nothing scrolls sideways
+  ok    390px light promotion/board: nothing scrolls sideways
+  ok    390px dark promotion/board: its dialog fits
+  ok    390px light promotion/board: its dialog fits
+  ok    1440px dark promotion/board: its dialog fits
+  ok    1440px light promotion/board: its dialog fits
+  ok    390px light promotion/board: no null, undefined or NaN on the page or in the dialog
+  ok    390px dark promotion/board: no null, undefined or NaN on the page or in the dialog
+  ok    1440px light promotion/board: no null, undefined or NaN on the page or in the dialog
+  ok    1440px dark promotion/board: no null, undefined or NaN on the page or in the dialog
+  ok    390px light promotion/promoted: nothing scrolls sideways
+  ok    1440px light promotion/promoted: nothing scrolls sideways
+  ok    390px dark promotion/promoted: nothing scrolls sideways
+  ok    1440px dark promotion/promoted: nothing scrolls sideways
+  ok    390px light promotion/promoted: its dialog fits
+  ok    390px light promotion/promoted: no null, undefined or NaN on the page or in the dialog
+  ok    1440px light promotion/promoted: its dialog fits
+  ok    1440px light promotion/promoted: no null, undefined or NaN on the page or in the dialog
+  ok    390px dark promotion/promoted: its dialog fits
+  ok    390px dark promotion/promoted: no null, undefined or NaN on the page or in the dialog
+  ok    1440px dark promotion/promoted: its dialog fits
+  ok    1440px dark promotion/promoted: no null, undefined or NaN on the page or in the dialog
+  ok    390px dark promotion/promoted/16: nothing scrolls sideways
+  ok    390px light promotion/promoted/16: nothing scrolls sideways
+  ok    1440px light promotion/promoted/16: nothing scrolls sideways
+  ok    1440px dark promotion/promoted/16: nothing scrolls sideways
+  ok    1440px dark promotion/promoted/16: its dialog fits
+  ok    1440px light promotion/promoted/16: its dialog fits
+  ok    390px light promotion/promoted/16: its dialog fits
+  ok    1440px dark promotion/promoted/16: no null, undefined or NaN on the page or in the dialog
+  ok    1440px light promotion/promoted/16: no null, undefined or NaN on the page or in the dialog
+  ok    390px light promotion/promoted/16: no null, undefined or NaN on the page or in the dialog
+  ok    390px dark promotion/promoted/16: its dialog fits
+  ok    390px dark promotion/promoted/16: no null, undefined or NaN on the page or in the dialog
+  ok    390px light promotion/upload: nothing scrolls sideways
+  ok    1440px light promotion/upload: nothing scrolls sideways
+  ok    390px dark promotion/upload: nothing scrolls sideways
+  ok    1440px dark promotion/upload: nothing scrolls sideways
+  ok    1440px light promotion/upload: its dialog fits
+  ok    1440px light promotion/upload: no null, undefined or NaN on the page or in the dialog
+  ok    1440px light: no browser errors
+  ok    390px light promotion/upload: its dialog fits
+  ok    390px light promotion/upload: no null, undefined or NaN on the page or in the dialog
+  ok    390px dark promotion/upload: its dialog fits
+  ok    390px dark promotion/upload: no null, undefined or NaN on the page or in the dialog
+  ok    1440px dark promotion/upload: its dialog fits
+  ok    1440px dark promotion/upload: no null, undefined or NaN on the page or in the dialog
+  ok    1440px dark: no browser errors
+  ok    390px light: the filters fold into a Filters button
+  ok    390px light: the lists are cards
+  ok    390px light: no browser errors
+  ok    390px dark: the filters fold into a Filters button
+  ok    390px dark: the lists are cards
+  ok    390px dark: no browser errors
+
+Total time 41 s (limit 300 s).
+267 checks passed, 0 failed.
+RESULT promotion-walkthrough: passed in 41 s

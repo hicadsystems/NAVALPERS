@@ -25,13 +25,34 @@ function addMonths(iso, months) {
   return `${year}-${String(month).padStart(2, '0')}-${String(Math.min(d, last)).padStart(2, '0')}`;
 }
 
+// ---- the due rule (LB3, PLAN 9a decisions 1, 2 and 22): one pair per rank in Settings, age and years of service from the
+// Date of Commission; the bands colour the age and the years (no colour below the rank's own value) -----------------
+const RULE_KEYS = ['retirement.age_due', 'retirement.service_due', 'retirement.age_band_2', 'retirement.age_band_3',
+  'retirement.service_band_2', 'retirement.service_band_3'];
+const AGE_KEY = 'retirement.age_due.';
+const SERVICE_KEY = 'retirement.service_due.';
+
+/**
+ * The rule: the default pair (a rank without its own row takes it), the bands (amber and red, for age and years), and the
+ * pair of every rank ({ rankId, code, name, age, service }, in rank order).
+ */
 async function rule() {
-  const s = await settings.numbers([
-    'retirement.age_due', 'retirement.service_due', 'retirement.age_band_1', 'retirement.age_band_2',
-    'retirement.age_band_3', 'retirement.service_band_1', 'retirement.service_band_2', 'retirement.service_band_3',
-  ]);
-  return s;
+  const s = await settings.numbers(RULE_KEYS);
+  const set = new Map((await settings.list('retirement.')).map((x) => [x.key, String(x.value || '').trim()]));
+  const value = (key, fallback) => (/^\d+$/.test(set.get(key) || '') ? Number(set.get(key)) : fallback);
+  const age = s['retirement.age_due'];
+  const service = s['retirement.service_due'];
+  return {
+    age, service,
+    ageAmber: s['retirement.age_band_2'], ageRed: s['retirement.age_band_3'],
+    serviceAmber: s['retirement.service_band_2'], serviceRed: s['retirement.service_band_3'],
+    ranks: (await repo.ranks()).map((r) => ({
+      rankId: r.id, code: r.code, name: r.name, age: value(`${AGE_KEY}${r.code}`, age), service: value(`${SERVICE_KEY}${r.code}`, service),
+    })),
+  };
 }
+/** The pair of a rank: its own, or the default. */
+const pairOf = (rl, rankId) => (rl.ranks.find((x) => Number(x.rankId) === Number(rankId)) || { age: rl.age, service: rl.service });
 
 async function options() {
   const o = await repo.options();
@@ -42,31 +63,53 @@ async function options() {
   };
 }
 
-function ageBand(age, r) {
-  if (age === null || age === undefined) return 'neutral';
-  if (age >= r['retirement.age_band_3']) return 'error';
-  if (age >= r['retirement.age_band_2']) return 'warning';
-  if (age >= r['retirement.age_band_1']) return 'success';
-  return 'neutral';
+/** The pill tone: under the rank's own value no colour, then green, amber from the amber band, red from the red band. */
+function ageBand(age, rl, rankId) {
+  if (age === null || age === undefined || age < pairOf(rl, rankId).age) return 'neutral';
+  if (age >= rl.ageRed) return 'error';
+  if (age >= rl.ageAmber) return 'warning';
+  return 'success';
 }
-function serviceBand(years, r) {
-  if (years === null || years === undefined) return 'neutral';
-  if (years >= r['retirement.service_band_3']) return 'error';
-  if (years >= r['retirement.service_band_2']) return 'warning';
-  if (years >= r['retirement.service_band_1']) return 'success';
-  return 'neutral';
+function serviceBand(years, rl, rankId) {
+  if (years === null || years === undefined || years < pairOf(rl, rankId).service) return 'neutral';
+  if (years >= rl.serviceRed) return 'error';
+  if (years >= rl.serviceAmber) return 'warning';
+  return 'success';
+}
+/** Why an officer is due: by age, by years of service, by both, or not due ('') under the rank's pair. */
+function dueByOf(age, years, rl, rankId) {
+  const p = pairOf(rl, rankId);
+  const a = age !== null && age !== undefined && age >= p.age;
+  const y = years !== null && years !== undefined && years >= p.service;
+  return a && y ? 'Age and years of service' : a ? 'Age' : y ? 'Years of service' : '';
+}
+const numOrNull = (v) => (v === null || v === undefined ? null : Number(v));
+/** The age, the years of service (from the Date of Commission, else the Date Enlisted) and the due fields of a row. */
+function dueFields(d, rl) {
+  const age = numOrNull(d.age);
+  const yearsService = numOrNull(d.years_service);
+  const p = pairOf(rl, d.rank_id);
+  return {
+    age, yearsService,
+    dateOfCommission: d.commission_date || d.date_employed || null,
+    fromEnlistment: !d.commission_date,
+    ageBand: ageBand(age, rl, d.rank_id),
+    serviceBand: serviceBand(yearsService, rl, d.rank_id),
+    ageDue: p.age, serviceDue: p.service,
+    dueBy: dueByOf(age, yearsService, rl, d.rank_id),
+  };
 }
 
 async function due(q = {}) {
-  const r = await rule();
+  const rl = await rule();
   const { page, pageSize } = paging(q);
   const x = await repo.listDue({
-    today: todayIso(), ageDue: r['retirement.age_due'], serviceDue: r['retirement.service_due'],
+    today: todayIso(), rule: rl,
     q: text(q.q).slice(0, 100), branchId: intOrNull(q.branchId), rankId: intOrNull(q.rankId), entryModeId: intOrNull(q.entryModeId),
   }, { page, pageSize });
   return {
     items: x.items.map((d) => ({
-      serviceNumber: d.service_number, name: fullName(d).toUpperCase(), rank: d.rank_code || d.rank_name || '',
+      serviceNumber: d.service_number, name: fullName(d).toUpperCase(), rank: d.rank_code || d.rank_name || '', rankName: d.rank_name || '',
       branch: d.branch_name || '', dateOfBirth: d.date_of_birth, dateEmployed: d.date_employed,
       entryMode: d.entry_mode_name || '', currentShip: d.current_ship_name || '',
       proposalNumber: d.proposal_number || '', proposalId: d.proposal_id || null,
@@ -74,13 +117,23 @@ async function due(q = {}) {
         date: d.last_reengagement_date, periodMonths: Number(d.last_reengagement_period),
         untilDate: d.last_reengagement_until,
       } : null,
-      age: d.age === null ? null : Number(d.age), yearsService: d.years_service === null ? null : Number(d.years_service),
-      ageBand: ageBand(d.age === null ? null : Number(d.age), r),
-      serviceBand: serviceBand(d.years_service === null ? null : Number(d.years_service), r),
+      ...dueFields(d, rl),
       pendingCases: Number(d.pending_cases || 0),
     })),
     meta: meta(x.total, page, pageSize),
     inProposalCount: x.inProposal,
+    rule: ruleSummary(rl),
+  };
+}
+
+/** What the due list's line says of the rule: the span of the ranks' values, and the amber and red bands. */
+function ruleSummary(rl) {
+  const span = (vals) => { const lo = Math.min(...vals); const hi = Math.max(...vals); return lo === hi ? `${lo}` : `${lo} to ${hi}`; };
+  const ages = rl.ranks.length ? rl.ranks.map((r) => r.age) : [rl.age];
+  const services = rl.ranks.length ? rl.ranks.map((r) => r.service) : [rl.service];
+  return {
+    age: span(ages), service: span(services), same: new Set(ages).size === 1 && new Set(services).size === 1,
+    ageAmber: rl.ageAmber, ageRed: rl.ageRed, serviceAmber: rl.serviceAmber, serviceRed: rl.serviceRed,
   };
 }
 
@@ -89,11 +142,14 @@ async function proposalCandidate(serviceNumber) {
   if (!r) throw notFound('That officer was not found.', 'OFFICER_NOT_FOUND');
   const name = fullName(r).toUpperCase();
   const reengagementUntil = r.reengagement_until || null;
+  const rl = await rule();
   return {
     serviceNumber: r.service_number,
     name,
     rank: r.rank_code || r.rank_name || '',
+    rankName: r.rank_name || '',
     branch: r.branch_name || '',
+    ...dueFields(r, rl),
     status: r.status,
     pendingCases: Number(r.pending_cases || 0),
     proposalNumber: r.proposal_number || '',
@@ -168,7 +224,7 @@ async function proposalRows(q = {}) {
     throw notFound('That proposal was not found.', 'RETIREMENT_PROPOSAL_NOT_FOUND');
   }
   const { page, pageSize } = paging(q);
-  const r = await repo.pendingProposalRows(proposalId, { page, pageSize });
+  const [r, rl] = await Promise.all([repo.pendingProposalRows(proposalId, { page, pageSize }), rule()]);
   return {
     items: r.items.map((d) => ({
       ...shapeRow(d),
@@ -177,8 +233,7 @@ async function proposalRows(q = {}) {
       proposedBy: d.proposed_by_name || '',
       dateOfBirth: d.date_of_birth,
       dateEmployed: d.date_employed,
-      age: d.age === null ? null : Number(d.age),
-      yearsService: d.years_service === null ? null : Number(d.years_service),
+      ...dueFields(d, rl),
       branch: d.branch_name || '',
       entryMode: d.entry_mode_name || '',
       currentShip: d.current_ship_name || '',
@@ -218,6 +273,12 @@ async function addOfficer(proposalId, body, actor) {
     return shapeRow((await repo.listRows(proposalId, conn)).find((x) => x.id === id));
   });
 }
+
+/** The date service counts from: the Date of Commission (decision 1), else the Date Enlisted; null when neither. */
+const commissionOf = (o) => (o && (o.commission_date || o.date_employed) ? String(o.commission_date || o.date_employed).slice(0, 10) : null);
+const beforeCommission = (what, o) => (o.commission_date
+  ? `${what} cannot be before the Date of Commission (${dmy(commissionOf(o))}).`
+  : `${what} cannot be before the Date Enlisted (${dmy(commissionOf(o))}); the record has no Date of Commission.`);
 
 const DOCS = ['deathCertificate', 'condolenceLetter', 'dependentFundEvidence', 'swornAffidavit'];
 /** The four death documents: recorded only for an exit type marked Death, never enforced. */
@@ -275,9 +336,8 @@ async function processRow(proposalId, sn, body, actor) {
       else exitDate = p.value;
     } else if (status === 'closed') errors.exitDate = 'Enter the exit date to close the retirement.';
     const officer = await repo.officerBasic(sn, conn);
-    if (exitDate && officer && officer.date_employed && exitDate < String(officer.date_employed).slice(0, 10)) {
-      errors.exitDate = 'Exit date cannot be before the date enlisted.';
-    }
+    const fromDate = commissionOf(officer);
+    if (exitDate && fromDate && exitDate < fromDate) errors.exitDate = beforeCommission('Exit date', officer);
     const type = exitTypeId ? await repo.exitType(exitTypeId, conn) : null;
     if (exitTypeId && (!type || !type.is_active || type.keepsCurrent)) {
       errors.exitTypeId = 'Choose an exit type that takes the officer out of the service.';
@@ -330,9 +390,8 @@ async function reengage(proposalId, sn, body, actor) {
     if (!approvedBy) errors.approvedBy = 'Say who approved the re-engagement.';
     const officer = await repo.officerBasic(sn, conn);
     if (officer && officer.status !== 'current') errors.reengageDate = 'Only a current officer can be re-engaged.';
-    if (p.valid && officer && officer.date_employed && p.value < String(officer.date_employed).slice(0, 10)) {
-      errors.reengageDate = 'Re-engagement date cannot be before the date enlisted.';
-    }
+    const fromDate = commissionOf(officer);
+    if (p.valid && fromDate && p.value < fromDate) errors.reengageDate = beforeCommission('Re-engagement date', officer);
     if (Object.keys(errors).length) throw validationError('Check the highlighted fields.', errors);
     const until = addMonths(p.value, period);
     const id = await repo.insertReengagement({
@@ -375,7 +434,7 @@ async function report(q = {}, { all = false } = {}) {
     branch: (choices.branches.find((x) => Number(x.id) === f.branchId) || {}).name || 'All',
   } : null;
   return {
-    items: r.items,
+    items: r.items.map((x) => ({ ...x, date_of_commission: x.commission_date || x.date_employed || null, from_enlistment: !x.commission_date })),
     summary: {
       retirements: r.retirements,
       scheduled: r.scheduled,
@@ -386,11 +445,65 @@ async function report(q = {}, { all = false } = {}) {
   };
 }
 
+// ---- Retirement List (decision 21: Navpers's "Discharge list") ----
+const LIST_STATUSES = ['processed', 'scheduled', 'closed', 'reengaged'];
+async function list(q = {}, { all = false } = {}) {
+  const status = text(q.status).toLowerCase();
+  if (status && !LIST_STATUSES.includes(status)) throw validationError('Choose a status.', { status: 'Choose a status.' });
+  const f = {
+    q: text(q.q).slice(0, 100), proposalId: intOrNull(q.proposalId), rankId: intOrNull(q.rankId), status,
+    reengagementOnly: text(q.exitTypeId) === 'reengagement',
+  };
+  f.exitTypeId = f.reengagementOnly ? null : intOrNull(q.exitTypeId);
+  const { page, pageSize } = paging(q);
+  const r = await repo.listAll(f, { page, pageSize, all });
+  return {
+    items: r.items.map((x) => ({
+      id: x.id, type: x.type, status: x.list_status, serviceNumber: x.service_number, name: fullName(x).toUpperCase(),
+      rank: x.rank_code || x.rank_name || '', rankName: x.rank_name || '', proposalId: x.proposal_id, proposalNumber: x.proposal_number || '',
+      exitTypeId: x.exit_type_id, exitType: x.exit_type_name || '', exitDate: x.exit_date, exitReason: x.exit_reason || '',
+      approvedBy: x.approved_by || '', closedAt: x.closed_at, closedBy: x.closed_by_name || '',
+      periodMonths: x.period_months === null ? null : Number(x.period_months), untilDate: x.until_date,
+      dateOfCommission: x.commission_date || x.date_employed || null, fromEnlistment: !x.commission_date,
+      yearsService: numOrNull(x.years_service), pendingCases: Number(x.pending_cases || 0),
+    })),
+    figures: r.figures,
+    proposals: r.proposals.map((p) => ({ id: p.id, proposalNumber: p.proposal_number })),
+    meta: meta(r.total, page, pageSize),
+  };
+}
+
+/** The Rank History (decision 24): the record's Promotion lines from the Date of Commission, the first line "Commissioned". */
+async function rankHistoryOf(r) {
+  const from = commissionOf(r);
+  const lines = (r.rankHistory || []).map((x) => ({ ...x, start: x.start ? String(x.start).slice(0, 10) : null }))
+    .filter((x) => x.start && (!from || x.start >= from));
+  const out = [];
+  if (from && (!lines.length || lines[0].start > from)) {
+    const first = lines.length ? await repo.rankBelow(lines[0].rank_id) : null;
+    out.push({ rank: lines.length ? (first ? first.name : '') : r.rank_name || '', rankCode: lines.length ? (first ? first.code : '') : r.rank_code || '', from, signal: '', remark: 'Commissioned' });
+  }
+  lines.forEach((x, i) => out.push({ rank: x.rank || '', rankCode: x.rank_code || x.rank || '', from: x.start, signal: x.authority || '', remark: x.remark || (i === 0 && !out.length ? 'Commissioned' : '') }));
+  const end = r.status === 'former' && r.exit_date ? String(r.exit_date).slice(0, 10) : null;
+  const dayBefore = (iso) => { const d = new Date(`${iso}T00:00:00Z`); d.setUTCDate(d.getUTCDate() - 1); return d.toISOString().slice(0, 10); };
+  const wholeYears = (a, b) => { const [y1, m1, d1] = a.split('-').map(Number); const [y2, m2, d2] = b.split('-').map(Number); return Math.max(0, y2 - y1 - ((m2 < m1 || (m2 === m1 && d2 < d1)) ? 1 : 0)); };
+  return out.map((x, i) => {
+    const to = out[i + 1] ? dayBefore(out[i + 1].from) : end;
+    return { ...x, to, years: wholeYears(x.from, to || todayIso()) };
+  });
+}
+
 async function serviceDetails(sn) {
   if (!text(sn)) throw validationError('Enter a Service No.', { serviceNumber: 'Enter a Service No.' });
   const r = await repo.serviceDetails(text(sn).toUpperCase());
   if (!r) throw notFound('That officer was not found.', 'OFFICER_NOT_FOUND');
-  return r;
+  return {
+    ...r,
+    date_of_commission: commissionOf(r), from_enlistment: !r.commission_date,
+    age: numOrNull(r.age), years_service: numOrNull(r.years_service),
+    leaves_on: r.leaves_on ? String(r.leaves_on).slice(0, 10) : null,
+    rankLines: await rankHistoryOf(r),
+  };
 }
 
 /** What the record's header shows: a retirement scheduled for a later date, and a re-engagement still running. */
@@ -406,8 +519,9 @@ async function verification(sn) {
   const officer = await repo.officerBasic(text(sn).toUpperCase());
   if (!officer) throw notFound('That officer was not found.', 'OFFICER_NOT_FOUND');
   const reengagements = await repo.reengagementHistory(officer.service_number);
+  const [leaving] = officer.status === 'current' ? await scheduled.forOfficer(officer.service_number, 'retirement') : [];
   return {
-    officer,
+    officer: { ...officer, date_of_commission: commissionOf(officer), from_enlistment: !officer.commission_date, leaves_on: leaving ? String(leaving.effective_date).slice(0, 10) : null },
     reengagement: reengagements[0] || null,
     reengagements,
     retirement: await repo.verificationRetirement(officer.service_number),
@@ -443,4 +557,4 @@ scheduled.register('retirement', {
   },
 });
 
-module.exports = { rule, applyExit, documentsOf, options, due, proposalCandidate, createProposal, proposals, proposalRows, proposal, addOfficer, processRow, reengage, removeRow, report, serviceDetails, verification, recordStatus };
+module.exports = { rule, pairOf, dueFields, commissionOf, applyExit, list, documentsOf, options, due, proposalCandidate, createProposal, proposals, proposalRows, proposal, addOfficer, processRow, reengage, removeRow, report, serviceDetails, verification, recordStatus };

@@ -122,9 +122,9 @@ async function main() {
   // ---- the seeded numbers ----------------------------------------------------------------------------
   console.log('\nThe seeded numbers');
   const [officers] = await db.query('SELECT service_number FROM officers');
-  // SB2's officers seed NN/1500 to NN/1599, SB3's NN/1600 to NN/1649, SB4's NN/1650 to NN/1749, SB5's NN/1750 to NN/1799 (wave 2s), LB1's NN/1000 to NN/1099 and LB2's NN/1100 to NN/1199 (wave 3)
-  const odd = officers.filter((o) => o.service_number !== 'HICO001' && !/^NN\/0(?!000)[0-9]{3}$/.test(o.service_number) && !/^NN\/15[0-9]{2}$/.test(o.service_number) && !/^NN\/16[0-9]{2}$/.test(o.service_number) && !/^NN\/17[0-9]{2}$/.test(o.service_number) && !/^NN\/10[0-9]{2}$/.test(o.service_number) && !/^NN\/11[0-9]{2}$/.test(o.service_number));
-  check(officers.length >= 125 && odd.length === 0, 'every officer but HICO001 is NN/0001 to NN/0999, NN/1500 to NN/1599 (SB2), NN/1600 to NN/1649 (SB3), NN/1650 to NN/1749 (SB4), NN/1750 to NN/1799 (SB5), NN/1000 to NN/1099 (LB1) or NN/1100 to NN/1199 (LB2)', odd.map((o) => o.service_number).join(' '));
+  // SB2's officers seed NN/1500 to NN/1599, SB3's NN/1600 to NN/1649, SB4's NN/1650 to NN/1749, SB5's NN/1750 to NN/1799 (wave 2s), LB1's NN/1000 to NN/1099, LB2's NN/1100 to NN/1199 and LB3's NN/1200 to NN/1299 (wave 3)
+  const odd = officers.filter((o) => o.service_number !== 'HICO001' && !/^NN\/0(?!000)[0-9]{3}$/.test(o.service_number) && !/^NN\/15[0-9]{2}$/.test(o.service_number) && !/^NN\/16[0-9]{2}$/.test(o.service_number) && !/^NN\/17[0-9]{2}$/.test(o.service_number) && !/^NN\/10[0-9]{2}$/.test(o.service_number) && !/^NN\/11[0-9]{2}$/.test(o.service_number) && !/^NN\/12[0-9]{2}$/.test(o.service_number));
+  check(officers.length >= 125 && odd.length === 0, 'every officer but HICO001 is NN/0001 to NN/0999, NN/1500 to NN/1599 (SB2), NN/1600 to NN/1649 (SB3), NN/1650 to NN/1749 (SB4), NN/1750 to NN/1799 (SB5), NN/1000 to NN/1099 (LB1), NN/1100 to NN/1199 (LB2) or NN/1200 to NN/1299 (LB3)', odd.map((o) => o.service_number).join(' '));
   check(officers.some((o) => o.service_number === 'HICO001'), 'HICO001, the system administrator, keeps its number');
   const [accounts] = await db.query('SELECT username, service_number FROM users');
   check(accounts.length > 15 && accounts.every((a) => a.username === a.service_number), 'every account’s user name is its officer’s number', accounts.filter((a) => a.username !== a.service_number).map((a) => a.username).join(' '));
@@ -212,7 +212,7 @@ async function main() {
   const tab = await fileOf(page, '/api/officers/NN%2F0005/tabs/appointment/pdf');
   check(tab.status === 200 && tab.head === '%PDF' && !/filename="[^"]*\//.test(tab.disposition) && /NN-0005/.test(tab.disposition), 'a record tab’s PDF has no "/" in its name', tab.disposition);
   const details = await fileOf(page, '/api/retirement/service-details/NN%2F0065/pdf');
-  check(details.status === 200 && details.head === '%PDF' && /Personnel Details NN-0065\.pdf/.test(details.disposition), 'Personnel Details has no "/" in its name', details.disposition);
+  check(details.status === 200 && details.head === '%PDF' && /Service Details NN-0065\.pdf/.test(details.disposition), 'Service Details has no "/" in its name', details.disposition);
   const hist = await fileOf(page, `/api/appointment/report/history/pdf?${new URLSearchParams({ serviceNumber: 'NN/0011' })}`);
   check(hist.status === 200 && /Appointment History NN-0011\.pdf/.test(hist.disposition), 'Appointment History for one officer has no "/" in its name', hist.disposition);
   const hx = await fileOf(page, `/api/appointment/report/history/excel?${new URLSearchParams({ serviceNumber: 'NN/0011' })}`);

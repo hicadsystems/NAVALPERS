@@ -110,7 +110,7 @@ Manning State sets each ship's manning requirement against the officers borne. T
 
 ## Retirement Forecast {#reports-retirement-forecast screen=reports.retirement-forecast}
 
-The forecast lists the current officers who become due for retirement in the next 6, 12 or 24 months, soonest first. It says why: age, or years of service.
+The forecast lists the current officers who become due for retirement in the next 6, 12 or 24 months, soonest first. It says why: age, or years of service, as set for the officer's rank in [Settings](#admin/settings). Years count from the Date of Commission.
 
 ![The Retirement Forecast](shot:reports-retirement-forecast-page)
 
