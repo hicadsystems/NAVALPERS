@@ -1,0 +1,58 @@
+{
+  "retirement-due-list": {
+    "spec": "d3da0257faf09087",
+    "source": "6f733839bfd1c486",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "retirement-forms-page": {
+    "spec": "259da081f8f601dc",
+    "source": "16aa336c4dae0965",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "retirement-list-page": {
+    "spec": "da6680e1fa56f0b9",
+    "source": "16aa336c4dae0965",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "retirement-process-dialog": {
+    "spec": "e363411239e78a31",
+    "source": "6f733839bfd1c486",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "retirement-process-list": {
+    "spec": "e2d7ee02c86c798b",
+    "source": "6f733839bfd1c486",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "retirement-report-page": {
+    "spec": "c965639c427a232b",
+    "source": "16aa336c4dae0965",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "retirement-upload-page": {
+    "spec": "66baf941fc876aa0",
+    "source": "16aa336c4dae0965",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  }
+}

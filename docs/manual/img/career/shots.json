@@ -1,0 +1,42 @@
+{
+  "career-grading-list": {
+    "spec": "d416bc7ddca38eb2",
+    "source": "246df3253d21681e",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "career-initiate-dialog": {
+    "spec": "addee50eb66758af",
+    "source": "246df3253d21681e",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "career-periods-list": {
+    "spec": "0fe0ae4cf789a376",
+    "source": "246df3253d21681e",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "career-report-page": {
+    "spec": "4435c964a30d794f",
+    "source": "246df3253d21681e",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "career-review-list": {
+    "spec": "257f45019aa9bdae",
+    "source": "246df3253d21681e",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  }
+}

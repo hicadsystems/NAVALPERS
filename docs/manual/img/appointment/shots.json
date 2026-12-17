@@ -1,0 +1,90 @@
+{
+  "appointment-approval-list": {
+    "spec": "10d2dcf7c05018cf",
+    "source": "7d0748ea389323e1",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "appointment-batches-list": {
+    "spec": "7f3f9a10ce6fd7d4",
+    "source": "b014595e68f3acce",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "appointment-close-dialog": {
+    "spec": "5784403f5fc7c8ce",
+    "source": "7d0748ea389323e1",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "appointment-create-batch": {
+    "spec": "2352dc35be29b61f",
+    "source": "7d0748ea389323e1",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "appointment-history-list": {
+    "spec": "756c1c990a187573",
+    "source": "b014595e68f3acce",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "appointment-manning-list": {
+    "spec": "d17993c35f2b4006",
+    "source": "7d0748ea389323e1",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "appointment-proposal-list": {
+    "spec": "4afc1c9b4b220963",
+    "source": "7d0748ea389323e1",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "appointment-report-page": {
+    "spec": "a76aa943c827fa7f",
+    "source": "b014595e68f3acce",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "appointment-review-page": {
+    "spec": "e21dcbfc1625b84b",
+    "source": "7d0748ea389323e1",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "appointment-review-row": {
+    "spec": "ec2235effa042390",
+    "source": "7d0748ea389323e1",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "appointment-wef-list": {
+    "spec": "0b90db0727179d05",
+    "source": "7d0748ea389323e1",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  }
+}

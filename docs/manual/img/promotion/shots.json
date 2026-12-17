@@ -1,0 +1,66 @@
+{
+  "promotion-approval-list": {
+    "spec": "601e55dd2555f104",
+    "source": "b56ad931708cc98e",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "promotion-board-list": {
+    "spec": "dedc4caa100c6c67",
+    "source": "b56ad931708cc98e",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "promotion-close-box": {
+    "spec": "9fcbb4b5c1c06fd3",
+    "source": "b56ad931708cc98e",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "promotion-create-batch": {
+    "spec": "13cdd0b621802f1d",
+    "source": "b56ad931708cc98e",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "promotion-due-list": {
+    "spec": "39338ed9eb1994c4",
+    "source": "b56ad931708cc98e",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "promotion-review-page": {
+    "spec": "4c7d34c4dedc2758",
+    "source": "b56ad931708cc98e",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "promotion-summary-list": {
+    "spec": "b8e77019c0b5bad9",
+    "source": "b56ad931708cc98e",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  },
+  "promotion-upload-page": {
+    "spec": "b1e7761c97c2ddc3",
+    "source": "b56ad931708cc98e",
+    "devices": [
+      "desktop",
+      "phone"
+    ]
+  }
+}
