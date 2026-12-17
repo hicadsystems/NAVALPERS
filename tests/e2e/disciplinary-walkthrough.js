@@ -131,6 +131,14 @@ const toastText = async (page, re) => {
 };
 const pad = (n) => String(n).padStart(2, '0');
 const ddmmyyyy = (d) => `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+const isoDay = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const daysAgo = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return d; };
+const YEAR = new Date().getFullYear(); // the periods the lists are filtered by come from the day the run starts
+// a count read from the database, to set against what the screen shows (the demo's dates count back from the day it is seeded)
+async function sqlCount(state, sql, params = []) {
+  const [rows] = await state.db.query(sql, params);
+  return Number(rows[0].n);
+}
 const tomorrow = () => { const d = new Date(); d.setDate(d.getDate() + 1); return ddmmyyyy(d); };
 
 // SB5: What Happened and Decision take 4,000 characters in paragraphs. A text of exactly `total` characters (line
@@ -308,10 +316,16 @@ async function adminFlow(browser, state) {
   await dialogOf(page).locator('[name="incident_date"]').fill('abc');
   await save();
   check(/real date/.test(await errorText(page, 'incident_date')), 'rule: a date that is not a date is refused');
-  await dialogOf(page).locator('[name="incident_date"]').fill('02/11/2026');
-  await chooseIn(page, 'offence_id', 'Negligent performance of duty');
+  // seed 054's pending case of NN/0005, read from the data
+  const [[dup]] = await state.db.query("SELECT c.case_number, c.incident_date, o.name AS offence FROM discipline_cases c JOIN ref_disciplinary_offence o ON o.id = c.offence_id WHERE c.service_number = 'NN/0005' AND c.status = 'pending' ORDER BY c.id LIMIT 1");
+  state.dup = { number: dup.case_number, date: isoDay(new Date(dup.incident_date)), offenceId: null };
+  [[{ id: state.dup.offenceId }]] = await state.db.query('SELECT offence_id AS id FROM discipline_cases WHERE case_number = ?', [dup.case_number]);
+  await dialogOf(page).locator('[name="incident_date"]').fill(ddmmyyyy(new Date(dup.incident_date)));
+  await chooseIn(page, 'offence_id', dup.offence);
   await save();
-  check(/already open as DC-2026-0007/.test(await errorText(page, 'offence_id')), 'rule: the same officer, offence and incident date twice is refused', await errorText(page, 'offence_id'));
+  check(new RegExp(`already open as ${dup.case_number}`).test(await errorText(page, 'offence_id')), 'rule: the same officer, offence and incident date twice is refused', await errorText(page, 'offence_id'));
+  // the next number of this year's cases, read before the case opens
+  const nextNo = `DC-${YEAR}-${String(await sqlCount(state, 'SELECT COALESCE(MAX(CAST(SUBSTRING(case_number, 9) AS UNSIGNED)), 0) + 1 AS n FROM discipline_cases WHERE case_number LIKE ?', [`DC-${YEAR}-%`])).padStart(4, '0')}`;
   await dialogOf(page).locator('[name="incident_date"]').fill('10/11/2026');
   await chooseIn(page, 'offence_id', 'Insubordination');
   await dialogOf(page).locator('[name="what_happened"]').fill(LONG_WHAT);
@@ -324,7 +338,7 @@ async function adminFlow(browser, state) {
   await page.waitForFunction(() => location.hash === '#disciplinary/pending', null, { timeout: 8000 });
   await loaded(page); await waitRows(page);
   check((await rowTexts(page, false)).some((t) => t.includes(newNo)), 'the new case is first on Pending Cases');
-  check(/DC-\d{4}-0012/.test(newNo) || /DC-2026-0012/.test(newNo), 'the number follows the year\'s last (DC-2026-0012)', newNo);
+  check(newNo === nextNo, `the number follows the year's last (${nextNo})`, newNo);
 
   // the server refuses a former officer and a missing officer, whatever the screen did
   let r = await api(page, 'POST', '/api/disciplinary/cases', { serviceNumber: 'NN/0003', incident_date: '2026-11-01', offence_id: 1, what_happened: 'x', reported_by: 'y' });
@@ -333,7 +347,7 @@ async function adminFlow(browser, state) {
   check(r.status === 404, 'API: an unknown officer is refused');
   r = await api(page, 'POST', '/api/disciplinary/cases', { serviceNumber: 'NN/0005', incident_date: '2099-01-01', offence_id: 1, what_happened: 'x', reported_by: 'y' });
   check(r.status === 422 && r.body.error.fields.incident_date, 'API: a future incident date is refused');
-  r = await api(page, 'POST', '/api/disciplinary/cases', { serviceNumber: 'NN/0005', incident_date: '2026-11-02', offence_id: 4, what_happened: 'x', reported_by: 'y' });
+  r = await api(page, 'POST', '/api/disciplinary/cases', { serviceNumber: 'NN/0005', incident_date: state.dup.date, offence_id: state.dup.offenceId, what_happened: 'x', reported_by: 'y' });
   check(r.status === 422 && /already open as/.test(r.body.error.fields.offence_id), 'API: a duplicate is refused');
   r = await api(page, 'POST', '/api/disciplinary/cases', { serviceNumber: 'NN/0005', incident_date: '2026-11-03', offence_id: 1, what_happened: `${LONG_WHAT}x`, reported_by: 'y' });
   check(r.status === 422 && r.body.error.fields.what_happened === 'Use at most 4,000 characters.', 'API: 4,001 characters of What Happened are refused', JSON.stringify(r.body.error && r.body.error.fields));
@@ -405,7 +419,7 @@ async function adminFlow(browser, state) {
   await dialogOf(page).locator('[name="decision_date"]').fill(tomorrow());
   await save();
   check(/cannot be in the future/.test(await errorText(page, 'decision_date')), 'rule: a decision in the future is refused');
-  await dialogOf(page).locator('[name="decision_date"]').fill('15/11/2026');
+  await dialogOf(page).locator('[name="decision_date"]').fill(ddmmyyyy(daysAgo(1)));
   await save();
   check(/concluded: Reprimand/.test(await toastText(page, /concluded/)), 'Conclude: the case is concluded with its sanction');
   const concludedCase = (await api(page, 'GET', `/api/disciplinary/cases/${state.id}`)).body.data;
@@ -463,22 +477,27 @@ async function adminFlow(browser, state) {
   // ---- Concluded Cases
   await go(page, 'disciplinary/concluded'); await waitRows(page);
   texts = await rowTexts(page, false);
-  check(texts.length === 13 && texts[0].includes(newNo), 'Concluded: the new case is first (13 cases: 7 of the demo, 5 of seed 054 and this one)', `${texts.length}`);
+  const concludedAll = await sqlCount(state, "SELECT COUNT(*) AS n FROM discipline_cases WHERE status = 'concluded'");
+  check(texts.length === Math.min(concludedAll, 25) && texts[0].includes(newNo), `Concluded: the new case, decided yesterday, is first (${concludedAll} concluded cases in the data)`, `${texts.length}`);
   check(texts[0].includes('Reprimand: Found guilty. Reprimanded.') && !texts[0].includes('Paragraph 2'), 'Concluded: the list shows the sanction and the first line of the Decision', texts[0].replace(/\s+/g, ' '));
   check(!texts.some((t) => t.includes(cancelNo)), 'Concluded: a cancelled case is not listed');
   await pickFilter(page, false, 'musa', 'NN/0006');
   check((await rowTexts(page, false)).length === 1, 'Concluded: the officer filter');
   await clearOfficerFilter(page, false);
   await filterSelect(page, 'offenceId', 'Absence without leave'); await waitRows(page);
-  check((await rowTexts(page, false)).length === 1, 'Concluded: the offence filter');
+  const awol = await sqlCount(state, "SELECT COUNT(*) AS n FROM discipline_cases c JOIN ref_disciplinary_offence o ON o.id = c.offence_id WHERE c.status = 'concluded' AND o.name = 'Absence without leave'");
+  check((await rowTexts(page, false)).length === Math.min(awol, 25) && awol > 0, 'Concluded: the offence filter', `${awol} in the data`);
   await filterSelect(page, 'offenceId', 'All Offences');
   await filterSelect(page, 'sanctionId', 'Fine'); await waitRows(page);
-  check((await rowTexts(page, false)).length === 3, 'Concluded: the sanction filter (two of the demo, one of seed 054)');
+  const fines = await sqlCount(state, "SELECT COUNT(*) AS n FROM discipline_cases c JOIN ref_disciplinary_sanction s ON s.id = c.sanction_id WHERE c.status = 'concluded' AND s.name = 'Fine'");
+  check((await rowTexts(page, false)).length === Math.min(fines, 25) && fines > 0, 'Concluded: the sanction filter', `${fines} in the data`);
   await filterSelect(page, 'sanctionId', 'All Sanctions'); await waitRows(page);
-  await setFilter(page, false, 'from', '01/01/2026'); await setFilter(page, false, 'to', '30/06/2026');
+  // this year so far: the period comes from the day of the run, the count from the data
+  await setFilter(page, false, 'from', `01/01/${YEAR}`); await setFilter(page, false, 'to', ddmmyyyy(new Date()));
   texts = await rowTexts(page, false);
-  check(texts.length === 2, 'Concluded: decided From and To', `${texts.length}`);
-  await setFilter(page, false, 'to', '31/12/2025');
+  const thisYear = await sqlCount(state, "SELECT COUNT(*) AS n FROM discipline_cases WHERE status = 'concluded' AND decision_date BETWEEN ? AND CURDATE()", [`${YEAR}-01-01`]);
+  check(texts.length === Math.min(thisYear, 25) && thisYear > 0, 'Concluded: decided From and To', `${texts.length} vs ${thisYear}`);
+  await setFilter(page, false, 'to', `31/12/${YEAR - 1}`);
   check(/Swap the dates/.test(await main(page).innerText()), 'Concluded: From after To is reported');
   await setFilter(page, false, 'to', 'xx');
   check(/To is not a date. Use dd\/mm\/yyyy/.test(await main(page).innerText()), 'Concluded: a date that is not a date is reported');
@@ -504,7 +523,7 @@ async function adminFlow(browser, state) {
   await dialogOf(page).locator('[name="reason"]').fill('The Commanding Officer awarded extra duties.');
   await save();
   check(/before the incident/.test(await errorText(page, 'decision_date')), 'Correct: the date rules apply again');
-  await dialogOf(page).locator('[name="decision_date"]').fill('16/11/2026');
+  await dialogOf(page).locator('[name="decision_date"]').fill(ddmmyyyy(new Date()));
   await dialogOf(page).locator('[name="decision"]').fill('Found guilty. Seven days of extra duties.');
   await save();
   check(/corrected: .*Decision Date.*Sanction.*Decision|corrected/.test(await toastText(page, /corrected/)), 'Correct: the case is corrected');
@@ -525,33 +544,41 @@ async function adminFlow(browser, state) {
   check(r.status === 409 && r.body.error.code === 'CASE_NOT_CONCLUDED', 'API: only a concluded case can be corrected');
   r = await api(page, 'POST', `/api/disciplinary/cases/${state.id}/correct`, { offence_id: 1, incident_date: '2026-11-10', what_happened: `${LONG_WHAT}x`, reported_by: 'b', decision_date: '2026-11-16', sanction_id: 1, decision: `${LONG_DECISION}x`, authority: 'd', reason: 'r' });
   check(r.status === 422 && r.body.error.fields.what_happened === 'Use at most 4,000 characters.' && r.body.error.fields.decision === 'Use at most 4,000 characters.', 'API: a correction refuses 4,001 characters too', JSON.stringify(r.body.error && r.body.error.fields));
-  r = await api(page, 'POST', `/api/disciplinary/cases/${state.id}/correct`, { offence_id: 4, incident_date: '2026-11-02', what_happened: 'a', reported_by: 'b', decision_date: '2026-11-16', sanction_id: 1, decision: 'c', authority: 'd', reason: 'r' });
-  check(r.status === 422 && /already on file as DC-2026-0007/.test(r.body.error.fields.offence_id), 'API: a correction cannot duplicate another case');
+  r = await api(page, 'POST', `/api/disciplinary/cases/${state.id}/correct`, { offence_id: state.dup.offenceId, incident_date: state.dup.date, what_happened: 'a', reported_by: 'b', decision_date: '2026-11-16', sanction_id: 1, decision: 'c', authority: 'd', reason: 'r' });
+  check(r.status === 422 && new RegExp(`already on file as ${state.dup.number}`).test(r.body.error.fields.offence_id), 'API: a correction cannot duplicate another case');
 
   // ---- Disciplinary Report
   await go(page, 'disciplinary/report'); await waitRows(page);
   const figures = await page.locator('#app-main [data-figures]').innerText();
-  check(/CASES\s*13/i.test(figures), 'Report: the Cases figure (seed 054 adds five)', figures.replace(/\s+/g, ' '));
+  check(new RegExp(`CASES\\s*${concludedAll}\\b`, 'i').test(figures), 'Report: the Cases figure is every concluded case', figures.replace(/\s+/g, ' '));
   check(/MOST COMMON OFFENCE/i.test(figures) && /MOST COMMON SANCTION/i.test(figures), 'Report: the common offence and sanction figures');
   await openFilters(page, false);
   await filterSelect(page, 'sanctionId', 'Fine'); await waitRows(page);
-  check((await rowTexts(page, false)).length === 3 && /CASES\s*3/i.test(await page.locator('#app-main [data-figures]').innerText()), 'Report: the sanction filter, and the figures follow it');
+  check((await rowTexts(page, false)).length === Math.min(fines, 25) && new RegExp(`CASES\\s*${fines}\\b`, 'i').test(await page.locator('#app-main [data-figures]').innerText()), 'Report: the sanction filter, and the figures follow it');
   await filterSelect(page, 'sanctionId', 'All Sanctions'); await waitRows(page);
-  await setFilter(page, false, 'from', '01/01/2025'); await setFilter(page, false, 'to', '31/12/2025');
-  check((await rowTexts(page, false)).length === 8, 'Report: Decided From and To (three of the demo, five of seed 054)');
-  await filterSelect(page, 'shipId', 'NNS CENTENARY'); await waitRows(page);
-  check((await rowTexts(page, false)).length === 1, 'Report: the ship filter');
+  // last year: the period from the day of the run, the counts (and the ship and rank to filter by) from the data
+  const lastFrom = `${YEAR - 1}-01-01`; const lastTo = `${YEAR - 1}-12-31`;
+  const inLast = "status = 'concluded' AND decision_date BETWEEN ? AND ?";
+  await setFilter(page, false, 'from', `01/01/${YEAR - 1}`); await setFilter(page, false, 'to', `31/12/${YEAR - 1}`);
+  const lastYear = await sqlCount(state, `SELECT COUNT(*) AS n FROM discipline_cases WHERE ${inLast}`, [lastFrom, lastTo]);
+  check((await rowTexts(page, false)).length === Math.min(lastYear, 25) && lastYear > 0, `Report: Decided From and To (${YEAR - 1})`, `${lastYear} in the data`);
+  const [[topShip]] = await state.db.query(`SELECT sh.name, COUNT(*) AS n FROM discipline_cases c JOIN ref_ship sh ON sh.id = c.ship_id WHERE ${inLast.replace(/(status|decision_date)/g, 'c.$1')} GROUP BY sh.id, sh.name ORDER BY n DESC, sh.name LIMIT 1`, [lastFrom, lastTo]);
+  await filterSelect(page, 'shipId', topShip.name); await waitRows(page);
+  check((await rowTexts(page, false)).length === Number(topShip.n), `Report: the ship filter (${topShip.name})`, `${topShip.n} in the data`);
   await filterSelect(page, 'shipId', 'All Ships');
-  await filterSelect(page, 'rankId', 'Commodore'); await waitRows(page);
-  check((await rowTexts(page, false)).length === 1, 'Report: the rank filter');
+  const [[topRank]] = await state.db.query(`SELECT rt.name, COUNT(*) AS n FROM discipline_cases c JOIN ref_rank rt ON rt.id = c.rank_id WHERE ${inLast.replace(/(status|decision_date)/g, 'c.$1')} GROUP BY rt.id, rt.name ORDER BY n DESC, rt.name LIMIT 1`, [lastFrom, lastTo]);
+  await filterSelect(page, 'rankId', topRank.name); await waitRows(page);
+  check((await rowTexts(page, false)).length === Number(topRank.n), `Report: the rank filter (${topRank.name})`, `${topRank.n} in the data`);
   await filterSelect(page, 'rankId', 'All Ranks'); await waitRows(page);
   await filterSelect(page, 'offenceId', 'Insubordination'); await waitRows(page);
-  check((await rowTexts(page, false)).length === 0, 'Report: the offence filter applies with the dates (none in 2025)');
+  const insub = await sqlCount(state, `SELECT COUNT(*) AS n FROM discipline_cases c JOIN ref_disciplinary_offence o ON o.id = c.offence_id WHERE ${inLast.replace(/(status|decision_date)/g, 'c.$1')} AND o.name = 'Insubordination'`, [lastFrom, lastTo]);
+  check((await rowTexts(page, false)).length === insub, 'Report: the offence filter applies with the dates', `${insub} in the data`);
   await filterSelect(page, 'offenceId', 'All Offences');
   await clearFilters(page, false);
-  await setFilter(page, false, 'from', '01/01/2026'); await setFilter(page, false, 'to', '31/12/2026');
-  const expected = (await rowTexts(page, false)).length;
-  const reportQuery = 'from=2026-01-01&to=2026-12-31';
+  await setFilter(page, false, 'from', `01/01/${YEAR}`); await setFilter(page, false, 'to', `31/12/${YEAR}`);
+  const expected = await sqlCount(state, "SELECT COUNT(*) AS n FROM discipline_cases WHERE status = 'concluded' AND decision_date BETWEEN ? AND ?", [`${YEAR}-01-01`, `${YEAR}-12-31`]);
+  check((await rowTexts(page, false)).length === Math.min(expected, 25), `Report: this year (${YEAR}) on the screen`, `${expected} in the data`);
+  const reportQuery = `from=${YEAR}-01-01&to=${YEAR}-12-31`;
   const rpdf = await fileHead(page, `/api/disciplinary/report/pdf?${reportQuery}`);
   check(rpdf.head === '%PDF' && rpdf.status === 200, 'Report: the PDF is a PDF');
   await main(page).getByRole('button', { name: 'Print PDF' }).click();
@@ -569,7 +596,9 @@ async function adminFlow(browser, state) {
   ws.eachRow((row, n) => { if (n > 4) dataRows.push(row.values.slice(1)); });
   check(download.suggestedFilename() === 'Disciplinary Report.xlsx' && ws.getRow(4).getCell(1).value === 'Case', 'Excel: the file downloads and opens, with its heading row', download.suggestedFilename());
   check(dataRows.length === expected, 'Excel: the same filtered cases as the screen', `${dataRows.length} vs ${expected}`);
-  check(dataRows.every((x) => /^DC-2026-/.test(x[0])), 'Excel: every row is in the period');
+  const decided = ws.getRow(4).values.slice(1).indexOf('Decision Date');
+  const inYear = (v) => (v instanceof Date ? v.getUTCFullYear() === YEAR : new RegExp(`(^|/)${YEAR}(-|$)`).test(String(v)));
+  check(decided >= 0 && dataRows.every((x) => inYear(x[decided])), 'Excel: every row was decided in the period', dataRows.map((x) => x[decided]).slice(0, 3).join(', '));
   fs.unlinkSync(file);
   const bad = await api(page, 'GET', '/api/disciplinary/report/excel?from=2026-12-01&to=2026-01-01');
   check(bad.status === 422, 'API: the Excel file refuses a bad period as the screen does');
@@ -781,7 +810,7 @@ async function main_() {
   await db.query('INSERT INTO users (username, password_hash, full_name, role_id, service_number, is_active) VALUES (?, ?, ?, ?, ?, 1)', [REPORTER.username, await bcrypt.hash(REPORTER.password, 10), 'Walk-through Reporter', roleId, 'NN/0011']);
 
   const browser = await chromium.launch();
-  const state = {};
+  const state = { db };
   try {
     await adminFlow(browser, state);
     for (const vp of [DESKTOP, PHONE]) for (const theme of ['light', 'dark']) await layoutPass(browser, vp, theme);

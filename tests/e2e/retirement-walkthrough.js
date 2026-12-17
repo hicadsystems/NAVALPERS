@@ -283,11 +283,15 @@ async function adminFlow(browser, db, state) {
   await shot(page, 'desktop-light-process-due');
 
   // ---- 2. Create Proposal: written only when confirmed
+  // the next numbers of this year's proposals, read from the data (the demo seeds number theirs in the same run)
+  const [[{ last }]] = await db.query("SELECT COALESCE(MAX(CAST(SUBSTRING(proposal_number, 10) AS UNSIGNED)), 0) AS last FROM retirement_proposals WHERE proposal_number LIKE CONCAT('DIS-', YEAR(CURDATE()), '-%')");
+  const proposalNo = (k) => `DIS-${new Date().getFullYear()}-${String(Number(last) + k).padStart(4, '0')}`;
+  state.uploadProposal = proposalNo(2);
   await findDue(page, 'NN/0067');
   await main(page).getByRole('button', { name: 'Create Proposal' }).click();
   await dialogOf(page).waitFor();
   const cp = await dialogOf(page).innerText();
-  check(/DIS-\d{4}-0003/.test(cp) && /Officers to Add\s*1/.test(cp), 'Create Proposal: the number and how many officers go in', cp.replace(/\s+/g, ' '));
+  check(cp.includes(proposalNo(1)) && /Officers to Add\s*1/.test(cp), 'Create Proposal: the number and how many officers go in', cp.replace(/\s+/g, ' '));
   await shot(page, 'desktop-light-create-proposal');
   await press(page, 'Cancel');
   const [[{ n: afterCancel }]] = await db.query('SELECT COUNT(*) AS n FROM retirement_proposals');
@@ -295,8 +299,8 @@ async function adminFlow(browser, db, state) {
   await main(page).getByRole('button', { name: 'Create Proposal' }).click();
   await dialogOf(page).waitFor();
   await press(page, 'Create Proposal');
-  check(/Proposal DIS-\d{4}-0003 created/.test(await toastText(page, /created/)), 'Create Proposal: made when confirmed');
-  const p3 = await one(db, "SELECT id, proposal_number FROM retirement_proposals WHERE proposal_number LIKE '%-0003'");
+  check(new RegExp(`Proposal ${proposalNo(1)} created`).test(await toastText(page, /created/)), 'Create Proposal: made when confirmed');
+  const p3 = await one(db, 'SELECT id, proposal_number FROM retirement_proposals WHERE proposal_number = ?', [proposalNo(1)]);
   state.p3 = p3;
   check(!!p3 && (await one(db, "SELECT COUNT(*) AS n FROM retirement_rows WHERE proposal_id = ? AND service_number = 'NN/0067' AND status = 'pending'", [p3.id])).n === 1, 'Create Proposal: the officer is in the proposal, pending');
   check((await one(db, "SELECT status FROM officers WHERE service_number = 'NN/0067'")).status === 'current', 'Create Proposal: a proposal changes no officer');
@@ -309,7 +313,7 @@ async function adminFlow(browser, db, state) {
   const proposalRows = await rowTexts(page, false);
   check(proposalRows.length === 1 && /NN\/0067/.test(proposalRows[0]), 'Proposals: the new proposal holds its one officer');
   await openRow(page, false, 'NN/0067');
-  check(/Proposal\s*DIS-\d{4}-0003/.test(await dialogOf(page).innerText()), 'Proposals: a row opens the officer with its proposal');
+  check(new RegExp(`Proposal\\s*${proposalNo(1)}`).test(await dialogOf(page).innerText()), 'Proposals: a row opens the officer with its proposal');
   for (const b of ['Process', 'Re-engage', 'Remove', 'Open Record']) {
     check(await dialogOf(page).getByRole('button', { name: b, exact: true }).count() === 1, `Proposals: the dialog has ${b}`);
   }
@@ -592,7 +596,7 @@ async function adminFlow(browser, db, state) {
   await press(page, 'Import 23');
   check(/23 retirements imported/.test(await toastText(page, /imported/)), 'Upload: imported');
   const done = await main(page).locator('[data-upload-done]').innerText();
-  check(/in proposal DIS-\d{4}-0004/.test(done) && /21 closed and 2 scheduled/.test(done), 'Upload: the result names the one proposal and the closed and scheduled counts', done.replace(/\s+/g, ' '));
+  check(done.includes(`in proposal ${state.uploadProposal}`) && /21 closed and 2 scheduled/.test(done), 'Upload: the result names the one proposal and the closed and scheduled counts', done.replace(/\s+/g, ' '));
   const up = await one(db, "SELECT COUNT(DISTINCT proposal_id) AS proposals, COUNT(*) AS n FROM retirement_uploads");
   check(Number(up.proposals) === 1 && up.n === 23, 'Upload: all in one proposal, one upload row each', JSON.stringify(up));
   const former = await all(db, "SELECT service_number, status FROM officers WHERE service_number IN ('NN/0022', 'NN/0039', 'NN/0040', 'NN/0041')");
