@@ -4,8 +4,8 @@
 
 [NAVALPERS] Server listening on http://0.0.0.0:3000 (env=development)
 [NAVALPERS] SMTP_HOST is not set: e-mail is written to storage/mail/ instead of being sent.
-[NAVALPERS] E-mail written to storage/mail/20261217T104227-9064b5.eml (no mail server set).
-[NAVALPERS] E-mail written to storage/mail/20261217T104227-8a0ee8.eml (no mail server set).
+[NAVALPERS] E-mail written to storage/mail/20261217T104826-8bdfef.eml (no mail server set).
+[NAVALPERS] E-mail written to storage/mail/20261217T104826-53c113.eml (no mail server set).
 [printouts] browser started
 [printouts] closing the idle browser
 [printouts] browser started

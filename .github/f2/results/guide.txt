@@ -1,7 +1,7 @@
 seed and migration files run: 48
 last seed: 063_demo_finish.sql
-book-desktop-light: 95 pages, 20274711 bytes, built in 15 s, officers' title and chapters: yes
-book-desktop-dark: 95 pages, 19302723 bytes, built in 15 s, officers' title and chapters: yes
-book-phone-light: 126 pages, 14236641 bytes, built in 11 s, officers' title and chapters: yes
-book-phone-dark: 126 pages, 14073970 bytes, built in 11 s, officers' title and chapters: yes
+book-desktop-light: 95 pages, 20337515 bytes, built in 16 s, officers' title and chapters: yes
+book-desktop-dark: 95 pages, 19366513 bytes, built in 14 s, officers' title and chapters: yes
+book-phone-light: 126 pages, 14299066 bytes, built in 12 s, officers' title and chapters: yes
+book-phone-dark: 126 pages, 14134662 bytes, built in 11 s, officers' title and chapters: yes
 RESULT guide: passed
