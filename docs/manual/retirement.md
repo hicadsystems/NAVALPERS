@@ -19,7 +19,7 @@ Exit / Retirement takes officers out of the service, or keeps them in it for lon
 
 ## List Of Officers Due {#retirement-due screen=retirement.due}
 
-The page lists the officers who are due, with the age and the years of service as coloured pills. An officer is due at the age, or after the years of service, set for the officer's rank in [Settings](#admin/settings). The years count from the **Date of Commission**; an officer with no Date of Commission counts from enlistment, marked **From enlistment**. **Due By** says which made the officer due. A **Pending case** pill marks an officer with a pending disciplinary case. The line above the list gives the rule and the amber and red bands.
+The page lists the officers who are due, with the age and the years of service as coloured pills. An officer is due at the age, or after the years of service, set for the officer's rank in [Settings](#admin/settings). The years count from the **Date of Commission**; an officer with no Date of Commission counts from enlistment, marked **From enlistment**. **Due By** says which made the officer due. A **Pending case** pill marks an officer with a pending disciplinary case. The line above the list gives the rule, for example **Due at age 50 or after 20 years of service, for every rank**, and the amber and red bands for **Age** and **Service**; the **Settings** link opens the rule. The line over the list counts them, for example **55 officers are due, 5 already in a proposal**.
 
 ![Officers due for retirement](shot:retirement-due-list)
 
@@ -39,7 +39,9 @@ A pending disciplinary case does not stop a proposal. The dialog says **This doe
 
 ## Data Processing {#retirement-data-processing screen=retirement.process}
 
-Data Processing lists the officers of the open proposals. Choose a **Proposal** to see only its officers. The bar shows how many have an exit type.
+Data Processing lists the officers of the open proposals. Choose a **Proposal** to see only its officers. The bar shows how many have an exit type, for example **4 of 8 have an exit type**. An officer with a pending disciplinary case shows a **Pending case** pill.
+
+![Data Processing](shot:retirement-process-list)
 
 ### Add an officer to a proposal {#retirement-add-officer needs="retirement.process add"}
 
@@ -92,7 +94,9 @@ The officer stays current and can be proposed again later.
 
 ## Retirement List {#retirement-list screen=retirement.list}
 
-The Retirement List shows every officer processed from a proposal or an upload. **Processed** has an exit type and is not closed yet. **Scheduled** is closed and leaves on the exit date. **Closed** has left. **Re-engaged** stays current. The three figures count those waiting to close, those retired and scheduled, and the re-engagements.
+The Retirement List shows every officer processed from a proposal or an upload. **Processed** has an exit type and is not closed yet. **Scheduled** is closed and leaves on the exit date. **Closed** has left. **Re-engaged** stays current. The three figures, **Waiting To Close**, **Retired And Scheduled** and **Re-engaged**, count them. A processed officer still to leave reads **To leave** and the date.
+
+![The Retirement List](shot:retirement-list-page)
 
 ### Follow the retirements {#retirement-read-list needs="retirement.list view"}
 
@@ -116,7 +120,9 @@ The report lists closed retirements and re-engagements.
 
 ## Excel Upload {#retirement-upload screen=retirement.upload}
 
-Excel Upload closes many retirements from one workbook: NAVPERS's template, or the old NAVPERS sheet.
+Excel Upload closes many retirements from one workbook: NAVPERS's template, or the old NAVPERS sheet. The page has three steps: the template, the file, then the review.
+
+![Excel Upload for retirements](shot:retirement-upload-page)
 
 ### Upload retirements {#retirement-upload-rows needs="retirement.upload add"}
 
@@ -138,8 +144,8 @@ This page prints the service details of one officer, current or former, with the
 ### Print service details {#retirement-print-service needs="retirement.service view"}
 
 1. Open [Print Service Details](#retirement/service).
-2. Type two characters of the Service Number or name in **Service No or Name**.
-3. Press the officer. The page shows the Date of Commission, the years of service, the age and the status.
+2. Type two characters of the Service Number or name in **Service No or Name**. Current and former officers are found.
+3. Press the officer in the suggestions under the field. The page shows the Date of Commission, the years of service, the age and the status. **Search** looks again; **Reset** clears the field.
 4. Press **Print Service Details**, or **Print Profile** for the Nigerian Navy Officers Profile. It opens in the preview.
 5. Press **Download PDF** or **Print**.
 
@@ -150,11 +156,13 @@ This page opens the Re-engagement Verification, the Retirement Routine and the E
 ### Print a verification form {#retirement-print-form needs="retirement.forms view"}
 
 1. Open [Verification Forms](#retirement/forms).
-2. Find the officer.
-3. Press the form you need.
+2. Type two characters of the Service Number or name in **Service No or Name**, then press the officer in the suggestions.
+3. Press **Preview** on the form you need: **Re-engagement Verification**, **Retirement Routine** or **Engagement Form**.
 4. Read it in the preview. Press **Download PDF** or **Print**.
 
-A form that has no source for this officer is turned off, and the page says why.
+A form that has no source for this officer is turned off, and the page says why. The Re-engagement Verification needs a re-engagement, and the Retirement Routine a retirement on file.
+
+![Verification Forms for an officer](shot:retirement-forms-page)
 
 ```shot retirement-due-list
 open: #retirement/due
@@ -184,4 +192,47 @@ crop: #app-main
 height: 560
 marks:
   1: button "Print PDF" | Print the report
+```
+
+```shot retirement-process-list
+open: #retirement/process
+as: admin
+crop: #app-main
+height: 520
+marks:
+  1: button "Add Officer" | Add an officer to a proposal
+  2: text "4 of 8 have an exit type" | How many are processed
+```
+
+```shot retirement-list-page
+open: #retirement/list
+as: admin
+crop: #app-main
+height: 560
+marks:
+  1: button "Export Excel" | The list as a workbook
+```
+
+```shot retirement-upload-page
+open: #retirement/upload
+as: admin
+crop: #app-main
+height: 760
+marks:
+  1: button "Download Template" | The template's six columns
+  2: button "Columns" | The columns beside the old sheet's headers
+```
+
+```shot retirement-forms-page
+open: #retirement/forms
+as: admin
+do:
+  - fill: label "Service No or Name" = NN/0079
+  - click: css [data-officer="NN/0079"]
+  - wait: heading "Engagement Form"
+crop: #app-main
+height: 640
+marks:
+  1: label "Service No or Name" | Find the officer
+  2: heading "Retirement Routine" | A form with no source says why
 ```
