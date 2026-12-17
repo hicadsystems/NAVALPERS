@@ -499,14 +499,19 @@ async function adminFlow(browser, db, state) {
   check(due2.length === 1 && due2[0].serviceNumber === 'NN/0010' && !due2[0].inBatch, 'Due: the officer not recommended is back on the due list; the promoted ones are not');
   // the Seniority Date rule, on a seeded batch: a board date before the officer joined the current rank is refused
   const lg = (await api(page, 'GET', '/api/promotion/batches?stage=board')).body.data.find((b) => b.batchNumber === 'APPTP-LG-ALL-ALL-000001');
+  // the seed closes this batch six days before the day it runs, so the dates below follow its close date
+  const closed = String(lg.closeDate).slice(0, 10);
+  const shift = (iso, n) => { const d = new Date(`${iso}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+  const asDmy = (iso) => iso.split('-').reverse().join('/');
+  const rankFrom = shift(closed, 3); // after the close date, before today
   const beforeClose = await api(page, 'POST', `/api/promotion/batches/${lg.id}/board`, { date: '2026-01-01' });
-  check(beforeClose.status === 422 && /before the batch was closed \(07\/12\/2026\)/.test(beforeClose.body.error.fields.date), 'Board: the batch date before its close date is refused (naming it)', JSON.stringify(beforeClose.body.error));
+  check(beforeClose.status === 422 && String(beforeClose.body.error.fields.date).includes(`before the batch was closed (${asDmy(closed)})`), 'Board: the batch date before its close date is refused (naming it)', JSON.stringify(beforeClose.body.error));
   const umoh = (await api(page, 'GET', '/api/officers/NN%2F0052')).body.data;
   const cur = (umoh.children.promotion || []).find((l) => !l.end_date);
-  const moved = await api(page, 'PUT', `/api/officers/NN%2F0052/records/promotion/${cur.id}`, { rank_id: cur.rank_id, start_date: '2026-12-10', authority: cur.authority });
-  check(moved.status === 200, 'Record: the current rank line moved to 10/12/2026');
-  const beforeRank = await api(page, 'POST', `/api/promotion/batches/${lg.id}/board`, { date: '2026-12-08' });
-  check(beforeRank.status === 422 && /joined the current rank \(10\/12\/2026\)/.test(beforeRank.body.error.fields.date), 'Board: a date before the Seniority Date is refused', JSON.stringify(beforeRank.body.error));
+  const moved = await api(page, 'PUT', `/api/officers/NN%2F0052/records/promotion/${cur.id}`, { rank_id: cur.rank_id, start_date: rankFrom, authority: cur.authority });
+  check(moved.status === 200, `Record: the current rank line moved to ${asDmy(rankFrom)}`);
+  const beforeRank = await api(page, 'POST', `/api/promotion/batches/${lg.id}/board`, { date: shift(closed, 1) });
+  check(beforeRank.status === 422 && String(beforeRank.body.error.fields.date).includes(`joined the current rank (${asDmy(rankFrom)})`), 'Board: a date before the Seniority Date is refused', JSON.stringify(beforeRank.body.error));
   await api(page, 'PUT', `/api/officers/NN%2F0052/records/promotion/${cur.id}`, { rank_id: cur.rank_id, start_date: cur.start_date, authority: cur.authority });
   // the record's Promotion tab
   await go(page, 'officers/edit/NN%2F0028?tab=promotion');
