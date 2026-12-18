@@ -291,28 +291,27 @@ The administrator checks the branch (`docs/ADMIN.md` section 4) before telling t
 
 ## 8. Status
 
-| Pkg            | Status                                                                    | Branch         | Last report |
-| -------------- | ------------------------------------------------------------------------- | -------------- | ----------- |
-| Import         | Merged: `main` is CIRERMS master at 19a4f9d, one commit                   | `main`         | 02/12/2026  |
-| `project-plan` | Merged 02/12, 03/12 and 12/12/2026 | `project-plan` | 12/12/2026  |
-| R1a            | Merged 12/12/2026 (Opus 5.5 · high; about $30 at API prices). Checked by the lead 12/12/2026: author and messages clean, no `choices.js` change, merges cleanly with `main`; every walkthrough passed on a fresh database (14, each under 2 minutes; `installable` once flaky, then passed twice); 50 pages at 1440 and 390 px in both themes, no browser errors, no sideways scrolling; only the guide page keeps ratings words (R1b's) | `officers-rename` | 12/12/2026: 17ff76c |
-| R1c            | Ready for the owner to merge (Sonnet 5.5 · medium). Checked by the lead 12/12/2026: author and messages clean, only the seeds, tests, numbers' checks and file names changed (a migration's comment only), merges cleanly; the session's 15 walkthroughs (a new one for the numbers included) passed on fresh databases | `officer-numbers` | 12/12/2026: 33f0d1f; 124 officers NN/0001 to NN/0124, HICO001 kept |
-| R1b            | Planned (second administrator, owner 12/12/2026); after R1a and R1c: the demo and the guide's text in officers' words | `officers-docs` |             |
-| WP0            | Merged 12/12/2026 (Sonnet 5.5 · high). Checked by the administrator 03/12/2026: author and messages clean, only `docs/legacy/` and `docs/reports/WP0.md`, every live menu label mapped, evidence lines spot-checked against Navpers, no password value in any file | `legacy-map`   | 03/12/2026: 4c30cc1; 211 items (keep 59, rename 33, change 79, add 40); the backup is the same 2017 file as CIRERMS's, restored for definitions only and deleted |
-| SD1            | Planned (second administrator); starts when R1b is merged | `design-records` |             |
-| SB1            | Planned (second administrator); after R1a and SD1 | `officers-static-tables` |             |
-| SB2            | Planned (second administrator); after SB1 | `officers-record-fields` |             |
-| SB3            | Planned (second administrator); after SB2 | `officers-documents` |             |
-| SD2            | Planned (second administrator); after R1b and SD1 | `design-reports-admin` |             |
-| SB4            | Planned (second administrator); after SB2 and SD2 | `officers-reports` |             |
-| SB5            | Planned (second administrator); after R1a and SD2 | `officers-admin-disciplinary` |             |
-| LD1            | Planned (lead's module, run by the second administrator, owner 12/12/2026); after R1b and SD1 | `design-appointment` |             |
-| LD2            | Planned (lead's module, run by the second administrator, owner 12/12/2026); after LD1 | `design-promotion-career` |             |
-| LD3            | Planned (lead's module, run by the second administrator, owner 12/12/2026); after LD2 | `design-retirement` |             |
-| LB1            | Planned (lead); after SB2 and LD1 | `appointment` |             |
-| LB2            | Planned (lead); after LB1 and LD2 | `promotion-career` |             |
-| LB3            | Planned (lead); after SB2 and LD3 | `retirement` |             |
-| F1 to F3       | Planned (lead); after every build package | `demo-finish`, `guide-update`, `handbook` |             |
+**Phase 1 is done (17/12/2026).** Every package below is on `main`; the lead cross-checked `main` on 18/12/2026:
+every commit by `swizfcodes` (the two others are the owner's own squash merges, #12 and #13), no tool names in the
+messages, `choices.js` untouched, no procedures, views or triggers, no "NAVALPERS" a person can see, old-style numbers
+only in the Service Number walkthrough's deliberate checks, a report note for every package in `docs/reports/`.
+
+| Pkg | What | Run by | On `main` |
+| --- | ---- | ------ | --------- |
+| WP0 | The map of Navpers (211 items) | lead | 12/12/2026 |
+| R1a, R1c | The app in officers' words; Service Numbers `NN/` and four digits | lead | 12/12/2026 |
+| R1b | The demo, the guide's text and the printout samples in officers' words | second | 12/12/2026 |
+| SD1, LD1, SD2, LD2, LD3 | Every module's changes in the demo | second | 12/12/2026 |
+| DX, T1, TX | The NAVPERS look (teal, the name NAVPERS, the details dialogs; dark mode and the sign-in page) | second | 12/12/2026 |
+| TP, TE | Printouts, Excel workbooks and the guide's Word book in the teal | second | 12/12/2026 |
+| SB1 to SB5 | Static Tables, the officer's record, documents, Reports and the dashboard, System Administration and Disciplinary Action | second | 12/12/2026 |
+| LB1, LB2, LB3 | Appointment; Promotion and Career & Advancement; Exit / Retirement | second, for the lead | 13/12 to 17/12/2026 |
+| XF | Walkthrough fixes (installable and access pass every time) | second | 17/12/2026 |
+| F1, F2, F3 | Demo data across every module; the user guide with every picture; the technical handbook | second | 17/12/2026 |
+
+**Next, when the owner says:** the import of the real records (section 1; it waits for the live schema script and
+Hicad's answers in `docs/OPEN-QUESTIONS.md`), then workflows and deployment. Merged branches can be deleted on GitHub;
+`officers-docs-checks` was never merged and is superseded.
 
 ## 9. Decisions
 
