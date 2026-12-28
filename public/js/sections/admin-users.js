@@ -11,7 +11,8 @@
  * The server refuses the rest: nobody deactivates or changes the role of their own account, and the
  * last active administrator cannot be deactivated or moved to another role. Only a full-access role reaches an
  * administrator (S1): anyone else is not offered a full-access role, nor Edit, Reset Password, Deactivate or
- * Reactivate on an administrator's account (the server answers 403 ADMINISTRATORS_ONLY).
+ * Reactivate on an administrator's account (the server answers 403 ADMINISTRATORS_ONLY), nor a role that holds a
+ * privilege their own role does not (403 BEYOND_OWN_ROLE).
  */
 import { api } from '../core/api.js';
 import { can, hasFullAccess } from '../core/access.js';
@@ -37,7 +38,10 @@ export async function mountAdminUsers(outlet, { info } = {}) {
   const meta = (await api.get('/api/users/meta')).data;
   // only a full-access role makes an administrator or changes one's account
   const reachAdmins = hasFullAccess();
-  const roleChoices = meta.roles.filter((r) => reachAdmins || !r.fullAccess).map((r) => ({ value: r.id, label: r.name }));
+  // nor gives an account a role holding more than their own (an account's current role stays shown on Edit)
+  const roleChoices = (u) => meta.roles
+    .filter((r) => ((reachAdmins || !r.fullAccess) && r.grantable !== false) || (u && u.roleId === r.id))
+    .map((r) => ({ value: r.id, label: r.name }));
   const mayChange = (u) => reachAdmins || !u.fullAccess;
 
   const addBtn = allow.add ? button({ label: 'Add Account', icon: 'user-plus', variant: 'primary', onClick: () => openForm(null) }) : null;
@@ -192,7 +196,7 @@ export async function mountAdminUsers(outlet, { info } = {}) {
       officerField,
       field({
         label: 'Role *',
-        control: selectInput({ name: 'roleId', options: roleChoices, value: u ? u.roleId : '', disabled: isSelf }),
+        control: selectInput({ name: 'roleId', options: roleChoices(u), value: u ? u.roleId : '', disabled: isSelf }),
         hint: isSelf ? 'You cannot change the role of your own account.' : '',
       }),
       field({ label: 'Specialisation', optional: true, control: selectInput({ name: 'specialisationId', options: spec, value: u ? u.specialisationId || '' : '', placeholder: '-- None --' }), hint: 'An appointment officer then sees only this department’s batches and approvals.' }),

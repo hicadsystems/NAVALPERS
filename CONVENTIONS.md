@@ -711,7 +711,8 @@ The repository is public, so nothing secret lives in its code (S1, wave 5, owner
 - **No one gives more than they hold.** Only a full-access role makes an administrator (an account in a full-access
   role) or edits, resets, deactivates or reactivates one's account (403 `ADMINISTRATORS_ONLY`, `users.service.js`).
   No one gives a role a privilege their own role does not hold (403 `BEYOND_OWN_ROLE`, `access.service.js`; only the
-  privileges an edit adds count). A full-access role cannot be made at all: only the seeded Administrator role has
+  privileges an edit adds count), nor gives an account a role holding one (403 `BEYOND_OWN_ROLE`, `users.service.js`,
+  on an add or a change of role; `GET /api/users/meta` marks each role `grantable`). A full-access role cannot be made at all: only the seeded Administrator role has
   full access. Manage Users, Manage Roles and Manage Password do not offer what the server refuses.
 - **Failed sign-ins and a throttle that survives a restart.** A refused sign-in is audited as `SIGN IN FAILED` with
   why (wrong password, unknown user, inactive account); an unknown user is recorded as `unknown`, never by the name

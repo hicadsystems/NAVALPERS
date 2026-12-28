@@ -26,8 +26,8 @@
  *              switched off, choices.js's selects load, the PDF preview draws its pages, an upload and a download
  *              through api.js, the service worker, a same-origin frame loads; another site cannot frame NAVPERS or
  *              sign the person out with a forged form
- *  7. roles    403 ADMINISTRATORS_ONLY and 403 BEYOND_OWN_ROLE through the API, and Manage Users, Manage Roles and
- *              Manage Password not offering them, for a manager without full access; the Administrator still can
+ *  7. roles    403 ADMINISTRATORS_ONLY and 403 BEYOND_OWN_ROLE (a role's privileges, and a role given to an account)
+ *              through the API, and Manage Users, Manage Roles and Manage Password not offering them, for a manager without full access; the Administrator still can
  *  8. signin   failed sign-ins audited as SIGN IN FAILED with why and never what was typed; the throttle survives a
  *              restart; the 300-request wall; the real client address behind the loopback proxy, and a forged
  *              X-Forwarded-For ignored when the sender is not a trusted proxy
@@ -491,6 +491,20 @@ async function roles(browser, db) {
   check(r.status === 403 && code(r) === 'ADMINISTRATORS_ONLY', 'nor reactivate one: 403 ADMINISTRATORS_ONLY', `${r.status} ${code(r)}`);
   r = await asM('PUT', `/api/users/${plain.id}`, { roleId: adminRole });
   check(r.status === 403 && code(r) === 'ADMINISTRATORS_ONLY', 'nor move an ordinary account into the Administrator role: 403 ADMINISTRATORS_ONLY', `${r.status} ${code(r)}`);
+  // nor give an account a role that holds more than the manager's own (the Auditor reads the Audit Trail)
+  const auditor = (await db.query("SELECT id FROM roles WHERE name = 'Auditor' LIMIT 1"))[0][0];
+  r = await asM('POST', '/api/users', { serviceNumber: freeOfficer.service_number, roleId: auditor.id });
+  check(r.status === 403 && code(r) === 'BEYOND_OWN_ROLE' && /admin\.audit/.test(r.body.error.message), 'the manager cannot make an account with a role holding more than theirs (Auditor): 403 BEYOND_OWN_ROLE', `${r.status} ${code(r)}`);
+  r = await asM('PUT', `/api/users/${plain.id}`, { roleId: auditor.id });
+  check(r.status === 403 && code(r) === 'BEYOND_OWN_ROLE', 'nor move an account into such a role: 403 BEYOND_OWN_ROLE', `${r.status} ${code(r)}`);
+  const [within] = await db.query('INSERT INTO roles (name, description, full_access) VALUES (?, ?, 0)', [`WTSEC Within ${TAG}`, 'Security walk-through']);
+  await db.query("INSERT IGNORE INTO role_privileges (role_id, privilege_id) SELECT ?, id FROM privileges WHERE screen = 'officers.list' AND action = 'view'", [within.insertId]);
+  r = await asM('PUT', `/api/users/${plain.id}`, { roleId: within.insertId });
+  check(r.status === 200, 'a role holding only what the manager holds may be given: 200', `${r.status} ${code(r)}`);
+  await db.query('UPDATE users SET role_id = ? WHERE id = ?', [plain.role_id, plain.id]);
+  const metaM = await asM('GET', '/api/users/meta');
+  const offeredRoles = (metaM.body.data.roles || []).filter((x) => x.grantable).map((x) => x.name);
+  check(!offeredRoles.includes('Auditor') && !offeredRoles.includes('Administrator') && offeredRoles.includes(`WTSEC Within ${TAG}`), 'the roles offered to the manager are those within their own');
   const adminRow = (await db.query('SELECT role_id, is_active, must_change_password FROM users WHERE id = ?', [adminId]))[0][0];
   check(Number(adminRow.role_id) === Number(adminRole) && adminRow.is_active === 1 && adminRow.must_change_password === 0, 'the administrator\'s account is unchanged');
 
@@ -526,7 +540,7 @@ async function roles(browser, db) {
         names = await page.locator('.custom-dropdown-list:visible .custom-dropdown-item').allInnerTexts();
         await page.keyboard.press('Escape');
       }
-      check(names.length > 0 && !names.some((t) => /^Administrator$/.test(t.trim())), `${s.label}: Add Account does not offer the Administrator role to the manager`, names.join(', '));
+      check(names.length > 0 && !names.some((t) => /^(Administrator|Auditor)$/.test(t.trim())), `${s.label}: Add Account offers the manager neither the Administrator role nor one holding more than theirs (Auditor)`, names.join(', '));
       await page.keyboard.press('Escape');
       await dlg.waitFor({ state: 'detached' });
       await page.locator('[data-search], input[name="q"]').first().fill('HICO001');
