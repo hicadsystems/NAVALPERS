@@ -558,7 +558,7 @@ async function reset(admin, person) {
   await acct.waitFor();
   await acct.getByRole('button', { name: 'Reset Two-Step' }).click();
   await dialogNamed(page, 'Reset Two-Step Sign-In').getByRole('button', { name: 'Reset Two-Step' }).click();
-  await page.locator('[role="status"], [role="alert"]').filter({ hasText: /two-step/i }).first().waitFor({ timeout: 10000 });
+  await page.locator('[role="status"]').filter({ hasText: `Two-step sign-in reset for ${person.fresh.username}` }).first().waitFor({ timeout: 10000 });
   const row = await one('SELECT two_step_on_at, (SELECT COUNT(*) FROM user_recovery_codes c WHERE c.user_id = u.id) AS codes FROM users u WHERE username = ?', [person.fresh.username]);
   check(row.two_step_on_at === null && Number(row.codes) === 0, 'Reset Two-Step turns it off and the recovery codes stop working');
   check((await api(person.s.page, 'GET', '/api/auth/me')).status === 401, 'the person\'s sessions end at once');

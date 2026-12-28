@@ -87,6 +87,7 @@ jobs:
           node-version: 22
       - run: npm ci --ignore-scripts
       - run: |
+          cp .env.example .env
           mkdir -p .github/s2/out/results
           set -o pipefail
           { npm run guide:check && echo "RESULT guide-check: passed"; } 2>&1 | tee .github/s2/out/results/guide-check.txt

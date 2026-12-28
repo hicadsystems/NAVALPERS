@@ -192,7 +192,7 @@ async function apiSignIn(base, who, headers = {}) {
   let r = await call(base, 'POST', '/api/auth/login', { body: { username: who.username, password: who.password }, headers: { ...H, ...headers } });
   if (r.status === 200 && r.body && r.body.data && r.body.data.step === 'two-step') {
     const ticket = /navalpers_signin=[^;]+/.exec(r.headers.get('set-cookie') || '');
-    r = await call(base, 'POST', '/api/auth/login/verify', { body: { code: await twoStep.codeFor(who) }, cookie: ticket ? ticket[0] : '', headers: { ...H, ...headers } });
+    r = await twoStep.oneAtATime(who, async () => call(base, 'POST', '/api/auth/login/verify', { body: { code: await twoStep.codeFor(who) }, cookie: ticket ? ticket[0] : '', headers: { ...H, ...headers } }));
   }
   const setCookie = r.headers.get('set-cookie') || '';
   const m = /navalpers_session=[^;]+/.exec(setCookie);

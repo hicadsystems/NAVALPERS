@@ -43,6 +43,19 @@ async function close() {
 const keys = new Map(); // username -> key read from the screen in this run
 const used = new Map(); // username -> last step used in this run
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// one second step at a time per account: the server refuses a step at or before the last one it took, so codes sent side
+// by side (a walkthrough's layouts signing in at once) must arrive in the order they were worked out
+const locks = new Map();
+async function oneAtATime(who, fn) {
+  const name = String(typeof who === 'string' ? who : who.username).toUpperCase();
+  const before = locks.get(name) || Promise.resolve();
+  let release;
+  const mine = new Promise((r) => { release = r; });
+  locks.set(name, before.then(() => mine));
+  await before;
+  try { return await fn(); } finally { release(); }
+}
 const loginOf = (who) => (typeof who === 'string' ? who : who.username);
 
 async function account(who) {
@@ -67,14 +80,18 @@ async function rememberKey(who, key) {
   used.delete(acct.username);
 }
 
-/** A code the server has not seen: this 30-second step or the next, after the last one used; waits when both are used. */
+/**
+ * A code the server has not seen: the step before (while 8 seconds or more of this one are left), this 30-second step or
+ * the next, after the last one used (the server takes one step either side); waits for the next step when all are used.
+ */
 async function codeFor(who) {
   for (let i = 0; i < 3; i += 1) {
     const acct = await account(who);
     const key = keys.get(acct.username) || demoKey(acct.username);
     const last = Math.max(acct.lastStep === null ? -1 : Number(acct.lastStep), used.has(acct.username) ? used.get(acct.username) : -1);
     const now = totp.currentStep();
-    for (const step of [now, now + 1]) {
+    const left = (totp.STEP_SECONDS * 1000) - (Date.now() % (totp.STEP_SECONDS * 1000));
+    for (const step of (left >= 8000 ? [now - 1, now, now + 1] : [now, now + 1])) {
       if (step > last) {
         used.set(acct.username, step);
         return totp.codeAt(key, step);
@@ -102,8 +119,11 @@ async function passSecondStep(page, who) {
     const text = await page.locator(state === 'locked' ? '#locked-text' : '#login-error').innerText();
     throw new Error(`Sign in as ${loginOf(who)} stopped: ${text}`);
   }
-  // the sixth digit sends the form
-  await Promise.all([page.waitForURL(/app\.html/, { timeout: 15000 }), page.fill('#two-step-code', await codeFor(who))]);
+  // the code first (it may wait for the next 30 seconds), then the sixth digit sends the form
+  await oneAtATime(who, async () => {
+    const value = await codeFor(who);
+    await Promise.all([page.waitForURL(/app\.html/, { timeout: 15000 }), page.fill('#two-step-code', value)]);
+  });
 }
 
 /** The set-up dialog: the key on the screen, the first code, then the recovery codes (ticked and closed). Returns the codes. */
@@ -153,7 +173,7 @@ async function apiSignIn(page, who, { setup = false } = {}) {
   if (!setup) await ensureOn(who);
   const first = await apiCall(page, 'POST', '/api/auth/login', { username: who.username, password: who.password });
   if (first.status !== 200 || !first.body || !first.body.data || first.body.data.step !== 'two-step') return first;
-  return apiCall(page, 'POST', '/api/auth/login/verify', { code: await codeFor(who) });
+  return oneAtATime(who, async () => apiCall(page, 'POST', '/api/auth/login/verify', { code: await codeFor(who) }));
 }
 
 /** A throw-away account a walkthrough made with no two-step sign-in: the demo key and codes, as the seeds give. */
@@ -178,4 +198,5 @@ async function signIn(page, base, who, { confirm: confirmIt = true, setup = fals
 
 module.exports = {
   signIn, passSecondStep, appReady, finishSetup, apiSignIn, ensureOn, confirm, codeFor, keyFor, rememberKey, demoCodes, close,
+  oneAtATime,
 };
