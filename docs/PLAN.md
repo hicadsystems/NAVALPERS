@@ -309,6 +309,13 @@ only in the Service Number walkthrough's deliberate checks, a report note for ev
 | XF | Walkthrough fixes (installable and access pass every time) | second | 17/12/2026 |
 | F1, F2, F3 | Demo data across every module; the user guide with every picture; the technical handbook | second | 17/12/2026 |
 
+**Security (planned 28/12/2026, owner; `docs/waves/wave-5-security.md`):**
+
+| Pkg | What | Run by | On `main` |
+| --- | ---- | ------ | --------- |
+| S1 | Security hardening, no screen changes: no public session key, no seeding on a live server, the real client address, no framing by other sites, a same-site cookie only and a header on every change, `Permissions-Policy`, no one grants more than they hold, a throttle that survives a restart | second administrator (owner, 28/12/2026) | |
+| S2 | Two-step sign-in, account lockout, re-authentication, encrypted backups (design, then build); after S1 (owner's yes, 28/12/2026) | second administrator | |
+
 **Next, when the owner says:** the import of the real records (section 1; it waits for the live schema script and
 Hicad's answers in `docs/OPEN-QUESTIONS.md`), then workflows and deployment. Merged branches can be deleted on GitHub;
 `officers-docs-checks` was never merged and is superseded.
@@ -362,6 +369,12 @@ the system administrator's account (owner, 12/12/2026).
 NAVPERS** (NAVALPERS stays only as the repository's name and in identifiers nobody sees); and the **demo's dialogs take
 the app's details style** (label and value rows, panels with brand-coloured headings) everywhere it applies. DX draws
 it in the demo, then T1 brings it into the app before the other builds (`docs/waves/wave-2x-navpers-look.md`).
+
+**Owner, 28/12/2026:** plan a security package for NAVPERS from the NAVY-ACCOUNTING-LEDGER administrator's briefing,
+taking the fixes the owner's office-internal-system (OIS) already has. S1 hardens without changing a screen; S2 (two-step
+sign-in, lockout, re-authentication, encrypted backups) follows it (the owner said yes). Both are run by the second
+administrator. NAVPERS's repository is public, so
+nothing secret may live in its code.
 
 **Inherited from CIRERMS** (decided there between 18/11 and 27/11/2026, recorded in `hicadsystems/cirerms`
 `docs/PLAN.md` sections 9 to 9e; they hold for NAVALPERS until WP0 shows the officers' system differs, and the

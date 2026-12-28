@@ -25,6 +25,7 @@ package you take before you start, so two people never take the same one.
 | 2x | `wave-2x-navpers-look.md` | DX the NAVPERS look in the demo; T1 the same in the app (second administrator) | `design-navpers-look`, `navpers-look` | the design wave; DX | Sonnet 5.5 · high | M, M | none | none |
 | 3 | `wave-3-lead-build.md` | LB1 Appointment, LB2 Promotion and Career & Advancement, LB3 Exit / Retirement (lead) | `appointment`, `promotion-career`, `retirement` | SB2 and each LD | Opus 5.5 · high; Sonnet 5.5 · high | L, M, M | `60` to `62` | `060` to `062` |
 | 4 | `wave-4-finish.md` | F1 demo finish, F2 the user guide, F3 the handbook (lead) | `demo-finish`, `guide-update`, `handbook` | every build package | Sonnet 5.5 · high / medium | M, M, S | `63` (if any) | `063` |
+| 5 | `wave-5-security.md` | S1 security hardening; S2 two-step sign-in, lockout, re-authentication, encrypted backups (if the owner says yes) | `security-hardening`, `two-step-sign-in` | Phase 1; S1 | Opus 5.5 · high | M, L | `70`, `71` | none, `071` |
 
 The design and build waves after R1 are written once R1b is merged (`docs/PLAN.md` section 5).
 
