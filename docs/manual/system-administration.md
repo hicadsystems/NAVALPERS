@@ -11,7 +11,7 @@ Every person has one **account**. The account belongs to an officer, and its use
 
 ## Manage Users {#admin-users screen=admin.users}
 
-The page lists the accounts with the user name, the name, the role, **Two-Step** (**On**, or **Not Set Up** for an account that sets it up at its next sign-in) and the status. An account locked after too many wrong tries shows **Locked**. Search by name or number, and filter by role and by active state. A warning at the top says when an administrator has not set up two-step sign-in yet.
+The page lists the accounts with the user name, the name, the role, **Two-Step** (**On**, or **Not Set Up** for an account that sets it up at its next sign-in) and the status. An account locked after too many wrong tries shows **Locked**. Search by name or number, and filter by role and by active state. A warning at the top says when fewer than two active administrators have two-step sign-in, since only an administrator can reset another's.
 
 Every change on this page asks **Confirm It Is You** first (see [Confirm It Is You](#getting-started-confirm-it-is-you)).
 

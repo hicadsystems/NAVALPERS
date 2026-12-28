@@ -114,10 +114,16 @@ async function login(origin, account) {
   const first = await res.json().catch(() => null);
   if (first && first.data && first.data.step === 'two-step') {
     const ticket = /navalpers_signin=[^;]+/.exec(res.headers.get('set-cookie') || '');
+    const verify = (step) => fetch(`${origin}/api/auth/login/verify`, { method: 'POST', headers: { ...headers, Cookie: ticket ? ticket[0] : '' }, body: JSON.stringify({ code: totp.codeAt(demoKey(first.data.username), step) }) });
+    // this 30-second step, or the next; when an earlier run took both (the server takes each once), the one after
     const step = totp.currentStep();
     for (const s of [step, step + 1]) {
-      res = await fetch(`${origin}/api/auth/login/verify`, { method: 'POST', headers: { ...headers, Cookie: ticket ? ticket[0] : '' }, body: JSON.stringify({ code: totp.codeAt(demoKey(first.data.username), s) }) });
+      res = await verify(s);
       if (res.ok) break;
+    }
+    if (!res.ok && res.status === 401) {
+      await new Promise((r) => setTimeout(r, 30000 - (Date.now() % 30000) + 300));
+      res = await verify(totp.currentStep() + 1);
     }
     if (!res.ok) throw new Error(`${account} could not pass the second step (${res.status})`);
   }
