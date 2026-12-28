@@ -1,0 +1,26 @@
+PASS the server and the database are up
+PASS sign in as HICO001
+PASS Confirm It Is You (a closed batch cannot be undone, so the server asks first)
+PASS options: ships, appointments, approving ranks and today
+     today is 28/12/2026; an officer is due after 18 months on a ship unless their rank has its own months
+PASS List Of Officers Due: 57 due, 12 already in a batch
+PASS an officer due whose department has no open batch
+     NN/0009 BASSEY EFFIONG ARCHIBONG, CAPT, Electrical / Weapon Systems, 77 months on NNS VICTORY
+PASS the preview: a new batch APPT-ALL-EWS-CAPT-000001 for 2 officer(s)
+PASS Create Appointment Batch
+PASS Movement Of Officers lists the batch's 2 officer(s)
+PASS Edit Posting refuses the officer's own ship and no Appointed As, a message for each field
+PASS Edit Posting: NN/0009 to NNS ARADU as Commanding Officer
+PASS Edit Posting: NN/0117 to NNS ARADU as Commanding Officer
+PASS Close Batch before the approval is refused (409 BATCH_NOT_READY)
+PASS Approve Department: 2 officer(s) of Electrical / Weapon Systems
+PASS the batch is ready to close
+PASS Close Batch APPT-ALL-EWS-CAPT-000001 with Signal Code NHQ/EX/APPT/297376/2026 on 28/12/2026
+PASS a closed batch is final (409 BATCH_CLOSED)
+PASS Set WEF for Department 28/12/2026: 2 moved
+PASS Batch/Signal Content finds the batch by its Signal Code
+PASS Appointment History of NN/0009: NNS VICTORY to NNS ARADU, Reported
+PASS the Audit Trail holds the batch's 3 change(s), the first an INSERT
+
+The appointment flow passed in 2 s. Batch APPT-ALL-EWS-CAPT-000001, Signal Code NHQ/EX/APPT/297376/2026.
+RESULT appointment-api-flow: passed in 2 s

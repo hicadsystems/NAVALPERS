@@ -1,7 +1,7 @@
 {
   "admin-add-account-dialog": {
     "spec": "9960eb413636aaa0",
-    "source": "b43b02a4a5a138f1",
+    "source": "ea8f7f8438da44ae",
     "devices": [
       "desktop",
       "phone"
@@ -9,7 +9,7 @@
   },
   "admin-audit-page": {
     "spec": "b734fdd2559c6c79",
-    "source": "658e45f5cc94b1cb",
+    "source": "e07d1364160eaa4f",
     "devices": [
       "desktop",
       "phone"
@@ -17,7 +17,7 @@
   },
   "admin-password-page": {
     "spec": "dce2a3aa51abce9d",
-    "source": "033651c29c1bac4f",
+    "source": "00b846f8bf570c22",
     "devices": [
       "desktop",
       "phone"
@@ -25,7 +25,7 @@
   },
   "admin-roles-list": {
     "spec": "38848aab26a69436",
-    "source": "38f8a67854a4c825",
+    "source": "04ef3ed337119ed8",
     "devices": [
       "desktop",
       "phone"
@@ -33,7 +33,7 @@
   },
   "admin-settings-page": {
     "spec": "0086c26d251291f5",
-    "source": "9471f523203e77dc",
+    "source": "7a48f19ee8634fb1",
     "devices": [
       "desktop",
       "phone"
@@ -41,7 +41,7 @@
   },
   "admin-users-list": {
     "spec": "7110e774a83563fd",
-    "source": "b43b02a4a5a138f1",
+    "source": "ea8f7f8438da44ae",
     "devices": [
       "desktop",
       "phone"
