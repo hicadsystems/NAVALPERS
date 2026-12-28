@@ -1,5 +1,1 @@
-276 visits, 122 screens, 4 problems, 92 s
-PROBLEM light 1440 audit: expected LOCKOUT in #view, found "Audit Trail Every action and change, newest first FILTERS Action Table Officer Performed By Record Key From To Search "
-PROBLEM light 390 audit: expected LOCKOUT in #view, found "Audit Trail FILTERS Action Table Officer Performed By Record Key From To Search Reset 79 records TWO-STEP HICO001 users "
-PROBLEM dark 1440 audit: expected LOCKOUT in #view, found "Audit Trail Every action and change, newest first FILTERS Action Table Officer Performed By Record Key From To Search "
-PROBLEM dark 390 audit: expected LOCKOUT in #view, found "Audit Trail FILTERS Action Table Officer Performed By Record Key From To Search Reset 79 records TWO-STEP HICO001 users "
+276 visits, 126 screens, 0 problems, 98 s
