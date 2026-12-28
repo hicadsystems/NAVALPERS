@@ -313,8 +313,8 @@ only in the Service Number walkthrough's deliberate checks, a report note for ev
 
 | Pkg | What | Run by | On `main` |
 | --- | ---- | ------ | --------- |
-| S1 | Security hardening, no screen changes: no public session key, no seeding on a live server, the real client address, no framing by other sites, a same-site cookie only and a header on every change, `Permissions-Policy`, no one grants more than they hold, a throttle that survives a restart | the owner's pick | |
-| S2 | Two-step sign-in, account lockout, re-authentication, encrypted backups (design, then build) | only if the owner says yes | |
+| S1 | Security hardening, no screen changes: no public session key, no seeding on a live server, the real client address, no framing by other sites, a same-site cookie only and a header on every change, `Permissions-Policy`, no one grants more than they hold, a throttle that survives a restart | second administrator (owner, 28/12/2026) | |
+| S2 | Two-step sign-in, account lockout, re-authentication, encrypted backups (design, then build); after S1 (owner's yes, 28/12/2026) | second administrator | |
 
 **Next, when the owner says:** the import of the real records (section 1; it waits for the live schema script and
 Hicad's answers in `docs/OPEN-QUESTIONS.md`), then workflows and deployment. Merged branches can be deleted on GitHub;
@@ -372,7 +372,8 @@ it in the demo, then T1 brings it into the app before the other builds (`docs/wa
 
 **Owner, 28/12/2026:** plan a security package for NAVPERS from the NAVY-ACCOUNTING-LEDGER administrator's briefing,
 taking the fixes the owner's office-internal-system (OIS) already has. S1 hardens without changing a screen; S2 (two-step
-sign-in, lockout, re-authentication, encrypted backups) waits for the owner's yes. NAVPERS's repository is public, so
+sign-in, lockout, re-authentication, encrypted backups) follows it (the owner said yes). Both are run by the second
+administrator. NAVPERS's repository is public, so
 nothing secret may live in its code.
 
 **Inherited from CIRERMS** (decided there between 18/11 and 27/11/2026, recorded in `hicadsystems/cirerms`

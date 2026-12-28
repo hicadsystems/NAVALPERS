@@ -3,7 +3,7 @@
 | Package | Branch | Needs merged first | Model · effort (AI session) | Size | Migration block | Seed file |
 |---|---|---|---|---|---|---|
 | S1 Security hardening (no screen changes) | `security-hardening` | everything on `main` (Phase 1) | Opus 5.5 · high | M | `70` (if any) | none |
-| S2 Two-step sign-in, account lockout, re-authentication, encrypted backups (design, then build) | `two-step-sign-in` | S1, and the owner's yes | Opus 5.5 · high | L | `71` | `071_two_step.sql` (if any) |
+| S2 Two-step sign-in, account lockout, re-authentication, encrypted backups (design, then build) | `two-step-sign-in` | S1 (the owner said yes, 28/12/2026) | Opus 5.5 · high | L | `71` | `071_two_step.sql` (if any) |
 
 Planned 28/12/2026 at the owner's request, after the NAVY-ACCOUNTING-LEDGER administrator's briefing (the same date)
 on what `main` at e28ff6e lacks. The lead checked each point in the code. **The reference is the owner's
@@ -99,7 +99,8 @@ and 390 px. List each walkthrough with its result and time in the report.
 
 ## S2: two-step sign-in, lockout, re-authentication, encrypted backups (`two-step-sign-in`)
 
-**Only if the owner says yes** (asked 28/12/2026). Design first: the screens go into the demo (`docs/design/`) in the
+**The owner said yes (28/12/2026); it starts when S1 is merged.** Both packages are run by the second administrator.
+Design first: the screens go into the demo (`docs/design/`) in the
 same branch's first commits, and the owner reviews the demo before the build part goes on; or as two branches if the
 owner prefers.
 
