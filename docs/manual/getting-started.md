@@ -396,10 +396,11 @@ crop: modal
 marks:
   1: menuitem "View My Details" | Your own record
   2: menuitem "Change Password" | Choose a new password
-  3: menuitem "Lock Screen" | Hide your work
-  4: menuitem "Dark Mode" | Change the colours
-  5: menuitem "User Guide" | Open this guide
-  6: menuitem "Sign Out" | End your session
+  3: menuitem "Two-Step Sign-In" | Recovery codes, a new phone
+  4: menuitem "Lock Screen" | Hide your work
+  5: menuitem "Dark Mode" | Change the colours
+  6: menuitem "User Guide" | Open this guide
+  7: menuitem "Sign Out" | End your session
 ```
 
 ```shot getting-started-lock-screen

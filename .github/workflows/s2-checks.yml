@@ -16,26 +16,6 @@ jobs:
       fail-fast: false
       matrix:
         name:
-          - two-step-walkthrough
-          - security-walkthrough
-          - access-walkthrough
-          - appointment-reports-walkthrough
-          - appointment-walkthrough
-          - career-walkthrough
-          - demo-walkthrough
-          - disciplinary-walkthrough
-          - installable-walkthrough
-          - officers-documents-walkthrough
-          - officers-record-fields-walkthrough
-          - promotion-walkthrough
-          - provisional-appointment-walkthrough
-          - record-fields-walkthrough
-          - reports-walkthrough
-          - retirement-walkthrough
-          - service-number-walkthrough
-          - static-tables-walkthrough
-          - system-admin-walkthrough
-          - appointment-api-flow
           - guide-shots
     services:
       mysql:

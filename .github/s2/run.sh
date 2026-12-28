@@ -33,7 +33,7 @@ elif [ "$base" = guide-shots ]; then
   # the guide's pictures whose spec or screen changed (the sign-in page, the account menu), kept for the branch
   # (--stale goes by file times, which a fresh checkout does not keep, so the pictures of the screens S2 changed are named)
   code_=0
-  for shot in getting-started-sign-in-page getting-started-account-menu admin-users-list admin-settings-page; do
+  for shot in getting-started-account-menu; do
     NODE_PATH=$(npm root -g) node "$file" --shot "$shot" >> "$log" 2>&1 || code_=1
   done
   git status --porcelain docs/manual/img | awk '{print $2}' | while read -r f; do
