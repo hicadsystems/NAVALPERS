@@ -1202,7 +1202,8 @@ The header's icon, title and line change with the step, as the app's sign-in pag
 
 ### System Administration
 
-- **Manage Users.** A **Two-Step** column (*On*, *Not Set Up*, *First Sign-In*); the Status column shows **Locked** (amber, the
+- **Manage Users.** A **Two-Step** column (*On*, *Not Set Up*, *First Sign-In*), in place of *Linked Officer*, which the user card still shows (with the
+  card beside the list the table had no room for both and scrolled sideways); the Status column shows **Locked** (amber, the
   account stays Active: a lockout is not a status) besides Active and Inactive; the phone cards say the same in their line. A warning
   over the list when **fewer than two active administrators have two-step sign-in**, naming them, with why it matters
   (`npm run admin:unlock` is then the only way to unlock) and what to do. The user card adds *Two-Step Sign-In* (on since, or not set
@@ -1253,7 +1254,7 @@ It is asked before:
   accounts (NN/0608, NN/0428); `showLogin` resets the steps; the form's submit goes to the password step; the footer moved inside
   the page's wrapper, so that a tall step on a phone (setting up the app) no longer runs under it (the app's sign-in page has the same
   footer and takes the same fix with the build).
-- **System Administration**: Manage Users' table (the Two-Step column and the status pill), phone cards, the warning; `userCard`
+- **System Administration**: Manage Users' table (the Two-Step column in place of Linked Officer, and the status pill), phone cards, the warning; `userCard`
   (rewritten); `userForm`'s note; the Reset Password dialog's line; Manage Roles' Save Changes (`data-two="roles-save"`); Manage
   Password (the card under it).
 - **LD1**: one line in `ld1Settings` (the Sign-In Security card).

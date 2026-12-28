@@ -29,6 +29,12 @@ const shots = process.argv[3]; if (shots) fs.mkdirSync(shots, { recursive: true 
           const out = [];
           if (document.documentElement.scrollWidth > window.innerWidth + 1) out.push('page');
           for (const s of ['#page', '#view', '#dialog', '#login', '#s2-step']) { const e = document.querySelector(s); if (e && e.offsetParent !== null && e.scrollWidth > e.clientWidth + 1) out.push(s); }
+          // a box inside the page or a dialog that scrolls sideways (tab strips do on a phone, by design)
+          for (const e of document.querySelectorAll('#view *, #dialog *, #s2-step *')) {
+            if (e.closest('#tabs') || e.querySelector('[data-act="record-tab"]') || e.querySelector('[class*="min-w-[46rem]"]')) continue;
+            const ox = getComputedStyle(e).overflowX; if (!(ox === 'auto' || ox === 'scroll')) continue;
+            if (e.offsetParent !== null && e.scrollWidth > e.clientWidth + 1) out.push('box ' + (e.tagName + '.' + [...e.classList].slice(0, 4).join('.')).slice(0, 80));
+          }
           return out;
         });
         res.forEach((r) => problems.push(`${tag} ${where}: ${r} scrolls sideways`));
