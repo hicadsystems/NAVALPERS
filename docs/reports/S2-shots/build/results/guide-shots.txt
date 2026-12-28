@@ -1,0 +1,9 @@
+  getting-started/getting-started-sign-in-page  1.7 s  222 KB
+guide:shots: 1 picture(s) taken, 4 captures at most, in 2.0 s
+  getting-started/getting-started-account-menu  2.5 s  205 KB
+guide:shots: 1 picture(s) taken, 4 captures at most, in 2.6 s
+  system-administration/admin-users-list  3.1 s  838 KB
+guide:shots: 1 picture(s) taken, 4 captures at most, in 3.2 s
+  system-administration/admin-settings-page  13.9 s  591 KB
+guide:shots: 1 picture(s) taken, 4 captures at most, in 14.0 s
+RESULT guide-shots: passed in 24 s

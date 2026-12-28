@@ -1,2 +1,0 @@
-RESULT guide-check: passed
-RESULT guide-shots: passed in 4 s
