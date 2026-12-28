@@ -112,7 +112,13 @@ const shots = process.argv[3]; if (shots) fs.mkdirSync(shots, { recursive: true 
       await expect('security saved', '#view', 'Wrong Tries Before an Account Locks'); await shot('settings-saved');
 
       // 10. the audit trail's new actions
-      await go('admin/audit'); await expect('audit', '#view', 'SIGN IN FAILED'); await expect('audit', '#view', 'LOCKOUT'); await shot('audit');
+      await go('admin/audit'); await expect('audit', '#view', 'SIGN IN FAILED');
+      for (const a of ['LOCKOUT', 'TWO-STEP', 'SIGN IN FAILED']) {
+        await page.evaluate((v) => document.querySelectorAll('[name="audit-action"]').forEach((e) => { e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); }), a);
+        await must('audit search', '[data-act="audit-search"]'); await expect('audit ' + a, '#view', a.replace('-', '.'));
+        if (a === 'LOCKOUT') await shot('audit-lockout');
+      }
+      await shot('audit');
 
       // 11. five wrong codes lock an account; confidential documents wait for Confirm It Is You
       await fresh(); await signInAs('NN/0005');

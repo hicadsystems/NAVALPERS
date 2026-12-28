@@ -188,10 +188,11 @@
         </div>
       </div>
     </main>
+    <!-- inside the page's own height (S2), so a tall step, such as setting up two-step sign-in on a phone, never runs under it -->
+    <footer class="absolute bottom-0 left-0 w-full px-4 py-4 text-center text-sm text-login-ink/70 desk:bottom-8 desk:left-8 desk:w-auto desk:p-0 desk:text-left">
+      &copy; 2026 <a href="https://hicadsystemsltd.com/" target="_blank" rel="noopener" class="font-bold text-login-link hover:underline">Hicad Systems Limited.</a> All rights reserved.
+    </footer>
   </div>
-  <footer class="absolute bottom-0 left-0 w-full px-4 py-4 text-center text-sm text-login-ink/70 desk:bottom-8 desk:left-8 desk:w-auto desk:p-0 desk:text-left">
-    &copy; 2026 <a href="https://hicadsystemsltd.com/" target="_blank" rel="noopener" class="font-bold text-login-link hover:underline">Hicad Systems Limited.</a> All rights reserved.
-  </footer>
 </div>
 
 <!-- session lock: password only -->
@@ -4710,14 +4711,14 @@
     const pick = (set, n) => Array.from({ length: n }, () => set[Math.floor(Math.random() * set.length)]).join('');
     const newKey = () => pick('ABCDEFGHIJKLMNOPQRSTUVWXYZ234567', 32).match(/.{4}/g).join(' ');
     const newCodes = () => Array.from({ length: 10 }, () => `${pick('ABCDEFGHJKLMNPQRSTUVWXYZ23456789', 4)}-${pick('ABCDEFGHJKLMNPQRSTUVWXYZ23456789', 4)}`);
-    // a picture in the shape of the key's code (three corner squares and a random pattern); the server draws the real one, dark on light in both themes
+    // a picture in the shape of the key's code (three corner squares and a random pattern), dark on paper in both themes so any phone reads it; the server draws the real one
     function picture() {
       const n = 25; const on = [];
       const corner = (x, y) => { for (let i = 0; i < 7; i += 1) for (let j = 0; j < 7; j += 1) if (i % 6 === 0 || j % 6 === 0 || (i > 1 && i < 5 && j > 1 && j < 5)) on.push([x + i, y + j]); };
       corner(0, 0); corner(n - 7, 0); corner(0, n - 7);
       const near = (x, y) => (x < 8 && y < 8) || (x > n - 9 && y < 8) || (x < 8 && y > n - 9);
       for (let x = 0; x < n; x += 1) for (let y = 0; y < n; y += 1) if (!near(x, y) && Math.random() < 0.45) on.push([x, y]);
-      return `<svg viewBox="-2 -2 ${n + 4} ${n + 4}" class="h-40 w-40 flex-none rounded-ctl text-foreground" role="img" aria-label="Sample picture of the key (not a real key)"><rect x="-2" y="-2" width="${n + 4}" height="${n + 4}" class="fill-card" /><g class="fill-current">${on.map(([x, y]) => `<rect x="${x}" y="${y}" width="1.04" height="1.04" />`).join('')}</g></svg>`;
+      return `<svg viewBox="-2 -2 ${n + 4} ${n + 4}" class="h-40 w-40 flex-none rounded-ctl" role="img" aria-label="Sample picture of the key (not a real key)"><rect x="-2" y="-2" width="${n + 4}" height="${n + 4}" class="fill-[rgb(var(--paper))]" /><g class="fill-brand-deep">${on.map(([x, y]) => `<rect x="${x}" y="${y}" width="1.04" height="1.04" />`).join('')}</g></svg>`;
     }
 
     // ---- the accounts: who has the second step, recovery codes left, wrong tries, locked until ----
@@ -4731,8 +4732,8 @@
     const ME = 'HICO001';
     const isLocked = (u) => !!u && u.lockedUntil > Date.now();
     const statusPill = (u) => (u.status !== 'Active' ? `<span class="${pill.error}">${esc(u.status)}</span>`
-      : isLocked(u) ? `<span class="${pill.warning}">${ic('lock-keyhole', 'icon h-3 w-3')}Locked</span>` : `<span class="${pill.success}">Active</span>`);
-    const twoPill = (u) => (u.two === 'on' ? `<span class="${pill.success}">${ic('shield-check', 'icon h-3 w-3')}On</span>` : `<span class="${pill.neutral}">${u.isNew ? 'At first sign-in' : 'Not set up'}</span>`);
+      : isLocked(u) ? `<span class="${pill.warning} whitespace-nowrap">${ic('lock-keyhole', 'icon h-3 w-3')}Locked</span>` : `<span class="${pill.success}">Active</span>`);
+    const twoPill = (u) => (u.two === 'on' ? `<span class="${pill.success} whitespace-nowrap">${ic('shield-check', 'icon h-3 w-3')}On</span>` : `<span class="${pill.neutral} whitespace-nowrap">${u.isNew ? 'First Sign-In' : 'Not Set Up'}</span>`);
     const twoText = (u) => (u.two === 'on' ? `On since ${u.since}` : u.isNew ? 'Set up at the first sign-in' : 'Not set up: asked at the next sign-in');
 
     function adminWarning() {
@@ -4755,6 +4756,7 @@
 
     // ---- the audit trail: failed sign-ins (why, never what was typed), the lockout, the unlock, two-step changes ----
     Object.assign(ACTION_TONE, { 'SIGN IN FAILED': pill.error, LOCKOUT: pill.warning, 'TWO-STEP': pill.info });
+    const now = () => { const t = new Date(); return new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate(), t.getHours(), t.getMinutes(), t.getSeconds()); };
     const auditAdd = (time, action, key, by, changes) => AUDIT.push({ i: AUDIT.length, time, action, table: 'users', key, by, ip: `10.12.4.${40 + (AUDIT.length % 150)}`, changes });
     const resort = () => { AUDIT.sort((a, b) => b.time - a.time); AUDIT.forEach((e, i) => { e.i = i; }); };
     (function seedAudit() {
@@ -4838,10 +4840,10 @@
       d1Form({ title: 'Move to a New Phone', size: 'md', submit: 'Move', icon: 'check',
         body: `<ol class="space-y-4 text-sm"><li class="flex gap-3"><span class="flex h-6 w-6 flex-none items-center justify-center rounded-full bg-brand text-2xs font-bold text-brand-foreground">1</span><span>Install an authenticator app on the new phone, such as Google Authenticator or Microsoft Authenticator.</span></li>
           <li class="flex gap-3"><span class="flex h-6 w-6 flex-none items-center justify-center rounded-full bg-brand text-2xs font-bold text-brand-foreground">2</span><span class="min-w-0 flex-1">Scan this picture with the app, or type the key.
-            <span class="mt-2 flex flex-wrap items-center gap-4">${picture()}<span class="min-w-0"><span class="${LABEL}">Key</span><b class="block break-all font-mono text-sm tracking-wider">${key}</b><button type="button" data-two="key-copy" class="${btn.ghost} mt-1 -ml-2.5">${ic('copy')}Copy Key</button></span></span></span></li>
+            <span class="mt-2 flex flex-wrap items-center gap-4">${picture()}<span class="min-w-0"><span class="${LABEL}">Key</span><b class="block font-mono text-sm tracking-wider">${key}</b><button type="button" data-two="key-copy" class="${btn.ghost} mt-1 -ml-2.5">${ic('copy')}Copy Key</button></span></span></span></li>
           <li class="flex gap-3"><span class="flex h-6 w-6 flex-none items-center justify-center rounded-full bg-brand text-2xs font-bold text-brand-foreground">3</span><span class="min-w-0 flex-1">${fld('Code from the New Phone', `<input name="np-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 digits" class="${INPUT} tracking-widest" />`, 'np-code', { hint: 'The old phone stops working once this code is right. Your recovery codes stay the same.' })}</span></li></ol>`,
         onSubmit: () => { const v = dv('np-code'); if (!/^\d{6}$/.test(v)) return { errors: { 'np-code': 'Enter the 6 digits the new phone shows.' } }; if (v === '000000') return { errors: { 'np-code': 'That code is not right. Check the phone\'s clock, then try the next code.' } };
-          auditAdd(new Date(), 'TWO-STEP', ME, ME, [['Authenticator', 'Old phone', 'New phone']]); resort(); return { done: 'Two-step sign-in moved to the new phone. The old phone\'s codes no longer work.' }; } });
+          auditAdd(now(), 'TWO-STEP', ME, ME, [['Authenticator', 'Old phone', 'New phone']]); resort(); return { done: 'Two-step sign-in moved to the new phone. The old phone\'s codes no longer work.' }; } });
     }
 
     // ---- Settings: the Sign-In Security card ----
@@ -4874,15 +4876,15 @@
     const ACT = {
       'cf-mode': (el) => { document.querySelectorAll('#dialog [data-two="cf-mode"]').forEach((b) => b.setAttribute('aria-pressed', String(b === el))); document.querySelectorAll('#dialog [data-cf]').forEach((p) => p.classList.toggle('hidden', p.dataset.cf !== el.dataset.mode)); const i = document.querySelector(`#dialog [data-cf="${el.dataset.mode}"] input`); if (i) i.focus(); },
       unlock: (el) => { const u = userOf(el); confirmBox({ title: 'Unlock Account', label: 'Unlock', icon: 'lock-keyhole-open', text: `Unlock ${esc(u.name)} (${esc(u.username)})? Their wrong tries are cleared and they can sign in again now, without waiting until ${hm(u.lockedUntil)}. This is kept in the audit trail.`,
-        run: () => { auditAdd(new Date(), 'UNLOCK', u.username, ME, [['Account', `Locked until ${hm(u.lockedUntil)}`, 'Unlocked'], ['Wrong Tries in a Row', `${u.attempts}`, '0']]); resort(); u.lockedUntil = 0; u.attempts = 0; return { done: `${u.username} is unlocked.` }; } }); },
+        run: () => { auditAdd(now(), 'UNLOCK', u.username, ME, [['Account', `Locked until ${hm(u.lockedUntil)}`, 'Unlocked'], ['Wrong Tries in a Row', `${u.attempts}`, '0']]); resort(); u.lockedUntil = 0; u.attempts = 0; return { done: `${u.username} is unlocked.` }; } }); },
       'reset-two': (el) => { const u = userOf(el); confirmBox({ title: 'Reset Two-Step Sign-In', label: 'Reset Two-Step', icon: 'shield-check', tone: 'danger', text: `Reset two-step sign-in for ${esc(u.name)} (${esc(u.username)})? Their authenticator app and recovery codes stop working, their sessions end now, and they set it up again at their next sign-in. Do this only when you know it is them asking, for example a lost phone. This is kept in the audit trail.`,
-        run: () => { auditAdd(new Date(), 'TWO-STEP', u.username, ME, [['Two-Step Sign-In', 'On', 'Reset: set up at the next sign-in'], ['Recovery Codes', `${u.codes} left`, 'Stopped working'], ['Sessions', 'Open', 'Ended']]); resort(); Object.assign(u, { two: 'none', codes: 0, since: '' }); return { done: `Two-step sign-in reset for ${u.username}.` }; } }); },
+        run: () => { auditAdd(now(), 'TWO-STEP', u.username, ME, [['Two-Step Sign-In', 'On', 'Reset: set up at the next sign-in'], ['Recovery Codes', `${u.codes} left`, 'Stopped working'], ['Sessions', 'Open', 'Ended']]); resort(); Object.assign(u, { two: 'none', codes: 0, since: '' }); return { done: `Two-step sign-in reset for ${u.username}.` }; } }); },
       deactivate: (el) => { const u = userOf(el); confirmBox({ title: 'Deactivate Account', label: 'Deactivate', icon: 'lock-keyhole', tone: 'danger', text: `Deactivate ${esc(u.name)} (${esc(u.username)})? Their sessions end now and they cannot sign in until the account is reactivated. Nothing is deleted.`, run: () => { u.status = 'Inactive'; return { done: `${u.username} is deactivated.` }; } }); },
       reactivate: (el) => { const u = userOf(el); confirmBox({ title: 'Reactivate Account', label: 'Reactivate', icon: 'lock-keyhole-open', text: `Reactivate ${esc(u.name)} (${esc(u.username)})? They can sign in again with their current password and their two-step sign-in.`, run: () => { u.status = 'Active'; return { done: `${u.username} is reactivated.` }; } }); },
       'roles-save': () => demoSave('Demo only: the roles are unchanged.'),
       'set-security': () => editSecurity(),
       'conf-open': () => render(),
-      'new-codes': () => { const u = USERS.find((x) => x.username === ME); showCodes(newCodes(), () => { auditAdd(new Date(), 'TWO-STEP', ME, ME, [['Recovery Codes', `${u.codes} left`, 'New set of 10'], ['Old Codes', 'Working', 'Stopped working']]); resort(); u.codes = 10; return { done: 'New recovery codes made. The old ones no longer work.' }; }); },
+      'new-codes': () => { const u = USERS.find((x) => x.username === ME); showCodes(newCodes(), () => { auditAdd(now(), 'TWO-STEP', ME, ME, [['Recovery Codes', `${u.codes} left`, 'New set of 10'], ['Old Codes', 'Working', 'Stopped working']]); resort(); u.codes = 10; return { done: 'New recovery codes made. The old ones no longer work.' }; }); },
       'new-phone': () => newPhone(),
       'codes-copy': (el) => { el.innerHTML = `${ic('check')}Copied`; },
       'codes-file': () => toast('Demo only: no file was made. The app downloads NAVPERS_Recovery_Codes.txt.'),
@@ -4926,8 +4928,8 @@
     function wrong(why) {
       const u = login.user;
       login.tries += 1; u.attempts = login.tries;
-      auditAdd(new Date(), 'SIGN IN FAILED', u.username, u.username, [['Why', '-', why], ['Wrong Tries in a Row', `${login.tries - 1}`, `${login.tries}`]]);
-      if (login.tries >= SET.attempts) { u.lockedUntil = Date.now() + SET.minutes * 60000; auditAdd(new Date(), 'LOCKOUT', u.username, u.username, [['Locked Until', '-', hm(u.lockedUntil)]]); resort(); lockedStep(); return true; }
+      auditAdd(now(), 'SIGN IN FAILED', u.username, u.username, [['Why', '-', why], ['Wrong Tries in a Row', `${login.tries - 1}`, `${login.tries}`]]);
+      if (login.tries >= SET.attempts) { u.lockedUntil = Date.now() + SET.minutes * 60000; auditAdd(now(), 'LOCKOUT', u.username, u.username, [['Locked Until', '-', hm(u.lockedUntil)]]); resort(); lockedStep(); return true; }
       resort(); return false;
     }
     const left = () => SET.attempts - login.tries;
@@ -4987,7 +4989,7 @@
       show(`<form data-two-form="setup" class="space-y-4" novalidate>${errBox}
         <ol class="space-y-4 text-sm"><li class="flex gap-3">${num(1)}<span>Install an authenticator app on your phone, such as Google Authenticator or Microsoft Authenticator.</span></li>
           <li class="flex gap-3">${num(2)}<span class="min-w-0 flex-1">Scan this picture with the app, or type the key.
-            <span class="mt-2 flex flex-wrap items-center gap-4">${picture()}<span class="min-w-0 flex-1"><span class="${L.label}">Key</span><b class="block break-all font-mono text-sm tracking-wider">${login.key}</b><button type="button" data-two="key-copy" class="${L.small} mt-2">${ic('copy')}Copy Key</button></span></span></span></li>
+            <span class="mt-2 flex flex-wrap items-center gap-4">${picture()}<span class="min-w-0 flex-1"><span class="${L.label}">Key</span><b class="block font-mono text-sm tracking-wider">${login.key}</b><button type="button" data-two="key-copy" class="${L.small} mt-2">${ic('copy')}Copy Key</button></span></span></span></li>
           <li class="flex gap-3">${num(3)}<span class="min-w-0 flex-1">${lfield('s2-first', 'Code from the App', 'name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 digits"', L.code)}</span></li></ol>
         <button type="submit" class="${L.btn}">${ic('shield-check')}<span>Turn On</span></button>${links(back)}${demoNote('the picture and the key are made up each time, not a real key; any 6 digits work.')}</form>`);
     }
@@ -5035,7 +5037,7 @@
         codesStep(); },
       codes: () => { if (!$('#s2-saved').checked) { fail('Tick "I have saved my recovery codes" to continue.'); return; }
         const u = login.user; Object.assign(u, { two: 'on', since: fmt(TODAY), codes: 10, isNew: false, attempts: 0 });
-        auditAdd(new Date(), 'TWO-STEP', u.username, u.username, [['Two-Step Sign-In', 'Not set up', 'On'], ['Recovery Codes', '-', '10 issued']]); resort();
+        auditAdd(now(), 'TWO-STEP', u.username, u.username, [['Two-Step Sign-In', 'Not set up', 'On'], ['Recovery Codes', '-', '10 issued']]); resort();
         enter('Two-step sign-in is on. Welcome to NAVPERS.'); },
       forgot: () => { if (!$('#s2-forgot').value.trim()) { fail('Enter your Service Number.'); return; } resetStep(); },
       reset: () => { const c = $('#s2-rcode').value.trim(); const p = $('#s2-rnew').value; const q = $('#s2-rconfirm').value;

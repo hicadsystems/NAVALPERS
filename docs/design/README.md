@@ -1202,7 +1202,7 @@ The header's icon, title and line change with the step, as the app's sign-in pag
 
 ### System Administration
 
-- **Manage Users.** A **Two-Step** column (*On*, *Not set up*, *At first sign-in*); the Status column shows **Locked** (amber, the
+- **Manage Users.** A **Two-Step** column (*On*, *Not Set Up*, *First Sign-In*); the Status column shows **Locked** (amber, the
   account stays Active: a lockout is not a status) besides Active and Inactive; the phone cards say the same in their line. A warning
   over the list when **fewer than two active administrators have two-step sign-in**, naming them, with why it matters
   (`npm run admin:unlock` is then the only way to unlock) and what to do. The user card adds *Two-Step Sign-In* (on since, or not set
@@ -1250,7 +1250,9 @@ It is asked before:
 
 - **Sign-in page**: ids on the header's icon, title and line; an error box and a notice box at the top of the form; the
   *Forgot password?* link beside Password; the step panel (`s2-step`) and the id of the demo accounts panel (`login-demo`); two demo
-  accounts (NN/0608, NN/0428); `showLogin` resets the steps; the form's submit goes to the password step.
+  accounts (NN/0608, NN/0428); `showLogin` resets the steps; the form's submit goes to the password step; the footer moved inside
+  the page's wrapper, so that a tall step on a phone (setting up the app) no longer runs under it (the app's sign-in page has the same
+  footer and takes the same fix with the build).
 - **System Administration**: Manage Users' table (the Two-Step column and the status pill), phone cards, the warning; `userCard`
   (rewritten); `userForm`'s note; the Reset Password dialog's line; Manage Roles' Save Changes (`data-two="roles-save"`); Manage
   Password (the card under it).
