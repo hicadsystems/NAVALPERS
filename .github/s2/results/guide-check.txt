@@ -3,4 +3,5 @@
 > node scripts/guide/check.js
 
 guide:check: 12 chapters, 67 sections, 124 tasks, 81 pictures
+  1 picture(s) to take or retake (npm run guide:shots -- --stale): getting-started/getting-started-account-menu
 RESULT guide-check: passed
