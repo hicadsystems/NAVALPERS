@@ -145,6 +145,7 @@ function showCodes(codes, { title = 'Save Your Recovery Codes', intro = 'Shown o
     ]);
     let ok = false;
     const dlg = openDialog({ title, size: 'md', body, dismissible: false, onClose: () => resolve(ok) });
+    dlg.setDismissible(false); // the close button too: the codes are shown once, and only the tick box goes on
     dlg.setFooter([button({ label: forced ? 'Continue to NAVPERS' : 'Done', icon: forced ? 'log-in' : 'check', variant: 'primary', onClick: () => {
       if (!tick.checked) { err.classList.remove('hidden'); return; }
       ok = true;
@@ -185,6 +186,7 @@ export async function openTwoStepSetup() {
       keyStep(start),
     ]);
     const dlg = openDialog({ title: 'Set Up Two-Step Sign-In', size: 'md', body: form, dismissible: false, initialFocus: 'input[name="code"]', onClose: (r) => resolve(Array.isArray(r) ? r : null) });
+    dlg.setDismissible(false); // nothing opens until it is on: Turn On, or Sign Out
     const turnOn = button({ label: 'Turn On', icon: 'shield-check', variant: 'primary', onClick: () => submit() });
     const leave = button({ label: 'Sign Out', icon: 'log-out', variant: 'outline', onClick: async () => {
       try { await api.post('/api/auth/logout', undefined, { skipAuthRedirect: true }); } catch (_) { /* ends on this side anyway */ }

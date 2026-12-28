@@ -185,8 +185,9 @@ async function call(base, method, url, { body, headers = {}, cookie } = {}) {
 }
 
 /**
- * Signs in through the API: the password, then (two-step sign-in on, S2) the code with the sign-in ticket. Returns the
- * session cookie ("navalpers_session=...") and the Set-Cookie line of the answer that set it.
+ * Signs in through the API: the password, then (two-step sign-in on, S2) the code with the sign-in ticket, then
+ * Confirm It Is You with the password (so the refusals checked here are the ones S1 makes, not 403 REAUTH_REQUIRED).
+ * Returns the session cookie ("navalpers_session=...") and the Set-Cookie line of the answer that set it.
  */
 async function apiSignIn(base, who, headers = {}) {
   let r = await call(base, 'POST', '/api/auth/login', { body: { username: who.username, password: who.password }, headers: { ...H, ...headers } });
@@ -196,6 +197,7 @@ async function apiSignIn(base, who, headers = {}) {
   }
   const setCookie = r.headers.get('set-cookie') || '';
   const m = /navalpers_session=[^;]+/.exec(setCookie);
+  if (m) await call(base, 'POST', '/api/auth/confirm', { body: { password: who.password }, cookie: m[0], headers: { ...H, ...headers } });
   return { status: r.status, body: r.body, setCookie, cookie: m ? m[0] : '' };
 }
 
@@ -464,6 +466,8 @@ async function makeManager(db) {
   }
   await db.query("INSERT INTO officers (service_number, status, surname, first_name) VALUES (?, 'current', 'WALKTHROUGH', 'SECURITY')", [MANAGER.username]);
   await db.query('INSERT INTO users (username, password_hash, full_name, role_id, service_number, is_active, must_change_password) VALUES (?, ?, ?, ?, ?, 1, 0)', [MANAGER.username, bcrypt.hashSync(MANAGER.password, 10), `WT ${MANAGER.username}`, roleId, MANAGER.username]);
+  // two-step sign-in on with the demo key, as the seeds give every account (S2, tests/e2e/two-step.js)
+  await twoStep.ensureOn(MANAGER);
   return roleId;
 }
 

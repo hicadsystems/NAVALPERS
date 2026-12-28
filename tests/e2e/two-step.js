@@ -17,11 +17,17 @@
  *   confirm(page, password)         POST /api/auth/confirm with the password
  *   codeFor(who) / keyFor(who)      a code that has not been used yet, and the key it comes from
  *
+ * The server takes a 30-second step once per account and one step either side of now, so at most three sign-ins of one
+ * account fit in 30 seconds. When a walkthrough signs one account in more often than that (layouts side by side), the
+ * next sign-in uses one of the account's recovery codes instead of waiting, through the API on the same page, so the
+ * app's own recovery-code notice does not show; with no recovery code left it waits for the next step.
+ *
  * No code or key is printed: a failed check names the step, never the value.
  */
 const path = require('path');
 require('dotenv').config({ path: path.join(__dirname, '..', '..', '.env') });
 const mysql = require('mysql2/promise');
+const bcrypt = require('bcryptjs');
 const totp = require('../../src/shared/totp');
 const { demoKey, demoCodes, turnOn } = require('../../src/db/demo-two-step');
 
@@ -41,6 +47,8 @@ async function close() {
 }
 
 const keys = new Map(); // username -> key read from the screen in this run
+const savedCodes = new Map(); // username -> recovery codes read from the screen in this run
+const takenCodes = new Set(); // username + code, recovery codes this run has used
 const used = new Map(); // username -> last step used in this run
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -78,6 +86,37 @@ async function rememberKey(who, key) {
   const acct = await account(who);
   keys.set(acct.username, String(key).replace(/\s/g, ''));
   used.delete(acct.username);
+}
+
+/** One of the account's recovery codes that is still unused (the demo ones, or those read from the screen), or null. */
+async function takeRecoveryCode(who) {
+  const acct = await account(who);
+  const candidates = (savedCodes.get(acct.username) || demoCodes(acct.username)).filter((c) => !takenCodes.has(`${acct.username} ${c}`));
+  if (!candidates.length) return null;
+  const [rows] = await db().query('SELECT code_hash FROM user_recovery_codes WHERE user_id = ? AND used_at IS NULL', [acct.id]);
+  for (const c of candidates) {
+    for (const r of rows) {
+      if (bcrypt.compareSync(c.replace('-', ''), r.code_hash)) {
+        takenCodes.add(`${acct.username} ${c}`);
+        return c;
+      }
+    }
+  }
+  return null;
+}
+
+/** A free step's code ({ code }), else a recovery code ({ recoveryCode }) rather than a wait, else the next step's code. */
+async function secondStep(who) {
+  const acct = await account(who);
+  const last = Math.max(acct.lastStep === null ? -1 : Number(acct.lastStep), used.has(acct.username) ? used.get(acct.username) : -1);
+  const now = totp.currentStep();
+  const left = (totp.STEP_SECONDS * 1000) - (Date.now() % (totp.STEP_SECONDS * 1000));
+  const free = (left >= 8000 ? [now - 1, now, now + 1] : [now, now + 1]).some((step) => step > last);
+  if (!free) {
+    const recoveryCode = await takeRecoveryCode(who);
+    if (recoveryCode) return { recoveryCode };
+  }
+  return { code: await codeFor(who) };
 }
 
 /**
@@ -121,8 +160,15 @@ async function passSecondStep(page, who) {
   }
   // the code first (it may wait for the next 30 seconds), then the sixth digit sends the form
   await oneAtATime(who, async () => {
-    const value = await codeFor(who);
-    await Promise.all([page.waitForURL(/app\.html/, { timeout: 15000 }), page.fill('#two-step-code', value)]);
+    const answer = await secondStep(who);
+    if (answer.code) {
+      await Promise.all([page.waitForURL(/app\.html/, { timeout: 15000 }), page.fill('#two-step-code', answer.code)]);
+      return;
+    }
+    // a recovery code, through the API with the page's sign-in ticket, then the app as the sign-in page opens it
+    const r = await apiCall(page, 'POST', '/api/auth/login/verify', answer);
+    if (r.status !== 200) throw new Error(`Sign in as ${loginOf(who)} by recovery code failed (${r.status})`);
+    await page.goto(new URL('/app.html#dashboard', page.url()).href);
   });
 }
 
@@ -136,6 +182,7 @@ async function finishSetup(page, who) {
   const saved = dialogNamed(page, 'Save Your Recovery Codes');
   await saved.waitFor({ timeout: 15000 });
   const codes = await saved.locator('[data-recovery-codes] b').allInnerTexts();
+  savedCodes.set((await account(who)).username, codes);
   await saved.locator('input[name="saved"]').check();
   await saved.getByRole('button', { name: 'Continue to NAVPERS' }).click();
   await saved.waitFor({ state: 'detached', timeout: 15000 });
@@ -173,7 +220,7 @@ async function apiSignIn(page, who, { setup = false } = {}) {
   if (!setup) await ensureOn(who);
   const first = await apiCall(page, 'POST', '/api/auth/login', { username: who.username, password: who.password });
   if (first.status !== 200 || !first.body || !first.body.data || first.body.data.step !== 'two-step') return first;
-  return oneAtATime(who, async () => apiCall(page, 'POST', '/api/auth/login/verify', { code: await codeFor(who) }));
+  return oneAtATime(who, async () => apiCall(page, 'POST', '/api/auth/login/verify', await secondStep(who)));
 }
 
 /** A throw-away account a walkthrough made with no two-step sign-in: the demo key and codes, as the seeds give. */
@@ -198,5 +245,5 @@ async function signIn(page, base, who, { confirm: confirmIt = true, setup = fals
 
 module.exports = {
   signIn, passSecondStep, appReady, finishSetup, apiSignIn, ensureOn, confirm, codeFor, keyFor, rememberKey, demoCodes, close,
-  oneAtATime,
+  oneAtATime, secondStep,
 };
