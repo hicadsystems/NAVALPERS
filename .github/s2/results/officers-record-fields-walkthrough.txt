@@ -150,4 +150,4 @@ Layouts
   ok    the walk-through ran within five minutes (38 s)
 
 138 passed, 0 failed
-RESULT officers-record-fields-walkthrough: passed in 38 s
+RESULT officers-record-fields-walkthrough: passed in 39 s

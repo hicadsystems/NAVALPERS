@@ -132,6 +132,6 @@
   ok    a database that is not empty is refused (unless --force)
   ok    no script printed the key or the database password
 
-Total time 24 s (limit 300 s).
+Total time 30 s (limit 300 s).
 113 checks passed, 0 failed.
-RESULT two-step-walkthrough: passed in 24 s
+RESULT two-step-walkthrough: passed in 31 s

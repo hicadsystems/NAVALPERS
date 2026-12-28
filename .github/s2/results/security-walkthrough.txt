@@ -155,5 +155,5 @@
   ok    a forged X-Forwarded-For from an untrusted sender: the audit trail records the real address
   ok    the walk-through's own failed sign-ins on this address end with a successful one
 
-138 passed, 0 failed, 61 s
-RESULT security-walkthrough: passed in 61 s
+138 passed, 0 failed, 71 s
+RESULT security-walkthrough: passed in 72 s
