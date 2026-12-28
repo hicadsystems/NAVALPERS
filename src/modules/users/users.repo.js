@@ -140,7 +140,18 @@ async function countOtherActiveAdministrators(exceptUserId, conn) {
   return rows.length;
 }
 
+/** The privileges a role holds, as [{ screen, action }]. */
+async function listRoleGrants(roleId, conn = null) {
+  return db.query(
+    `SELECT p.screen, p.action FROM role_privileges rp JOIN privileges p ON p.id = rp.privilege_id
+      WHERE rp.role_id = ? ORDER BY p.sort_order`,
+    [roleId],
+    conn
+  );
+}
+
 module.exports = {
+  listRoleGrants,
   list,
   findById,
   findByLogin,

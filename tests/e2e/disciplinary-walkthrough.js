@@ -84,7 +84,7 @@ async function signIn(page, who) {
 }
 
 const api = (page, method, url, data) => page.evaluate(async ({ method, url, data }) => {
-  const res = await fetch(url, { method, credentials: 'include', headers: data ? { 'Content-Type': 'application/json' } : {}, body: data ? JSON.stringify(data) : undefined });
+  const res = await fetch(url, { method, credentials: 'include', headers: data ? { 'Content-Type': 'application/json', 'X-Requested-With': 'navpers' } : { 'X-Requested-With': 'navpers' }, body: data ? JSON.stringify(data) : undefined });
   let body = null;
   try { body = await res.json(); } catch (_) { body = null; }
   return { status: res.status, body };
@@ -774,7 +774,7 @@ async function limitedRoles(browser, db) {
     check((await api(s.page, 'GET', u)).status === 403, `API: ${u} answers 403 to an officer`);
   }
   check((await api(s.page, 'POST', '/api/disciplinary/cases', { serviceNumber: 'NN/0005' })).status === 403, 'API: an officer cannot open a case');
-  await s.page.evaluate(() => fetch('/api/auth/logout', { method: 'POST', credentials: 'include' }));
+  await s.page.evaluate(() => fetch('/api/auth/logout', { method: 'POST', credentials: 'include', headers: { 'X-Requested-With': 'navpers' } }));
   check((await api(s.page, 'GET', '/api/disciplinary/cases/pending')).status === 401, 'API: signed out answers 401');
   check(s.errors.length === 0, 'no browser errors', s.errors.join(' | '));
   await s.context.close();

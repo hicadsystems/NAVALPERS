@@ -84,7 +84,7 @@ async function signIn(page, who) {
 }
 
 const api = (page, method, url, data) => page.evaluate(async ({ method, url, data }) => {
-  const res = await fetch(url, { method, credentials: 'include', headers: data ? { 'Content-Type': 'application/json' } : {}, body: data ? JSON.stringify(data) : undefined });
+  const res = await fetch(url, { method, credentials: 'include', headers: data ? { 'Content-Type': 'application/json', 'X-Requested-With': 'navpers' } : { 'X-Requested-With': 'navpers' }, body: data ? JSON.stringify(data) : undefined });
   let body = null;
   try { body = await res.json(); } catch (_) { body = null; }
   return { status: res.status, body };

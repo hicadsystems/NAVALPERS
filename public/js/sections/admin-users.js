@@ -9,10 +9,13 @@
  *
  * Buttons show only with the grant: Add and Edit (admin.users), Reset Password (admin.password edit).
  * The server refuses the rest: nobody deactivates or changes the role of their own account, and the
- * last active administrator cannot be deactivated or moved to another role.
+ * last active administrator cannot be deactivated or moved to another role. Only a full-access role reaches an
+ * administrator (S1): anyone else is not offered a full-access role, nor Edit, Reset Password, Deactivate or
+ * Reactivate on an administrator's account (the server answers 403 ADMINISTRATORS_ONLY), nor a role that holds a
+ * privilege their own role does not (403 BEYOND_OWN_ROLE).
  */
 import { api } from '../core/api.js';
-import { can } from '../core/access.js';
+import { can, hasFullAccess } from '../core/access.js';
 import { getUser } from '../shell/session.js';
 import { h, cx } from '../ui/html.js';
 import { pageHeader } from '../ui/page-header.js';
@@ -33,6 +36,13 @@ export async function mountAdminUsers(outlet, { info } = {}) {
   const allow = { add: can('admin.users', 'add'), edit: can('admin.users', 'edit'), reset: can('admin.password', 'edit') };
   const me = getUser() || {};
   const meta = (await api.get('/api/users/meta')).data;
+  // only a full-access role makes an administrator or changes one's account
+  const reachAdmins = hasFullAccess();
+  // nor gives an account a role holding more than their own (an account's current role stays shown on Edit)
+  const roleChoices = (u) => meta.roles
+    .filter((r) => ((reachAdmins || !r.fullAccess) && r.grantable !== false) || (u && u.roleId === r.id))
+    .map((r) => ({ value: r.id, label: r.name }));
+  const mayChange = (u) => reachAdmins || !u.fullAccess;
 
   const addBtn = allow.add ? button({ label: 'Add Account', icon: 'user-plus', variant: 'primary', onClick: () => openForm(null) }) : null;
   const header = pageHeader({ title: info ? info.title : 'Manage Users', subtitle: info ? info.subtitle : '', actions: addBtn ? [addBtn] : null });
@@ -92,18 +102,20 @@ export async function mountAdminUsers(outlet, { info } = {}) {
       accountHead(u),
       facts(rows),
       isSelf ? h('p', { className: 'rounded-card bg-info-soft px-4 py-3 text-sm text-info', role: 'note', text: 'This is your own account: you cannot deactivate it or change its role.' }) : null,
+      !isSelf && !mayChange(u) ? h('p', { className: 'rounded-card bg-info-soft px-4 py-3 text-sm text-info', role: 'note', text: 'Only an administrator may change an administrator’s account.' }) : null,
     ]);
     const dlg = openDialog({ title: 'Account', size: 'md', body });
     const actions = [];
-    if (allow.edit && !isSelf) {
+    const change = mayChange(u);
+    if (allow.edit && !isSelf && change) {
       actions.push(u.isActive
         ? button({ label: 'Deactivate', icon: 'lock-keyhole', variant: 'outline', className: 'text-destructive', onClick: () => deactivate(u, dlg) })
         : button({ label: 'Reactivate', icon: 'lock-keyhole-open', variant: 'outline', onClick: () => reactivate(u, dlg) }));
     }
-    if (allow.reset && !isSelf && u.isActive) {
+    if (allow.reset && !isSelf && u.isActive && change) {
       actions.push(button({ label: 'Reset Password', icon: 'key-round', variant: 'blue', onClick: () => reset(u, dlg) }));
     }
-    if (allow.edit) actions.push(button({ label: 'Edit', icon: 'pencil', variant: 'primary', onClick: () => { dlg.close(); openForm(u); } }));
+    if (allow.edit && change) actions.push(button({ label: 'Edit', icon: 'pencil', variant: 'primary', onClick: () => { dlg.close(); openForm(u); } }));
     else actions.push(button({ label: 'Close', variant: 'outline', onClick: () => dlg.close() }));
     dlg.setFooter(actions);
   }
@@ -184,7 +196,7 @@ export async function mountAdminUsers(outlet, { info } = {}) {
       officerField,
       field({
         label: 'Role *',
-        control: selectInput({ name: 'roleId', options: meta.roles.map((r) => ({ value: r.id, label: r.name })), value: u ? u.roleId : '', disabled: isSelf }),
+        control: selectInput({ name: 'roleId', options: roleChoices(u), value: u ? u.roleId : '', disabled: isSelf }),
         hint: isSelf ? 'You cannot change the role of your own account.' : '',
       }),
       field({ label: 'Specialisation', optional: true, control: selectInput({ name: 'specialisationId', options: spec, value: u ? u.specialisationId || '' : '', placeholder: '-- None --' }), hint: 'An appointment officer then sees only this department’s batches and approvals.' }),

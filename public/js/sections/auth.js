@@ -9,7 +9,7 @@
  * success it returns to Sign In with a toast.
  */
 import '../core/pwa.js';
-import { api, setFallbackToken } from '../core/api.js';
+import { api } from '../core/api.js';
 import { bindThemeButton } from '../core/theme.js';
 import { toast } from '../ui/toast.js';
 import { PASSWORD_RULES } from '../shell/password.js';
@@ -118,8 +118,8 @@ form.addEventListener('submit', async (e) => {
   submitText.textContent = 'Signing In';
 
   try {
-    const res = await api.post('/api/auth/login', { username, password }, { skipAuthRedirect: true });
-    if (res?.data?.token) setFallbackToken(res.data.token);
+    // the session comes back as an HttpOnly cookie only
+    await api.post('/api/auth/login', { username, password }, { skipAuthRedirect: true });
     window.location.href = '/app.html#dashboard';
   } catch (err) {
     showError(err.message || 'Sign in failed. Check your username and password.');

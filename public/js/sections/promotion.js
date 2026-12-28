@@ -17,7 +17,7 @@
  * (a sheet on a phone) holding the row's actions. The rules are the server's; its messages land under the
  * fields. The parts shared with Appointment come from appointment-parts.js.
  */
-import { downloadFile } from '../core/api.js';
+import { downloadFile, APP_HEADERS } from '../core/api.js';
 import { pageHeader } from '../ui/page-header.js';
 import { confirmDialog } from '../ui/confirm.js';
 import { emptyState } from '../ui/empty-state.js';
@@ -771,7 +771,7 @@ export function mountUpload(outlet, { info } = {}) {
 
   async function errorRows() {
     try {
-      const res = await fetch(`${BASE}/upload/check.xlsx`, { method: 'POST', credentials: 'include', body: form() });
+      const res = await fetch(`${BASE}/upload/check.xlsx`, { method: 'POST', credentials: 'include', headers: { ...APP_HEADERS }, body: form() });
       if (!res.ok) throw new Error('Could not make the file.');
       const url = URL.createObjectURL(await res.blob());
       const a = h('a', { href: url, download: 'Promotion Rows To Check.xlsx' });

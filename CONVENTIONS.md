@@ -8,7 +8,7 @@ Node/Express + vanilla JS SPA. NAVY-PAYROLL is the reference for patterns; NAVAL
 | Topic | Decision |
 |---|---|
 | Stack | HTML / Tailwind CSS v3 / vanilla JS (SPA) + Node.js 20 (CommonJS) / Express 4 |
-| Libraries | `mysql2` (parameterised SQL, no ORM), `bcryptjs` + `jsonwebtoken` (auth), `helmet` (headers), `multer` (uploads), `exceljs` (Excel/CSV export & batch upload), `handlebars` + `puppeteer-core` + `@sparticuz/chromium` (printouts: HTML templates turned into PDFs by Chromium), `dotenv` (config) |
+| Libraries | `mysql2` (parameterised SQL, no ORM), `bcryptjs` + `jsonwebtoken` (auth), `helmet` (headers), `express-rate-limit` (the public sign-in routes' wall), `multer` (uploads), `exceljs` (Excel/CSV export & batch upload), `handlebars` + `puppeteer-core` + `@sparticuz/chromium` (printouts: HTML templates turned into PDFs by Chromium), `dotenv` (config) |
 | Frontend | `public/` (with pre-compiled `public/css/output.css` so no build step is needed to run) |
 | Backend | `src/` — everything server-side lives here, nothing at the project root except entry/config files |
 | Uploads | `storage/uploads/` (outside `public/`, configurable via `UPLOAD_DIR`), served only through authenticated API routes |
@@ -17,7 +17,7 @@ Node/Express + vanilla JS SPA. NAVY-PAYROLL is the reference for patterns; NAVAL
 | Data | Own database. No data shared with payroll |
 | Organisation | Module-first: one folder per sidebar menu |
 | Look & feel | The NAVPERS look (owner, 12/12/2026; package DX, then T1): the live Navpers system's teal (`#00a89e` sidebar, `#02a9f4` current item's pill, `#00756e` brand accent, `#00a89e` main action, `#d9534f` red, `#428bca` blue, `#1d2939` dark text), held as tokens in `public/css/input.css` and named by role (see Frontend). No white anywhere: ivory surfaces on an ivory-to-pale-blue page gradient. Light and dark mode (dark is "Teal Night"), following the device until the person chooses. Rounded corners, soft shadows, teal scrollbars. Nigerian Navy crest, sidebar, stat cards, Lucide icons. The approved look and layout is `docs/design/demo.html`. Payroll-style SPA behaviour |
-| Auth | Payroll-style JWT login against `users` table (separate from `officers`), in an HttpOnly cookie naming a `user_sessions` row (so a session can be signed out, locked and refused). Every account belongs to an officer (owner's rule, 19/11/2026): `users.service_number` is required, unique, and is the account's user name, the Hicad administrator `HICO001` included (an officer of that service number is in the demo data); it also decides *View My Details*, which so works for every account. **An account's name is its officer's** (`src/shared/officer-name.js`: rank abbreviation, surname, first name, as the rest of the app writes an officer's name); `users.full_name` is not read. Each user has one role (`users.role_id`); a role holds privileges, each one action (view, add, edit, delete, approve) on one screen id, checked on every route and used to hide what a person may not do (see *Access, audit and modules*) |
+| Auth | Payroll-style JWT login against `users` table (separate from `officers`), in an HttpOnly, `SameSite=Strict` cookie (the cookie only, see *Security*) naming a `user_sessions` row (so a session can be signed out, locked and refused). Every account belongs to an officer (owner's rule, 19/11/2026): `users.service_number` is required, unique, and is the account's user name, the Hicad administrator `HICO001` included (an officer of that service number is in the demo data); it also decides *View My Details*, which so works for every account. **An account's name is its officer's** (`src/shared/officer-name.js`: rank abbreviation, surname, first name, as the rest of the app writes an officer's name); `users.full_name` is not read. Each user has one role (`users.role_id`); a role holds privileges, each one action (view, add, edit, delete, approve) on one screen id, checked on every route and used to hide what a person may not do (see *Access, audit and modules*) |
 | Out of scope (for now) | CI pipelines. Importing the real records from the old database (later, once the tables are settled) |
 | Current focus | Phase 1 is built: every module of the old menu works end to end on demo data (`docs/PLAN.md`) |
 
@@ -680,6 +680,47 @@ module.exports = {
   sign-in throttle). While locked the page is hidden and inert, the server answers 423 `SESSION_LOCKED`, and
   every open tab locks, unlocks and signs out together. The server also locks a session that made no request
   for the idle time plus `SESSION_SERVER_GRACE_SECONDS` (120), so a closed or sleeping tab reopens locked.
+
+## Security
+
+The repository is public, so nothing secret lives in its code (S1, wave 5, owner 28/12/2026). Each rule is proven by
+`tests/e2e/security-walkthrough.js`.
+
+- **No public session key.** `src/config/index.js` starts on the development key only when `NODE_ENV=development` is
+  set explicitly. Production, or an environment that does not declare `NODE_ENV`, refuses to start without a strong
+  `JWT_SECRET` (set, not a placeholder, not the development key, at least 32 characters), with a plain message that
+  never repeats the key. `.env.example` and `docker-compose.yml` set `NODE_ENV=development` for local use.
+- **No demo data on a live server.** `npm run seed` and `npm run migrate:fresh` (every path that runs the seeds,
+  `src/db/migrator.js`) refuse when `NODE_ENV=production`: the demo accounts' passwords are written in this repository.
+- **The real client address.** `trust proxy` is the loopback address (and a Unix socket, which has no address), or the
+  addresses in `TRUST_PROXY`: only the front web server on the machine names the client in `X-Forwarded-For`.
+  `req.ip` feeds the sign-in throttle and the audit trail. The front server must set that header itself
+  (`docs/runbooks/deployment.md`, "Security settings").
+- **Never framed by another site.** Helmet's `frameguard` is `sameorigin` and the CSP's `frame-ancestors` is `'self'`:
+  the app's own PDF preview still frames its own pages. `worker-src` is `'self'` only (PDF.js's worker and the service
+  worker are served from the app's origin). The old embedded-preview allowance (other sites may frame the app, and the
+  cookie is `SameSite=None; Partitioned`) is open only with `NODE_ENV=development` **and** `ALLOW_EMBED=true`.
+- **The cookie only, and a header on every change.** The session is the `navalpers_session` cookie, `HttpOnly`,
+  `SameSite=Strict`, and `Secure` on HTTPS. The server ignores `Authorization: Bearer`; the sign-in answer carries no
+  token; `public/js/core/api.js` keeps nothing in `localStorage` or `sessionStorage`. Every POST, PUT, PATCH and DELETE
+  under `/api` must carry `X-Requested-With: navpers` (403 `CSRF` without it): `api.js` adds it to every request,
+  uploads and downloads included, and a section that calls `fetch()` itself spreads `APP_HEADERS` from `api.js`.
+  `public/js/core/choices.js` (never edited) loads its lists with plain GETs through the same-origin cookie.
+- **`Permissions-Policy`** switches off the browser features NAVPERS does not use: camera, microphone, geolocation,
+  payment, usb, serial, bluetooth, accelerometer, gyroscope, magnetometer, midi, display-capture, screen-wake-lock.
+- **No one gives more than they hold.** Only a full-access role makes an administrator (an account in a full-access
+  role) or edits, resets, deactivates or reactivates one's account (403 `ADMINISTRATORS_ONLY`, `users.service.js`).
+  No one gives a role a privilege their own role does not hold (403 `BEYOND_OWN_ROLE`, `access.service.js`; only the
+  privileges an edit adds count), nor gives an account a role holding one (403 `BEYOND_OWN_ROLE`, `users.service.js`,
+  on an add or a change of role; `GET /api/users/meta` marks each role `grantable`). A full-access role cannot be made at all: only the seeded Administrator role has
+  full access. Manage Users, Manage Roles and Manage Password do not offer what the server refuses.
+- **Failed sign-ins and a throttle that survives a restart.** A refused sign-in is audited as `SIGN IN FAILED` with
+  why (wrong password, unknown user, inactive account); an unknown user is recorded as `unknown`, never by the name
+  typed, and never a password. The failed-password throttle (25 in 15 minutes per address) also counts the address's
+  `SIGN IN FAILED` rows since its last sign-in, so a restart does not wipe it. `express-rate-limit` puts a wall of
+  300 requests in 15 minutes per address on the public sign-in, Forgot Password and reset routes.
+- **Never print, log, audit or commit a secret**: no key, password, code or token in a file, a message or a report.
+  `.env.example` holds placeholders only.
 
 ## Not carried over from the old app
 

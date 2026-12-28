@@ -23,16 +23,21 @@ if (!/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(BASE)) {
   process.exit(1);
 }
 
-let token = '';
+// the session cookie the sign-in sets (NAVPERS takes the session from this cookie only, never a Bearer header)
+let cookie = '';
 async function call(method, path, body) {
   const res = await fetch(BASE + path, {
     method,
     headers: {
+      // every request that changes something must carry this header (403 CSRF without it)
+      'X-Requested-With': 'navpers',
       ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(cookie ? { Cookie: cookie } : {}),
     },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
+  const set = /navalpers_session=[^;]+/.exec(res.headers.get('set-cookie') || '');
+  if (set) cookie = set[0];
   const json = (res.headers.get('content-type') || '').includes('json') ? await res.json() : null;
   return { status: res.status, json };
 }
@@ -59,8 +64,7 @@ const dmy = (iso) => String(iso).slice(0, 10).split('-').reverse().join('/');
   const health = await call('GET', '/api/health');
   expect('the server and the database are up', health.status === 200 && health.json.data.database === 'connected', health);
   const login = await call('POST', '/api/auth/login', { username: USER, password: PASS });
-  expect(`sign in as ${USER}`, login.status === 200 && login.json.data.token, login);
-  token = login.json.data.token;
+  expect(`sign in as ${USER}`, login.status === 200 && !!cookie, login);
   const opt = await call('GET', '/api/appointment/options');
   expect('options: ships, appointments, approving ranks and today', opt.status === 200 && opt.json.data.ships.length && opt.json.data.appointments.length, opt);
   const { today, ships, appointments, approverRanks, rule } = opt.json.data;

@@ -104,7 +104,7 @@ function wanted(opts) {
 
 async function login(origin, account) {
   const [username, password] = ACCOUNTS[account];
-  const res = await fetch(`${origin}/api/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password }) });
+  const res = await fetch(`${origin}/api/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'navpers' }, body: JSON.stringify({ username, password }) });
   if (!res.ok) throw new Error(`${account} could not sign in (${res.status}): is the app running on a fresh seeded database?`);
   const cookie = /navalpers_session=([^;]+)/.exec(res.headers.get('set-cookie') || '');
   if (!cookie) throw new Error(`${account}: the sign-in set no session`);

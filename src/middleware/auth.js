@@ -1,8 +1,9 @@
 'use strict';
 
 /*
- * Who is signed in. The session cookie (or a Bearer token) carries a JWT naming the session
- * row; requireAuth loads the session, the user, their role and privileges on every request
+ * Who is signed in. The session cookie, and only the cookie, carries a JWT naming the session
+ * row (an Authorization: Bearer header is ignored, so every request is covered by SameSite and
+ * the X-Requested-With check in src/app.js); requireAuth loads the session, the user, their role and privileges on every request
  * (so a role change or a deactivated account takes effect at once) into req.user, and the
  * actor for the audit trail into req.actor.
  *
@@ -46,49 +47,31 @@ function isSecureRequest(req) {
   return proto === 'https';
 }
 
-function setSessionCookie(req, res, token) {
+// HttpOnly and SameSite=Strict, and Secure on HTTPS. Only the embedded-preview allowance (NODE_ENV=development and
+// ALLOW_EMBED=true) keeps the old cross-site cookie (SameSite=None; Partitioned) a preview frame on another site needs.
+function cookieParts(req, value, maxAge) {
+  const parts = [`${COOKIE_NAME}=${value}`, 'Path=/', `Max-Age=${maxAge}`, 'HttpOnly'];
   const secure = isSecureRequest(req);
-  const parts = [
-    `${COOKIE_NAME}=${encodeURIComponent(token)}`,
-    'Path=/',
-    `Max-Age=${EIGHT_HOURS_SECONDS}`,
-    'HttpOnly',
-  ];
-  if (secure) {
-    // SameSite=None + Partitioned (CHIPS) allows HttpOnly cookies to work in both standalone HTTPS and embedded previews
-    parts.push('SameSite=None', 'Secure', 'Partitioned');
-  } else {
-    parts.push('SameSite=Lax');
+  if (config.allowEmbed && secure) parts.push('SameSite=None', 'Secure', 'Partitioned');
+  else {
+    parts.push('SameSite=Strict');
+    if (secure) parts.push('Secure');
   }
-  res.setHeader('Set-Cookie', parts.join('; '));
+  return parts.join('; ');
+}
+
+function setSessionCookie(req, res, token) {
+  res.setHeader('Set-Cookie', cookieParts(req, encodeURIComponent(token), EIGHT_HOURS_SECONDS));
 }
 
 function clearSessionCookie(req, res) {
-  const secure = isSecureRequest(req);
-  const parts = [
-    `${COOKIE_NAME}=`,
-    'Path=/',
-    'Max-Age=0',
-    'HttpOnly',
-  ];
-  if (secure) {
-    parts.push('SameSite=None', 'Secure', 'Partitioned');
-  } else {
-    parts.push('SameSite=Lax');
-  }
-  res.setHeader('Set-Cookie', parts.join('; '));
+  res.setHeader('Set-Cookie', cookieParts(req, '', 0));
 }
 
+// the session cookie only: no Bearer tokens
 function extractToken(req) {
   const cookies = parseCookies(req.headers.cookie);
-  if (cookies[COOKIE_NAME]) {
-    return cookies[COOKIE_NAME];
-  }
-  const authHeader = req.headers.authorization || '';
-  if (authHeader.startsWith('Bearer ')) {
-    return authHeader.slice(7).trim();
-  }
-  return null;
+  return cookies[COOKIE_NAME] || null;
 }
 
 function authenticate({ allowLocked, allowPasswordChange = allowLocked }) {

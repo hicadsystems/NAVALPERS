@@ -76,7 +76,7 @@ const api = (page, method, url, data) => page.evaluate(async ({ method, url, dat
   const res = await fetch(url, {
     method,
     credentials: 'include',
-    headers: data && !(data instanceof FormData) ? { 'Content-Type': 'application/json' } : {},
+    headers: data && !(data instanceof FormData) ? { 'Content-Type': 'application/json', 'X-Requested-With': 'navpers' } : { 'X-Requested-With': 'navpers' },
     body: data ? JSON.stringify(data) : undefined,
   });
   let body = null;
@@ -90,7 +90,7 @@ async function uploadVia(page, url, field, name, mime, base64, extra = {}) {
     const fd = new FormData();
     Object.entries(extra).forEach(([k, v]) => fd.append(k, v));
     fd.append(field, new File([bytes], name, { type: mime }));
-    const res = await fetch(url, { method: 'POST', credentials: 'include', body: fd });
+    const res = await fetch(url, { method: 'POST', credentials: 'include', headers: { 'X-Requested-With': 'navpers' }, body: fd });
     let body = null;
     try { body = await res.json(); } catch (_) { body = null; }
     return { status: res.status, body };

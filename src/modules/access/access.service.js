@@ -3,7 +3,7 @@
 const db = require('../../db');
 const audit = require('../../shared/audit');
 const accessRepo = require('./access.repo');
-const { validationError, notFound, conflict } = require('../../shared/errors');
+const { validationError, notFound, conflict, forbidden } = require('../../shared/errors');
 
 const PAGE_SIZE = 25;
 
@@ -180,9 +180,26 @@ function grantChanges(before, after) {
   return out;
 }
 
+/**
+ * No one gives a role a privilege their own role does not hold, or they could raise themselves (403 BEYOND_OWN_ROLE).
+ * A full-access role holds every privilege. Only the privileges an edit adds count: one already on the role stays.
+ * A full-access role cannot be made here at all (only the seeded Administrator role has full access).
+ */
+async function assertMayGrant(actor, added, conn) {
+  if (!added.length) return;
+  const own = await accessRepo.findRoleOfUser(actor.userId, conn);
+  if (own && own.full_access) return;
+  const held = new Set((own ? await accessRepo.listRoleGrants(own.id, conn) : []).map((g) => `${g.screen}:${g.action}`));
+  const beyond = added.filter((g) => !held.has(`${g.screen}:${g.action}`));
+  if (beyond.length) {
+    throw forbidden(`You can give only the privileges your own role holds. Not yours: ${grantText(beyond)}.`, 'BEYOND_OWN_ROLE');
+  }
+}
+
 async function createRole(body, actor) {
   const id = await db.transaction(async (tx) => {
     const f = await parseRole(body, {}, tx.connection);
+    await assertMayGrant(actor, f.grants, tx.connection);
     const newId = await accessRepo.insertRole({ name: f.name, description: f.description, createdBy: actor.userId }, tx.connection);
     await accessRepo.setRoleGrants(newId, f.grants, actor.userId, tx.connection);
     const changes = audit.diff(null, { name: f.name, description: f.description });
@@ -207,6 +224,8 @@ async function updateRole(idRaw, body, actor) {
     assertEditable(role);
     const f = await parseRole(body, { currentId: id }, tx.connection);
     const beforeGrants = await accessRepo.listRoleGrants(id, tx.connection);
+    const had = new Set(beforeGrants.map((g) => `${g.screen}:${g.action}`));
+    await assertMayGrant(actor, f.grants.filter((g) => !had.has(`${g.screen}:${g.action}`)), tx.connection);
     await accessRepo.updateRole(id, f, tx.connection);
     await accessRepo.setRoleGrants(id, f.grants, actor.userId, tx.connection);
     const changes = audit.diff({ name: role.name, description: role.description }, { name: f.name, description: f.description });

@@ -93,7 +93,7 @@ async function signIn(page, who) {
 }
 
 const api = (page, method, url, data) => page.evaluate(async ({ method, url, data }) => {
-  const res = await fetch(url, { method, credentials: 'include', headers: data ? { 'Content-Type': 'application/json' } : {}, body: data ? JSON.stringify(data) : undefined });
+  const res = await fetch(url, { method, credentials: 'include', headers: data ? { 'Content-Type': 'application/json', 'X-Requested-With': 'navpers' } : { 'X-Requested-With': 'navpers' }, body: data ? JSON.stringify(data) : undefined });
   let body = null;
   try { body = await res.json(); } catch (_) { body = null; }
   return { status: res.status, body };
@@ -109,7 +109,7 @@ const fileHead = (page, url) => page.evaluate(async (u) => {
 const sendFile = (page, url, name, bytes, type = 'application/octet-stream') => page.evaluate(async ({ url, name, bytes, type }) => {
   const fd = new FormData();
   fd.append('file', new Blob([new Uint8Array(bytes)], { type }), name);
-  const res = await fetch(url, { method: 'POST', credentials: 'include', body: fd });
+  const res = await fetch(url, { method: 'POST', credentials: 'include', headers: { 'X-Requested-With': 'navpers' }, body: fd });
   let body = null;
   try { body = await res.json(); } catch (_) { body = null; }
   return { status: res.status, body };
@@ -407,7 +407,7 @@ async function adminFlow(browser, db, state) {
   check((await one(db, "SELECT COUNT(*) AS n FROM user_sessions s JOIN users u ON u.id = s.user_id WHERE u.username = 'NN/0072' AND s.ended_at IS NULL")).n === 0, 'Closing: its sessions ended');
   check((await api(makerSession.page, 'GET', '/api/auth/me')).status === 401, 'Closing: the signed-in officer is refused at its next request (401)');
   await makerSession.context.close();
-  const relogin = await page.evaluate(async () => (await fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: 'NN/0072', password: 'Admin@123' }) })).status);
+  const relogin = await page.evaluate(async () => (await fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'navpers' }, body: JSON.stringify({ username: 'NN/0072', password: 'Admin@123' }) })).status);
   check(relogin === 403 || relogin === 401, 'Closing: and cannot sign in again', String(relogin));
   const accountApi = await api(page, 'GET', '/api/users?q=NN/0072');
   check(accountApi.status === 200 && /Inactive|"isActive":false/.test(JSON.stringify(accountApi.body)), 'Closing: Manage Users shows the account as inactive');

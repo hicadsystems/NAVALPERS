@@ -19,8 +19,8 @@ router.get('/', requirePrivilege('admin.users', 'view'), asyncHandler(async (req
   res.json({ data: r.items, meta: { page: r.page, pageSize: r.pageSize, total: r.total, totalPages: r.totalPages } });
 }));
 
-router.get('/meta', requirePrivilege('admin.users', 'view'), asyncHandler(async (_req, res) => {
-  res.json({ data: await usersService.meta() });
+router.get('/meta', requirePrivilege('admin.users', 'view'), asyncHandler(async (req, res) => {
+  res.json({ data: await usersService.meta(req.actor) });
 }));
 
 // Manage Password: one account by service number or user name
