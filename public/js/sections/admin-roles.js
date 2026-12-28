@@ -9,10 +9,11 @@
  *
  * The Administrator role (full access) opens read-only: it cannot be edited or deleted. A role that
  * still has users cannot be deleted, and role names are unique (the server says so). A change applies
- * from the users' next request; nobody is signed out.
+ * from the users' next request; nobody is signed out. Nobody gives a role a privilege their own role does not
+ * hold (S1): such an action is not offered unless the role already has it (the server answers 403 BEYOND_OWN_ROLE).
  */
 import { api } from '../core/api.js';
-import { can } from '../core/access.js';
+import { can, hasFullAccess } from '../core/access.js';
 import { h, cx } from '../ui/html.js';
 import { icon } from '../core/icons.js';
 import { pageHeader } from '../ui/page-header.js';
@@ -84,6 +85,9 @@ export async function mountAdminRoles(outlet, { info } = {}) {
     // the grid's state: { screen: Set(actions) }
     const grants = {};
     Object.entries((role && role.privileges) || {}).forEach(([s, a]) => { grants[s] = new Set(a); });
+    // what may be given: what the person's own role holds (everything with full access), or what the role has already
+    const had = (role && role.privileges) || {};
+    const mayGive = (s, a) => hasFullAccess() || can(s, a) || (Array.isArray(had[s]) && had[s].includes(a));
 
     const form = h('form', { className: 'space-y-4', novalidate: true, autocomplete: 'off' });
     const top = h('div', { className: 'grid grid-cols-2 gap-4 phone:grid-cols-1' }, [
@@ -99,11 +103,11 @@ export async function mountAdminRoles(outlet, { info } = {}) {
 
     function drawGrid() {
       grid.replaceChildren(...catalogue.modules.map((mod) => {
-        const all = mod.screens.flatMap((s) => s.actions.map((a) => [s.screen, a]));
-        const allOn = all.every(([s, a]) => grants[s] && grants[s].has(a));
+        const all = mod.screens.flatMap((s) => s.actions.map((a) => [s.screen, a])).filter(([s, a]) => mayGive(s, a));
+        const allOn = all.length > 0 && all.every(([s, a]) => grants[s] && grants[s].has(a));
         const head = h('div', { className: 'flex items-center gap-3 border-b border-border/70 bg-subtle/70 px-4 py-2' }, [
           h('h3', { className: 'flex-1 text-2xs font-semibold uppercase tracking-widest text-muted-foreground', text: mod.label }),
-          readOnly ? null : button({
+          readOnly || !all.length ? null : button({
             label: allOn ? 'Clear' : 'Select All',
             variant: 'ghost',
             ariaLabel: `${allOn ? 'Clear' : 'Select all of'} ${mod.label}`,
@@ -120,14 +124,14 @@ export async function mountAdminRoles(outlet, { info } = {}) {
           const hasView = s.actions.includes('view');
           return h('div', { className: 'flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border/70 px-4 py-2.5 first:border-t-0', dataset: { screen: s.screen } }, [
             h('span', { className: 'min-w-0 flex-1 basis-48 text-sm font-medium', text: s.label }),
-            h('span', { className: 'flex flex-wrap gap-1.5' }, s.actions.map((a) => actionChip(ACTION_LABEL[a] || a, set.has(a), readOnly, () => {
+            h('span', { className: 'flex flex-wrap gap-1.5' }, s.actions.map((a) => actionChip(ACTION_LABEL[a] || a, set.has(a), readOnly || (!set.has(a) && !mayGive(s.screen, a)), () => {
               const cur = (grants[s.screen] = grants[s.screen] || new Set());
               if (cur.has(a)) {
                 cur.delete(a);
                 if (a === 'view') cur.clear(); // nothing else works without View
               } else {
                 cur.add(a);
-                if (hasView) cur.add('view');
+                if (hasView && mayGive(s.screen, 'view')) cur.add('view');
               }
               drawGrid();
             }))),

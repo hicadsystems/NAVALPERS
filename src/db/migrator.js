@@ -384,7 +384,16 @@ function copySeedDocuments() {
   return copied;
 }
 
+// The seeds are demo data: demo officers and accounts whose passwords are written in the repository. They must never
+// reach a live database, so every path that runs them (npm run seed, migrate:fresh) refuses when NODE_ENV=production.
+function refuseSeedsInProduction() {
+  if (config.isProduction) {
+    throw new Error('Refusing to run the seeds when NODE_ENV=production: they load demo accounts with known passwords.');
+  }
+}
+
 async function runSeedsOnConn(conn) {
+  refuseSeedsInProduction();
   await syncPrivilegeCatalogue();
   copySeedDocuments();
   const seedFiles = readDiskSqlFiles(SEEDS_DIR);
@@ -583,6 +592,7 @@ function makeMigration(rawName) {
 }
 
 async function seed() {
+  refuseSeedsInProduction();
   return withLock((conn) => runSeedsOnConn(conn));
 }
 

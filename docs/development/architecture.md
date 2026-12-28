@@ -68,7 +68,7 @@ Never build SQL from unvalidated input. Only validated identifiers or sort field
 
 ## Authentication and access
 
-The browser sends an HttpOnly cookie or, when supported, a Bearer token. `requireAuth` resolves the session, user, role, privileges, lock state, and password-change state on every request.
+The browser sends the session as an HttpOnly, `SameSite=Strict` cookie, and only as that cookie: an `Authorization: Bearer` header is ignored. Every request that changes something (POST, PUT, PATCH, DELETE) must also carry `X-Requested-With: navpers` (403 `CSRF` without it), which `public/js/core/api.js` adds. `requireAuth` resolves the session, user, role, privileges, lock state, and password-change state on every request.
 
 Privileges use a `screen:action` key, such as `notices.board:add`. Screen IDs are declared in each module's manifest and must be spelt identically in the route guards and in `public/js/core/nav.js`. Actions are `view`, `add`, `edit`, `delete`, and `approve`. The privilege catalogue is rebuilt from the manifests whenever the server starts; it only ever adds entries, so retired privileges must be deleted by a migration.
 

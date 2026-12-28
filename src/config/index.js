@@ -16,11 +16,36 @@ function toPositiveNumber(value, fallback) {
   return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
 }
 
-const env = (process.env.NODE_ENV || 'development').trim();
+// NODE_ENV as declared; an environment that is not declared counts as production for the session key
+const declaredEnv = (process.env.NODE_ENV || '').trim();
+const env = declaredEnv || 'development';
 const jwtSecret = process.env.JWT_SECRET || '';
+// the development fallback key (in the public repository, so never trusted outside development)
+const DEV_FALLBACK_SECRET = 'navalpers-local-dev-secret-change-me';
+// ALLOW_EMBED=true opens the old embedded-preview allowance (frames from other sites, a cross-site cookie);
+// it counts only when NODE_ENV=development is declared as well
+const allowEmbed = declaredEnv === 'development' && /^(1|true|yes)$/i.test((process.env.ALLOW_EMBED || '').trim());
 
-if (env === 'production' && (!jwtSecret || jwtSecret.includes('replace-with') || jwtSecret.includes('change-this'))) {
-  throw new Error('FATAL: Set a strong JWT_SECRET in .env before running in production.');
+/** Why the session key is not strong enough, or null: set, not a placeholder or the fallback, 32 characters or more. */
+function weakSecretReason(secret) {
+  if (!secret) return 'JWT_SECRET is not set';
+  if (secret === DEV_FALLBACK_SECRET || /replace-with|change-this|change-me|placeholder/i.test(secret)) {
+    return 'JWT_SECRET is a placeholder or the development key';
+  }
+  if (secret.length < 32) return 'JWT_SECRET is shorter than 32 characters';
+  return null;
+}
+
+// The development key is in the public repository: anyone could sign a session with it. The server starts on it
+// only when NODE_ENV=development is declared; production, or an environment that is not declared, needs a strong key.
+const weakReason = weakSecretReason(jwtSecret);
+if (declaredEnv !== 'development' && weakReason) {
+  throw new Error(
+    `FATAL: ${weakReason}. NODE_ENV is ${declaredEnv ? `"${declaredEnv}"` : 'not set'}, so NAVPERS refuses to start without a strong `
+    + 'JWT_SECRET (at least 32 characters, not a placeholder). Make one with: '
+    + 'node -e "console.log(require(\'crypto\').randomBytes(48).toString(\'hex\'))" '
+    + 'For local use only, set NODE_ENV=development.'
+  );
 }
 
 const uploadRoot = process.env.UPLOAD_DIR
@@ -30,7 +55,12 @@ const uploadRoot = process.env.UPLOAD_DIR
 const config = Object.freeze({
   env,
   isProduction: env === 'production',
+  isDevelopment: declaredEnv === 'development',
+  // the old embedded-preview allowance: development and ALLOW_EMBED=true only
+  allowEmbed,
   host: process.env.HOST || '0.0.0.0',
+  // proxies trusted to name the client (X-Forwarded-For): the loopback address unless TRUST_PROXY lists others
+  trustProxy: (process.env.TRUST_PROXY || 'loopback').split(',').map((v) => v.trim()).filter(Boolean),
   port: toInt(process.env.PORT, 3000),
   rootDir: ROOT_DIR,
   publicDir: path.join(ROOT_DIR, 'public'),
@@ -45,7 +75,7 @@ const config = Object.freeze({
   }),
 
   jwt: Object.freeze({
-    secret: jwtSecret || 'navalpers-local-dev-secret-change-me',
+    secret: jwtSecret || DEV_FALLBACK_SECRET,
     expiresIn: process.env.JWT_EXPIRES_IN || '8h',
   }),
 

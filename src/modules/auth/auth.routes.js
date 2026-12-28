@@ -5,6 +5,7 @@
  * themselves (sign in needs no session; the rest need one, locked or not).
  */
 const express = require('express');
+const { rateLimit } = require('express-rate-limit');
 const authService = require('./auth.service');
 const reset = require('./auth.reset');
 const throttle = require('./auth.throttle');
@@ -15,20 +16,34 @@ const router = express.Router();
 
 const clientKey = (req) => req.ip || 'unknown';
 
+// Every request to the public routes (sign in, Forgot Password), per client address: far above a person's use, a wall
+// for a script, on top of the failed-password throttle.
+const publicLimit = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 300,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  handler: (_req, res) => res.status(429).json({
+    error: { code: 'TOO_MANY_REQUESTS', message: 'Too many requests. Please wait 15 minutes and try again.' },
+  }),
+});
+
 router.post(
   '/login',
+  publicLimit,
   asyncHandler(async (req, res) => {
     const key = clientKey(req);
-    throttle.check(key);
+    await throttle.check(key);
 
     try {
+      // the token goes in the HttpOnly cookie only, never in the answer (no script on the page can read it)
       const { token, user } = await authService.login(
         { username: req.body?.username, password: req.body?.password },
         { ip: req.ip, userAgent: req.headers['user-agent'] || null }
       );
       throttle.clear(key);
       setSessionCookie(req, res, token);
-      res.json({ data: { user, token } });
+      res.json({ data: { user } });
     } catch (err) {
       if (err && err.code === 'INVALID_CREDENTIALS') throttle.fail(key);
       throw err;
@@ -41,11 +56,12 @@ router.post(
 // e-mail address. Every request counts against the client's throttle, like a failed sign-in.
 router.post(
   '/forgot-password',
+  publicLimit,
   asyncHandler(async (req, res) => {
     const key = clientKey(req);
     const meta = { ip: req.ip, userAgent: req.headers['user-agent'] || null };
     try {
-      throttle.check(key);
+      await throttle.check(key);
     } catch (err) {
       if (err && err.code === 'TOO_MANY_ATTEMPTS') {
         return res.json({ data: await reset.throttledAnswer() });
@@ -61,9 +77,10 @@ router.post(
 // Step 2: the code and the new password. A wrong code counts against the client's throttle.
 router.post(
   '/reset-password',
+  publicLimit,
   asyncHandler(async (req, res) => {
     const key = clientKey(req);
-    throttle.check(key);
+    await throttle.check(key);
     try {
       const result = await reset.resetPassword(req.body || {}, { ip: req.ip, userAgent: req.headers['user-agent'] || null });
       throttle.clear(key);
@@ -120,7 +137,7 @@ router.post(
   requireAuth.allowPasswordChange,
   asyncHandler(async (req, res) => {
     const key = clientKey(req);
-    throttle.check(key);
+    await throttle.check(key);
     try {
       const result = await authService.changePassword(req.user, req.actor, req.body || {});
       throttle.clear(key);
@@ -146,7 +163,7 @@ router.post(
   requireAuth.allowLocked,
   asyncHandler(async (req, res) => {
     const key = clientKey(req);
-    throttle.check(key);
+    await throttle.check(key);
     try {
       const result = await authService.unlockSession(req.user, req.body?.password, req.actor);
       throttle.clear(key);

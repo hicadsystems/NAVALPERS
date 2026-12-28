@@ -100,7 +100,7 @@ const api = (page, method, url, data) => page.evaluate(async ({ method, url, dat
   const res = await fetch(url, {
     method,
     credentials: 'include',
-    headers: data ? { 'Content-Type': 'application/json' } : {},
+    headers: data ? { 'Content-Type': 'application/json', 'X-Requested-With': 'navpers' } : { 'X-Requested-With': 'navpers' },
     body: data ? JSON.stringify(data) : undefined,
   });
   let body = null;
@@ -110,7 +110,7 @@ const api = (page, method, url, data) => page.evaluate(async ({ method, url, dat
 
 /** A request with no session, for sign-in checks. */
 const anon = (page, method, url, data) => page.evaluate(async ({ method, url, data }) => {
-  const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: data ? JSON.stringify(data) : undefined, credentials: 'omit' });
+  const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'navpers' }, body: data ? JSON.stringify(data) : undefined, credentials: 'omit' });
   let body = null;
   try { body = await res.json(); } catch (_) { body = null; }
   return { status: res.status, body };
@@ -960,22 +960,26 @@ async function guards(browser) {
   const noView = await api(page, 'POST', '/api/access/roles', { name: `WT NoView ${TAG}`, privileges: { 'officers.edit': ['edit'] } });
   check(noView.status === 422, 'Edit without View is refused');
 
-  // the last active administrator: a person who manages users but is not an administrator
+  // the last active administrator: a person who manages users but is not an administrator. Since S1 only a full-access
+  // role reaches an administrator's account (403 ADMINISTRATORS_ONLY), and nobody deactivates or moves their own, so the
+  // last-administrator guard (LAST_ADMIN) stays only as a backstop the API can no longer reach.
   const mctx = await open(browser, { viewport: DESKTOP, theme: 'light' });
   await signIn(mctx.page, MANAGER);
   const adminsBefore = (await api(mctx.page, 'GET', '/api/users?active=1')).body.data.filter((u) => u.fullAccess);
   check(adminsBefore.length === 1 && adminsBefore[0].username === 'HICO001', 'HICO001 is the only active administrator');
   const last = await api(mctx.page, 'POST', `/api/users/${me.id}/deactivate`);
-  check(last.status === 409 && last.body.error.code === 'LAST_ADMIN', 'the last active administrator cannot be deactivated');
+  check(last.status === 403 && last.body.error.code === 'ADMINISTRATORS_ONLY', 'the last active administrator cannot be deactivated (by anyone but an administrator: 403)');
   const lastMove = await api(mctx.page, 'PUT', `/api/users/${me.id}`, { fullName: me.fullName, roleId: roleId('Auditor') });
-  check(lastMove.status === 409 && lastMove.body.error.code === 'LAST_ADMIN', 'the last active administrator cannot be moved to another role');
-  // with a second administrator, the first can be moved
+  check(lastMove.status === 403 && lastMove.body.error.code === 'ADMINISTRATORS_ONLY', 'the last active administrator cannot be moved to another role (403)');
+  // with a second administrator, one administrator moves or deactivates the other; the manager still cannot
   const second = await api(page, 'POST', '/api/users', { serviceNumber: 'NN/0012', fullName: 'WT Second Admin', roleId: adminRole });
   check(second.status === 201, 'a second administrator is added');
-  const moved = await api(mctx.page, 'PUT', `/api/users/${second.body.data.user.id}`, { fullName: 'WT Second Admin', roleId: roleId('Auditor') });
-  check(moved.status === 200, 'with another administrator active, one may be moved');
-  const second2 = await api(mctx.page, 'POST', `/api/users/${second.body.data.user.id}/deactivate`);
-  check(second2.status === 200, 'and a spare administrator can be deactivated');
+  const notByManager = await api(mctx.page, 'PUT', `/api/users/${second.body.data.user.id}`, { fullName: 'WT Second Admin', roleId: roleId('Auditor') });
+  check(notByManager.status === 403 && notByManager.body.error.code === 'ADMINISTRATORS_ONLY', 'the manager cannot move the second administrator (403)');
+  const moved = await api(page, 'PUT', `/api/users/${second.body.data.user.id}`, { fullName: 'WT Second Admin', roleId: roleId('Auditor') });
+  check(moved.status === 200, 'with another administrator active, the Administrator may move one');
+  const second2 = await api(page, 'POST', `/api/users/${second.body.data.user.id}/deactivate`);
+  check(second2.status === 200, 'and a spare account (no longer an administrator) can be deactivated');
   check(mctx.errors.length === 0, 'guards: no browser errors (manager)', mctx.errors.join(' | '));
   await mctx.context.close();
 

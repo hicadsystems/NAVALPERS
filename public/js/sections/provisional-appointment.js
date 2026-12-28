@@ -12,7 +12,7 @@
  * Lists are 25 a page from the server; a row opens its record in a dialog (a sheet on a phone) holding its actions.
  * The rules are the server's (provisional-appointment.service.js); its messages land under the fields.
  */
-import { downloadFile } from '../core/api.js';
+import { downloadFile, APP_HEADERS } from '../core/api.js';
 import { pageHeader } from '../ui/page-header.js';
 import { confirmDialog } from '../ui/confirm.js';
 import { emptyState } from '../ui/empty-state.js';
@@ -263,7 +263,7 @@ export function mountUpload(outlet, { info } = {}) {
 
   async function rowsToCheck() {
     try {
-      const res = await fetch(`${BASE}/upload/check.xlsx`, { method: 'POST', credentials: 'include', body: form() });
+      const res = await fetch(`${BASE}/upload/check.xlsx`, { method: 'POST', credentials: 'include', headers: { ...APP_HEADERS }, body: form() });
       if (!res.ok) throw new Error('Could not make the file.');
       const url = URL.createObjectURL(await res.blob());
       const a = h('a', { href: url, download: 'Navpers Rows To Check.xlsx' });

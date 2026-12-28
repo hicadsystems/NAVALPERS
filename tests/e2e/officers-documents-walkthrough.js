@@ -82,7 +82,7 @@ async function signIn(page, who) {
 }
 
 const api = (page, method, url, data) => page.evaluate(async ({ method, url, data }) => {
-  const res = await fetch(url, { method, credentials: 'include', headers: data ? { 'Content-Type': 'application/json' } : {}, body: data ? JSON.stringify(data) : undefined });
+  const res = await fetch(url, { method, credentials: 'include', headers: data ? { 'Content-Type': 'application/json', 'X-Requested-With': 'navpers' } : { 'X-Requested-With': 'navpers' }, body: data ? JSON.stringify(data) : undefined });
   const text = await res.text();
   let body = null;
   try { body = JSON.parse(text); } catch (_) { body = null; }
@@ -92,7 +92,7 @@ const upload = (page, url, fields, name) => page.evaluate(async ({ url, fields, 
   const form = new FormData();
   for (const [k, v] of Object.entries(fields)) form.append(k, v);
   form.append('document', new Blob([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))], { type: 'application/pdf' }), name);
-  const res = await fetch(url, { method: 'POST', credentials: 'include', body: form });
+  const res = await fetch(url, { method: 'POST', credentials: 'include', headers: { 'X-Requested-With': 'navpers' }, body: form });
   const text = await res.text();
   let body = null;
   try { body = JSON.parse(text); } catch (_) { body = null; }

@@ -1,5 +1,3 @@
-const TOKEN_STORAGE_KEY = 'navalpers_session_fallback';
-
 // The session lock (shell/lock.js) registers here: a 423 SESSION_LOCKED answer shows it.
 let lockedHandler = null;
 export function setLockedHandler(fn) {
@@ -9,33 +7,22 @@ function reportLocked(payload) {
   if (lockedHandler) lockedHandler((payload && payload.error && payload.error.fields && payload.error.fields.reason) || 'idle');
 }
 
-export function setFallbackToken(token) {
-  try {
-    if (token) {
-      sessionStorage.setItem(TOKEN_STORAGE_KEY, token);
-    } else {
-      sessionStorage.removeItem(TOKEN_STORAGE_KEY);
-    }
-  } catch (_) {
-    // Ignore storage restriction errors
-  }
+// The session is the HttpOnly cookie only: no token is kept where a script on the page could read it. A copy that an
+// earlier version kept in this tab's storage is removed.
+try {
+  sessionStorage.removeItem('navalpers_session_fallback');
+} catch (_) {
+  // storage may be unavailable
 }
 
-export function getFallbackToken() {
-  try {
-    return sessionStorage.getItem(TOKEN_STORAGE_KEY);
-  } catch (_) {
-    return null;
-  }
-}
+/**
+ * Sent with every request: the server refuses a request that changes something (POST, PUT, PATCH, DELETE) without it
+ * (403 CSRF), and a page on another site cannot add it. A section that calls fetch() itself spreads these in.
+ */
+export const APP_HEADERS = Object.freeze({ 'X-Requested-With': 'navpers' });
 
 function buildAuthHeaders(extra = {}) {
-  const headers = { ...extra };
-  const token = getFallbackToken();
-  if (token && !headers.Authorization) {
-    headers.Authorization = `Bearer ${token}`;
-  }
-  return headers;
+  return { ...APP_HEADERS, ...extra };
 }
 
 /** What a person reads when the network or the server cannot be reached (a fetch TypeError, not an HTTP error). */
@@ -75,7 +62,6 @@ async function request(url, { method = 'GET', body = undefined, isFormData = fal
   });
 
   if (response.status === 401 && !skipAuthRedirect) {
-    setFallbackToken(null);
     if (!window.location.pathname.endsWith('/index.html') && window.location.pathname !== '/' && window.location.pathname !== '/login') {
       window.location.href = '/index.html';
     }
@@ -113,7 +99,6 @@ export async function fetchBlob(url) {
   });
 
   if (response.status === 401) {
-    setFallbackToken(null);
     window.location.href = '/index.html';
     throw new ApiClientError(401, 'UNAUTHORIZED', 'Session expired.');
   }

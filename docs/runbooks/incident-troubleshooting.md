@@ -367,12 +367,13 @@ if (!path) { console.error('Usage: node api-check.js /api/...'); process.exit(1)
 (async () => {
   const login = await fetch(base + '/api/auth/login', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'navpers' },
     body: JSON.stringify({ username: process.env.NAVALPERS_TEST_USERNAME, password: process.env.NAVALPERS_TEST_PASSWORD }),
   });
-  const session = await login.json();
-  if (!login.ok) { console.error('Sign-in failed:', login.status, JSON.stringify(session)); process.exit(1); }
-  const res = await fetch(base + path, { headers: { Authorization: `Bearer ${session.data.token}` } });
+  if (!login.ok) { console.error('Sign-in failed:', login.status, JSON.stringify(await login.json())); process.exit(1); }
+  // the session is the cookie the sign-in sets, never a Bearer header
+  const cookie = /navalpers_session=[^;]+/.exec(login.headers.get('set-cookie') || '')[0];
+  const res = await fetch(base + path, { headers: { Cookie: cookie } });
   console.log(res.status, JSON.stringify(await res.json(), null, 2));
 })();
 ```

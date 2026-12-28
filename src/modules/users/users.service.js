@@ -6,7 +6,7 @@ const password = require('../../shared/password');
 const { accountName, accountInitials } = require('../../shared/officer-name');
 const usersRepo = require('./users.repo');
 const { passportPhotoUrl } = require('../../shared/officer-photo');
-const { validationError, notFound, conflict } = require('../../shared/errors');
+const { validationError, notFound, conflict, forbidden } = require('../../shared/errors');
 
 const PAGE_SIZE = 25;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -72,10 +72,17 @@ async function get(idRaw) {
 }
 
 /** The choices for the dialogs and filters: roles and Specialisations. */
-async function meta() {
+async function meta(actor = null) {
   const [roles, specs] = await Promise.all([usersRepo.listRoles(), usersRepo.listSpecialisations()]);
+  // which roles the person may give an account: none that holds more than their own role (S1)
+  const own = actor ? await ownGrants(actor) : null;
+  const grantable = await Promise.all(roles.map(async (r) => {
+    if (!own) return true;
+    if (r.full_access) return false;
+    return (await usersRepo.listRoleGrants(r.id)).every((g) => own.has(`${g.screen}:${g.action}`));
+  }));
   return {
-    roles: roles.map((r) => ({ id: r.id, name: r.name, fullAccess: !!r.full_access })),
+    roles: roles.map((r, i) => ({ id: r.id, name: r.name, fullAccess: !!r.full_access, grantable: grantable[i] })),
     specialisations: specs.map((s) => ({ id: s.id, name: s.name, active: !!s.is_active })),
   };
 }
@@ -137,6 +144,41 @@ async function parseFields(body, { current = null } = {}, conn = null) {
   return f;
 }
 
+/**
+ * Only a full-access role reaches an administrator's account (403 ADMINISTRATORS_ONLY): anyone else neither makes an
+ * administrator (an account in a full-access role) nor edits, resets, deactivates or reactivates one. `roles` are the
+ * roles involved (the account's own, the one it is given); the check passes when none of them has full access.
+ */
+async function assertMayReach(actor, roles, conn) {
+  if (!roles.some((r) => r && r.full_access)) return;
+  const self = await usersRepo.findById(actor.userId, conn);
+  if (self && self.full_access) return;
+  throw forbidden('Only an administrator may add an administrator or change an administrator\'s account.', 'ADMINISTRATORS_ONLY');
+}
+
+/** The person's own privileges as a Set of "screen:action", or null for a full-access role (it holds all). */
+async function ownGrants(actor, conn = null) {
+  const self = await usersRepo.findById(actor.userId, conn);
+  if (self && self.full_access) return null;
+  return new Set((self ? await usersRepo.listRoleGrants(self.role_id, conn) : []).map((g) => `${g.screen}:${g.action}`));
+}
+
+/**
+ * No one gives an account a role that holds a privilege their own role does not hold (403 BEYOND_OWN_ROLE), or they
+ * could give more than they hold through someone else. A full-access role holds every privilege.
+ */
+async function assertRoleWithin(actor, roleId, conn) {
+  const own = await ownGrants(actor, conn);
+  if (!own) return;
+  const beyond = (await usersRepo.listRoleGrants(roleId, conn)).filter((g) => !own.has(`${g.screen}:${g.action}`));
+  if (beyond.length) {
+    const by = {};
+    beyond.forEach((g) => { (by[g.screen] = by[g.screen] || []).push(g.action); });
+    const text = Object.keys(by).map((k) => `${k}: ${by[k].join(', ')}`).join('; ');
+    throw forbidden(`You can give only a role whose privileges your own role holds. Not yours: ${text}.`, 'BEYOND_OWN_ROLE');
+  }
+}
+
 /** Officers to start an account from (service number or name), each with the account it already has. */
 /** Adds an account with a random one-time password, returned once and kept nowhere in clear. */
 async function create(body, actor) {
@@ -144,6 +186,8 @@ async function create(body, actor) {
   const passwordHash = await password.hash(oneTime);
   const id = await db.transaction(async (tx) => {
     const f = await parseFields(body, {}, tx.connection);
+    await assertMayReach(actor, [await usersRepo.findRole(f.roleId, tx.connection)], tx.connection);
+    await assertRoleWithin(actor, f.roleId, tx.connection);
     if (await usersRepo.findByUsername(f.serviceNumber, tx.connection)) {
       throw conflict('That user name is already in use.', 'DUPLICATE_USERNAME', { serviceNumber: 'That user name is already in use.' });
     }
@@ -163,6 +207,8 @@ async function update(idRaw, body, actor) {
     const before = await usersRepo.findById(id, tx.connection, { lock: true });
     if (!before) throw notFound('Account not found.');
     const f = await parseFields(body, { current: before }, tx.connection);
+    await assertMayReach(actor, [before, await usersRepo.findRole(f.roleId, tx.connection)], tx.connection);
+    if (f.roleId !== before.role_id) await assertRoleWithin(actor, f.roleId, tx.connection);
     if (f.roleId !== before.role_id) {
       if (id === actor.userId) {
         throw conflict('You cannot change the role of your own account.', 'SELF_ROLE_CHANGE', { roleId: 'You cannot change your own role.' });
@@ -186,6 +232,7 @@ async function setActive(idRaw, active, actor) {
   await db.transaction(async (tx) => {
     const before = await usersRepo.findById(id, tx.connection, { lock: true });
     if (!before) throw notFound('Account not found.');
+    await assertMayReach(actor, [before], tx.connection);
     if (!!before.is_active === active) {
       throw conflict(active ? 'This account is already active.' : 'This account is already deactivated.', 'NO_CHANGE');
     }
@@ -214,6 +261,7 @@ async function resetPassword(idRaw, actor) {
   const username = await db.transaction(async (tx) => {
     const target = await usersRepo.findById(id, tx.connection, { lock: true });
     if (!target) throw notFound('Account not found.');
+    await assertMayReach(actor, [target], tx.connection);
     if (id === actor.userId) throw conflict('Use Change Password in the account menu for your own account.', 'SELF_RESET');
     if (!target.is_active) throw conflict('This account is deactivated. Reactivate it before resetting its password.', 'ACCOUNT_INACTIVE');
     await usersRepo.setOneTimePassword(id, passwordHash, tx.connection);

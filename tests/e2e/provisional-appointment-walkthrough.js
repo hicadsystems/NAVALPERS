@@ -83,7 +83,7 @@ async function signIn(page, who) {
 }
 
 const api = (page, method, url, data) => page.evaluate(async ({ method, url, data }) => {
-  const res = await fetch(url, { method, credentials: 'include', headers: data ? { 'Content-Type': 'application/json' } : {}, body: data ? JSON.stringify(data) : undefined });
+  const res = await fetch(url, { method, credentials: 'include', headers: data ? { 'Content-Type': 'application/json', 'X-Requested-With': 'navpers' } : { 'X-Requested-With': 'navpers' }, body: data ? JSON.stringify(data) : undefined });
   let body = null;
   try { body = await res.json(); } catch (_) { body = null; }
   return { status: res.status, body };
@@ -207,6 +207,7 @@ async function fetchFile(page, url, init) {
     const opts = { credentials: 'include' };
     if (init && init.rows) {
       opts.method = 'POST';
+      opts.headers = { 'X-Requested-With': 'navpers' };
       const fd = new FormData();
       fd.append('file', new File([Uint8Array.from(atob(init.rows), (c) => c.charCodeAt(0))], 'Navpers Upload.xlsx'));
       opts.body = fd;
@@ -415,7 +416,7 @@ async function officerFlow(browser, db) {
   check(up.length === 2 && up[0].service_number === 'NN/1023' && up[0].status === 'scheduled' && up[1].status === 'moved' && up.every((x) => x.source === 'upload' && !x.appointment_id), 'Upload: NN/1023 scheduled, NN/1027 moved, both without Appointed As', JSON.stringify(up));
   const csvRes = await page.evaluate(async () => {
     const fd = new FormData(); fd.append('file', new File(['a,b'], 'x.csv', { type: 'text/csv' }));
-    const r = await fetch('/api/provisional-appointment/upload/check', { method: 'POST', credentials: 'include', body: fd });
+    const r = await fetch('/api/provisional-appointment/upload/check', { method: 'POST', credentials: 'include', headers: { 'X-Requested-With': 'navpers' }, body: fd });
     return r.status;
   });
   check(csvRes >= 400 && csvRes < 500, 'Upload: a CSV is refused');
