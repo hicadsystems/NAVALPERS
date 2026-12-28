@@ -1,0 +1,80 @@
+
+The API, with and without View Confidential Doc
+  ok    the seed: NN/1601 has ordinary and confidential documents, and the Confidential category exists
+  ok    the catalogue: View Confidential Doc has view, add and delete
+  ok    the seed grants View Confidential Doc to the Administrator and the demo roles only
+  ok    without: the list has only the three ordinary documents, and no word of a confidential one
+  ok    without: asking for the confidential ones gives none
+  ok    without: an officer with only a confidential document has none (count 0)
+  ok    without: opening a confidential file is the same plain not found as a file that does not exist
+  ok    without: downloading it is the same plain not found
+  ok    without: the same under another officer
+  ok    without: deleting a confidential document answers as deleting an ordinary one (this role deletes neither)
+  ok    without: uploading to the Confidential category is refused as an unknown category
+  ok    without: an ordinary upload keeps its Description
+  ok    without: the dossier's list (and its count) leaves the confidential documents out
+  ok    without: the lookups have no Confidential category
+  ok    without: the officer search says nothing of documents
+  ok    without: the list export holds no confidential document
+  ok    without: the officers list holds no confidential document
+  ok    without (API): no browser errors
+  ok    with: the list has the five documents, two of them confidential
+  ok    with: each document carries its Description
+  ok    with: asking for the confidential ones gives only them
+  ok    with: the dossier's list counts all five
+  ok    with: the lookups offer the Confidential category
+  ok    with: the confidential file downloads, and is not kept in a cache
+  ok    with: the download is in the audit trail with its file name and who
+  ok    with: an ordinary document's download is not audited (only confidential ones are)
+  ok    with: a Description over 200 characters is refused under its field
+  ok    with: a confidential upload, with its Description
+  ok    with: the upload is in the audit trail with its file name and category
+  ok    without: the new confidential document is not in the list; the ordinary one is
+  ok    without: nor can it be opened
+  ok    with: the confidential document is deleted
+  ok    with: the delete is in the audit trail with its file name
+  ok    with (API): no browser errors
+  ok    the Administrator sees the confidential documents too
+  ok    Manage Roles lists View Confidential Doc
+  ok    the Audit Trail lists the DOWNLOAD, its entry naming the file
+
+The screens at 1440 px, light
+  ok    with-1440-light: Personal Records has the View Confidential Doc tab
+  ok    with-1440-light: View Confidential Doc asks for an officer
+  ok    with-1440-light: the empty page does not scroll sideways
+  ok    with-1440-light: the officer search select opens the officer, with the count
+  ok    with-1440-light: only the confidential documents are listed
+  ok    with-1440-light: the Description shows under the file name
+  ok    with-1440-light: each carries the lock
+  ok    with-1440-light: the list does not scroll sideways
+  ok    with-1440-light: the first document shows beside the list, with the Confidential pill and its Description
+  ok    with-1440-light: the upload dialog has the notice and the Description
+  ok    with-1440-light: the category is fixed to Confidential
+  ok    with-1440-light: the upload dialog fits the screen
+  ok    with-1440-light: the upload shows in the list, with its Description and the new count
+  ok    with-1440-light: the screen's upload is in the audit trail
+  ok    with-1440-light: deleted from its preview, the count goes back to 2
+  ok    with-1440-light: the screen's delete is in the audit trail
+  ok    with-1440-light: View Document lists both kinds, with a Confidential chip of 2
+  ok    with-1440-light: View Document does not scroll sideways
+  ok    with-1440-light: Upload Document offers the Confidential category with the others
+  ok    with-1440-light: no browser errors
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.waitForURL: Timeout 15000ms exceeded.
+=========================== logs ===========================
+waiting for navigation until "load"
+============================================================
+    at passSecondStep (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/two-step.js:106:27)
+    at async Object.signIn (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/two-step.js:174:3)
+    at async signIn (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/officers-documents-walkthrough.js:79:3)
+    at async screensWithout (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/officers-documents-walkthrough.js:365:3)
+    at async main (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/officers-documents-walkthrough.js:423:7) {
+  log: [],
+  name: 'TimeoutError'
+}
+
+Node.js v22.24.0
+RESULT officers-documents-walkthrough: FAILED (exit 1) in 27 s

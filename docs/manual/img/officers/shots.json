@@ -1,7 +1,7 @@
 {
   "officers-add-next-of-kin": {
     "spec": "2c6da78e77f9d0d6",
-    "source": "8e7ba088e5e69ba4",
+    "source": "8fe1bb1a8e4362a8",
     "devices": [
       "desktop",
       "phone"
@@ -9,7 +9,7 @@
   },
   "officers-add-posting": {
     "spec": "8e31b2bf9275944e",
-    "source": "8e7ba088e5e69ba4",
+    "source": "8fe1bb1a8e4362a8",
     "devices": [
       "desktop",
       "phone"
@@ -17,7 +17,7 @@
   },
   "officers-add-promotion": {
     "spec": "7ce82c064ddfbf3a",
-    "source": "8e7ba088e5e69ba4",
+    "source": "8fe1bb1a8e4362a8",
     "devices": [
       "desktop",
       "phone"
@@ -65,7 +65,7 @@
   },
   "officers-my-details-page": {
     "spec": "bab9019b1a44c995",
-    "source": "8e7ba088e5e69ba4",
+    "source": "8fe1bb1a8e4362a8",
     "devices": [
       "desktop",
       "phone"
@@ -81,7 +81,7 @@
   },
   "officers-record": {
     "spec": "eb1651ef526969b0",
-    "source": "8e7ba088e5e69ba4",
+    "source": "8fe1bb1a8e4362a8",
     "devices": [
       "desktop",
       "phone"
@@ -89,7 +89,7 @@
   },
   "officers-view-details": {
     "spec": "38f73a6b0b6a1a41",
-    "source": "8e7ba088e5e69ba4",
+    "source": "8fe1bb1a8e4362a8",
     "devices": [
       "desktop",
       "phone"

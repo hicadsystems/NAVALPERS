@@ -1,0 +1,123 @@
+
+Administrator, desktop, light
+  ok    lands on the dashboard
+  ok    the rail shows all 10 modules (Soon ones included)
+  ok    New Officer shows on the list
+  ok    Export shows on the list
+  ok    all five Officers tabs show
+  ok    Delete shows on the record
+  ok    editing a section leaves an UPDATE audit row with the change
+  ok    create an officer
+  ok    update an officer
+  ok    upload a passport photo
+  ok    add a child row
+  ok    edit a child row
+  ok    delete a child row
+  ok    upload a document
+  ok    delete a document
+  ok    delete the officer
+  ok    audit: officer INSERT
+  ok    audit: officer UPDATE (details and photo)
+  ok    audit: child row INSERT, UPDATE, DELETE
+  ok    audit: document INSERT, DELETE
+  ok    audit: officer DELETE
+  ok    audit rows name who and where from
+  ok    a refused write leaves no audit row
+  ok    audit list pages 25 a time on the server
+  ok    audit filters by date, user and action
+  ok    audit filter choices
+  ok    the Administrator holds every privilege
+  ok    the Officer role holds View My Details only
+  ok    every page opens for the administrator (10)
+  ok    Lock Screen locks the session
+  ok    the lock says why
+  ok    the page underneath is hidden and inert
+  ok    the other tab locks too
+  ok    the other tab hides its data
+  ok    the server refuses data while locked (423)
+  ok    a wrong password is refused
+  ok    still locked after a wrong password
+  ok    the right password unlocks
+  ok    the other tab unlocks too
+  ok    data flows again after unlock
+  ok    lock and unlock are in the audit trail
+  ok    Sign Out on the lock screen signs out
+  ok    the other tab signs out too
+  ok    the session has ended on the server
+  ok    no browser errors
+
+Administrator, desktop, dark
+  ok    lands on the dashboard
+  ok    the rail shows all 10 modules (Soon ones included)
+  ok    New Officer shows on the list
+  ok    Export shows on the list
+  ok    all five Officers tabs show
+  ok    Delete shows on the record
+  ok    editing a section leaves an UPDATE audit row with the change
+  ok    create an officer
+  ok    update an officer
+  ok    upload a passport photo
+  ok    add a child row
+  ok    edit a child row
+  ok    delete a child row
+  ok    upload a document
+  ok    delete a document
+  ok    delete the officer
+  ok    audit: officer INSERT
+  ok    audit: officer UPDATE (details and photo)
+  ok    audit: child row INSERT, UPDATE, DELETE
+  ok    audit: document INSERT, DELETE
+  ok    audit: officer DELETE
+  ok    audit rows name who and where from
+  ok    a refused write leaves no audit row
+  ok    audit list pages 25 a time on the server
+  ok    audit filters by date, user and action
+  ok    audit filter choices
+  ok    the Administrator holds every privilege
+  ok    the Officer role holds View My Details only
+  ok    every page opens for the administrator (10)
+  ok    Lock Screen locks the session
+  ok    the lock says why
+  ok    the page underneath is hidden and inert
+  ok    the other tab locks too
+  ok    the other tab hides its data
+  ok    the server refuses data while locked (423)
+  ok    a wrong password is refused
+  ok    still locked after a wrong password
+  ok    the right password unlocks
+  ok    the other tab unlocks too
+  ok    data flows again after unlock
+  ok    lock and unlock are in the audit trail
+  ok    Sign Out on the lock screen signs out
+  ok    the other tab signs out too
+  ok    the session has ended on the server
+  ok    no browser errors
+
+Administrator, phone, light
+  ok    the bottom bar shows its five items
+  ok    the New Officer button shows on the list
+  ok    Lock Screen from the phone account menu
+  ok    unlocks on a phone
+  ok    More lists every module
+  ok    no browser errors
+
+Administrator, phone, dark
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.waitForURL: Timeout 15000ms exceeded.
+=========================== logs ===========================
+waiting for navigation until "load"
+============================================================
+    at passSecondStep (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/two-step.js:106:27)
+    at async Object.signIn (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/two-step.js:174:3)
+    at async signIn (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/access-walkthrough.js:70:3)
+    at async adminPhone (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/access-walkthrough.js:285:3)
+    at async /home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/access-walkthrough.js:492:5 {
+  log: [],
+  name: 'TimeoutError'
+}
+
+Node.js v22.24.0
+RESULT access-walkthrough: FAILED (exit 1) in 40 s

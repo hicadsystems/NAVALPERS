@@ -1,0 +1,137 @@
+
+1. The sign-in page's second step, 1440 light
+  ok    1440 light: after the password the card asks for the code from the app
+  ok    1440 light: it says which account is signing in
+  ok    1440 light: the password alone opens no session
+  ok    1440 light: no sideways scroll
+  ok    1440 light: a wrong code is refused and says how many tries are left
+  ok    1440 light: the wrong code counts as a wrong try
+  ok    1440 light: the right code opens the app
+  ok    1440 light: the session is open, two-step sign-in on, not yet confirmed
+  ok    1440 light: signing in clears the wrong tries
+  ok    1440 light: the sign-in is audited with how the second step was passed
+  ok    1440 light: the sign-in ticket is removed once the code is right
+  ok    1440 light: no browser errors
+
+1. The sign-in page's second step, 390 dark
+  ok    390 dark: after the password the card asks for the code from the app
+  ok    390 dark: it says which account is signing in
+  ok    390 dark: the password alone opens no session
+  ok    390 dark: no sideways scroll
+  ok    390 dark: a wrong code is refused and says how many tries are left
+  ok    390 dark: the wrong code counts as a wrong try
+  ok    390 dark: the right code opens the app
+  ok    390 dark: the session is open, two-step sign-in on, not yet confirmed
+  ok    390 dark: signing in clears the wrong tries
+  ok    390 dark: the sign-in is audited with how the second step was passed
+  ok    390 dark: the sign-in ticket is removed once the code is right
+  ok    390 dark: no browser errors
+
+2. A recovery code instead of the app
+  ok    the code step offers "Use a recovery code instead"
+  ok    a recovery code signs in (typed in small letters too)
+  ok    the app says how many recovery codes are left
+  ok    the sign-in is audited as by recovery code
+  ok    the same recovery code is refused the second time (each works once)
+  ok    the codes are kept as hashes only, the used one marked used
+  ok    a good sign-in clears that wrong try
+  ok    no browser errors
+
+3. The account lockout
+  ok    wrong passwords one to four: 401, the same plain refusal
+  ok    the fifth wrong password locks the account: the sign-in page says for how long
+  ok    390 dark: the locked card has no sideways scroll
+  ok    while locked even the right password is refused (the password is not checked)
+  ok    the API answers 423 ACCOUNT_LOCKED with the seconds left
+  ok    no browser errors
+  ok    LOCKOUT is in the Audit Trail with the minutes and the tries
+  ok    each refusal is audited, the ones while locked as "Account locked"
+  ok    the Audit Trail holds nothing that was typed
+  ok    five wrong codes lock the account too
+
+4. Confirm It Is You before sensitive actions
+  ok    a session that has not confirmed is refused all 18 sensitive actions (403 REAUTH_REQUIRED)
+  ok    reading needs no confirmation
+  ok    Manage Users: the list shows the account Locked, with Two-Step On
+  ok    the account shows its wrong tries, until when it is locked and its recovery codes left
+  ok    Unlock asks Confirm It Is You first (the server refused, the app asks and goes on)
+  ok    a wrong password is refused in the dialog
+  ok    then the account is unlocked: its wrong tries cleared
+  ok    UNLOCK is in the Audit Trail, by the administrator
+  ok    Confirm It Is You is kept in the Audit Trail
+  ok    the session is confirmed for the minutes in Settings (15)
+  ok    the unlocked account signs in again
+  ok    Confirm It Is You by a wrong code is refused
+  ok    Confirm It Is You by the code from the app works too
+  ok    nobody resets their own two-step sign-in (409 SELF_RESET)
+  ok    Settings has a Sign-In Security card: 5 wrong tries, 15 minutes, 15 minutes
+  ok    the wrong tries must be 3 to 10
+  ok    with 3 in Settings the third wrong password locks
+  ok    the setting goes back to 5
+  ok    no browser errors
+
+5. npm run admin:unlock
+  ok    the account is locked again
+  ok    admin:unlock --username unlocks it from the server
+  ok    its wrong tries and lock are cleared
+  ok    audited as UNLOCK by SYSTEM
+  ok    run again: nothing to do
+  ok    an unknown account: says so and exits 1
+  ok    --reset-two-step also turns two-step sign-in off (for a lost phone and lost codes, or a lost key)
+  ok    it prints no password, key or code
+
+6. Setting up two-step sign-in, new recovery codes, a new phone
+  ok    an account with no two-step sign-in sets it up before any screen opens
+  ok    meanwhile the API refuses everything else (403 TWO_STEP_SETUP_REQUIRED)
+  ok    the picture for the app is drawn on the page (no outside service)
+  ok    the key is shown in groups of four to type
+  ok    390 dark: the set-up dialog fits
+  ok    a wrong first code is refused
+  ok    then ten different recovery codes, shown once
+  ok    Continue needs the tick box first
+  ok    two-step sign-in is on with 10 recovery codes, and the app opens
+  ok    the key is stored encrypted (version, IV, tag, text), never as typed
+  ok    the account menu has Two-Step Sign-In: on, 10 of 10 recovery codes left
+  ok    New Recovery Codes asks Confirm It Is You, then shows ten new codes
+  ok    an old recovery code no longer works
+  ok    a new one does
+  ok    Move to a New Phone shows a new key
+  ok    after the move the old phone's code is refused
+  ok    the new phone's code works
+  ok    no browser errors
+
+7. Reset Two-Step
+  FAIL  Reset Two-Step turns it off and the recovery codes stop working
+  FAIL  the person's sessions end at once
+  ok    TWO-STEP is in the Audit Trail, by the administrator
+  ok    the next sign-in sets two-step sign-in up again
+  ok    no browser errors (administrator)
+
+8. The keys are secrets
+  ok    the Audit Trail of this run holds no key and no recovery code
+  ok    every stored key is encrypted, with its key version
+  ok    no stored key holds the key itself
+  ok    the development key file is ignored by git
+  ok    .env.example has empty places for the keys only
+  ok    NODE_ENV=production and no secrets key: the server does not start, and says why
+  ok    a key of the wrong length: refused, and the message does not repeat it
+  ok    a key file that cannot be read: refused
+
+9. Encrypted backups and the restore
+  ok    npm run backup makes an encrypted backup and says so in one line
+  ok    it does not print the key
+  ok    the file is encrypted: none of the SQL can be read in it
+  ok    restore --check opens it and lists what it holds
+  ok    a wrong key is refused
+  ok    a backup with one byte changed is refused before anything is written
+  ok    a backup key that is a secrets key is refused
+  ok    and the message does not repeat it
+  ok    the restore fills an empty database
+  ok    the restored database holds the accounts and their two-step sign-in
+  ok    and the officers' documents beside it
+  ok    a database that is not empty is refused (unless --force)
+  ok    no script printed the key or the database password
+
+Total time 40 s (limit 300 s).
+111 checks passed, 2 failed.
+RESULT two-step-walkthrough: FAILED (exit 1) in 40 s
