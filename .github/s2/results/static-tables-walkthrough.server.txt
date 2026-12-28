@@ -6,5 +6,3 @@
 [NAVALPERS] SMTP_HOST is not set: e-mail is written to storage/mail/ instead of being sent.
 [printouts] browser started
 [printouts] closing the idle browser
-[printouts] browser started
-[printouts] closing the idle browser
