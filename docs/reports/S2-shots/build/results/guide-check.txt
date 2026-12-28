@@ -1,0 +1,6 @@
+
+> navalpers@1.0.0 guide:check
+> node scripts/guide/check.js
+
+guide:check: 12 chapters, 67 sections, 124 tasks, 81 pictures
+RESULT guide-check: passed

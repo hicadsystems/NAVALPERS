@@ -722,6 +722,40 @@ The repository is public, so nothing secret lives in its code (S1, wave 5, owner
 - **Never print, log, audit or commit a secret**: no key, password, code or token in a file, a message or a report.
   `.env.example` holds placeholders only.
 
+### Sign-in security (S2)
+
+Proven by `tests/e2e/two-step-walkthrough.js`; the operations side is in `docs/runbooks/keys.md` and
+`docs/runbooks/backup-and-restore.md`.
+
+- **Two-step sign-in for every account.** After the password the server sets a five-minute sign-in ticket (the
+  `navalpers_signin` cookie, `HttpOnly`, `SameSite=Strict`, `Path=/api/auth`) and answers `{ step: 'two-step' }`; the
+  session opens only at `POST /api/auth/login/verify` with the 6-digit code (RFC 6238, `src/shared/totp.js`: HMAC-SHA1,
+  30 seconds, one step either side, a step never accepted twice) or a recovery code (ten, `XXXX-XXXX`, bcrypt hashes in
+  `user_recovery_codes`, each once). An account without it gets a session that may only set it up
+  (403 `TWO_STEP_SETUP_REQUIRED` elsewhere; `requireAuth.allowSetup`), and the app shell shows the set-up before any
+  screen, after the forced password change. Forgot Password and Reset Password change the password only.
+- **The authenticator keys are encrypted** with AES-256-GCM (`src/shared/crypto/aes-gcm.js`, stored as
+  `version.iv.tag.text`) under the secrets key, which only `src/shared/crypto/key-provider.js` reads
+  (`SECRETS_KEY_FILE` or `SECRETS_KEY_<n>`; development makes `storage/keys/secrets-key.json`, git-ignored). The
+  server refuses to start without it. No key or code is returned by the API (but the set-up's own key, once), written
+  to the Audit Trail, logged or kept in the browser's storage; the sign-in page leaves only the number of recovery
+  codes left in `sessionStorage`, for the app's first page.
+- **The lockout.** Wrong passwords, codes and recovery codes count together in `users.failed_attempts`; at
+  `auth.lockout_attempts` (Settings, 3 to 10, default 5) the account is locked for `auth.lockout_minutes` (default 15):
+  423 `ACCOUNT_LOCKED` with `fields.secondsLeft`, the password not even checked, `LOCKOUT` in the Audit Trail. A good
+  sign-in clears the count. Unlock on Manage Users, or `npm run admin:unlock` on the server (`UNLOCK` by `SYSTEM`).
+- **Confirm It Is You.** `requireConfirmed` (`src/middleware/auth.js`) refuses a sensitive action with 403
+  `REAUTH_REQUIRED` unless the session confirmed (password or code, `POST /api/auth/confirm`) within
+  `auth.reauth_minutes` (default 15, at most 60): every change on Manage Users, Manage Roles and Settings, Close Batch
+  (Appointment, Promotion), retirement processing and its upload, opening a confidential document, new recovery codes
+  and Move to a New Phone. `api.js` asks through `setConfirmHandler` and sends the same request once more. A new
+  sensitive route adds `requireConfirmed` after its privilege check.
+- **Encrypted backups.** `npm run backup` (database and uploads, tar, gzip, AES-256-GCM under `BACKUP_KEY`, never a
+  secrets key) and `npm run backup:restore` (`--check`; refuses a non-empty database without `--force`).
+- **Demo keys.** The seeds turn two-step sign-in on for every demo account with a key and codes worked out from its
+  user name (`src/db/demo-two-step.js`); like the demo passwords they are public, and like the seeds they never run with
+  `NODE_ENV=production`. Walk-throughs sign in through `tests/e2e/two-step.js`.
+
 ## Not carried over from the old app
 
 - Unused theme content (chat panel/icon, hidden charts, sample tables).

@@ -7,7 +7,7 @@
  *
  *   key      the settings.setting_key
  *   label    plain English, as the page shows it
- *   unit     'months' | 'years' | 'age'
+ *   unit     'months' | 'years' | 'age' | 'tries' | 'minutes' (S2's Sign-In Security)
  *   min,max  the whole numbers allowed
  *   help     what the number does, in plain words (shown under the value and in the Edit dialog)
  *   after    (optional) the key whose value this one must not be below (atLeast) or must exceed (above)
@@ -26,7 +26,7 @@
  *   bandsNote, aboveText: the words under the bands and of the "must be above" error ({value} stands for the number)
  *   plain    true: the Changes log shows the bare numbers
  */
-const LIMITS = { months: [1, 600], age: [18, 80], years: [1, 60] };
+const LIMITS = { months: [1, 600], age: [18, 80], years: [1, 60], tries: [3, 10], minutes: [1, 720] };
 
 const HELP = {
   'appointment.due_months': "An officer appears on Appointment's due list once they have spent this many whole months on their current ship. Before that they are not listed. Raise it and fewer officers are due; lower it and more are.",
@@ -43,6 +43,10 @@ const HELP = {
   'retirement.age_band_3': 'The Age pill turns RED from this age. Red must start after amber.',
   'retirement.service_band_2': 'The Years of Service pill turns AMBER from this many years. From the rank\'s own years up to here it is GREEN; below them it shows without a colour.',
   'retirement.service_band_3': 'The Years of Service pill turns RED from this many years. Red must start after amber.',
+  // S2: the account lockout and Confirm It Is You
+  'auth.lockout_attempts': 'A wrong password, code from the app or recovery code each counts. After this many in a row the account locks; a right sign-in starts the count again.',
+  'auth.lockout_minutes': 'How long a locked account waits before it can sign in again. An administrator can unlock it sooner on Manage Users.',
+  'auth.reauth_minutes': 'After Confirm It Is You (the password or a code), the sensitive actions go on without asking again for this long.',
 };
 
 const item = (key, label, unit, rule = {}) => ({ key, label, unit, min: LIMITS[unit][0], max: LIMITS[unit][1], help: HELP[key], ...rule });
@@ -120,6 +124,17 @@ const GROUPS = [
       item('retirement.age_band_3', 'Age red from', 'age', { above: 'retirement.age_band_2' }),
       item('retirement.service_band_2', 'Service amber from', 'years'),
       item('retirement.service_band_3', 'Service red from', 'years', { above: 'retirement.service_band_2' }),
+    ],
+  },
+  {
+    // S2 (docs/waves/wave-5-security.md): the lockout and how long Confirm It Is You lasts; the rows come with migration
+    // 710000, since a live server runs no seeds
+    key: 'auth',
+    label: 'Sign-In Security',
+    items: [
+      item('auth.lockout_attempts', 'Wrong tries in a row before an account locks', 'tries'),
+      item('auth.lockout_minutes', 'Minutes an account stays locked', 'minutes'),
+      item('auth.reauth_minutes', 'Minutes "Confirm It Is You" lasts', 'minutes', { max: 60 }),
     ],
   },
 ];

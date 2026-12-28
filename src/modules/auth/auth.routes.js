@@ -9,7 +9,9 @@ const { rateLimit } = require('express-rate-limit');
 const authService = require('./auth.service');
 const reset = require('./auth.reset');
 const throttle = require('./auth.throttle');
-const { requireAuth, setSessionCookie, clearSessionCookie } = require('../../middleware/auth');
+const {
+  requireAuth, requireConfirmed, setSessionCookie, clearSessionCookie, setTicketCookie, readTicketCookie, clearTicketCookie,
+} = require('../../middleware/auth');
 const { asyncHandler } = require('../../shared/errors');
 
 const router = express.Router();
@@ -37,15 +39,46 @@ router.post(
 
     try {
       // the token goes in the HttpOnly cookie only, never in the answer (no script on the page can read it)
-      const { token, user } = await authService.login(
+      const result = await authService.login(
         { username: req.body?.username, password: req.body?.password },
+        { ip: req.ip, userAgent: req.headers['user-agent'] || null }
+      );
+      if (result.ticket) {
+        // two-step sign-in is on: a ticket for the second step only; the password's throttle stays until it is passed
+        setTicketCookie(req, res, result.ticket);
+        return res.json({ data: { step: 'two-step', username: result.username } });
+      }
+      throttle.clear(key);
+      setSessionCookie(req, res, result.token);
+      return res.json({ data: { user: result.user, twoStepSetup: true } });
+    } catch (err) {
+      if (err && (err.code === 'INVALID_CREDENTIALS' || err.code === 'ACCOUNT_LOCKED')) throttle.fail(key);
+      throw err;
+    }
+  })
+);
+
+// The second step (S2): the code from the app ({ code }) or a recovery code ({ recoveryCode }), with the ticket the
+// password step set. A wrong one counts against the account and the client's throttle.
+router.post(
+  '/login/verify',
+  publicLimit,
+  asyncHandler(async (req, res) => {
+    const key = clientKey(req);
+    await throttle.check(key);
+    try {
+      const { token, user, recoveryCodesLeft } = await authService.verifySecondStep(
+        readTicketCookie(req),
+        { code: req.body?.code, recoveryCode: req.body?.recoveryCode },
         { ip: req.ip, userAgent: req.headers['user-agent'] || null }
       );
       throttle.clear(key);
       setSessionCookie(req, res, token);
-      res.json({ data: { user } });
+      clearTicketCookie(req, res);
+      res.json({ data: { user, recoveryCodesLeft } });
     } catch (err) {
-      if (err && err.code === 'INVALID_CREDENTIALS') throttle.fail(key);
+      if (err && ['WRONG_CODE', 'WRONG_RECOVERY_CODE', 'ACCOUNT_LOCKED'].includes(err.code)) throttle.fail(key);
+      if (err && ['SIGN_IN_EXPIRED', 'ACCOUNT_LOCKED', 'ACCOUNT_DISABLED'].includes(err.code)) clearTicketCookie(req, res);
       throw err;
     }
   })
@@ -117,7 +150,52 @@ router.get(
   '/me',
   requireAuth.allowLocked,
   asyncHandler(async (req, res) => {
-    res.json({ data: authService.describeSession(req.user) });
+    res.json({ data: await authService.describeSession(req.user) });
+  })
+);
+
+// ---- two-step sign-in (S2) ----
+// The key and the recovery codes go to their own person once and must not be kept by a cache.
+const noStore = (res) => res.set('Cache-Control', 'no-store');
+
+// Set-up (an account without it: new, on the day S2 goes live, or after Reset Two-Step): a new key, then its first code
+router.post('/two-step/setup', requireAuth.allowSetup, asyncHandler(async (req, res) => {
+  noStore(res);
+  res.json({ data: await authService.startSetup(req.user) });
+}));
+router.post('/two-step/setup/finish', requireAuth.allowSetup, asyncHandler(async (req, res) => {
+  noStore(res);
+  res.json({ data: await authService.finishSetup(req.user, req.actor, req.body || {}) });
+}));
+
+// Manage Password's Two-Step Sign-In card: Move to a New Phone and New Recovery Codes, after Confirm It Is You
+router.post('/two-step/new-phone', requireAuth, requireConfirmed, asyncHandler(async (req, res) => {
+  noStore(res);
+  res.json({ data: await authService.startNewPhone(req.user) });
+}));
+router.post('/two-step/new-phone/finish', requireAuth, requireConfirmed, asyncHandler(async (req, res) => {
+  res.json({ data: await authService.finishNewPhone(req.user, req.actor, req.body || {}) });
+}));
+router.post('/two-step/recovery-codes', requireAuth, requireConfirmed, asyncHandler(async (req, res) => {
+  noStore(res);
+  res.json({ data: await authService.newRecoveryCodes(req.user, req.actor) });
+}));
+
+// Confirm It Is You: the password or a code stamps the session for auth.reauth_minutes. A wrong one counts against the
+// client's throttle, as Unlock does.
+router.post(
+  '/confirm',
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    const key = clientKey(req);
+    await throttle.check(key);
+    try {
+      const result = await authService.confirmIdentity(req.user, req.actor, { password: req.body?.password, code: req.body?.code });
+      res.json({ data: result });
+    } catch (err) {
+      if (err && (err.code === 'WRONG_PASSWORD' || err.code === 'WRONG_CODE')) throttle.fail(key);
+      throw err;
+    }
   })
 );
 

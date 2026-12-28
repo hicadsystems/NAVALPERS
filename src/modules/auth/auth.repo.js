@@ -5,6 +5,8 @@ const { NAME_COLUMNS, NAME_JOINS } = require('../../shared/officer-name');
 
 const USER_COLUMNS = `u.id, u.username, u.password_hash, u.service_number, u.is_active, u.last_login_at,
        u.role_id, u.must_change_password, u.specialisation_id, r.name AS role_name, r.full_access,
+       u.two_step_key, u.two_step_pending, u.two_step_last_step, u.two_step_on_at, u.failed_attempts,
+       GREATEST(COALESCE(TIMESTAMPDIFF(SECOND, NOW(), u.locked_until), 0), 0) AS lock_seconds_left,
        rg.passport_photo_path AS passport_photo_path, ${NAME_COLUMNS}`;
 
 async function findByUsername(username, conn = null) {
@@ -159,6 +161,7 @@ async function insertSession({ id, userId, ip, userAgent }, conn = null) {
 async function findSession(sessionId, conn = null) {
   const rows = await db.query(
     `SELECT s.id AS session_id, s.user_id, s.locked_at, s.lock_reason, s.ended_at,
+            TIMESTAMPDIFF(SECOND, s.confirmed_at, NOW()) AS confirmed_seconds_ago,
             TIMESTAMPDIFF(SECOND, s.last_seen_at, NOW()) AS idle_seconds,
             ${USER_COLUMNS}
        FROM user_sessions s

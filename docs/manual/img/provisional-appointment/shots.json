@@ -1,7 +1,7 @@
 {
   "provisional-appointment-dialog": {
     "spec": "9b718634dadbef1a",
-    "source": "e401257d0d4a745e",
+    "source": "5ad4195e1fdd477e",
     "devices": [
       "desktop",
       "phone"
@@ -9,7 +9,7 @@
   },
   "provisional-appointment-list": {
     "spec": "d6fb2229f20c38ae",
-    "source": "e401257d0d4a745e",
+    "source": "5ad4195e1fdd477e",
     "devices": [
       "desktop",
       "phone"
@@ -17,7 +17,7 @@
   },
   "provisional-appointment-upload-page": {
     "spec": "4ca7c3b0e42d174b",
-    "source": "e401257d0d4a745e",
+    "source": "5ad4195e1fdd477e",
     "devices": [
       "desktop",
       "phone"

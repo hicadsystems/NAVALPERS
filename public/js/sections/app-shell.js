@@ -8,7 +8,7 @@
  * palette and, on a desktop, Ctrl H the User Guide's mini panel (shell/guide-panel.js).
  */
 import '../core/pwa.js';
-import { api } from '../core/api.js';
+import { api, setConfirmHandler } from '../core/api.js';
 import { PAGES, describe } from '../core/nav.js';
 import { setAccess, pageAllowed, homeHref, can } from '../core/access.js';
 import { openSearch, setSearchHandler } from '../core/search.js';
@@ -20,8 +20,10 @@ import { card } from '../ui/card.js';
 import { emptyState } from '../ui/empty-state.js';
 import { closeAllDialogs } from '../ui/dialog.js';
 import { closeMenus } from '../ui/menu.js';
+import { toast } from '../ui/toast.js';
 import { setUser } from '../shell/session.js';
 import { openChangePassword } from '../shell/password.js';
+import { confirmIdentity, openTwoStepSetup } from '../shell/two-step.js';
 import { startLock, isLocked } from '../shell/lock.js';
 import { renderRail, isFolded, setFolded } from '../shell/rail.js';
 import { renderModuleTabs } from '../shell/module-tabs.js';
@@ -146,6 +148,25 @@ async function initAppShell() {
   // a new or reset account chooses its own password before anything else opens
   while (me.user.mustChangePassword) {
     if (await openChangePassword({ forced: true })) me.user.mustChangePassword = false;
+  }
+  // then two-step sign-in, when the account has none yet (S2): a new account, or after Reset Two-Step
+  if (!me.user.twoStepOn && !(await openTwoStepSetup())) {
+    window.location.replace('/index.html');
+    return;
+  }
+  // a sensitive action the server refuses with 403 REAUTH_REQUIRED asks Confirm It Is You, then goes on (S2)
+  setConfirmHandler(confirmIdentity);
+  // signed in with a recovery code: how many are left (the sign-in page leaves the count for this page only)
+  let codesLeft = null;
+  try {
+    codesLeft = sessionStorage.getItem('navpers.recoveryCodesLeft');
+    sessionStorage.removeItem('navpers.recoveryCodesLeft');
+  } catch { /* private mode */ }
+  if (codesLeft !== null) {
+    const n = Number(codesLeft);
+    toast(n <= 3
+      ? `You have ${n} recovery code${n === 1 ? '' : 's'} left. Make new ones under Two-Step Sign-In in your account menu.`
+      : `Signed in with a recovery code. You have ${n} left.`, n <= 3 ? 'warning' : 'info');
   }
 
   // Ctrl H: the guide beside the page in view. Claimed like Ctrl K, on a desktop only, never while the session is locked

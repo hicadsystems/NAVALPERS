@@ -88,7 +88,9 @@ export function showOneTimePassword({ title = 'One-Time Password', username, pas
   return dlg.closed;
 }
 
-export function statusPill(active) {
+// an active account locked after wrong tries shows Locked (S2): a lockout is not a status, the account stays active
+export function statusPill(active, locked = false) {
+  if (active && locked) return pill('Locked', 'warning');
   return pill(active ? 'Active' : 'Inactive', active ? 'success' : 'error');
 }
 
@@ -99,7 +101,7 @@ export function accountHead(u) {
       h('div', { className: 'break-words text-xl font-semibold leading-tight', text: u.fullName }),
       h('div', { className: 'text-sm text-muted-foreground', text: u.username }),
       h('div', { className: cx('mt-1.5 flex flex-wrap gap-1.5') }, [
-        statusPill(u.isActive),
+        statusPill(u.isActive, u.locked),
         pill(u.role, u.fullAccess ? 'warning' : 'info'),
         u.mustChangePassword ? pill('Password Change Pending', 'neutral') : null,
       ]),

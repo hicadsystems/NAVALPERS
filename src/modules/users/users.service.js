@@ -36,6 +36,14 @@ function toDto(r) {
     mustChangePassword: !!r.must_change_password,
     lastLoginAt: r.last_login_at || null,
     passwordChangedAt: r.password_changed_at || null,
+    // two-step sign-in and the lockout (S2)
+    twoStepOn: !!r.two_step_on_at,
+    twoStepOnAt: r.two_step_on_at || null,
+    recoveryCodesLeft: Number(r.recovery_codes_left) || 0,
+    failedAttempts: Number(r.failed_attempts) || 0,
+    locked: Number(r.lock_seconds_left) > 0,
+    lockSecondsLeft: Number(r.lock_seconds_left) || 0,
+    lockedUntil: Number(r.lock_seconds_left) > 0 ? r.locked_until : null,
     createdAt: r.created_at,
   };
 }
@@ -84,6 +92,8 @@ async function meta(actor = null) {
   return {
     roles: roles.map((r, i) => ({ id: r.id, name: r.name, fullAccess: !!r.full_access, grantable: grantable[i] })),
     specialisations: specs.map((s) => ({ id: s.id, name: s.name, active: !!s.is_active })),
+    // Manage Users warns when fewer than two active administrators have two-step sign-in (S2)
+    administratorsWithTwoStep: await usersRepo.countAdministratorsWithTwoStep(),
   };
 }
 
@@ -280,4 +290,59 @@ async function resetPassword(idRaw, actor) {
   return { user: await get(id), username, oneTimePassword: oneTime };
 }
 
-module.exports = { list, get, meta, lookup, create, update, setActive, resetPassword };
+/**
+ * Unlock (S2): clears an account's lockout (the wrong tries and the time), audited as UNLOCK. Only a full-access role
+ * reaches an administrator's account (ADMINISTRATORS_ONLY, as every other change).
+ */
+async function unlock(idRaw, actor) {
+  const id = Number.parseInt(idRaw, 10) || 0;
+  await db.transaction(async (tx) => {
+    const target = await usersRepo.findById(id, tx.connection, { lock: true });
+    if (!target) throw notFound('Account not found.');
+    await assertMayReach(actor, [target], tx.connection);
+    if (!(Number(target.lock_seconds_left) > 0) && !(Number(target.failed_attempts) > 0)) {
+      throw conflict('This account is not locked.', 'NOT_LOCKED');
+    }
+    await usersRepo.clearLockout(id, tx.connection);
+    await audit.record(tx, actor, {
+      action: 'UNLOCK',
+      table: 'users',
+      recordId: target.username,
+      changes: [
+        { field: 'Account', from: Number(target.lock_seconds_left) > 0 ? 'Locked after wrong tries' : 'Open', to: 'Unlocked by an administrator' },
+        { field: 'Wrong tries in a row', from: String(target.failed_attempts), to: '0' },
+      ],
+    });
+  });
+  return get(id);
+}
+
+/**
+ * Reset Two-Step (S2): the account's authenticator key and recovery codes stop working, its sessions end, and it sets
+ * two-step sign-in up again at its next sign-in. Not on your own account; audited as TWO-STEP.
+ */
+async function resetTwoStep(idRaw, actor) {
+  const id = Number.parseInt(idRaw, 10) || 0;
+  await db.transaction(async (tx) => {
+    const target = await usersRepo.findById(id, tx.connection, { lock: true });
+    if (!target) throw notFound('Account not found.');
+    await assertMayReach(actor, [target], tx.connection);
+    if (id === actor.userId) throw conflict('You cannot reset your own two-step sign-in. Use Two-Step Sign-In in your account menu to move it to a new phone.', 'SELF_RESET');
+    if (!target.two_step_on_at) throw conflict('Two-step sign-in is not on for this account.', 'NO_CHANGE');
+    await usersRepo.resetTwoStep(id, tx.connection);
+    const ended = await usersRepo.endSessions(id, tx.connection);
+    await audit.record(tx, actor, {
+      action: 'TWO-STEP',
+      table: 'users',
+      recordId: target.username,
+      changes: [
+        { field: 'Two-step sign-in', from: 'On', to: 'Reset by an administrator: set up at the next sign-in' },
+        { field: 'Recovery codes', from: `${Number(target.recovery_codes_left) || 0} left`, to: 'Stopped working' },
+        { field: 'sessions', from: ended ? `${ended} open` : 'None open', to: 'Ended' },
+      ],
+    });
+  });
+  return get(id);
+}
+
+module.exports = { list, get, meta, lookup, create, update, setActive, resetPassword, unlock, resetTwoStep };

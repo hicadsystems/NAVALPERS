@@ -12,12 +12,20 @@
  *   requireAuth.allowPasswordChange   lets a session through that must still change its password
  *                             (Change Password itself); every other route answers 403
  *                             PASSWORD_CHANGE_REQUIRED until it has
+ *   requireAuth.allowSetup    lets a session through whose account has no two-step sign-in yet (the set-up itself,
+ *                             S2); every other route answers 403 TWO_STEP_SETUP_REQUIRED until it is on
+ *   requireConfirmed          after requireAuth: 403 REAUTH_REQUIRED unless the session passed Confirm It Is You
+ *                             within auth.reauth_minutes (S2); the browser asks and tries again
+ *
+ * The sign-in ticket between the password and the second step (S2) is a cookie of its own, sent only to /api/auth and
+ * for 5 minutes: setTicketCookie, readTicketCookie, clearTicketCookie.
  */
 const jwt = require('jsonwebtoken');
 const config = require('../config');
 const { unauthorized, forbidden } = require('../shared/errors');
 const { actorFrom } = require('../shared/audit');
 const authService = require('../modules/auth/auth.service');
+const { TICKET_COOKIE, TICKET_SECONDS } = require('../modules/auth/auth.two-step');
 
 const COOKIE_NAME = 'navalpers_session';
 const EIGHT_HOURS_SECONDS = 8 * 60 * 60;
@@ -49,8 +57,8 @@ function isSecureRequest(req) {
 
 // HttpOnly and SameSite=Strict, and Secure on HTTPS. Only the embedded-preview allowance (NODE_ENV=development and
 // ALLOW_EMBED=true) keeps the old cross-site cookie (SameSite=None; Partitioned) a preview frame on another site needs.
-function cookieParts(req, value, maxAge) {
-  const parts = [`${COOKIE_NAME}=${value}`, 'Path=/', `Max-Age=${maxAge}`, 'HttpOnly'];
+function cookieParts(req, value, maxAge, name = COOKIE_NAME, cookiePath = '/') {
+  const parts = [`${name}=${value}`, `Path=${cookiePath}`, `Max-Age=${maxAge}`, 'HttpOnly'];
   const secure = isSecureRequest(req);
   if (config.allowEmbed && secure) parts.push('SameSite=None', 'Secure', 'Partitioned');
   else {
@@ -68,13 +76,26 @@ function clearSessionCookie(req, res) {
   res.setHeader('Set-Cookie', cookieParts(req, '', 0));
 }
 
+// the sign-in ticket: HttpOnly, SameSite=Strict, only to /api/auth, 5 minutes; it opens nothing but the second step
+function setTicketCookie(req, res, ticket) {
+  res.append('Set-Cookie', cookieParts(req, encodeURIComponent(ticket), TICKET_SECONDS, TICKET_COOKIE, '/api/auth'));
+}
+
+function clearTicketCookie(req, res) {
+  res.append('Set-Cookie', cookieParts(req, '', 0, TICKET_COOKIE, '/api/auth'));
+}
+
+function readTicketCookie(req) {
+  return parseCookies(req.headers.cookie)[TICKET_COOKIE] || null;
+}
+
 // the session cookie only: no Bearer tokens
 function extractToken(req) {
   const cookies = parseCookies(req.headers.cookie);
   return cookies[COOKIE_NAME] || null;
 }
 
-function authenticate({ allowLocked, allowPasswordChange = allowLocked }) {
+function authenticate({ allowLocked, allowPasswordChange = allowLocked, allowSetup = allowPasswordChange }) {
   return async function authMiddleware(req, _res, next) {
     const token = extractToken(req);
     if (!token) {
@@ -101,6 +122,10 @@ function authenticate({ allowLocked, allowPasswordChange = allowLocked }) {
       if (req.user.mustChangePassword && !allowPasswordChange) {
         return next(forbidden('You must choose a new password before you continue.', 'PASSWORD_CHANGE_REQUIRED'));
       }
+      // an account without two-step sign-in sets it up before anything else opens (S2)
+      if (!req.user.twoStepOn && !allowSetup) {
+        return next(forbidden('Set up two-step sign-in before you continue.', 'TWO_STEP_SETUP_REQUIRED'));
+      }
       return next();
     } catch (err) {
       return next(err);
@@ -112,11 +137,27 @@ const requireAuth = authenticate({ allowLocked: false });
 requireAuth.allowLocked = authenticate({ allowLocked: true });
 // not locked, but may be a session that has still to change its password
 requireAuth.allowPasswordChange = authenticate({ allowLocked: false, allowPasswordChange: true });
+// not locked, the password chosen, but two-step sign-in may still be off (its set-up)
+requireAuth.allowSetup = authenticate({ allowLocked: false, allowPasswordChange: false, allowSetup: true });
+
+/** After requireAuth: the session passed Confirm It Is You within auth.reauth_minutes, or 403 REAUTH_REQUIRED (S2). */
+async function requireConfirmed(req, _res, next) {
+  try {
+    if (await authService.isConfirmed(req.user)) return next();
+    return next(forbidden('Confirm it is you to go on: enter your password or a code from your authenticator app.', 'REAUTH_REQUIRED'));
+  } catch (err) {
+    return next(err);
+  }
+}
 
 module.exports = {
   COOKIE_NAME,
   requireAuth,
+  requireConfirmed,
   extractToken,
+  setTicketCookie,
+  readTicketCookie,
+  clearTicketCookie,
   setSessionCookie,
   clearSessionCookie,
 };

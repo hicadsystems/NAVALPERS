@@ -13,7 +13,12 @@
  *
  * Environment: NAVALPERS_BASE_URL (default http://localhost:3000), NAVALPERS_TEST_USERNAME and NAVALPERS_TEST_PASSWORD
  * (default the demo Administrator).
+ *
+ * Signing in takes two steps (two-step sign-in): the password, then a 6-digit code. A demo account's authenticator key
+ * is worked out from its user name, as src/db/demo-two-step.js does on a demo database (never on a live one); closing a
+ * batch then asks the session to confirm who it is (POST /api/auth/confirm) first.
  */
+const crypto = require('crypto');
 const BASE = (process.env.NAVALPERS_BASE_URL || 'http://localhost:3000').replace(/\/+$/, '');
 const USER = process.env.NAVALPERS_TEST_USERNAME || 'HICO001';
 const PASS = process.env.NAVALPERS_TEST_PASSWORD || 'Admin@123';
@@ -23,8 +28,10 @@ if (!/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(BASE)) {
   process.exit(1);
 }
 
-// the session cookie the sign-in sets (NAVPERS takes the session from this cookie only, never a Bearer header)
-let cookie = '';
+// the cookies the sign-in sets: the sign-in ticket after the password, then the session (NAVPERS takes the session from
+// its cookie only, never a Bearer header)
+const jar = new Map();
+const cookieHeader = () => [...jar.entries()].map(([k, v]) => `${k}=${v}`).join('; ');
 async function call(method, path, body) {
   const res = await fetch(BASE + path, {
     method,
@@ -32,14 +39,25 @@ async function call(method, path, body) {
       // every request that changes something must carry this header (403 CSRF without it)
       'X-Requested-With': 'navpers',
       ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
-      ...(cookie ? { Cookie: cookie } : {}),
+      ...(jar.size ? { Cookie: cookieHeader() } : {}),
     },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
-  const set = /navalpers_session=[^;]+/.exec(res.headers.get('set-cookie') || '');
-  if (set) cookie = set[0];
+  for (const line of (res.headers.getSetCookie ? res.headers.getSetCookie() : [res.headers.get('set-cookie') || ''])) {
+    const m = /^(navalpers_\w+)=([^;]*)/.exec(line);
+    if (m) { if (m[2]) jar.set(m[1], m[2]); else jar.delete(m[1]); }
+  }
   const json = (res.headers.get('content-type') || '').includes('json') ? await res.json() : null;
   return { status: res.status, json };
+}
+/** The demo account's current 6-digit code (RFC 6238: HMAC-SHA1, 30 seconds), from its demo key. */
+function demoCode(username, step = Math.floor(Date.now() / 30000)) {
+  const key = crypto.createHmac('sha256', 'NAVPERS demo account, development only').update(`key:${username}`).digest().subarray(0, 20);
+  const counter = Buffer.alloc(8);
+  counter.writeBigUInt64BE(BigInt(step));
+  const mac = crypto.createHmac('sha1', key).update(counter).digest();
+  const at = mac[mac.length - 1] & 0xf;
+  return String((mac.readUInt32BE(at) & 0x7fffffff) % 1000000).padStart(6, '0');
 }
 function expect(label, condition, detail) {
   if (!condition) throw new Error(`${label}${detail ? `: ${JSON.stringify(detail).slice(0, 600)}` : ''}`);
@@ -63,8 +81,16 @@ const dmy = (iso) => String(iso).slice(0, 10).split('-').reverse().join('/');
   // 1. Sign in, and the lists every Appointment screen reads
   const health = await call('GET', '/api/health');
   expect('the server and the database are up', health.status === 200 && health.json.data.database === 'connected', health);
-  const login = await call('POST', '/api/auth/login', { username: USER, password: PASS });
-  expect(`sign in as ${USER}`, login.status === 200 && !!cookie, login);
+  let login = await call('POST', '/api/auth/login', { username: USER, password: PASS });
+  if (login.status === 200 && login.json.data.step === 'two-step') {
+    // the code from the authenticator app (this step's, or the next one's if this one was used a moment ago)
+    const who = login.json.data.username;
+    login = await call('POST', '/api/auth/login/verify', { code: demoCode(who) });
+    if (login.status === 401) login = await call('POST', '/api/auth/login/verify', { code: demoCode(who, Math.floor(Date.now() / 30000) + 1) });
+  }
+  expect(`sign in as ${USER}`, login.status === 200 && jar.has('navalpers_session'), login);
+  const confirmed = await call('POST', '/api/auth/confirm', { password: PASS });
+  expect('Confirm It Is You (a closed batch cannot be undone, so the server asks first)', confirmed.status === 200, confirmed);
   const opt = await call('GET', '/api/appointment/options');
   expect('options: ships, appointments, approving ranks and today', opt.status === 200 && opt.json.data.ships.length && opt.json.data.appointments.length, opt);
   const { today, ships, appointments, approverRanks, rule } = opt.json.data;

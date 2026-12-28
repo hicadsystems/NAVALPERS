@@ -102,10 +102,31 @@ function wanted(opts) {
 
 /* ---------- signing in: once per account, through the API ---------- */
 
+// the demo accounts' second step: their authenticator keys are worked out from the user name (seeded databases only)
+const { demoKey } = require('../../src/db/demo-two-step');
+const totp = require('../../src/shared/totp');
+
 async function login(origin, account) {
   const [username, password] = ACCOUNTS[account];
-  const res = await fetch(`${origin}/api/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'navpers' }, body: JSON.stringify({ username, password }) });
+  const headers = { 'Content-Type': 'application/json', 'X-Requested-With': 'navpers' };
+  let res = await fetch(`${origin}/api/auth/login`, { method: 'POST', headers, body: JSON.stringify({ username, password }) });
   if (!res.ok) throw new Error(`${account} could not sign in (${res.status}): is the app running on a fresh seeded database?`);
+  const first = await res.json().catch(() => null);
+  if (first && first.data && first.data.step === 'two-step') {
+    const ticket = /navalpers_signin=[^;]+/.exec(res.headers.get('set-cookie') || '');
+    const verify = (step) => fetch(`${origin}/api/auth/login/verify`, { method: 'POST', headers: { ...headers, Cookie: ticket ? ticket[0] : '' }, body: JSON.stringify({ code: totp.codeAt(demoKey(first.data.username), step) }) });
+    // this 30-second step, or the next; when an earlier run took both (the server takes each once), the one after
+    const step = totp.currentStep();
+    for (const s of [step, step + 1]) {
+      res = await verify(s);
+      if (res.ok) break;
+    }
+    if (!res.ok && res.status === 401) {
+      await new Promise((r) => setTimeout(r, 30000 - (Date.now() % 30000) + 300));
+      res = await verify(totp.currentStep() + 1);
+    }
+    if (!res.ok) throw new Error(`${account} could not pass the second step (${res.status})`);
+  }
   const cookie = /navalpers_session=([^;]+)/.exec(res.headers.get('set-cookie') || '');
   if (!cookie) throw new Error(`${account}: the sign-in set no session`);
   return decodeURIComponent(cookie[1]);

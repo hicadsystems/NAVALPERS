@@ -3,6 +3,7 @@
 const express = require('express');
 const officersService = require('./officers.service');
 const { requireAuth } = require('../../middleware/auth');
+const authService = require('../auth/auth.service');
 const { requirePrivilege, requireAnyPrivilege } = require('../../middleware/access');
 const {
   persistValidatedPhoto,
@@ -269,7 +270,8 @@ router.get(
       req.params.docId,
       req.actor,
       documentAccess(req),
-      { download: req.query.download === '1' }
+      // a confidential document opens only after Confirm It Is You (S2)
+      { download: req.query.download === '1', confirmed: await authService.isConfirmed(req.user) }
     );
     const forceDownload =
       req.query.download === '1'

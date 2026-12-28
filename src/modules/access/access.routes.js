@@ -2,7 +2,7 @@
 
 const express = require('express');
 const accessService = require('./access.service');
-const { requireAuth } = require('../../middleware/auth');
+const { requireAuth, requireConfirmed } = require('../../middleware/auth');
 const { requirePrivilege } = require('../../middleware/access');
 const { asyncHandler } = require('../../shared/errors');
 
@@ -40,6 +40,7 @@ router.get(
 router.post(
   '/roles',
   requirePrivilege('admin.roles', 'add'),
+  requireConfirmed,
   asyncHandler(async (req, res) => {
     res.status(201).json({ data: await accessService.createRole(req.body || {}, req.actor) });
   })
@@ -48,6 +49,7 @@ router.post(
 router.put(
   '/roles/:id',
   requirePrivilege('admin.roles', 'edit'),
+  requireConfirmed,
   asyncHandler(async (req, res) => {
     res.json({ data: await accessService.updateRole(req.params.id, req.body || {}, req.actor) });
   })
@@ -56,6 +58,7 @@ router.put(
 router.delete(
   '/roles/:id',
   requirePrivilege('admin.roles', 'delete'),
+  requireConfirmed,
   asyncHandler(async (req, res) => {
     res.json({ data: await accessService.deleteRole(req.params.id, req.actor) });
   })

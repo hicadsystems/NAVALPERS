@@ -412,6 +412,11 @@ async function runSeedsOnConn(conn) {
     results.push({ name: file.name, statements: statements.length });
   }
 
+  // S2: every demo account gets two-step sign-in with its known demo key (development and the walkthroughs only)
+  // eslint-disable-next-line global-require
+  const turnedOn = await require('./demo-two-step').seedTwoStep(conn);
+  results.push({ name: 'two-step sign-in for the demo accounts', statements: turnedOn });
+
   return results;
 }
 

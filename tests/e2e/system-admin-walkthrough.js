@@ -33,6 +33,7 @@ require('dotenv').config({ path: path.join(__dirname, '..', '..', '.env') });
 const mysql = require('mysql2/promise');
 const bcrypt = require('bcryptjs');
 const { chromium } = require('playwright');
+const twoStep = require('./two-step');
 
 const BASE = process.env.BASE || 'http://localhost:3000';
 const SHOTS = process.env.SHOTS || '';
@@ -89,11 +90,8 @@ async function open(browser, { viewport, theme }) {
 }
 
 async function signIn(page, who) {
-  await page.goto(`${BASE}/index.html`);
-  await page.fill('#username', who.username);
-  await page.fill('#password', who.password);
-  await Promise.all([page.waitForURL(/app\.html/), page.click('#login-submit')]);
-  await page.waitForSelector('#app-main h1, #app-main h2', { timeout: 15000 });
+  // the password, then the code from the authenticator app (S2, tests/e2e/two-step.js)
+  await twoStep.signIn(page, BASE, who);
 }
 
 const api = (page, method, url, data) => page.evaluate(async ({ method, url, data }) => {
@@ -477,8 +475,10 @@ async function adminSuite(browser, viewport, theme, idx) {
   check(true, 'Change Password: a wrong current password is refused');
   secrets.add(chosen);
   await fill(otp, chosen, chosen);
-  await person.page.waitForSelector('#app-main h1', { timeout: 15000 }).catch(() => {});
+  // then two-step sign-in, which a new account sets up before anything opens (S2, tests/e2e/two-step.js)
   await pd.waitFor({ state: 'detached' }).catch(() => {});
+  check(/Set Up Two-Step Sign-In/.test(await dialogOf(person.page).innerText()), 'first sign-in: two-step sign-in is set up next, before anything else');
+  await twoStep.appReady(person.page, { username: newUser }).catch(() => {});
   const afterChange = await api(person.page, 'GET', '/api/officers?pageSize=1');
   check(afterChange.status === 200, 'after choosing a password the account works');
   const me2 = await api(person.page, 'GET', '/api/auth/me');
@@ -548,7 +548,8 @@ async function adminSuite(browser, viewport, theme, idx) {
   const oldPw = await anon(person2.page, 'POST', '/api/auth/login', { username: newUser, password: chosen });
   check(oldPw.status === 401, 'a reset: the old password no longer works');
   const viaOtp = await anon(person2.page, 'POST', '/api/auth/login', { username: newUser, password: otp2 });
-  check(viaOtp.status === 200 && viaOtp.body.data.user.mustChangePassword === true, 'a reset: the one-time password signs in and demands a new choice');
+  check(viaOtp.status === 200 && viaOtp.body.data.step === 'two-step', 'a reset: the one-time password is accepted, then the second step (a reset changes the password only)');
+  check((await api(page, 'GET', `/api/users?q=${encodeURIComponent(newUser)}`)).body.data[0].mustChangePassword === true, 'a reset: the account must choose a new password');
   await anon(person2.page, 'POST', '/api/auth/logout');
   await person2.context.close();
 
@@ -764,8 +765,8 @@ async function changePasswordFromMenu(browser, viewport, theme, idx, username, s
   const first = `Menu${TAG}${idx}a`;
   secrets.add(first);
   await a.page.goto(`${BASE}/index.html`);
-  const login = await api(a.page, 'POST', '/api/auth/login', { username, password: startingPassword });
-  check(login.status === 200, 'the menu test account signs in');
+  const login = await twoStep.apiSignIn(a.page, { username, password: startingPassword });
+  check(login.status === 200, 'the menu test account signs in (the password, then the code)');
   await a.page.goto(`${BASE}/app.html#dashboard`);
   let dlg = dialogOf(a.page);
   await dlg.waitFor();

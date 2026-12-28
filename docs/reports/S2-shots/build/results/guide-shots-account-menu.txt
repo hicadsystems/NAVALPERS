@@ -1,0 +1,3 @@
+  getting-started/getting-started-account-menu  2.2 s  213 KB
+guide:shots: 1 picture(s) taken, 4 captures at most, in 2.7 s
+RESULT guide-shots: passed in 4 s

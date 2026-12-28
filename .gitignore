@@ -15,3 +15,7 @@ storage/uploads/documents/*
 
 # Development mail (written when SMTP_HOST is empty)
 storage/mail/
+
+# Two-step sign-in keys made for development (S2), and backups
+storage/keys/
+storage/backups/
