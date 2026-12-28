@@ -6,7 +6,12 @@
  * Forgot password? opens the reset in place on the sign-in card: the Service Number and Send Code,
  * then the e-mailed code with a new password (the rules shown as it is typed). The page says the same
  * words whether or not the number has an account, and never shows a hint of the e-mail address. On
- * success it returns to Sign In with a toast.
+ * success it returns to Sign In with a toast. A reset changes the password only: the code from the
+ * authenticator app is still asked for.
+ *
+ * Two-step sign-in (S2): after the password the card asks for the 6-digit code from the authenticator app,
+ * or a recovery code instead (each works once). Wrong passwords and codes count toward the lockout; a locked
+ * account shows the time left and is not checked at all until it ends or an administrator unlocks it.
  */
 import '../core/pwa.js';
 import { api } from '../core/api.js';
@@ -40,10 +45,17 @@ if (year) year.textContent = String(new Date().getFullYear());
 
 // ---- the three screens of the card ----
 
+const codeForm = $('code-form');
+const recoveryForm = $('recovery-form');
+const lockedPanel = $('locked-panel');
+
 const SCREENS = {
   signin: { form, icon: 'circle-user', title: 'Welcome Back', lead: 'Sign in to NAVPERS, the Nigerian Navy officers records.', focus: usernameInput },
   forgot: { form: forgotForm, icon: 'key-round', title: 'Forgot Password', lead: 'Enter your Service Number and we will e-mail you a one-time code.', focus: forgotInput },
   reset: { form: resetForm, icon: 'key-round', title: 'Reset Your Password', lead: 'Type the code from the e-mail and choose a new password.', focus: $('reset-code') },
+  code: { form: codeForm, icon: 'shield-check', title: 'Two-Step Sign-In', lead: 'Open your authenticator app and type the 6-digit code for NAVPERS.', focus: $('two-step-code') },
+  recovery: { form: recoveryForm, icon: 'key-round', title: 'Use a Recovery Code', lead: 'Type one of the recovery codes you saved when you set up two-step sign-in. Each works once.', focus: $('recovery-code') },
+  locked: { form: lockedPanel, icon: 'lock-keyhole', title: 'Account Locked', lead: 'Too many wrong tries in a row, so this account is locked for a while.', focus: lockedPanel.querySelector('[data-back-to-sign-in]') },
 };
 
 function show(name) {
@@ -68,7 +80,22 @@ function hideBox(box) {
 }
 
 function showError(msg) { showBox(errorBox, msg); }
-function hideError() { hideBox(errorBox); }
+function hideError() { hideBox(errorBox); hideBox($('login-info')); }
+
+/** "15 minutes", "1 minute", "under a minute" for the lockout's time left. */
+function minutesText(seconds) {
+  const m = Math.ceil(Math.max(0, Number(seconds) || 0) / 60);
+  if (m <= 1) return seconds > 0 && seconds < 60 ? 'under a minute' : '1 minute';
+  return `${m} minutes`;
+}
+
+function showLocked(err) {
+  const left = err && err.fields && err.fields.secondsLeft;
+  $('locked-text').textContent = left
+    ? `This account is locked. Try again in ${minutesText(left)}.`
+    : 'This account is locked. Try again later.';
+  show('locked');
+}
 
 /** Messages under the fields of a reset form, from the server's `fields`. */
 function setFieldErrors(root, fields) {
@@ -118,15 +145,114 @@ form.addEventListener('submit', async (e) => {
   submitText.textContent = 'Signing In';
 
   try {
-    // the session comes back as an HttpOnly cookie only
-    await api.post('/api/auth/login', { username, password }, { skipAuthRedirect: true });
-    window.location.href = '/app.html#dashboard';
+    // the session (or, with two-step on, a ticket for the second step) comes back as an HttpOnly cookie only
+    const res = await api.post('/api/auth/login', { username, password }, { skipAuthRedirect: true });
+    if (res?.data?.step === 'two-step') {
+      passwordInput.value = '';
+      startSecondStep(res.data.username || username);
+    } else {
+      window.location.href = '/app.html#dashboard';
+      return;
+    }
   } catch (err) {
-    showError(err.message || 'Sign in failed. Check your username and password.');
-    submitBtn.disabled = false;
-    submitText.textContent = 'Sign In';
-    passwordInput.select();
+    if (err.code === 'ACCOUNT_LOCKED') {
+      passwordInput.value = '';
+      showLocked(err);
+    } else {
+      showError(err.message || 'Sign in failed. Check your username and password.');
+      passwordInput.select();
+    }
   }
+  submitBtn.disabled = false;
+  submitText.textContent = 'Sign In';
+});
+
+// ---- the second step: the code from the app, or a recovery code ----
+
+function startSecondStep(name) {
+  document.querySelectorAll('[data-signing-in]').forEach((b) => { b.textContent = name; });
+  codeForm.reset();
+  recoveryForm.reset();
+  hideBox($('code-error'));
+  hideBox($('recovery-error'));
+  show('code');
+}
+
+function backToSignIn(message) {
+  codeForm.reset();
+  recoveryForm.reset();
+  hideError();
+  show('signin');
+  if (message) showError(message);
+}
+
+$('to-recovery').addEventListener('click', () => {
+  hideBox($('recovery-error'));
+  show('recovery');
+});
+$('to-code').addEventListener('click', () => {
+  hideBox($('code-error'));
+  show('code');
+});
+
+// only digits in the code box, sent as soon as the sixth is typed
+$('two-step-code').addEventListener('input', (e) => {
+  const v = e.target.value.replace(/\D/g, '').slice(0, 6);
+  if (v !== e.target.value) e.target.value = v;
+  if (v.length === 6 && !codeForm.dataset.busy) codeForm.requestSubmit();
+});
+
+async function verify(formEl, body, errorEl, input, label) {
+  const btn = formEl.querySelector('button[type="submit"]');
+  const text = btn.querySelector('span');
+  formEl.dataset.busy = '1';
+  btn.disabled = true;
+  text.textContent = 'Verifying';
+  hideBox(errorEl);
+  try {
+    const res = await api.post('/api/auth/login/verify', body, { skipAuthRedirect: true });
+    const left = res?.data?.recoveryCodesLeft;
+    if (body.recoveryCode !== undefined && typeof left === 'number') {
+      // the app shows how many are left once it opens
+      try { sessionStorage.setItem('navpers.recoveryCodesLeft', String(left)); } catch { /* private mode */ }
+    }
+    window.location.href = '/app.html#dashboard';
+    return;
+  } catch (err) {
+    if (err.code === 'ACCOUNT_LOCKED') showLocked(err);
+    else if (err.code === 'SIGN_IN_EXPIRED' || err.code === 'ACCOUNT_DISABLED') backToSignIn(err.message);
+    else {
+      showBox(errorEl, err.message || `That ${label} did not work. Try again.`);
+      input.select();
+    }
+  }
+  delete formEl.dataset.busy;
+  btn.disabled = false;
+  text.textContent = 'Verify';
+}
+
+codeForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const input = $('two-step-code');
+  const code = input.value.replace(/\D/g, '');
+  if (code.length !== 6) {
+    showBox($('code-error'), 'Type the 6-digit code from your authenticator app.');
+    input.focus();
+    return;
+  }
+  verify(codeForm, { code }, $('code-error'), input, 'code');
+});
+
+recoveryForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const input = $('recovery-code');
+  const recoveryCode = input.value.trim().toUpperCase();
+  if (!recoveryCode) {
+    showBox($('recovery-error'), 'Type one of your recovery codes, like ABCD-2345.');
+    input.focus();
+    return;
+  }
+  verify(recoveryForm, { recoveryCode }, $('recovery-error'), input, 'recovery code');
 });
 
 // ---- Forgot password ----
@@ -180,6 +306,8 @@ document.querySelectorAll('[data-back-to-sign-in]').forEach((btn) => {
   btn.addEventListener('click', () => {
     clearResetForm();
     if (serviceNumber) usernameInput.value = serviceNumber;
+    codeForm.reset();
+    recoveryForm.reset();
     hideError();
     show('signin');
   });
@@ -240,6 +368,7 @@ resetForm.addEventListener('submit', async (e) => {
     hideError();
     show('signin');
     passwordInput.focus();
+    showBox($('login-info'), 'Your password has been changed. Sign in with it; your authenticator app code is still needed.');
     toast('Your password has been changed. Sign in with your new password.');
   } catch (err) {
     if (err.fields) setFieldErrors(resetForm, err.fields);

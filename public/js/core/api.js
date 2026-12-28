@@ -4,7 +4,20 @@ export function setLockedHandler(fn) {
   lockedHandler = typeof fn === 'function' ? fn : null;
 }
 function reportLocked(payload) {
+  // only the session lock: a locked account (423 ACCOUNT_LOCKED, on the sign-in page) is not this
+  if (payload && payload.error && payload.error.code && payload.error.code !== 'SESSION_LOCKED') return;
   if (lockedHandler) lockedHandler((payload && payload.error && payload.error.fields && payload.error.fields.reason) || 'idle');
+}
+
+// Confirm It Is You (S2, shell/confirm-identity.js registers here): a 403 REAUTH_REQUIRED answer asks for the password or
+// a code, then the same request is sent once more. Without a handler (the sign-in page) the error goes to the caller.
+let confirmHandler = null;
+export function setConfirmHandler(fn) {
+  confirmHandler = typeof fn === 'function' ? fn : null;
+}
+async function confirmFirst(payload) {
+  if (!confirmHandler || !payload || !payload.error || payload.error.code !== 'REAUTH_REQUIRED') return false;
+  return confirmHandler({ reason: payload.error.message });
 }
 
 // The session is the HttpOnly cookie only: no token is kept where a script on the page could read it. A copy that an
@@ -48,7 +61,7 @@ export class ApiClientError extends Error {
   }
 }
 
-async function request(url, { method = 'GET', body = undefined, isFormData = false, skipAuthRedirect = false, signal = undefined } = {}) {
+async function request(url, { method = 'GET', body = undefined, isFormData = false, skipAuthRedirect = false, signal = undefined, confirmed = false } = {}) {
   const headers = buildAuthHeaders(
     body !== undefined && !isFormData ? { 'Content-Type': 'application/json' } : {}
   );
@@ -71,6 +84,9 @@ async function request(url, { method = 'GET', body = undefined, isFormData = fal
   const payload = contentType.includes('application/json') ? await response.json() : null;
 
   if (response.status === 423) reportLocked(payload);
+  if (response.status === 403 && !confirmed && (await confirmFirst(payload))) {
+    return request(url, { method, body, isFormData, skipAuthRedirect, signal, confirmed: true });
+  }
 
   if (!response.ok) {
     const errInfo = payload?.error || {};
@@ -91,7 +107,7 @@ function parseFilenameFromDisposition(disposition) {
   return match ? match[1] : null;
 }
 
-export async function fetchBlob(url) {
+export async function fetchBlob(url, { confirmed = false } = {}) {
   const response = await send(url, {
     method: 'GET',
     credentials: 'include',
@@ -108,6 +124,8 @@ export async function fetchBlob(url) {
     if (ct.includes('application/json')) {
       const payload = await response.json();
       if (response.status === 423) reportLocked(payload);
+      // a confidential document opens after Confirm It Is You (S2)
+      if (response.status === 403 && !confirmed && (await confirmFirst(payload))) return fetchBlob(url, { confirmed: true });
       throw new ApiClientError(
         response.status,
         payload?.error?.code || 'DOWNLOAD_FAILED',

@@ -10,6 +10,9 @@ const COLUMNS = `u.id, u.username, ${NAME_COLUMNS}, rg.passport_photo_path AS pa
        u.role_id, r.name AS role_name, r.full_access,
        u.service_number, u.email, u.phone, u.specialisation_id, s.name AS specialisation_name,
        u.is_active, u.must_change_password, u.last_login_at, u.password_changed_at,
+       u.two_step_on_at, u.failed_attempts, u.locked_until,
+       GREATEST(COALESCE(TIMESTAMPDIFF(SECOND, NOW(), u.locked_until), 0), 0) AS lock_seconds_left,
+       (SELECT COUNT(*) FROM user_recovery_codes c WHERE c.user_id = u.id AND c.used_at IS NULL) AS recovery_codes_left,
        u.created_at, u.updated_at`;
 const FROM = `FROM users u
        JOIN roles r ON r.id = u.role_id
@@ -141,6 +144,32 @@ async function countOtherActiveAdministrators(exceptUserId, conn) {
 }
 
 /** The privileges a role holds, as [{ screen, action }]. */
+/** The active accounts in a full-access role that have two-step sign-in on (Manage Users' warning, S2). */
+async function countAdministratorsWithTwoStep(conn = null) {
+  const [row] = await db.query(
+    `SELECT COUNT(*) AS n FROM users u JOIN roles r ON r.id = u.role_id
+      WHERE r.full_access = 1 AND u.is_active = 1 AND u.two_step_on_at IS NOT NULL`,
+    [],
+    conn
+  );
+  return Number(row.n) || 0;
+}
+
+/** Clears an account's lockout: no wrong tries, not locked (Unlock, and npm run admin:unlock). */
+async function clearLockout(id, conn) {
+  await db.query('UPDATE users SET failed_attempts = 0, locked_until = NULL WHERE id = ?', [id], conn);
+}
+
+/** Turns two-step sign-in off for an account (Reset Two-Step): no key, no pending key, no recovery codes. */
+async function resetTwoStep(id, conn) {
+  await db.query(
+    'UPDATE users SET two_step_key = NULL, two_step_pending = NULL, two_step_last_step = NULL, two_step_on_at = NULL WHERE id = ?',
+    [id],
+    conn
+  );
+  await db.query('DELETE FROM user_recovery_codes WHERE user_id = ?', [id], conn);
+}
+
 async function listRoleGrants(roleId, conn = null) {
   return db.query(
     `SELECT p.screen, p.action FROM role_privileges rp JOIN privileges p ON p.id = rp.privilege_id
@@ -151,6 +180,9 @@ async function listRoleGrants(roleId, conn = null) {
 }
 
 module.exports = {
+  countAdministratorsWithTwoStep,
+  clearLockout,
+  resetTwoStep,
   listRoleGrants,
   list,
   findById,

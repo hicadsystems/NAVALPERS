@@ -4,7 +4,7 @@ const express = require('express');
 const service = require('./retirement.service');
 const upload = require('./retirement.upload');
 const documents = require('./retirement.documents');
-const { requireAuth } = require('../../middleware/auth');
+const { requireAuth, requireConfirmed } = require('../../middleware/auth');
 const { requirePrivilege, requireAnyPrivilege } = require('../../middleware/access');
 const { asyncHandler } = require('../../shared/errors');
 const { parseValidatedExcel } = require('../../middleware/upload');
@@ -54,7 +54,7 @@ router.get('/proposals/:id', requirePrivilege('retirement.process', 'view'), asy
 router.post('/proposals/:id/officers', requirePrivilege('retirement.process', 'add'), asyncHandler(async (req, res) => {
   res.status(201).json({ data: await service.addOfficer(Number.parseInt(req.params.id, 10) || 0, req.body || {}, req.actor) });
 }));
-router.put('/proposals/:id/officers/:serviceNumber', requirePrivilege('retirement.process', 'edit'), asyncHandler(async (req, res) => {
+router.put('/proposals/:id/officers/:serviceNumber', requirePrivilege('retirement.process', 'edit'), requireConfirmed, asyncHandler(async (req, res) => {
   res.json({ data: await service.processRow(Number.parseInt(req.params.id, 10) || 0, req.params.serviceNumber, req.body || {}, req.actor) });
 }));
 router.post('/proposals/:id/officers/:serviceNumber/reengage', requirePrivilege('retirement.process', 'edit'), asyncHandler(async (req, res) => {
@@ -116,7 +116,7 @@ router.get('/upload/template', requirePrivilege('retirement.upload', 'view'), as
 router.post('/upload/check', requirePrivilege('retirement.upload', 'view'), parseValidatedExcel, asyncHandler(async (req, res) => {
   res.json({ data: await upload.check(req.file.buffer) });
 }));
-router.post('/upload/import', requirePrivilege('retirement.upload', 'add'), parseValidatedExcel, asyncHandler(async (req, res) => {
+router.post('/upload/import', requirePrivilege('retirement.upload', 'add'), requireConfirmed, parseValidatedExcel, asyncHandler(async (req, res) => {
   res.json({ data: await upload.importFile(req.file.buffer, req.file.originalname, req.actor) });
 }));
 

@@ -7,6 +7,7 @@ const { privilegeCatalogue } = require('./modules');
 const accessService = require('./modules/access/access.service');
 const scheduled = require('./shared/scheduled');
 const mail = require('./shared/mail');
+const keyProvider = require('./shared/crypto/key-provider');
 
 async function start() {
   try {
@@ -15,6 +16,14 @@ async function start() {
     console.error(
       `[NAVALPERS] Database connection failed (${config.db.host}:${config.db.port}/${config.db.database}): ${err.message}`
     );
+    process.exit(1);
+  }
+
+  // the key that encrypts each account's authenticator key (S2): no key, no start (the message names the source, never a key)
+  try {
+    keyProvider.assertReady();
+  } catch (err) {
+    console.error(`[NAVALPERS] ${err.message}`);
     process.exit(1);
   }
 

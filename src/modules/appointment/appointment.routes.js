@@ -45,7 +45,7 @@ const service = require('./appointment.service');
 const docs = require('./appointment.documents');
 const reports = require('./reports.service');
 const reportDocs = require('./reports.documents');
-const { requireAuth } = require('../../middleware/auth');
+const { requireAuth, requireConfirmed } = require('../../middleware/auth');
 const { requirePrivilege, requireAnyPrivilege } = require('../../middleware/access');
 const { asyncHandler } = require('../../shared/errors');
 const { fileSafe } = require('../../shared/file-name');
@@ -163,7 +163,7 @@ router.post('/approvals/:specialisationId', requirePrivilege('appointment.approv
 }));
 
 // ---- close ----
-router.post('/batches/:id/close', requirePrivilege('appointment.close', 'edit'), asyncHandler(async (req, res) => {
+router.post('/batches/:id/close', requirePrivilege('appointment.close', 'edit'), requireConfirmed, asyncHandler(async (req, res) => {
   res.json({ data: await service.closeBatch(id(req.params.id), req.body || {}, req.user, req.actor) });
 }));
 

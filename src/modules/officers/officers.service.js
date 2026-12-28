@@ -1234,9 +1234,13 @@ async function visibleDocument(sn, docIdRaw, access) {
  * The stored file of one document, to open or download. A confidential document's every opening is written to the
  * audit trail (DOWNLOAD, with its file name) before the file is sent.
  */
-async function resolveOfficerDocumentFile(serviceNumberRaw, docIdRaw, actor = null, access = NO_DOCUMENT_ACCESS, { download = false } = {}) {
+async function resolveOfficerDocumentFile(serviceNumberRaw, docIdRaw, actor = null, access = NO_DOCUMENT_ACCESS, { download = false, confirmed = true } = {}) {
   const sn = normaliseServiceNumber(serviceNumberRaw);
   const doc = await visibleDocument(sn, docIdRaw, access);
+  // a confidential document opens or downloads only after Confirm It Is You (S2): 403 REAUTH_REQUIRED, the browser asks
+  if (isConfidential(doc) && !confirmed) {
+    throw forbidden('Confirm it is you to open a confidential document.', 'REAUTH_REQUIRED');
+  }
 
   const safeStored = path.basename(doc.stored_name);
   const diskPath = path.join(config.uploads.documentsDir, safeStored);

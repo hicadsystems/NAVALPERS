@@ -108,6 +108,21 @@ const config = Object.freeze({
     maxExcelBytes: toInt(process.env.MAX_EXCEL_SIZE_MB, 10) * 1024 * 1024,
   }),
 
+  // Two-step sign-in (S2): the key that encrypts each account's authenticator key comes from the key provider
+  // (src/shared/crypto/key-provider.js): SECRETS_KEY_FILE, or SECRETS_KEY_<n> variables; never the database or the
+  // repository. Development with neither makes a key file of its own in storage/keys/ (not in git).
+  secrets: Object.freeze({
+    keyFile: process.env.SECRETS_KEY_FILE ? path.resolve(ROOT_DIR, process.env.SECRETS_KEY_FILE) : '',
+    devKeyFile: path.join(ROOT_DIR, 'storage', 'keys', 'secrets-key.json'),
+  }),
+
+  // Encrypted backups (S2): npm run backup writes BACKUP_DIR (default storage/backups), keeps BACKUP_KEEP_DAYS days;
+  // BACKUP_KEY (64 hex characters, never a SECRETS_KEY) encrypts them, read through the key provider.
+  backup: Object.freeze({
+    dir: process.env.BACKUP_DIR ? path.resolve(ROOT_DIR, process.env.BACKUP_DIR) : path.join(ROOT_DIR, 'storage', 'backups'),
+    keepDays: toInt(process.env.BACKUP_KEEP_DAYS, 14),
+  }),
+
   // Printouts: PDFs made by Chromium from the HTML templates (src/shared/printouts). Settings are read at
   // first use; with no PDF_CHROMIUM_PATH the browser comes from @sparticuz/chromium.
   pdf: Object.freeze({

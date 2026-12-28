@@ -38,7 +38,7 @@ const express = require('express');
 const service = require('./promotion.service');
 const upload = require('./promotion.upload');
 const docs = require('./promotion.documents');
-const { requireAuth } = require('../../middleware/auth');
+const { requireAuth, requireConfirmed } = require('../../middleware/auth');
 const { requirePrivilege, requireAnyPrivilege } = require('../../middleware/access');
 const { parseValidatedExcel } = require('../../middleware/upload');
 const { asyncHandler } = require('../../shared/errors');
@@ -147,7 +147,7 @@ router.post('/approvals/:specialisationId', requirePrivilege('promotion.approval
 }));
 
 // ---- close ----
-router.post('/batches/:id/close', requirePrivilege('promotion.close', 'edit'), asyncHandler(async (req, res) => {
+router.post('/batches/:id/close', requirePrivilege('promotion.close', 'edit'), requireConfirmed, asyncHandler(async (req, res) => {
   res.json({ data: await service.closeBatch(id(req.params.id), req.body || {}, req.user, req.actor) });
 }));
 

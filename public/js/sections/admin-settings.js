@@ -7,7 +7,8 @@
  * rank in a table with its own Edit, the bands with theirs, and the Changes log of who changed what.
  * Exit / Retirement's card (LB3) has a pair per rank (the age and the years of service), so its table has two
  * values and its dialog a row per rank; its bands are two rows (Age, Years of service), each green from the rank's
- * own value and amber and red from the settings.
+ * own value and amber and red from the settings. Sign-In Security (S2) holds the lockout and how long Confirm It Is You
+ * lasts; saving any card asks Confirm It Is You first (api.js asks on the server's 403 REAUTH_REQUIRED and saves again).
  *
  *   mountAdminSettings(outlet, { info })      (the page's `view` in core/nav.js)
  */
@@ -25,7 +26,7 @@ import { openDialog } from '../ui/dialog.js';
 import { confirmDialog } from '../ui/confirm.js';
 import { toast } from '../ui/toast.js';
 
-const UNIT = { months: ['month', 'months'], years: ['year', 'years'], age: ['year of age', 'years of age'] };
+const UNIT = { months: ['month', 'months'], years: ['year', 'years'], age: ['year of age', 'years of age'], tries: ['wrong try', 'wrong tries'], minutes: ['minute', 'minutes'] };
 const withUnit = (value, unit) => `${value} ${(UNIT[unit] || ['', ''])[Number(value) === 1 ? 0 : 1]}`.trim();
 
 export async function mountAdminSettings(outlet, { info } = {}) {
@@ -167,7 +168,7 @@ export async function mountAdminSettings(outlet, { info } = {}) {
         title: `Change ${g.label} Settings?`,
         confirmLabel: 'Change',
         message: h('div', { className: 'space-y-2 text-sm' }, [
-          h('p', { text: 'The due rules change at once, everywhere they are used:' }),
+          h('p', { text: g.key === 'auth' ? 'The sign-in rules change at once, from the next sign-in or confirmation:' : 'The due rules change at once, everywhere they are used:' }),
           h('ul', { className: 'list-disc space-y-1 pl-5' }, changes.map((c) => h('li', { text: c }))),
         ]),
       });

@@ -5,7 +5,8 @@
  *   getUser()   { username, fullName, role, roleId, fullAccess, serviceNumber } or null
  *   roleLabel(user)   the role's name ('Administrator', 'Officer', ...)
  *   signOut()   ends the session on the server, signs out the other tabs and returns to the sign-in page
- *   accountItems()   the account menu, in three groups: View My Details (when allowed), Change Password, Lock Screen;
+ *   accountItems()   the account menu, in three groups: View My Details (when allowed), Change Password, Two-Step
+ *                    Sign-In (S2), Lock Screen;
  *                    Dark Mode / Light Mode, User Guide, Download App (only when the browser offers it); Sign Out
  */
 import { api } from '../core/api.js';
@@ -13,6 +14,7 @@ import { can } from '../core/access.js';
 import { currentTheme, toggleTheme } from '../core/theme.js';
 import { lockScreen, announceSignOut } from './lock.js';
 import { openChangePassword } from './password.js';
+import { openTwoStepCard } from './two-step.js';
 import { canInstall, promptInstall } from '../core/pwa.js';
 
 let user = null;
@@ -38,6 +40,7 @@ export function accountItems() {
   return [
     can('officers.my-details') ? { label: 'View My Details', icon: 'user-round', href: '#officers/my-details' } : null,
     { label: 'Change Password', icon: 'key-round', onSelect: () => openChangePassword() },
+    { label: 'Two-Step Sign-In', icon: 'shield-check', onSelect: () => openTwoStepCard() },
     { label: 'Lock Screen', icon: 'lock-keyhole', onSelect: () => lockScreen('manual') },
     { divider: true },
     currentTheme() === 'dark'
