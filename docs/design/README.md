@@ -1169,6 +1169,105 @@ Data shape for the table-style printouts: `title`, `ref`, `subtitle`, `generated
 
 Three printouts were added after D4 and are not in the 26: `ship-history`, `nominal-roll` and `retirement-forecast` (WP9 and the Ship History PDF), in the same style. Posting types TY and DW stay as codes. The three verification forms keep D2's content until the owner supplies the real forms.
 
+## Two-step sign-in, account lockout and Confirm It Is You (package S2, design)
+
+The screens of package S2 (`docs/waves/wave-5-security.md`, S2; PLAN section 9, owner, 28/12/2026), drawn for the owner's
+review before the build. New code between `==== S2 BEGIN` and `==== S2 END` markers (after LD3's block); the shared lines it
+changed are listed below. The ideas follow the owner's office-internal-system (its `CONVENTIONS.md`, "Sign-in and 2FA"); the
+names, words and screens are NAVPERS's. Encrypted backups (S2's point 4) have no screen: they are scripts and a runbook.
+
+**How to see it.** The sign-in page has four demo accounts: **HICO001** and **NN/0005** go through the two-step check;
+**NN/0608** is a new account (choose a password, set up the app, save the recovery codes); **NN/0428** is locked. Then System
+Administration: **Manage Users** (the Two-Step column, Locked, the warning), **Manage Password** (the Two-Step Sign-In card),
+**Settings** (the Sign-In Security card), and any action listed under *Confirm It Is You*.
+
+**Demo only.** Any 6 digits pass as a code and `000000` counts as wrong (recovery code `0000-0000` likewise); Confirm It Is You
+takes the HICO001 demo password or a code. The key, its picture and the recovery codes are made up in the browser each time and
+are not a real key; the picture is only shaped like the code the server draws (dark on light in both themes, so any phone can
+read it). A wrong try in the demo counts toward the lockout, as in the app. Nothing is kept.
+
+### The sign-in page
+
+| Step | When | What it shows |
+|---|---|---|
+| **Two-Step Check** | after the password, for an account with two-step sign-in on | one field for the 6-digit code from the authenticator app (numbers only, filled by the phone's one-time-code suggestion), who is signing in, **Verify**; **Use a recovery code instead**, Back to Sign In. A wrong code: "That code is not right. Codes change every 30 seconds." with the tries left before the lockout |
+| **Two-Step Check** (recovery code) | from the link above | one field, `XXXX-XXXX`, **Verify**; **Use my authenticator app**. After it, a message with the codes left, and a nudge to make new ones at 3 or fewer |
+| **Choose Your Password** | a new account, or after an administrator's password reset (step 1 of 2) | the one-time password, the new password with its rules (at least 8 characters, a letter and a number, not the one-time password: the app's rules), Confirm |
+| **Set Up Two-Step Sign-In** | a new account (step 2 of 2), or an account that has no second step yet (AUDIT01 in the demo, or after Reset Two-Step) | three numbered steps: install an authenticator app; scan the picture or type the key (**Copy Key**); type the first code, **Turn On** |
+| **Save Your Recovery Codes** | right after Turn On | the ten codes, shown only now, **Copy**, **Download**, **Print**, a tick box "I have saved my recovery codes somewhere safe" that must be ticked, **Continue to NAVPERS** |
+| **Account Locked** | the account is locked (its password is not checked at all) | until when, in the person's time, and about how many minutes from now (it updates), that an administrator can unlock it, and what counts as a wrong try |
+| **Forgot Password** | the link beside Password (as the app) | the Service Number, then the e-mailed code and the new password, as the app has them, with one new line: *This resets the password only. You still need the code from your authenticator app, or a recovery code, to sign in.* Back on the sign-in form, a green notice says so again |
+
+The header's icon, title and line change with the step, as the app's sign-in page already does for Forgot Password.
+
+### System Administration
+
+- **Manage Users.** A **Two-Step** column (*On*, *Not set up*, *At first sign-in*); the Status column shows **Locked** (amber, the
+  account stays Active: a lockout is not a status) besides Active and Inactive; the phone cards say the same in their line. A warning
+  over the list when **fewer than two active administrators have two-step sign-in**, naming them, with why it matters
+  (`npm run admin:unlock` is then the only way to unlock) and what to do. The user card adds *Two-Step Sign-In* (on since, or not set
+  up), *Recovery Codes Left*, *Wrong Tries in a Row* and, when locked, *Locked Until*; its buttons are Edit User, Reset Password,
+  **Unlock** (only when locked: clears the wrong tries, audited), **Reset Two-Step** (danger tone: the app and the codes stop working,
+  the sessions end, set up again at the next sign-in; audited; not on your own account) and Deactivate or Reactivate. The demo's old
+  *Lock Account* / *Unlock Account* became **Deactivate** / **Reactivate**, the app's words, so that "locked" means only the lockout.
+- **Manage Password** gets a **Two-Step Sign-In** card under the password: on since, recovery codes left, the last two-step check,
+  wrong tries; a notice (what to do with a lost phone, or a warning at 3 codes or fewer); **New Recovery Codes** (the ten new codes,
+  shown once, the old ones stop working, the same tick box) and **Move to a New Phone** (picture, key, the first code from the new
+  phone; the recovery codes stay the same).
+- **Settings** gets a **Sign-In Security** card after Exit / Retirement's: wrong tries in a row before an account locks (5;
+  `auth.lockout_attempts`, 3 to 10), minutes an account stays locked (15; `auth.lockout_minutes`, 1 to 1440), minutes Confirm It Is
+  You lasts (15; `auth.reauth_minutes`, 1 to 60), **Edit**, the same save-and-confirm and **Changes** log as the other cards.
+- **Audit Trail**: three new actions in the filter and the list. **SIGN IN FAILED** (why: wrong password, wrong code, wrong recovery
+  code, unknown user, inactive; never what was typed; with the wrong tries in a row), **LOCKOUT** (locked until) and **TWO-STEP**
+  (turned on, reset by an administrator, new recovery codes, moved to a new phone). The account's **UNLOCK** uses the existing action,
+  with *Account: Locked until 10:46 to Unlocked*. The demo seeds NN/0428's five failed tries and its lockout.
+
+### Confirm It Is You
+
+A small dialog before the sensitive actions: a line saying why, **Password** or **Code from the App** (one field at a time),
+**Confirm**, and "You will not be asked again for 15 minutes" (the setting). After it, the action goes on as if pressed again.
+It is asked before:
+
+- Manage Users: Add User, Edit User, Reset Password, Unlock, Reset Two-Step, Deactivate, Reactivate;
+- Manage Roles: Add Role, Save Changes;
+- Settings: every Edit (Appointment, Promotion, Exit / Retirement, Sign-In Security);
+- View Confidential Doc: opening a document (on a wide screen the preview beside the list shows a locked panel with
+  **Confirm It Is You** until then), and so downloading it;
+- Close Batch (Appointment and Promotion), Process Retirement;
+- Manage Password: New Recovery Codes and Move to a New Phone.
+
+### Choices made where nothing was decided (the owner can change any)
+
+- One code field, not six boxes: the phone's one-time-code suggestion and pasting both fill it.
+- The tries left are shown after a wrong code, so that nobody is locked out by surprise.
+- An existing account without two-step sign-in (all of them on the day the build goes live) sets it up right after its next password,
+  before anything else, as a new account does.
+- *Move to a New Phone* keeps the recovery codes; *New Recovery Codes* keeps the phone. Both ask Confirm It Is You.
+- Your own account has no Reset Two-Step or Deactivate on Manage Users (OIS does the same).
+- Confirm It Is You does not count toward the lockout in the demo; the build decides with the owner whether a wrong password there counts.
+
+### Shared lines S2 touched (all in `demo-src.html`; nothing outside `docs/design/`)
+
+- **Sign-in page**: ids on the header's icon, title and line; an error box and a notice box at the top of the form; the
+  *Forgot password?* link beside Password; the step panel (`s2-step`) and the id of the demo accounts panel (`login-demo`); two demo
+  accounts (NN/0608, NN/0428); `showLogin` resets the steps; the form's submit goes to the password step.
+- **System Administration**: Manage Users' table (the Two-Step column and the status pill), phone cards, the warning; `userCard`
+  (rewritten); `userForm`'s note; the Reset Password dialog's line; Manage Roles' Save Changes (`data-two="roles-save"`); Manage
+  Password (the card under it).
+- **LD1**: one line in `ld1Settings` (the Sign-In Security card).
+- **SD1**: one line in `viewConfidential` (the preview waits for Confirm It Is You).
+
+### For the build
+
+- `users` gains the encrypted key and its last used step, `two_step_on_at`, `failed_attempts` and `locked_until`; a table of
+  recovery codes kept as hashes; three settings rows (`auth.lockout_attempts`, `auth.lockout_minutes`, `auth.reauth_minutes`); the
+  session row keeps when it was last confirmed. Migrations in block `71`.
+- The routes follow OIS's shape: sign-in answers a second step with a short-lived ticket that opens nothing; an account without the
+  second step gets a session that opens only Change Password and the set-up; `requireConfirmed` answers 403 `REAUTH_REQUIRED` and the
+  browser opens this dialog and tries again.
+- Every screen above at 1440 and 390 px in both themes; the walkthroughs sign in through the second step with the demo accounts'
+  known secrets, seeded only outside production.
+
 ## What is built (package WP10, Demo Finish)
 
 Every module of the demo is built and works end to end on demo data. Each page was compared with the demo (title, subtitle, header buttons, filters,
