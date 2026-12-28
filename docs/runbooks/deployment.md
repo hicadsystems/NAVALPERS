@@ -107,6 +107,13 @@ must have these (README section 10, `CONVENTIONS.md` *Security*):
    fix it as above before anyone signs in. If every row shows the same local address (`127.0.0.1` or a `172.x`
    address), NAVPERS is not trusting the front server: set `TRUST_PROXY` to its address.
 6. **HTTPS.** The session cookie is marked `Secure` on HTTPS (the front server sends `X-Forwarded-Proto: https`).
+7. **The secrets key** (two-step sign-in): `SECRETS_KEY_FILE`, a key file outside the application folder, readable by
+   NAVPERS's user only. Without it the server refuses to start. [Keys](keys.md) says how to make it, keep a safe copy
+   and change it.
+8. **The nightly encrypted backup**: `BACKUP_KEY` in `.env` and `npm run backup` in the scheduler
+   ([Backup and restore](backup-and-restore.md)).
+9. **The first administrator sets up two-step sign-in** at the first sign-in after the release: every account does,
+   after its password. Manage Users warns while an administrator has not.
 
 ## Rollback
 

@@ -13,6 +13,8 @@ You see only the screens your role may use. Your screen may show fewer items tha
 
 Your user name is your Service Number. An administrator gives you a password the first time.
 
+Signing in takes two steps: your password, then a 6-digit code from an authenticator app on your phone, such as Google Authenticator or Microsoft Authenticator. This is called two-step sign-in. Someone who learns your password still cannot sign in without your phone.
+
 ![The sign-in page](shot:getting-started-sign-in-page)
 
 ### Sign in {#getting-started-sign-in}
@@ -21,13 +23,40 @@ Your user name is your Service Number. An administrator gives you a password the
 2. Type your Service Number in **Username or Service Number**.
 3. Type your password in **Password**. Press the eye at the right of the box to see what you typed.
 4. Press **Sign In**.
-5. The Dashboard opens, or the first screen your role may use.
+5. The card asks for the **Code from the App**. Open the authenticator app on your phone and type the 6 digits it shows for NAVPERS. The code changes every 30 seconds; NAVPERS goes on as soon as the sixth digit is typed.
+6. The Dashboard opens, or the first screen your role may use.
 
 > **Tip:** Type your Service Number as it is on your record, for example `NN/0005`. Capital letters are filled in for you.
 
 > **Important:** Never share your password, and never write it where others can read it. Sign out when you leave your desk.
 
-If the page says the user name or password is wrong, check both and try again. After many wrong tries it asks you to wait 15 minutes.
+If the page says the user name or password is wrong, check both and try again. If it says the code is not right, wait for the next code and type it; the message says how many tries are left.
+
+After 5 wrong tries in a row (passwords and codes count together) your account is locked for 15 minutes. The page says how long is left. Wait, or ask an administrator to unlock it on Manage Users. While it is locked, even the right password does not sign in. The administrator can change both numbers in Settings.
+
+### Sign in with a recovery code {#getting-started-recovery-code}
+
+When you set up two-step sign-in you saved ten recovery codes, like `ABCD-2345`. Each works once, to sign in without your phone.
+
+1. Sign in with your password as usual.
+2. On the code step, press **Use a recovery code instead**.
+3. Type one of your recovery codes in **Recovery Code**.
+4. Press **Verify**. NAVPERS opens and says how many codes you have left.
+
+Lost your phone? Sign in with a recovery code, then use **Move to a New Phone** (see [Two-step sign-in](#getting-started-two-step)). With no codes left and no phone, ask an administrator to reset your two-step sign-in.
+
+### Set up two-step sign-in {#getting-started-set-up-two-step}
+
+A new account sets up two-step sign-in at its first sign-in, after choosing its own password. So does an account whose two-step sign-in an administrator reset.
+
+1. Install an authenticator app on your phone, such as Google Authenticator or Microsoft Authenticator.
+2. In **Set Up Two-Step Sign-In**, scan the picture with the app, or type the key under it into the app.
+3. Type the 6-digit code the app shows in **Code from the App**.
+4. Press **Turn On**.
+5. Save the ten recovery codes: press **Copy**, **Download** or **Print**, and keep them somewhere safe, away from your phone. They are shown only now.
+6. Tick **I have saved my recovery codes somewhere safe** and press **Continue to NAVPERS**.
+
+> **Important:** The key and the recovery codes are like your password. Never share them, and never keep them on the same phone as the app.
 
 ### Forgot your password {#getting-started-forgot-password}
 
@@ -40,7 +69,7 @@ If you cannot remember your password, NAVPERS can e-mail you a code. The code wo
 5. Type the 6 digits of the code in **Code**.
 6. Type your new password in **New Password** and again in **Confirm New Password**. The box shows each rule as you type.
 7. Press **Reset Password**.
-8. The sign-in page opens with a message. Sign in with your new password.
+8. The sign-in page opens with a message. Sign in with your new password. The code from your authenticator app is still needed: a reset changes the password only.
 
 ![The reset step](shot:getting-started-reset-password)
 
@@ -121,11 +150,25 @@ Press the account button to open the menu. It holds everything that belongs to y
 | --- | --- |
 | {needs="officers.my-details view"} **View My Details** | Opens your own service record. You can read it but not change it here. |
 | **Change Password** | Lets you choose a new password. |
+| **Two-Step Sign-In** | Shows how many recovery codes you have left; makes new ones, or moves two-step sign-in to a new phone. See [Two-step sign-in](#getting-started-two-step). |
 | **Lock Screen** | Hides your work until you type your password. |
 | **Dark Mode** | Changes the colours for dim light. The item then reads **Light Mode**. |
 | **User Guide** | Opens this guide. |
 | **Download App** | Installs NAVPERS on this device. It shows only when your browser offers it, and not once NAVPERS is installed. See [Installing NAVPERS](#getting-started-installing). |
 | **Sign Out** | Ends your session. |
+
+### Two-step sign-in {#getting-started-two-step}
+
+Open the account menu and press **Two-Step Sign-In**. The box says how many of your ten recovery codes are left.
+
+- **New Recovery Codes** makes ten new codes and shows them once. Your old codes stop working. Do this when you have used most of them, or think someone has seen them.
+- **Move to a New Phone** shows a new picture and key. Add it to the app on the new phone and type the code the new phone shows. The old phone's codes stop working; your recovery codes stay the same.
+
+Both ask **Confirm It Is You** first.
+
+### Confirm It Is You {#getting-started-confirm-it-is-you}
+
+Before a change that matters, such as adding an account, changing a role or a setting, closing a batch or opening a confidential document, NAVPERS asks you to confirm it is you. Type your password, or press **Code from the App** and type the code, then press **Confirm**. The change then goes on. You are not asked again for 15 minutes (an administrator can change this in Settings).
 
 ### Change your password {#getting-started-change-password}
 

@@ -77,7 +77,7 @@ function load() {
     if (!found.keys.size && config.isDevelopment) found = developmentFile();
   }
   if (!found.keys.size) {
-    throw new Error('No secrets key is set: set SECRETS_KEY_FILE or SECRETS_KEY_1 (docs/runbooks/deployment.md, "Keys").');
+    throw new Error('No secrets key is set: set SECRETS_KEY_FILE or SECRETS_KEY_1 (docs/runbooks/keys.md).');
   }
   if (!Number.isInteger(found.current) || !found.keys.has(found.current)) {
     throw new Error(`The current secrets key version is missing from ${found.source}.`);

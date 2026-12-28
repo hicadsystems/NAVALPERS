@@ -11,7 +11,9 @@ Every person has one **account**. The account belongs to an officer, and its use
 
 ## Manage Users {#admin-users screen=admin.users}
 
-The page lists the accounts with the user name, the name, the role and the status. Search by name or number, and filter by role and by active state.
+The page lists the accounts with the user name, the name, the role, **Two-Step** (**On**, or **Not Set Up** for an account that sets it up at its next sign-in) and the status. An account locked after too many wrong tries shows **Locked**. Search by name or number, and filter by role and by active state. A warning at the top says when an administrator has not set up two-step sign-in yet.
+
+Every change on this page asks **Confirm It Is You** first (see [Confirm It Is You](#getting-started-confirm-it-is-you)).
 
 ![Manage Users](shot:admin-users-list)
 
@@ -53,6 +55,28 @@ Nothing is deleted. An officer who is retired has the account turned off by the 
 1. Press the account.
 2. Press **Reset Password**.
 3. Press **Reset Password** again to confirm. A one-time password is made and shown once.
+
+A reset changes the password only. The person still signs in with the code from their authenticator app.
+
+### Unlock an account {#admin-unlock-account needs="admin.users edit"}
+
+An account locks after 5 wrong tries in a row, for 15 minutes (both are in Settings, **Sign-In Security**). The account shows **Wrong Tries in a Row** and **Locked Until**.
+
+1. Press the account. It shows **Locked**.
+2. Press **Unlock**.
+3. Press **Unlock** again to confirm. The wrong tries are cleared and the person can sign in now.
+
+If every administrator is locked out, the server's administrator runs `npm run admin:unlock` (docs/runbooks/keys.md).
+
+### Reset two-step sign-in {#admin-reset-two-step needs="admin.users edit"}
+
+When a person has lost both their phone and their recovery codes:
+
+1. Press the account.
+2. Press **Reset Two-Step**.
+3. Press **Reset Two-Step** again to confirm. The person's sessions end and their recovery codes stop working. They set two-step sign-in up again at their next sign-in.
+
+Nobody can reset their own two-step sign-in here: use **Two-Step Sign-In** in the account menu to move it to a new phone.
 
 ## Manage Roles {#admin-roles screen=admin.roles}
 
@@ -117,7 +141,7 @@ The **Officer** column shows the officer a change belongs to: a change to the of
 
 ## Settings {#admin-settings screen=admin.settings}
 
-Settings holds the numbers behind the due rules. There is one card each for **Appointment**, **Promotion** and **Exit / Retirement**. A note at the top says they are stand-in rules until the real ones are confirmed. A change applies at once, everywhere the rule is used, and the Audit Trail keeps it.
+Settings holds the numbers behind the due rules. There is one card each for **Appointment**, **Promotion** and **Exit / Retirement**, and a **Sign-In Security** card: the wrong tries in a row before an account locks (3 to 10), the minutes it stays locked, and the minutes **Confirm It Is You** lasts (up to 60). A note at the top says they are stand-in rules until the real ones are confirmed. A change applies at once, everywhere the rule is used, and the Audit Trail keeps it.
 
 Each card has two parts, each with its own **Edit**: a table with one value for each rank, then the colour bands of the pill. Under them, **Changes** lists every change made to the card, or says **No change since the starting values were set**.
 

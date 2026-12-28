@@ -1,0 +1,125 @@
+name: S2 checks
+on:
+  push:
+    branches: [two-step-sign-in]
+permissions:
+  contents: write
+concurrency:
+  group: s2-checks
+  cancel-in-progress: true
+jobs:
+  run:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        name:
+          - two-step-walkthrough
+          - security-walkthrough
+          - access-walkthrough
+          - appointment-reports-walkthrough
+          - appointment-walkthrough
+          - career-walkthrough
+          - demo-walkthrough
+          - disciplinary-walkthrough
+          - installable-walkthrough
+          - officers-documents-walkthrough
+          - officers-record-fields-walkthrough
+          - promotion-walkthrough
+          - provisional-appointment-walkthrough
+          - record-fields-walkthrough
+          - reports-walkthrough
+          - retirement-walkthrough
+          - service-number-walkthrough
+          - static-tables-walkthrough
+          - system-admin-walkthrough
+          - appointment-api-flow
+          - guide-shots
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root_change_me
+          MYSQL_DATABASE: navpers
+          MYSQL_USER: navpers
+          MYSQL_PASSWORD: change_me
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot_change_me"
+          --health-interval=5s --health-timeout=5s --health-retries=30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm i --no-save playwright@1.63.0
+      - run: npx playwright install --with-deps chromium
+      - name: mysqldump and mysql for the backups
+        run: command -v mysqldump || (sudo apt-get update && sudo apt-get install -y mysql-client)
+      - run: npm run css:build
+      - name: The committed output.css matches input.css
+        run: git diff --stat --exit-code public/css/output.css
+      - name: .env from .env.example
+        run: |
+          cp .env.example .env
+          CHROMIUM=$(node -e "console.log(require('playwright').chromium.executablePath())")
+          sed -i "s#^PDF_CHROMIUM_PATH=.*#PDF_CHROMIUM_PATH=$CHROMIUM#" .env
+          # the S2 walkthrough restores a backup into a database of its own, which takes a user that may create one
+          sed -i "s#^DB_USER=.*#DB_USER=root#; s#^DB_PASSWORD=.*#DB_PASSWORD=root_change_me#" .env
+      - run: bash .github/s2/run.sh ${{ matrix.name }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: s2-${{ matrix.name }}
+          path: .github/s2/out
+          if-no-files-found: ignore
+  lint:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - run: |
+          mkdir -p .github/s2/out/results
+          set -o pipefail
+          { npm run guide:check && echo "RESULT guide-check: passed"; } 2>&1 | tee .github/s2/out/results/guide-check.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: s2-lint
+          path: .github/s2/out
+  save:
+    needs: [run, lint]
+    if: always() && github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: two-step-sign-in
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: s2-*
+          path: artifacts
+          merge-multiple: true
+      - name: Save the results on this branch
+        run: |
+          rm -rf .github/s2/results docs/reports/S2-shots/build
+          mkdir -p .github/s2/results docs/reports/S2-shots/build
+          cp -r artifacts/results/. .github/s2/results/ 2>/dev/null || true
+          cp -r artifacts/shots/. docs/reports/S2-shots/build/ 2>/dev/null || true
+          cp -r artifacts/manual-img/. docs/manual/img/ 2>/dev/null || true
+          ( cd .github/s2/results && grep -h '^RESULT' *.txt | sort ) > .github/s2/summary.txt || true
+          cat .github/s2/summary.txt
+          git config user.name swizfcodes
+          git config user.email 191121624+swizfcodes@users.noreply.github.com
+          git add -A .github/s2 docs/reports/S2-shots docs/manual/img
+          git commit -m "S2 checks: results of the build's run" || true
+          git pull --rebase origin two-step-sign-in || true
+          git push

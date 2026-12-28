@@ -20,6 +20,7 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const twoStep = require('./two-step');
 
 const BASE = process.env.BASE || 'http://localhost:3000';
 const SHOTS = process.env.SHOTS || '';
@@ -51,11 +52,8 @@ async function open(browser, { viewport, theme }) {
 }
 
 async function signIn(page) {
-  await page.goto(`${BASE}/index.html`);
-  await page.fill('#username', ADMIN.username);
-  await page.fill('#password', ADMIN.password);
-  await Promise.all([page.waitForURL(/app\.html/), page.click('#login-submit')]);
-  await page.waitForSelector('#app-main h1, #app-main h2', { timeout: 15000 });
+  // the password, then the code from the authenticator app (S2, tests/e2e/two-step.js)
+  await twoStep.signIn(page, BASE, ADMIN);
 }
 
 const controlled = (page) => page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 15000 }).then(() => true, () => false);

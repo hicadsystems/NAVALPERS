@@ -4,6 +4,9 @@ Back up, restore, and what to do when the database is unavailable. The commands 
 
 ## Back up MySQL
 
+The routine backup is `npm run backup`: the database and the uploads in one encrypted file, kept for 14 days
+([Backup and restore](backup-and-restore.md)). The plain steps below still work for a one-off copy.
+
 Do this before every deployment, and on a schedule.
 
 Docker Compose:

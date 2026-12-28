@@ -31,6 +31,7 @@ const mysql = require('mysql2/promise');
 const bcrypt = require('bcryptjs');
 const ExcelJS = require('exceljs');
 const { chromium } = require('playwright');
+const twoStep = require('./two-step');
 
 const BASE = process.env.BASE || 'http://localhost:3000';
 const SHOTS = process.env.SHOTS || '';
@@ -76,11 +77,8 @@ async function open(browser, { viewport, theme }) {
 }
 
 async function signIn(page, who) {
-  await page.goto(`${BASE}/index.html`);
-  await page.fill('#username', who.username);
-  await page.fill('#password', who.password);
-  await Promise.all([page.waitForURL(/app\.html/), page.click('#login-submit')]);
-  await page.waitForSelector('#app-main h1, #app-main h2', { timeout: 15000 });
+  // the password, then the code from the authenticator app (S2, tests/e2e/two-step.js)
+  await twoStep.signIn(page, BASE, who);
 }
 
 const api = (page, method, url, data) => page.evaluate(async ({ method, url, data }) => {

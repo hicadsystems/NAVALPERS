@@ -312,6 +312,8 @@ Choices made where the design and decisions were silent (also in the report):
 
 An account made in Manage Users or reset in Manage Password has a **one-time password** that the person must replace at first sign-in; the seeded accounts above do not (so the demo opens straight in).
 
+**Two-step sign-in (S2).** Every account signs in with its password and then a 6-digit code from an authenticator app. The seeds turn it on for every demo account with a key worked out from the user name, development only (the seeds refuse with `NODE_ENV=production`). To sign in by hand, add the account's key to an authenticator app (Google Authenticator, Microsoft Authenticator, or any app that takes a key): `node -e "console.log(require('./src/db/demo-two-step').demoKey('HICO001'))"` prints it, and `demoCodes('HICO001')` its ten recovery codes. An account made in Manage Users sets two-step sign-in up at its first sign-in, after choosing its password.
+
 The demo data is shared by every module (the seeds in `src/db/seeds/`, `001` to `063`, run in filename order by `npm run seed`, each safe to run again): 415 officers, 391 current and 24 RTD, every rank from Midshipman to Admiral and every branch, every name in capitals (the app writes surname, first name and middle name in capitals, and so do the seeds), every account belonging to an officer. The dates of the newer seeds count back from the day they run, so the dashboard's "this year" and "this month" and the lists always have rows; the walk-throughs read the dates and counts they filter by from the data. **A user name is its officer's service number**: when an officer's Service Number is changed on its record the account's user name follows it in the same transaction, and the change is in the Audit Trail. Service numbers in use: `HICO001` the system administrator; `NN/0001` to `NN/0999` the first demo officers (renumbered from the old `B05xx` to `B13xx`; the mapping is in `CONVENTIONS.md`); `NN/1000` to `NN/1099` LB1, `NN/1100` to `NN/1199` LB2, `NN/1200` to `NN/1299` LB3; `NN/1300` to `NN/1399` the demo finish (F1, seed `063`: 90 current officers of every rank and branch on ships and establishments, each with its rank and posting history, training, education, languages and next of kin, and 10 RTD, with cases pending and concluded, retirements this year and last, a pending proposal, appraisals in every period and an Executive branch batch closed this year); `NN/1500` to `NN/1599` SB2, `NN/1600` to `NN/1649` SB3, `NN/1650` to `NN/1749` SB4, `NN/1750` to `NN/1799` SB5. Walk-throughs search officers by part of a name ("okon", "bassey", "suleiman"), so a new demo officer must not newly match one of those.
 
 ---
@@ -490,6 +492,14 @@ NODE_PATH=$(npm root -g) node tests/e2e/security-walkthrough.js
 
 The other walk-throughs send `X-Requested-With: navpers` on every request that changes something, as the app does.
 
+`tests/e2e/two-step-walkthrough.js` (S2) proves two-step sign-in, the lockout, Confirm It Is You and the backups: the code step at 1440 light and 390 dark (a wrong code says the tries left, the right one opens the app), a recovery code that works once, five wrong passwords or codes locking an account (423, the time left on the page, `LOCKOUT` audited), every sensitive route refusing a session that has not confirmed (403 `REAUTH_REQUIRED`) and the dialog asking by password or code, Settings' *Sign-In Security* card, Unlock on Manage Users and `npm run admin:unlock` (with `--reset-two-step`), the set-up of a new account (the picture, the key, the first code, the ten codes and the tick box), New Recovery Codes and Move to a New Phone, Reset Two-Step ending the person's sessions, the keys never stored plain, returned or audited, the server refusing to start in production without the secrets key, and `npm run backup` with its `--check`, a wrong key, a changed byte and a restore into an empty database (it needs `mysqldump` and a database user that may create a database). It runs on a fresh database like the others:
+
+```bash
+NODE_PATH=$(npm root -g) node tests/e2e/two-step-walkthrough.js
+```
+
+Every walk-through signs in through the second step with `tests/e2e/two-step.js`, which works out the demo accounts' codes (section 3) and confirms the session, so only the S2 walk-through meets Confirm It Is You.
+
 ---
 
 ## 7. Printouts (PDFs made by Chromium)
@@ -581,5 +591,9 @@ proves each point.
 | Browser features | `Permissions-Policy` switches off camera, microphone, geolocation, payment, usb, serial, bluetooth, the motion sensors, midi, display-capture and screen-wake-lock |
 | Administrators and roles | 403 `ADMINISTRATORS_ONLY` and 403 `BEYOND_OWN_ROLE` (section 2, *System Administration*) |
 | Failed sign-ins | Audited as `SIGN IN FAILED` with why, never what was typed; the throttle (25 in 15 minutes per address) counts them, so a restart does not wipe it; 300 requests in 15 minutes per address on the public sign-in routes |
+| Two-step sign-in (S2) | Every account: the password, then a code from an authenticator app or a recovery code (each once). The keys are encrypted under the secrets key (`SECRETS_KEY_FILE`; the server refuses to start without one), never returned, logged or audited (`docs/runbooks/keys.md`). `tests/e2e/two-step-walkthrough.js` proves each point |
+| The lockout (S2) | 5 wrong tries in a row (passwords and codes) lock an account for 15 minutes (Settings, *Sign-In Security*); Unlock on Manage Users, or `npm run admin:unlock` on the server |
+| Confirm It Is You (S2) | Sensitive actions (accounts, roles, Settings, Close Batch, retirement processing and upload, confidential documents) need the password or a code again within 15 minutes (403 `REAUTH_REQUIRED`) |
+| Backups (S2) | `npm run backup` and `npm run backup:restore`: the database and the uploads, encrypted with `BACKUP_KEY` (`docs/runbooks/backup-and-restore.md`) |
 
 The old system's passwords are a separate matter, still open with Hicad: `docs/OPEN-QUESTIONS.md` H2.

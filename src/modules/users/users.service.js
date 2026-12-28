@@ -327,7 +327,7 @@ async function resetTwoStep(idRaw, actor) {
     const target = await usersRepo.findById(id, tx.connection, { lock: true });
     if (!target) throw notFound('Account not found.');
     await assertMayReach(actor, [target], tx.connection);
-    if (id === actor.userId) throw conflict('You cannot reset your own two-step sign-in here. Manage Password has your own card.', 'SELF_RESET');
+    if (id === actor.userId) throw conflict('You cannot reset your own two-step sign-in. Use Two-Step Sign-In in your account menu to move it to a new phone.', 'SELF_RESET');
     if (!target.two_step_on_at) throw conflict('Two-step sign-in is not on for this account.', 'NO_CHANGE');
     await usersRepo.resetTwoStep(id, tx.connection);
     const ended = await usersRepo.endSessions(id, tx.connection);

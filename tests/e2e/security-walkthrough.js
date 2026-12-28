@@ -41,6 +41,7 @@ require('dotenv').config({ path: path.join(__dirname, '..', '..', '.env') });
 const mysql = require('mysql2/promise');
 const bcrypt = require('bcryptjs');
 const { chromium } = require('playwright');
+const twoStep = require('./two-step');
 
 const ROOT = path.join(__dirname, '..', '..');
 const BASE = process.env.BASE || 'http://localhost:3000';
@@ -153,11 +154,8 @@ async function open(browser, { viewport, theme }) {
 }
 
 async function signIn(page, who) {
-  await page.goto(`${BASE}/index.html`);
-  await page.fill('#username', who.username);
-  await page.fill('#password', who.password);
-  await Promise.all([page.waitForURL(/app\.html/), page.click('#login-submit')]);
-  await page.waitForSelector('#app-main h1, #app-main h2', { timeout: 15000 });
+  // the password, then the code from the authenticator app (S2, tests/e2e/two-step.js)
+  await twoStep.signIn(page, BASE, who);
 }
 
 /** A request from inside the page (same origin, the session cookie), with the app's header. */
@@ -186,9 +184,16 @@ async function call(base, method, url, { body, headers = {}, cookie } = {}) {
   return { status: res.status, body: json, headers: res.headers };
 }
 
-/** Signs in through the API: the session cookie ("navalpers_session=...") and the Set-Cookie line. */
+/**
+ * Signs in through the API: the password, then (two-step sign-in on, S2) the code with the sign-in ticket. Returns the
+ * session cookie ("navalpers_session=...") and the Set-Cookie line of the answer that set it.
+ */
 async function apiSignIn(base, who, headers = {}) {
-  const r = await call(base, 'POST', '/api/auth/login', { body: { username: who.username, password: who.password }, headers: { ...H, ...headers } });
+  let r = await call(base, 'POST', '/api/auth/login', { body: { username: who.username, password: who.password }, headers: { ...H, ...headers } });
+  if (r.status === 200 && r.body && r.body.data && r.body.data.step === 'two-step') {
+    const ticket = /navalpers_signin=[^;]+/.exec(r.headers.get('set-cookie') || '');
+    r = await call(base, 'POST', '/api/auth/login/verify', { body: { code: await twoStep.codeFor(who) }, cookie: ticket ? ticket[0] : '', headers: { ...H, ...headers } });
+  }
   const setCookie = r.headers.get('set-cookie') || '';
   const m = /navalpers_session=[^;]+/.exec(setCookie);
   return { status: r.status, body: r.body, setCookie, cookie: m ? m[0] : '' };
@@ -274,7 +279,8 @@ async function embed() {
     const r = await fetch(`${dev.base}/index.html`);
     check(!r.headers.get('x-frame-options') && /frame-ancestors 'self' \*/.test(r.headers.get('content-security-policy') || ''), 'NODE_ENV=development and ALLOW_EMBED=true: framing allowed (no X-Frame-Options)');
   } finally { await dev.stop(); }
-  const prod = await startServer(3103, { NODE_ENV: 'production', ALLOW_EMBED: 'true', JWT_SECRET: STRONG_KEY });
+  // production needs the key of the authenticator keys too (S2): the development one, by file, for this throw-away copy
+  const prod = await startServer(3103, { NODE_ENV: 'production', ALLOW_EMBED: 'true', JWT_SECRET: STRONG_KEY, SECRETS_KEY_FILE: path.join(ROOT, 'storage', 'keys', 'secrets-key.json') });
   try {
     const r = await fetch(`${prod.base}/index.html`);
     check(r.headers.get('x-frame-options') === 'SAMEORIGIN' && /frame-ancestors 'self'(;|$)/.test(r.headers.get('content-security-policy') || ''), 'NODE_ENV=production and ALLOW_EMBED=true: still never framed by another site');
@@ -636,6 +642,12 @@ async function signin(db) {
   await db.query('DELETE FROM users WHERE username = ?', [inactive.username]);
   await db.query('DELETE FROM officers WHERE service_number = ?', [inactive.username]);
 
+  // the many wrong passwords below go to a throw-away account (S2 locks an account after its wrong tries in a row,
+  // and the Administrator signs in for every other walk-through)
+  const target = { username: `WTSECTHR${TAG}`.slice(0, 20), password: `Thr-${TAG}-pass` };
+  await db.query("INSERT INTO officers (service_number, status, surname, first_name) VALUES (?, 'current', 'WALKTHROUGH', 'THROTTLE')", [target.username]);
+  await db.query('INSERT INTO users (username, password_hash, full_name, role_id, service_number, is_active) VALUES (?, ?, ?, ?, ?, 1)', [target.username, bcrypt.hashSync(target.password, 10), 'WT throttle', roleId, target.username]);
+
   // the throttle survives a restart (a throw-away server; the front server's X-Forwarded-For names the client)
   const client = `198.51.100.${10 + (Number(TAG) % 200)}`;
   const from = { ...H, 'X-Forwarded-For': client };
@@ -643,20 +655,20 @@ async function signin(db) {
   let last = null;
   try {
     for (let i = 0; i < 25; i += 1) {
-      last = await call(srv.base, 'POST', '/api/auth/login', { headers: from, body: { username: ADMIN.username, password: `wrong-${i}` } });
+      last = await call(srv.base, 'POST', '/api/auth/login', { headers: from, body: { username: target.username, password: `wrong-${i}` } });
     }
-    check(last && last.status === 401, '25 wrong passwords from one address are refused one by one (401)', `${last && last.status}`);
-    const stopped = await call(srv.base, 'POST', '/api/auth/login', { headers: from, body: ADMIN });
+    check(last && last.status === 423, '25 wrong passwords from one address are refused one by one (401, then 423 once the account locks)', `${last && last.status}`);
+    const stopped = await call(srv.base, 'POST', '/api/auth/login', { headers: from, body: target });
     check(stopped.status === 429 && stopped.body.error.code === 'TOO_MANY_ATTEMPTS', 'then even the right password is stopped (429 TOO_MANY_ATTEMPTS)', `${stopped.status}`);
     const [ipRows] = await db.query("SELECT COUNT(*) AS n FROM audit_trail WHERE id > ? AND action = 'SIGN IN FAILED' AND ip_address = ?", [since, client]);
     check(Number(ipRows[0].n) === 25, 'the audit trail holds the 25 refusals with the client address the loopback proxy named', `${ipRows[0].n}`);
   } finally { await srv.stop(); }
   srv = await startServer(3104, {});
   try {
-    const after = await call(srv.base, 'POST', '/api/auth/login', { headers: from, body: ADMIN });
+    const after = await call(srv.base, 'POST', '/api/auth/login', { headers: from, body: target });
     check(after.status === 429 && after.body.error.code === 'TOO_MANY_ATTEMPTS', 'after a restart of the server the address is still stopped (429)', `${after.status}`);
     const other = await call(srv.base, 'POST', '/api/auth/login', { headers: { ...H, 'X-Forwarded-For': '198.51.100.250' }, body: ADMIN });
-    check(other.status === 200, 'another address signs in (200)', `${other.status}`);
+    check(other.status === 200, 'another address signs in (200, on to the second step)', `${other.status}`);
     const out = /navalpers_session=[^;]+/.exec(other.headers.get('set-cookie') || '');
     if (out) await call(srv.base, 'POST', '/api/auth/logout', { cookie: out[0], headers: H });
     // the 300-request wall on the public routes, per address
@@ -664,7 +676,7 @@ async function signin(db) {
     let wall = null;
     let headersSeen = false;
     for (let i = 0; i < 300; i += 1) {
-      wall = await call(srv.base, 'POST', '/api/auth/login', { headers: wallFrom, body: { username: ADMIN.username, password: `wall-${i}` } });
+      wall = await call(srv.base, 'POST', '/api/auth/login', { headers: wallFrom, body: { username: target.username, password: `wall-${i}` } });
       if (i === 0) headersSeen = !!(wall.headers.get('ratelimit-policy') || wall.headers.get('ratelimit'));
     }
     check(wall.status === 429 && wall.body.error.code === 'TOO_MANY_ATTEMPTS', 'requests 26 to 300 from that address are stopped by the failed-password throttle');
@@ -681,10 +693,12 @@ async function signin(db) {
     const [f] = await db.query("SELECT ip_address FROM audit_trail WHERE id > ? AND action = 'SIGN IN FAILED' ORDER BY id DESC LIMIT 1", [since]);
     check(f[0] && f[0].ip_address !== forged && /127\.0\.0\.1|::1/.test(f[0].ip_address), 'a forged X-Forwarded-For from an untrusted sender: the audit trail records the real address', f[0] && f[0].ip_address);
   } finally { await strict.stop(); }
-  const r = await call(BASE, 'POST', '/api/auth/login', { headers: H, body: ADMIN });
-  check(r.status === 200, 'the walk-through\'s own failed sign-ins on this address end with a successful one');
-  const c = /navalpers_session=[^;]+/.exec(r.headers.get('set-cookie') || '');
-  if (c) await call(BASE, 'POST', '/api/auth/logout', { cookie: c[0], headers: H });
+  await db.query('DELETE FROM users WHERE username = ?', [target.username]);
+  await db.query('DELETE FROM officers WHERE service_number = ?', [target.username]);
+  // through the second step, which also clears the Administrator's wrong tries in a row (S2)
+  const r = await apiSignIn(BASE, ADMIN);
+  check(r.status === 200 && !!r.cookie, 'the walk-through\'s own failed sign-ins on this address end with a successful one');
+  if (r.cookie) await call(BASE, 'POST', '/api/auth/logout', { cookie: r.cookie, headers: H });
 }
 
 async function main() {

@@ -9,6 +9,8 @@ Use these when you maintain the system, or when something is broken and you need
 | [Migrations](migrations.md) | A migration is pending, failed half way, changed or missing |
 | [Database recovery](database-recovery.md) | The database is down, or data must be backed up or restored |
 | [Uploads and storage](storage-and-uploads.md) | Uploads fail, a volume is full, or files must be backed up |
+| [Backup and restore](backup-and-restore.md) | Setting up the nightly encrypted backup, checking one, or restoring one |
+| [Keys and sign-in lockouts](keys.md) | Going live (the secrets key), changing or losing a key, or nobody can sign in (`npm run admin:unlock`) |
 
 Adding or removing a feature is covered in [Creating and Maintaining Modules](../development/modules.md).
 
