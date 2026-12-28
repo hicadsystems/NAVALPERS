@@ -27,7 +27,9 @@ not asked again. When it comes it is read once in the administrator's container 
 ### H2. The old system's database passwords
 - **Asked:** the old repository's `hpproject/Web.config` may hold database or mail passwords in plain text. If so,
   they should be changed on the live server.
-- **Meanwhile:** never copied; WP0 only notes whether they are there.
+- **Meanwhile:** never copied; WP0 only notes whether they are there. NAVPERS's own secrets are kept out of its
+  public repository by S1 (README section 10, `CONVENTIONS.md` *Security*, `docs/runbooks/deployment.md` *Security
+  settings*); the old system's passwords are still Hicad's to change.
 
 ### H3. Exit types, ranks and other reference rows
 - **Asked:** the rows (not people) of the live reference tables: exit types (which letters keep an officer serving:

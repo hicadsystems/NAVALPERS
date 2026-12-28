@@ -67,7 +67,7 @@ async function signIn(page, who) {
 }
 
 const api = (page, method, url, data) => page.evaluate(async ({ method, url, data }) => {
-  const res = await fetch(url, { method, credentials: 'include', headers: data ? { 'Content-Type': 'application/json' } : {}, body: data ? JSON.stringify(data) : undefined });
+  const res = await fetch(url, { method, credentials: 'include', headers: data ? { 'Content-Type': 'application/json', 'X-Requested-With': 'navpers' } : { 'X-Requested-With': 'navpers' }, body: data ? JSON.stringify(data) : undefined });
   let body = null;
   try { body = await res.json(); } catch (_) { body = null; }
   return { status: res.status, body };
@@ -84,7 +84,7 @@ const uploadWorkbook = (page, base64) => page.evaluate(async (b64) => {
   const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
   const form = new FormData();
   form.append('file', new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), 'officers.xlsx');
-  const res = await fetch('/api/officers/batch-upload', { method: 'POST', credentials: 'include', body: form });
+  const res = await fetch('/api/officers/batch-upload', { method: 'POST', credentials: 'include', headers: { 'X-Requested-With': 'navpers' }, body: form });
   let body = null;
   try { body = await res.json(); } catch (_) { body = null; }
   return { status: res.status, body };

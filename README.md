@@ -233,7 +233,7 @@ An officer is always picked with `officerSearch` (`public/js/ui/officer-search.j
 
 **An account belongs to an officer** (owner's rule, 19/11/2026; no special administrator account): Add Account starts by finding an existing officer by service number or name, and that service number is the account's **user name** (fixed once made). An officer has at most one account, and none can be made or saved without its officer; the database requires it (`users.service_number NOT NULL`, unique). The Hicad administrator `HICO001` is an officer too (a record in the demo data), so *View My Details* works for every account. An officer that has an account cannot be deleted (accounts are deactivated). **An account's name is its officer's**, written as the rest of the app writes an officer's name (rank abbreviation, surname, first name, middle name: `CDRE ADMINISTRATOR HICO`), in Manage Users, the account menu, the lock screen, the Audit Trail's *Performed By* and `/api/auth/me`; there is no separate full-name field, and `users.full_name` is no longer read (the column is kept, nullable, unused). An account also has a role, an optional **Specialisation** (stored and shown here; the appointment packages apply it), phone, e-mail and an active state. **Nothing is deleted**: an account is deactivated, which ends its sessions, and can be reactivated. A deployment that already had accounts with no officer gets one made for each (its user name as service number) by migration `20261120_030100`.
 
-**Guards** (the server refuses, with the reason): nobody deactivates, resets or changes the role of their own account (they may edit the rest of it, and use Change Password); the last active full-access administrator cannot be deactivated or moved to another role; the Administrator role (full access) cannot be edited or deleted; a role that still has users cannot be deleted; role names are unique, whatever the case; a role must hold at least one privilege, every pair must exist in the catalogue, and a screen's other actions need its View.
+**Guards** (the server refuses, with the reason): only a full-access role makes an administrator or edits, resets, deactivates or reactivates one's account (403 `ADMINISTRATORS_ONLY`), and nobody gives a role a privilege their own role does not hold (403 `BEYOND_OWN_ROLE`; the screens do not offer either, section 10); nobody deactivates, resets or changes the role of their own account (they may edit the rest of it, and use Change Password); the last active full-access administrator cannot be deactivated or moved to another role; the Administrator role (full access) cannot be edited or deleted; a role that still has users cannot be deleted; role names are unique, whatever the case; a role must hold at least one privilege, every pair must exist in the catalogue, and a screen's other actions need its View.
 
 **Passwords.** Hashed with bcrypt (`src/shared/password.js`, the one helper); a hash is never returned. The rules (Change Password, and enforced by the server): at least 8 characters, with a letter and a digit, and different from the current password. A new or reset account gets a random 12-character **one-time password** (no look-alike characters), shown once to the administrator and never stored in clear, logged or written to the audit trail; at the next sign-in the person sees *Choose a New Password* before anything else opens, and until they do the server answers every other request with 403 `PASSWORD_CHANGE_REQUIRED`. Changing a password signs out the person's other sessions (this one stays). **Forgot Password** (sign-in page, no session): *Forgot password?* under the password field opens the reset in place on the sign-in card. The person types their Service Number and presses *Send Code*; the page then always says the same thing, "If this Service Number has an account with an e-mail address, a code has been sent to it. It is valid for 10 minutes.", whether or not the account exists, is active or has an e-mail address, and never shows a hint of the address. Then they type the code, a new password (the rules of Change Password, shown as they type) and the password again, and press *Reset Password*; they return to Sign In with a toast. The rules, all on the server (`src/modules/auth/auth.reset.js`):
 - The code is 6 random digits (`crypto.randomInt`), kept only as an HMAC with `JWT_SECRET` in `password_reset_codes`, valid for **10 minutes**, usable **once**. A new request replaces the earlier code.
@@ -350,6 +350,7 @@ Open **http://localhost:3000**. MySQL 8 starts, migrations and seeds run automat
    ```bash
    cp .env.example .env
    # Edit DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME, and JWT_SECRET in .env
+   # Keep NODE_ENV=development for local use (section 10); a live server needs production and a strong JWT_SECRET
    ```
 3. Install dependencies, run migrations + seeds, and start the server:
    ```bash
@@ -481,6 +482,14 @@ NODE_PATH=$(npm root -g) node tests/e2e/demo-walkthrough.js
 NODE_PATH=$(npm root -g) node tests/e2e/reports-walkthrough.js
 ```
 
+`tests/e2e/security-walkthrough.js` (S1) proves each point of section 10 through the API and the browser: the server refusing to start with a weak key and no `NODE_ENV` (and the other cases), the seeds and `migrate:fresh` refused with `NODE_ENV=production`, the headers on every kind of answer, the embedded-preview allowance only with `NODE_ENV=development` and `ALLOW_EMBED=true`, the cookie's attributes and no token in the answer, 403 `CSRF` without the header on POST, PUT, PATCH and DELETE, a Bearer token ignored, the two 403s of *No one gives more than they hold* and the screens that do not offer them, the `SIGN IN FAILED` rows, the throttle surviving a restart, the 300-request wall and a forged `X-Forwarded-For` ignored; then at 1440 and 390 px sign in, Forgot Password, `choices.js`'s selects, the PDF preview, an upload and a download, the service worker, a same-origin frame, another site's page that can neither frame NAVPERS nor sign the person out. It starts throw-away copies of the server on ports 3101 to 3105 (and a page of another site on 3199), reads `.env`, runs in under a minute and fails over five minutes. Run it on a fresh database:
+
+```bash
+NODE_PATH=$(npm root -g) node tests/e2e/security-walkthrough.js
+```
+
+The other walk-throughs send `X-Requested-With: navpers` on every request that changes something, as the app does.
+
 ---
 
 ## 7. Printouts (PDFs made by Chromium)
@@ -555,3 +564,22 @@ NAVPERS installs as an app: Chrome and Edge (desktop and Android) offer it, and 
 - **Server.** `sw.js` is sent with `Cache-Control: no-cache` and `Service-Worker-Allowed: /`; the manifest as `application/manifest+json`; the CSP adds `manifest-src 'self'` (and already has `worker-src 'self'`).
 - **Check.** `NODE_PATH=$(npm root -g) node tests/e2e/installable-walkthrough.js`. A headless browser cannot complete a real install; the walk-through checks the parts (manifest, icons, worker, cache, offline page, update banner, the account menu item when an install offer is simulated).
 
+## 10. Security
+
+The repository is public, so nothing secret is in its code (S1, wave 5; the rules in full are in `CONVENTIONS.md`,
+*Security*, and deploying is in `docs/runbooks/deployment.md`, *Security settings*). `tests/e2e/security-walkthrough.js`
+proves each point.
+
+| Point | What NAVPERS does |
+|---|---|
+| The session key | Starts on the development key only with `NODE_ENV=development` declared. Production, or no `NODE_ENV`, refuses to start without a strong `JWT_SECRET` (at least 32 characters, not a placeholder): `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"` makes one |
+| The seeds | `npm run seed` and `npm run migrate:fresh` refuse with `NODE_ENV=production`: the demo accounts' passwords (section 3) never reach a live database |
+| The client address | `trust proxy` is the loopback address (or `TRUST_PROXY`); the front web server sets `X-Forwarded-For` itself |
+| Framing | `X-Frame-Options: SAMEORIGIN` and `frame-ancestors 'self'`: the app's own PDF preview works, no other site can frame it. `worker-src 'self'`. The old embedded previews only with `NODE_ENV=development` and `ALLOW_EMBED=true` |
+| The session | The `HttpOnly`, `SameSite=Strict` cookie only (`Secure` on HTTPS); `Authorization: Bearer` is ignored and no token is kept in the browser's storage |
+| Forged requests | Every POST, PUT, PATCH and DELETE needs `X-Requested-With: navpers` (403 `CSRF`), which `public/js/core/api.js` adds |
+| Browser features | `Permissions-Policy` switches off camera, microphone, geolocation, payment, usb, serial, bluetooth, the motion sensors, midi, display-capture and screen-wake-lock |
+| Administrators and roles | 403 `ADMINISTRATORS_ONLY` and 403 `BEYOND_OWN_ROLE` (section 2, *System Administration*) |
+| Failed sign-ins | Audited as `SIGN IN FAILED` with why, never what was typed; the throttle (25 in 15 minutes per address) counts them, so a restart does not wipe it; 300 requests in 15 minutes per address on the public sign-in routes |
+
+The old system's passwords are a separate matter, still open with Hicad: `docs/OPEN-QUESTIONS.md` H2.

@@ -56,6 +56,29 @@ function lockedError(reason) {
   return err;
 }
 
+/**
+ * A refused sign-in, in the audit trail as SIGN IN FAILED with why (wrong password, unknown user, inactive account), in
+ * its own transaction so it is kept though the request fails. Never what was typed: an unknown user is recorded as
+ * "unknown", not by the name entered (which may be a password typed in the wrong box), and never a password. The
+ * throttle counts these rows by address, so a restart does not wipe it.
+ */
+async function recordFailedSignIn(userRow, why, meta = {}) {
+  const actor = {
+    userId: userRow ? userRow.id : null,
+    username: userRow ? userRow.username : 'unknown',
+    ip: meta.ip,
+    userAgent: meta.userAgent,
+  };
+  await db.transaction(async (tx) => {
+    await audit.record(tx, actor, {
+      action: 'SIGN IN FAILED',
+      table: 'users',
+      recordId: userRow ? userRow.username : null,
+      changes: [{ field: 'Sign in', from: null, to: `Refused: ${why}` }],
+    });
+  });
+}
+
 async function login({ username, password }, meta = {}) {
   const cleanUsername = String(username || '').trim();
   const rawPassword = String(password || '');
@@ -72,10 +95,12 @@ async function login({ username, password }, meta = {}) {
   const matched = await bcrypt.compare(rawPassword, hashToCheck);
 
   if (!userRow || !matched) {
+    await recordFailedSignIn(userRow, userRow ? 'Wrong password' : 'Unknown user', meta);
     throw unauthorized('Invalid username or password.', 'INVALID_CREDENTIALS');
   }
 
   if (!userRow.is_active) {
+    await recordFailedSignIn(userRow, 'Inactive account', meta);
     throw forbidden('This user account has been deactivated. Contact HICO Administration.', 'ACCOUNT_DISABLED');
   }
 

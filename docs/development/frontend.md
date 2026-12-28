@@ -10,7 +10,7 @@ The NAVPERS browser application is a zero-framework SPA built with HTML5, Tailwi
 | Application shell | `public/app.html` | Rail, top bar, tabs, phone navigation, and page outlet |
 | Navigation and routes | `public/js/core/nav.js` | Modules, tabs, pages, screen IDs, and page view mappings |
 | Hash router | `public/js/core/router.js` | Browser hash routes and page cleanup |
-| API client | `public/js/core/api.js` | JSON, form data, downloads, session errors, and Bearer fallback |
+| API client | `public/js/core/api.js` | JSON, form data, downloads, session errors, and the `X-Requested-With: navpers` header every request carries (the session is the HttpOnly cookie only) |
 | Access client | `public/js/core/access.js` | UI privilege checks |
 | Application entry | `public/js/sections/app-shell.js` | Session setup, shell, routing, lock, and password change |
 | Screen modules | `public/js/sections/` | One mount function per application page |

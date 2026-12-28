@@ -7,10 +7,10 @@
  *   mountAdminPassword(outlet, { info })      (the page's `view` in core/nav.js)
  *
  * Needs admin.password view to open and edit to reset. Nobody resets their own password here: that is
- * Change Password in the account menu.
+ * Change Password in the account menu. Only a full-access role resets an administrator's password (S1).
  */
 import { api } from '../core/api.js';
-import { can } from '../core/access.js';
+import { can, hasFullAccess } from '../core/access.js';
 import { icon } from '../core/icons.js';
 import { getUser } from '../shell/session.js';
 import { h } from '../ui/html.js';
@@ -77,6 +77,7 @@ export function mountAdminPassword(outlet, { info } = {}) {
     let why = null;
     if (!canReset) why = 'You may look accounts up but not reset passwords.';
     else if (isSelf) why = 'This is your own account. Use Change Password in the account menu.';
+    else if (u.fullAccess && !hasFullAccess()) why = 'Only an administrator may reset an administrator’s password.';
     else if (!u.isActive) why = 'This account is deactivated. Reactivate it in Manage Users before resetting its password.';
     const resetBtn = button({ label: 'Reset Password', icon: 'key-round', variant: 'primary', disabled: !!why, onClick: () => reset(u) });
     result.replaceChildren(...[

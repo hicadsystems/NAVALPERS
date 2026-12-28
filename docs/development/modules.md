@@ -431,16 +431,20 @@ if (!/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(BASE) && process.env.NA
   process.exit(1);
 }
 
-let token = '';
+// the session is the cookie the sign-in sets (NAVPERS ignores a Bearer header)
+let cookie = '';
 async function call(method, path, body) {
   const res = await fetch(BASE + path, {
     method,
     headers: {
+      'X-Requested-With': 'navpers', // a change without it is refused with 403 CSRF
       ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(cookie ? { Cookie: cookie } : {}),
     },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
+  const set = /navalpers_session=[^;]+/.exec(res.headers.get('set-cookie') || '');
+  if (set) cookie = set[0];
   const json = (res.headers.get('content-type') || '').includes('json') ? await res.json() : null;
   return { status: res.status, json };
 }
@@ -451,8 +455,7 @@ function expect(label, condition, detail) {
 
 (async () => {
   const login = await call('POST', '/api/auth/login', { username: USER, password: PASS });
-  expect('sign in', login.status === 200 && login.json.data.token, login);
-  token = login.json.data.token;
+  expect('sign in', login.status === 200 && !!cookie, login);
 
   const bad = await call('POST', '/api/notices', { title: '', priority: 'loud' });
   expect('empty title and bad priority give 422 with a message per field',
@@ -531,11 +534,11 @@ Finally, check that privileges are enforced. Save this as `notices-403.js` next 
   const base = 'http://localhost:3000';
   const login = await fetch(`${base}/api/auth/login`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'navpers' },
     body: JSON.stringify({ username: 'NN/0123', password: 'Auditor@123' }),
   });
-  const session = await login.json();
-  const res = await fetch(`${base}/api/notices`, { headers: { Authorization: `Bearer ${session.data.token}` } });
+  const cookie = /navalpers_session=[^;]+/.exec(login.headers.get('set-cookie') || '')[0];
+  const res = await fetch(`${base}/api/notices`, { headers: { Cookie: cookie } });
   console.log(res.status, JSON.stringify(await res.json()));
 })();
 ```

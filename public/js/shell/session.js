@@ -8,7 +8,7 @@
  *   accountItems()   the account menu, in three groups: View My Details (when allowed), Change Password, Lock Screen;
  *                    Dark Mode / Light Mode, User Guide, Download App (only when the browser offers it); Sign Out
  */
-import { api, setFallbackToken } from '../core/api.js';
+import { api } from '../core/api.js';
 import { can } from '../core/access.js';
 import { currentTheme, toggleTheme } from '../core/theme.js';
 import { lockScreen, announceSignOut } from './lock.js';
@@ -30,7 +30,6 @@ export async function signOut() {
   } catch (_) {
     // the session ends on this side either way
   }
-  setFallbackToken(null);
   announceSignOut();
   window.location.href = '/index.html';
 }

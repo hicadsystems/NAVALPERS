@@ -23,7 +23,7 @@ import { emptyState } from '../ui/empty-state.js';
 import { toast } from '../ui/toast.js';
 import { rowTooltip, stamp } from './admin-common.js';
 
-const TONE = { INSERT: 'success', UPDATE: 'info', DELETE: 'error', 'SIGN IN': 'neutral', 'SIGN OUT': 'neutral', LOCK: 'warning', UNLOCK: 'warning', DOWNLOAD: 'info' };
+const TONE = { INSERT: 'success', UPDATE: 'info', DELETE: 'error', 'SIGN IN': 'neutral', 'SIGN OUT': 'neutral', LOCK: 'warning', UNLOCK: 'warning', DOWNLOAD: 'info', 'SIGN IN FAILED': 'error' };
 const actionPill = (a) => pill(a, TONE[a] || 'neutral');
 // the officer a change belongs to; "-" for sign-ins, static tables and older rows
 const officerCell = (e) => (e.officer ? e.officer : h('span', { className: 'text-muted-foreground', text: '-' }));

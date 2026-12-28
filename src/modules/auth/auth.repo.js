@@ -225,7 +225,26 @@ async function listRolePrivileges(roleId, conn = null) {
   );
 }
 
+/**
+ * The refused sign-ins the audit trail holds for a client address in the last `minutes`, since that address's last
+ * successful sign-in: what the throttle counts, so a restart of the server does not start the count again.
+ */
+async function countRefusedFrom(ip, minutes, conn = null) {
+  const rows = await db.query(
+    `SELECT COUNT(*) AS n
+       FROM audit_trail
+      WHERE action = 'SIGN IN FAILED' AND ip_address = ? AND created_at > NOW(3) - INTERVAL ? MINUTE
+        AND id > (SELECT COALESCE(MAX(s.id), 0)
+                    FROM audit_trail s
+                   WHERE s.action = 'SIGN IN' AND s.ip_address = ? AND s.created_at > NOW(3) - INTERVAL ? MINUTE)`,
+    [ip, minutes, ip, minutes],
+    conn
+  );
+  return Number(rows[0] && rows[0].n) || 0;
+}
+
 module.exports = {
+  countRefusedFrom,
   findByUsername,
   findById,
   touchLastLogin,
