@@ -2,20 +2,5 @@
 > navalpers@1.0.0 guide:check
 > node scripts/guide/check.js
 
-/home/runner/work/NAVALPERS/NAVALPERS/src/config/index.js:43
-  throw new Error(
-  ^
-
-Error: FATAL: JWT_SECRET is not set. NODE_ENV is not set, so NAVPERS refuses to start without a strong JWT_SECRET (at least 32 characters, not a placeholder). Make one with: node -e "console.log(require('crypto').randomBytes(48).toString('hex'))" For local use only, set NODE_ENV=development.
-    at Object.<anonymous> (/home/runner/work/NAVALPERS/NAVALPERS/src/config/index.js:43:9)
-    at Module._compile (node:internal/modules/cjs/loader:1781:14)
-    at Object..js (node:internal/modules/cjs/loader:1913:10)
-    at Module.load (node:internal/modules/cjs/loader:1505:32)
-    at Function._load (node:internal/modules/cjs/loader:1309:12)
-    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
-    at Module.require (node:internal/modules/cjs/loader:1527:12)
-    at require (node:internal/modules/helpers:147:16)
-    at Object.<anonymous> (/home/runner/work/NAVALPERS/NAVALPERS/src/modules/guide/guide.store.js:15:16)
-    at Module._compile (node:internal/modules/cjs/loader:1781:14)
-
-Node.js v22.24.0
+guide:check: 12 chapters, 67 sections, 124 tasks, 81 pictures
+RESULT guide-check: passed

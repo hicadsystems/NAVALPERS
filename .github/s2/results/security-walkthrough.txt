@@ -72,22 +72,50 @@
 
 6. In the browser, 1440 light
   ok    1440 light: Forgot Password sends its request and moves to the code step
-node:internal/process/promises:394
-    triggerUncaughtException(err, true /* fromPromise */);
-    ^
+  ok    1440 light: sign in through the page works (api.js adds the header)
+  ok    1440 light: the browser holds the session cookie as HttpOnly and SameSite=Strict
+  ok    1440 light: no script can read the session cookie
+  ok    1440 light: no copy of the session in localStorage or sessionStorage
+  ok    1440 light: the browser reports camera, microphone, geolocation, payment and usb switched off
+  ok    1440 light: the service worker is registered
+  ok    1440 light: choices.js's select lists the roles
+  ok    1440 light: the PDF preview draws the dossier's pages (PDF.js's worker from 'self')
+  ok    1440 light: an upload and a delete through api.js (the header on both)
+  ok    1440 light: a download through api.js
+  ok    1440 light: a frame of NAVPERS's own origin loads (frame-ancestors 'self')
+  ok    1440 light: another site's page cannot frame NAVPERS (the browser refuses it)
+  ok    1440 light: a forged form on another site did not sign the person out (no cookie sent, no header)
+  ok    1440 light: no browser errors
 
-page.waitForURL: Timeout 15000ms exceeded.
-=========================== logs ===========================
-waiting for navigation until "load"
-============================================================
-    at passSecondStep (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/two-step.js:106:27)
-    at async Object.signIn (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/two-step.js:174:3)
-    at async signIn (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/security-walkthrough.js:158:3)
-    at async browserSuite (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/security-walkthrough.js:357:5)
-    at async main (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/security-walkthrough.js:718:7) {
-  log: [],
-  name: 'TimeoutError'
-}
+6. In the browser, 390 dark
+  ok    390 dark: Forgot Password sends its request and moves to the code step
+  ok    390 dark: sign in through the page works (api.js adds the header)
+  ok    390 dark: the browser holds the session cookie as HttpOnly and SameSite=Strict
+  ok    390 dark: no script can read the session cookie
+  ok    390 dark: no copy of the session in localStorage or sessionStorage
+  ok    390 dark: the browser reports camera, microphone, geolocation, payment and usb switched off
+  ok    390 dark: the service worker is registered
+  ok    390 dark: choices.js's select lists the roles
+  ok    390 dark: the PDF preview draws the dossier's pages (PDF.js's worker from 'self')
+  ok    390 dark: an upload and a delete through api.js (the header on both)
+  ok    390 dark: a download through api.js
+  ok    390 dark: a frame of NAVPERS's own origin loads (frame-ancestors 'self')
+  ok    390 dark: another site's page cannot frame NAVPERS (the browser refuses it)
+  ok    390 dark: a forged form on another site did not sign the person out (no cookie sent, no header)
+  ok    390 dark: no browser errors
 
-Node.js v22.24.0
-RESULT security-walkthrough: FAILED (exit 1) in 45 s
+7. Administrators and roles
+  ok    the manager (Manage Users, Manage Roles, Manage Password, no full access) signs in
+  FAIL  the manager cannot make an administrator: 403 ADMINISTRATORS_ONLY: 403 TWO_STEP_SETUP_REQUIRED
+  FAIL  nor edit an administrator's account: 403 ADMINISTRATORS_ONLY: 403 TWO_STEP_SETUP_REQUIRED
+  FAIL  nor reset an administrator's password: 403 ADMINISTRATORS_ONLY: 403 TWO_STEP_SETUP_REQUIRED
+  FAIL  nor deactivate an administrator: 403 ADMINISTRATORS_ONLY: 403 TWO_STEP_SETUP_REQUIRED
+  FAIL  nor reactivate one: 403 ADMINISTRATORS_ONLY: 403 TWO_STEP_SETUP_REQUIRED
+  FAIL  nor move an ordinary account into the Administrator role: 403 ADMINISTRATORS_ONLY: 403 TWO_STEP_SETUP_REQUIRED
+  FAIL  the manager cannot make an account with a role holding more than theirs (Auditor): 403 BEYOND_OWN_ROLE: 403 TWO_STEP_SETUP_REQUIRED
+  FAIL  nor move an account into such a role: 403 BEYOND_OWN_ROLE: 403 TWO_STEP_SETUP_REQUIRED
+  FAIL  a role holding only what the manager holds may be given: 200: 403 TWO_STEP_SETUP_REQUIRED
+  FAIL  Cannot read properties of undefined (reading 'roles')
+
+92 passed, 10 failed, 45 s
+RESULT security-walkthrough: FAILED (exit 1) in 46 s

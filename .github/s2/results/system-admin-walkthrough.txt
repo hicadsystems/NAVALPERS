@@ -111,23 +111,329 @@ Administrator, desktop, light
   ok    sign-ins belong to no officer
   ok    account changes belong to no officer
   ok    the menu test account signs in (the password, then the code)
-node:internal/process/promises:394
-    triggerUncaughtException(err, true /* fromPromise */);
-    ^
+  ok    a second session is open
+  ok    Change Password opens from the desktop account menu
+  ok    the rules checklist shows what is still missing
+  ok    the rules checklist ticks what is met
+  ok    Change Password: the current password again is refused
+  ok    Change Password: this session stays open
+  ok    Change Password: the other sessions are signed out
+  ok    Change Password: the old password no longer works
+  ok    Change Password: the new one does
+  ok    Change Password: no browser errors
+  ok    desktop, light: no browser errors
+  ok    desktop, light: no browser errors (the new account's browser)
 
-page.waitForURL: Timeout 15000ms exceeded.
-=========================== logs ===========================
-waiting for navigation until "load"
-============================================================
-    at passSecondStep (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/two-step.js:106:27)
-    at async Object.signIn (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/two-step.js:174:3)
-    at async signIn (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/system-admin-walkthrough.js:94:3)
-    at async changePasswordFromMenu (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/system-admin-walkthrough.js:781:3)
-    at async adminSuite (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/system-admin-walkthrough.js:749:3)
-    at async main (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/system-admin-walkthrough.js:1301:7) {
-  log: [],
-  name: 'TimeoutError'
-}
+Administrator, desktop, dark (each screen and its main dialog)
+  ok    Manage Users: no sideways scroll
+  ok    Manage Users: the accounts are listed
+  ok    Manage Users: the filter works
+  ok    Manage Users: the account dialog fits
+  ok    Add Account: the dialog fits, with the officer results
+  ok    Manage Roles: no sideways scroll
+  ok    Manage Roles: the role dialog and its grid fit
+  ok    Manage Password: no sideways scroll
+  ok    Audit Trail: no sideways scroll
+  ok    Audit Trail: the entry dialog fits
+  ok    Officer filter (NN/1771): a change to the officer's record is saved
+  ok    Audit filter: by officer finds the officer's change, and only it
+  ok    the Officer column shows the officer
+  ok    the entry names the officer
+  ok    Audit filter: the record key finds both rows, old and new
+  ok    the older row's Officer is empty ("-")
+  ok    the API: the officer filter leaves the older row out
+  ok    sign-ins belong to no officer
+  ok    account changes belong to no officer
+  ok    Change Password: the dialog fits
+  ok    desktop, dark: no browser errors
 
-Node.js v22.24.0
-RESULT system-admin-walkthrough: FAILED (exit 1) in 80 s
+Administrator, phone, light (each screen and its main dialog)
+  ok    Manage Users: no sideways scroll
+  ok    Manage Users: the accounts are listed
+  ok    Manage Users: the filter works (the Filter sheet)
+  ok    Manage Users: the account dialog fits
+  ok    Add Account: the dialog fits, with the officer results
+  ok    Manage Roles: no sideways scroll
+  ok    Manage Roles: the role dialog and its grid fit
+  ok    Manage Password: no sideways scroll
+  ok    Audit Trail: no sideways scroll
+  ok    Audit Trail: the entry dialog fits
+  ok    Officer filter (NN/1772): a change to the officer's record is saved
+  ok    Audit filter: by officer finds the officer's change, and only it
+  ok    the card names the officer
+  ok    the entry names the officer
+  ok    Audit filter: the record key finds both rows, old and new
+  ok    the older row's card names no officer
+  ok    the API: the officer filter leaves the older row out
+  ok    sign-ins belong to no officer
+  ok    account changes belong to no officer
+  ok    Change Password: the dialog fits
+  ok    phone, light: no browser errors
+
+Administrator, phone, dark (each screen and its main dialog)
+  ok    Manage Users: no sideways scroll
+  ok    Manage Users: the accounts are listed
+  ok    Manage Users: the filter works (the Filter sheet)
+  ok    Manage Users: the account dialog fits
+  ok    Add Account: the dialog fits, with the officer results
+  ok    Manage Roles: no sideways scroll
+  ok    Manage Roles: the role dialog and its grid fit
+  ok    Manage Password: no sideways scroll
+  ok    Audit Trail: no sideways scroll
+  ok    Audit Trail: the entry dialog fits
+  ok    Officer filter (NN/1773): a change to the officer's record is saved
+  ok    Audit filter: by officer finds the officer's change, and only it
+  ok    the card names the officer
+  ok    the entry names the officer
+  ok    Audit filter: the record key finds both rows, old and new
+  ok    the older row's card names no officer
+  ok    the API: the officer filter leaves the older row out
+  ok    sign-ins belong to no officer
+  ok    account changes belong to no officer
+  ok    Change Password: the dialog fits
+  ok    phone, dark: no browser errors
+
+Print Dossier preview, desktop, light
+  ok    Print Dossier: the pages are drawn by the app and counted
+  ok    Print Dossier: the title is in the head
+  ok    Print Dossier: no browser PDF viewer in the preview
+  ok    Print Dossier: no sideways scroll
+  ok    Print Dossier: Download PDF saves the file
+  ok    Print Dossier: Print makes the hidden print frame
+  ok    Print Dossier desktop, light: no browser errors
+
+Print Dossier preview, phone, dark
+  ok    Print Dossier: the pages are drawn by the app and counted
+  ok    Print Dossier: the title is in the head
+  ok    Print Dossier: no browser PDF viewer in the preview
+  ok    Print Dossier: no sideways scroll
+  ok    Print Dossier: Download PDF saves the file
+  ok    Print Dossier: Print makes the hidden print frame
+  ok    Print Dossier phone, dark: no browser errors
+
+Guards
+  ok    nobody deactivates their own account
+  ok    nobody changes the role of their own account
+  ok    nobody resets their own password in Manage Password
+  ok    but they may edit the rest of their own account
+  ok    the Administrator role cannot be edited
+  ok    the Administrator role cannot be deleted
+  ok    role names are unique, whatever the case
+  ok    a role with users cannot be deleted
+  ok    a role cannot hold a screen the catalogue does not have
+  ok    a role cannot hold an action a screen does not have
+  ok    Edit without View is refused
+  ok    HICO001 is the only active administrator
+  ok    the last active administrator cannot be deactivated (by anyone but an administrator: 403)
+  ok    the last active administrator cannot be moved to another role (403)
+  ok    a second administrator is added
+  ok    the manager cannot move the second administrator (403)
+  ok    with another administrator active, the Administrator may move one
+  ok    and a spare account (no longer an administrator) can be deactivated
+  ok    guards: no browser errors (manager)
+  ok    an account cannot be made without an officer
+  ok    nor for an officer that does not exist
+  ok    an officer cannot get a second account
+  ok    the administrator is an officer too (HICO001)
+  ok    My Details works for the administrator
+  ok    an officer that has an account cannot be deleted
+  ok    the database refuses an account with no officer
+  ok    a Specialisation that does not exist is refused
+  ok    guards: no browser errors
+
+An account with no administration grants, desktop, light
+  ok    System Administration is not in the sidebar
+  ok    the pages show the not-allowed state
+  ok    #admin/roles: not allowed
+  ok    #admin/password: not allowed
+  ok    #admin/audit: not allowed
+  ok    Ctrl K does not offer the administration screens
+  ok    GET /api/users: 403
+  ok    GET /api/users/meta: 403
+  ok    GET /api/users/lookup?q=HICO001: 403
+  ok    GET /api/users/1: 403
+  ok    GET /api/access/roles: 403
+  ok    GET /api/access/roles/1: 403
+  ok    GET /api/access/privileges: 403
+  ok    GET /api/audit: 403
+  ok    GET /api/audit/filters: 403
+  ok    GET /api/audit/1: 403
+  ok    POST /api/users: 403
+  ok    PUT /api/users/2: 403
+  ok    POST /api/users/2/deactivate: 403
+  ok    POST /api/users/2/reactivate: 403
+  ok    POST /api/users/2/reset-password: 403
+  ok    POST /api/access/roles: 403
+  ok    PUT /api/access/roles/3: 403
+  ok    DELETE /api/access/roles/3: 403
+  ok    Change Password is in the account menu without any grant
+  ok    Change Password: the API checks the current password
+  ok    no browser errors
+
+An account with no administration grants, phone, dark
+  ok    the pages show the not-allowed state
+  ok    #admin/roles: not allowed
+  ok    #admin/password: not allowed
+  ok    #admin/audit: not allowed
+  ok    Ctrl K does not offer the administration screens
+  ok    GET /api/users: 403
+  ok    GET /api/users/meta: 403
+  ok    GET /api/users/lookup?q=HICO001: 403
+  ok    GET /api/users/1: 403
+  ok    GET /api/access/roles: 403
+  ok    GET /api/access/roles/1: 403
+  ok    GET /api/access/privileges: 403
+  ok    GET /api/audit: 403
+  ok    GET /api/audit/filters: 403
+  ok    GET /api/audit/1: 403
+  ok    POST /api/users: 403
+  ok    PUT /api/users/2: 403
+  ok    POST /api/users/2/deactivate: 403
+  ok    POST /api/users/2/reactivate: 403
+  ok    POST /api/users/2/reset-password: 403
+  ok    POST /api/access/roles: 403
+  ok    PUT /api/access/roles/3: 403
+  ok    DELETE /api/access/roles/3: 403
+  ok    Change Password is in the account menu without any grant
+  ok    Change Password: the API checks the current password
+  ok    no browser errors
+
+An account that may only view, desktop, dark
+  ok    Manage Users: no Add Account button
+  ok    the account dialog has no Edit, Deactivate or Reset Password
+  ok    Manage Roles: no Add Role button
+  ok    the role dialog is read-only
+  ok    the role grid cannot be toggled
+  ok    Manage Password: Reset Password is off without the edit grant
+  ok    the Audit Trail opens with the view grant
+  ok    view only: POST /api/users: 403
+  ok    view only: PUT /api/users/2: 403
+  ok    view only: POST /api/users/2/deactivate: 403
+  ok    view only: POST /api/users/2/reset-password: 403
+  ok    view only: POST /api/access/roles: 403
+  ok    view only: DELETE /api/access/roles/3: 403
+  ok    no browser errors
+
+An account that may only view, phone, light
+  ok    Manage Users: no Add Account button
+  ok    the account dialog has no Edit, Deactivate or Reset Password
+  ok    Manage Roles: no Add Role button
+  ok    the role dialog is read-only
+  ok    the role grid cannot be toggled
+  ok    Manage Password: Reset Password is off without the edit grant
+  ok    the Audit Trail opens with the view grant
+  ok    view only: POST /api/users: 403
+  ok    view only: PUT /api/users/2: 403
+  ok    view only: POST /api/users/2/deactivate: 403
+  ok    view only: POST /api/users/2/reset-password: 403
+  ok    view only: POST /api/access/roles: 403
+  ok    view only: DELETE /api/access/roles/3: 403
+  ok    no browser errors
+
+Settings, desktop, light
+  ok    Settings: the note about stand-in rules
+  ok    Settings: a card for Appointment
+  ok    Settings: a card for Promotion
+  ok    Settings: a card for Retirement
+  ok    Settings: Appointment has 18 months for every rank
+  ok    Settings: Exit / Retirement lists the age and the years of service for each rank, and the bands for each
+  ok    Settings: Appointment lists a value for each rank
+  ok    Settings: Appointment shows the three colour bands and the Changes log
+  ok    Settings: Promotion lists months in rank for each rank, and its three bands
+  ok    Settings: no sideways scroll
+  ok    Settings: a decimal is refused under the field
+  ok    Settings: the confirmation states what changes
+  ok    Settings: a toast follows the save
+  ok    Settings: the page shows the new value for the rank
+  ok    Settings: the Changes log shows the change
+  ok    Settings: an amber band not above the green band is refused by the server, under its field
+  ok    Settings: a refused save changes nothing
+  ok    Settings: an unknown key is refused
+  ok    Settings: a key of another group is refused
+  ok    Settings: an unknown group is 404
+  ok    Settings: months below 1 is refused
+  ok    Settings: months above 120 is refused
+  ok    Settings: months text is refused
+  ok    Settings: months empty is refused
+  ok    Settings: months negative is refused
+  ok    Settings: an amber band not above the green band is refused
+  ok    Settings: age 15 is refused
+  ok    Settings: age 81 is refused
+  ok    Settings: 61 years is refused
+  ok    Settings: the age's red band must start after amber
+  ok    Settings: the service's red band must start after amber
+  ok    Settings: one bad value saves none of the others
+  ok    Settings: the audit trail holds before and after for each changed key
+  ok    Settings: changing the ranks' months changes the due list at once
+  ok    Settings: the stand-in numbers are put back
+  ok    Settings: Ctrl K finds it
+  ok    no browser errors
+
+Settings, desktop, dark
+  ok    Settings: the note about stand-in rules
+  ok    Settings: a card for Appointment
+  ok    Settings: a card for Promotion
+  ok    Settings: a card for Retirement
+  ok    Settings: Appointment has 18 months for every rank
+  ok    Settings: Exit / Retirement lists the age and the years of service for each rank, and the bands for each
+  ok    Settings: Appointment lists a value for each rank
+  ok    Settings: Appointment shows the three colour bands and the Changes log
+  ok    Settings: Promotion lists months in rank for each rank, and its three bands
+  ok    Settings: no sideways scroll
+  ok    Settings: the dialog has a number for each rank
+  ok    no browser errors
+
+Settings, phone, light
+  ok    Settings: the note about stand-in rules
+  ok    Settings: a card for Appointment
+  ok    Settings: a card for Promotion
+  ok    Settings: a card for Retirement
+  ok    Settings: Appointment has 18 months for every rank
+  ok    Settings: Exit / Retirement lists the age and the years of service for each rank, and the bands for each
+  ok    Settings: Appointment lists a value for each rank
+  ok    Settings: Appointment shows the three colour bands and the Changes log
+  ok    Settings: Promotion lists months in rank for each rank, and its three bands
+  ok    Settings: no sideways scroll
+  ok    Settings: the dialog has a number for each rank
+  ok    no browser errors
+
+Settings, phone, dark
+  ok    Settings: the note about stand-in rules
+  ok    Settings: a card for Appointment
+  ok    Settings: a card for Promotion
+  ok    Settings: a card for Retirement
+  ok    Settings: Appointment has 18 months for every rank
+  ok    Settings: Exit / Retirement lists the age and the years of service for each rank, and the bands for each
+  ok    Settings: Appointment lists a value for each rank
+  ok    Settings: Appointment shows the three colour bands and the Changes log
+  ok    Settings: Promotion lists months in rank for each rank, and its three bands
+  ok    Settings: no sideways scroll
+  ok    Settings: the dialog has a number for each rank
+  ok    no browser errors
+
+Settings, an account without the grant
+  ok    Settings: the page shows the not-allowed state
+  ok    GET /api/settings: 403
+  ok    PUT /api/settings/appointment: 403
+  ok    Settings: the refused write changed nothing
+  ok    no browser errors
+
+The audit trail
+  ok    an account added is in the trail (INSERT users)
+  ok    an account edited, deactivated, reactivated or reset is in the trail (UPDATE users)
+  ok    a role added is in the trail (INSERT roles)
+  ok    a role edited is in the trail (UPDATE roles)
+  ok    a role deleted is in the trail (DELETE roles)
+  ok    every row names who and where from
+  ok    no password or one-time password is in the audit trail
+  ok    no password field or hash is in the audit trail
+  ok    a reset is recorded, with the sessions it ended
+  ok    a role edit records the privileges added and removed
+  ok    a refused write leaves no audit row
+  ok    DELETE /api/audit/103: no such route
+  ok    PUT /api/audit/103: no such route
+  ok    POST /api/audit: no such route
+  ok    no browser errors
+
+402 passed, 0 failed, 270 s
+RESULT system-admin-walkthrough: passed in 271 s

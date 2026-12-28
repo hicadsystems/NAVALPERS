@@ -15,12 +15,12 @@ PASS Edit Posting: NN/0117 to NNS ARADU as Commanding Officer
 PASS Close Batch before the approval is refused (409 BATCH_NOT_READY)
 PASS Approve Department: 2 officer(s) of Electrical / Weapon Systems
 PASS the batch is ready to close
-PASS Close Batch APPT-ALL-EWS-CAPT-000001 with Signal Code NHQ/EX/APPT/297376/2026 on 28/12/2026
+PASS Close Batch APPT-ALL-EWS-CAPT-000001 with Signal Code NHQ/EX/APPT/727843/2026 on 28/12/2026
 PASS a closed batch is final (409 BATCH_CLOSED)
 PASS Set WEF for Department 28/12/2026: 2 moved
 PASS Batch/Signal Content finds the batch by its Signal Code
 PASS Appointment History of NN/0009: NNS VICTORY to NNS ARADU, Reported
 PASS the Audit Trail holds the batch's 3 change(s), the first an INSERT
 
-The appointment flow passed in 2 s. Batch APPT-ALL-EWS-CAPT-000001, Signal Code NHQ/EX/APPT/297376/2026.
-RESULT appointment-api-flow: passed in 2 s
+The appointment flow passed in 2 s. Batch APPT-ALL-EWS-CAPT-000001, Signal Code NHQ/EX/APPT/727843/2026.
+RESULT appointment-api-flow: passed in 1 s

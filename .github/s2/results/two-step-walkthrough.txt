@@ -101,8 +101,8 @@
   ok    no browser errors
 
 7. Reset Two-Step
-  FAIL  Reset Two-Step turns it off and the recovery codes stop working
-  FAIL  the person's sessions end at once
+  ok    Reset Two-Step turns it off and the recovery codes stop working
+  ok    the person's sessions end at once
   ok    TWO-STEP is in the Audit Trail, by the administrator
   ok    the next sign-in sets two-step sign-in up again
   ok    no browser errors (administrator)
@@ -132,6 +132,6 @@
   ok    a database that is not empty is refused (unless --force)
   ok    no script printed the key or the database password
 
-Total time 40 s (limit 300 s).
-111 checks passed, 2 failed.
-RESULT two-step-walkthrough: FAILED (exit 1) in 40 s
+Total time 33 s (limit 300 s).
+113 checks passed, 0 failed.
+RESULT two-step-walkthrough: passed in 33 s

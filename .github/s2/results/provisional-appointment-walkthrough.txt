@@ -117,22 +117,19 @@ Layout: 390 px light
   ok    390 px light: no browser errors
 
 Layout: 390 px dark
-node:internal/process/promises:394
-    triggerUncaughtException(err, true /* fromPromise */);
-    ^
+  ok    390 px dark Provisional Appointment: nothing scrolls sideways
+  ok    390 px dark Provisional Appointment: no null, undefined or NaN
+  ok    390 px dark: the filters fold into a Filters button
+  ok    390 px dark the record dialog: fits
+  ok    390 px dark the record dialog: no null, undefined or NaN
+  ok    390 px dark New Provisional Appointment: fits
+  ok    390 px dark New Provisional Appointment: no null, undefined or NaN
+  ok    390 px dark Appointment Letter: fits
+  ok    390 px dark Appointment Letter: no null, undefined or NaN
+  ok    390 px dark Excel Upload: nothing scrolls sideways
+  ok    390 px dark Excel Upload: no null, undefined or NaN
+  ok    390 px dark: no browser errors
 
-page.waitForURL: Timeout 15000ms exceeded.
-=========================== logs ===========================
-waiting for navigation until "load"
-============================================================
-    at passSecondStep (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/two-step.js:106:27)
-    at async Object.signIn (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/two-step.js:174:3)
-    at async signIn (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/provisional-appointment-walkthrough.js:80:3)
-    at async layoutPass (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/provisional-appointment-walkthrough.js:492:3)
-    at async main_ (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/provisional-appointment-walkthrough.js:527:79) {
-  log: [],
-  name: 'TimeoutError'
-}
-
-Node.js v22.24.0
-RESULT provisional-appointment-walkthrough: FAILED (exit 1) in 54 s
+Total time 48 s (limit 300 s).
+117 checks passed, 0 failed.
+RESULT provisional-appointment-walkthrough: passed in 49 s

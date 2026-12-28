@@ -133,22 +133,21 @@ Layouts
   ok    390-light: RTD Officers does not scroll sideways
   ok    390-light: View Columns fits the screen
   ok    390-light: no browser errors
-node:internal/process/promises:394
-    triggerUncaughtException(err, true /* fromPromise */);
-    ^
+  ok    390-dark: the record's first tab does not scroll sideways
+  ok    390-dark: Edit Official fits the screen (a sheet)
+  ok    390-dark: Appointment does not scroll sideways
+  ok    390-dark: Appointment View Details fits the screen
+  ok    390-dark: Training does not scroll sideways
+  ok    390-dark: Training View Details fits the screen
+  ok    390-dark: Education does not scroll sideways
+  ok    390-dark: Education View Details fits the screen
+  ok    390-dark: Spouse does not scroll sideways
+  ok    390-dark: Spouse View Details fits the screen
+  ok    390-dark: New Officer fits the screen
+  ok    390-dark: RTD Officers does not scroll sideways
+  ok    390-dark: View Columns fits the screen
+  ok    390-dark: no browser errors
+  ok    the walk-through ran within five minutes (62 s)
 
-page.waitForURL: Timeout 15000ms exceeded.
-=========================== logs ===========================
-waiting for navigation until "load"
-============================================================
-    at passSecondStep (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/two-step.js:106:27)
-    at async Object.signIn (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/two-step.js:174:3)
-    at async signIn (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/officers-record-fields-walkthrough.js:78:3)
-    at async layout (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/officers-record-fields-walkthrough.js:569:3)
-    at async main (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/officers-record-fields-walkthrough.js:624:5) {
-  log: [],
-  name: 'TimeoutError'
-}
-
-Node.js v22.24.0
-RESULT officers-record-fields-walkthrough: FAILED (exit 1) in 59 s
+138 passed, 0 failed
+RESULT officers-record-fields-walkthrough: passed in 62 s

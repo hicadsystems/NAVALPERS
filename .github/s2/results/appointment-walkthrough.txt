@@ -195,22 +195,57 @@ Layout 1440px dark
   ok    1440px dark: no browser errors
 
 Layout 390px light
-node:internal/process/promises:394
-    triggerUncaughtException(err, true /* fromPromise */);
-    ^
+  ok    390px light appointment/manning: nothing scrolls sideways
+  ok    390px light appointment/manning: its dialog fits
+  ok    390px light appointment/manning: no null, undefined or NaN on the page or in the dialog
+  ok    390px light appointment/proposal: nothing scrolls sideways
+  ok    390px light appointment/proposal: its dialog fits
+  ok    390px light appointment/proposal: no null, undefined or NaN on the page or in the dialog
+  ok    390px light appointment/review: nothing scrolls sideways
+  ok    390px light appointment/review: its dialog fits
+  ok    390px light appointment/review: no null, undefined or NaN on the page or in the dialog
+  ok    390px light appointment/approval: nothing scrolls sideways
+  ok    390px light appointment/approval: its dialog fits
+  ok    390px light appointment/approval: no null, undefined or NaN on the page or in the dialog
+  ok    390px light appointment/wef: nothing scrolls sideways
+  ok    390px light appointment/wef: its dialog fits
+  ok    390px light appointment/wef: no null, undefined or NaN on the page or in the dialog
+  ok    390px light appointment/provisional: nothing scrolls sideways
+  ok    390px light appointment/provisional: its dialog fits
+  ok    390px light appointment/provisional: no null, undefined or NaN on the page or in the dialog
+  ok    390px light appointment/report: nothing scrolls sideways
+  ok    390px light appointment/report: its dialog fits
+  ok    390px light appointment/report: no null, undefined or NaN on the page or in the dialog
+  ok    390px light: the filters fold into a Filters button
+  ok    390px light: the lists are cards
+  ok    390px light: no browser errors
 
-page.waitForURL: Timeout 15000ms exceeded.
-=========================== logs ===========================
-waiting for navigation until "load"
-============================================================
-    at passSecondStep (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/two-step.js:106:27)
-    at async Object.signIn (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/two-step.js:174:3)
-    at async signIn (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/appointment-walkthrough.js:85:3)
-    at async layoutPass (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/appointment-walkthrough.js:658:3)
-    at async main_ (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/appointment-walkthrough.js:699:79) {
-  log: [],
-  name: 'TimeoutError'
-}
+Layout 390px dark
+  ok    390px dark appointment/manning: nothing scrolls sideways
+  ok    390px dark appointment/manning: its dialog fits
+  ok    390px dark appointment/manning: no null, undefined or NaN on the page or in the dialog
+  ok    390px dark appointment/proposal: nothing scrolls sideways
+  ok    390px dark appointment/proposal: its dialog fits
+  ok    390px dark appointment/proposal: no null, undefined or NaN on the page or in the dialog
+  ok    390px dark appointment/review: nothing scrolls sideways
+  ok    390px dark appointment/review: its dialog fits
+  ok    390px dark appointment/review: no null, undefined or NaN on the page or in the dialog
+  ok    390px dark appointment/approval: nothing scrolls sideways
+  ok    390px dark appointment/approval: its dialog fits
+  ok    390px dark appointment/approval: no null, undefined or NaN on the page or in the dialog
+  ok    390px dark appointment/wef: nothing scrolls sideways
+  ok    390px dark appointment/wef: its dialog fits
+  ok    390px dark appointment/wef: no null, undefined or NaN on the page or in the dialog
+  ok    390px dark appointment/provisional: nothing scrolls sideways
+  ok    390px dark appointment/provisional: its dialog fits
+  ok    390px dark appointment/provisional: no null, undefined or NaN on the page or in the dialog
+  ok    390px dark appointment/report: nothing scrolls sideways
+  ok    390px dark appointment/report: its dialog fits
+  ok    390px dark appointment/report: no null, undefined or NaN on the page or in the dialog
+  ok    390px dark: the filters fold into a Filters button
+  ok    390px dark: the lists are cards
+  ok    390px dark: no browser errors
 
-Node.js v22.24.0
-RESULT appointment-walkthrough: FAILED (exit 1) in 61 s
+Total time 60 s (limit 300 s).
+235 checks passed, 0 failed.
+RESULT appointment-walkthrough: passed in 61 s

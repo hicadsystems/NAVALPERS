@@ -102,22 +102,103 @@ Administrator, phone, light
   ok    no browser errors
 
 Administrator, phone, dark
-node:internal/process/promises:394
-    triggerUncaughtException(err, true /* fromPromise */);
-    ^
+  ok    the bottom bar shows its five items
+  ok    the New Officer button shows on the list
+  ok    Lock Screen from the phone account menu
+  ok    unlocks on a phone
+  ok    More lists every module
+  ok    no browser errors
 
-page.waitForURL: Timeout 15000ms exceeded.
-=========================== logs ===========================
-waiting for navigation until "load"
-============================================================
-    at passSecondStep (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/two-step.js:106:27)
-    at async Object.signIn (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/two-step.js:174:3)
-    at async signIn (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/access-walkthrough.js:70:3)
-    at async adminPhone (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/access-walkthrough.js:285:3)
-    at async /home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/access-walkthrough.js:492:5 {
-  log: [],
-  name: 'TimeoutError'
-}
+Printouts: dossier, a tab and the nominal roll, desktop, light
+  ok    Personnel Dossier: the preview draws its pages itself and shows the count
+  ok    Personnel Dossier: the preview is titled
+  ok    Personnel Dossier: no browser PDF viewer in the preview
+  ok    Personnel Dossier: a full record runs to more than one page
+  ok    Appointment record: the preview draws its pages itself and shows the count
+  ok    Appointment record: the preview is titled
+  ok    Appointment record: no browser PDF viewer in the preview
+  ok    the current officers list exports as a PDF
+  ok    the former officers list exports as a PDF
+  ok    Export, PDF: the nominal roll downloads as a PDF file
+  ok    no browser errors
 
-Node.js v22.24.0
-RESULT access-walkthrough: FAILED (exit 1) in 40 s
+B0539 (Officer), desktop, light
+  ok    lands on My Details
+  ok    no Edit Details on My Details
+  ok    no module tabs (My Details is the only page)
+  ok    the rail shows only Personal Records
+  ok    #dashboard goes to My Details
+  ok    a page without the grant shows the not-allowed state
+  ok    Soon pages are not shown to the Officer role
+  ok    the account menu has View My Details and Lock Screen
+  ok    403 FORBIDDEN from every other API (23 tried)
+  ok    My Details' own reads are allowed (record, lookups, own printout and documents)
+  ok    the officer locks and unlocks
+  ok    no browser errors
+
+B0539 (Officer), desktop, dark
+  ok    lands on My Details
+  ok    no Edit Details on My Details
+  ok    no module tabs (My Details is the only page)
+  ok    the rail shows only Personal Records
+  ok    #dashboard goes to My Details
+  ok    a page without the grant shows the not-allowed state
+  ok    Soon pages are not shown to the Officer role
+  ok    the account menu has View My Details and Lock Screen
+  ok    403 FORBIDDEN from every other API (23 tried)
+  ok    My Details' own reads are allowed (record, lookups, own printout and documents)
+  ok    the officer locks and unlocks
+  ok    no browser errors
+
+B0539 (Officer), phone, light
+  ok    lands on My Details
+  ok    no Edit Details on My Details
+  ok    no module tabs (My Details is the only page)
+  ok    the bottom bar shows My Details and More only
+  ok    More lists only Officers
+  ok    #dashboard goes to My Details
+  ok    a page without the grant shows the not-allowed state
+  ok    Soon pages are not shown to the Officer role
+  ok    the account menu has View My Details and Lock Screen
+  ok    the officer locks and unlocks
+  ok    no browser errors
+
+B0539 (Officer), phone, dark
+  ok    lands on My Details
+  ok    no Edit Details on My Details
+  ok    no module tabs (My Details is the only page)
+  ok    the bottom bar shows My Details and More only
+  ok    More lists only Officers
+  ok    #dashboard goes to My Details
+  ok    a page without the grant shows the not-allowed state
+  ok    Soon pages are not shown to the Officer role
+  ok    the account menu has View My Details and Lock Screen
+  ok    the officer locks and unlocks
+  ok    no browser errors
+
+Idle lock, desktop, dark
+  ok    the session locks after the idle time
+  ok    it says it locked while you were away
+  ok    the server refuses data after the idle lock
+  ok    a wrong password keeps it locked
+  ok    the right password unlocks
+  ok    the idle lock is in the audit trail as idle
+  ok    no browser errors
+
+Idle lock, phone, light
+  ok    the session locks after the idle time
+  ok    it says it locked while you were away
+  ok    the server refuses data after the idle lock
+  ok    a wrong password keeps it locked
+  ok    the right password unlocks
+  ok    the idle lock is in the audit trail as idle
+  ok    no browser errors
+
+Server-side idle lock (tab closed)
+  ok    a session idle past the limit opens locked
+  ok    and draws no data underneath
+  ok    the page draws once unlocked
+  ok    no browser errors
+
+177 passed, 0 failed
+RESULT access-walkthrough: passed in 167 s

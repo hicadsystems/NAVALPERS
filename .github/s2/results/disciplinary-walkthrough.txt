@@ -153,22 +153,72 @@ Administrator, 1440 px, dark: every page and dialog
   ok    no browser errors
 
 Administrator, 390 px, light: every page and dialog
-node:internal/process/promises:394
-    triggerUncaughtException(err, true /* fromPromise */);
-    ^
+  ok    theme is light
+  ok    Initiate Incident draws
+  ok    Initiate Incident: nothing scrolls sideways
+  ok    Pending Cases draws
+  ok    Pending Cases: nothing scrolls sideways
+  ok    Concluded Cases draws
+  ok    Concluded Cases: nothing scrolls sideways
+  ok    Disciplinary Report draws
+  ok    Disciplinary Report: nothing scrolls sideways
+  ok    Initiate suggestions: nothing scrolls sideways
+  ok    on a phone the form is a bottom sheet
+  ok    Discipline tab: nothing scrolls sideways
+  ok    no browser errors
 
-page.waitForURL: Timeout 15000ms exceeded.
-=========================== logs ===========================
-waiting for navigation until "load"
-============================================================
-    at passSecondStep (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/two-step.js:106:27)
-    at async Object.signIn (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/two-step.js:174:3)
-    at async signIn (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/disciplinary-walkthrough.js:81:3)
-    at async layoutPass (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/disciplinary-walkthrough.js:661:3)
-    at async main_ (/home/runner/work/NAVALPERS/NAVALPERS/tests/e2e/disciplinary-walkthrough.js:814:79) {
-  log: [],
-  name: 'TimeoutError'
-}
+Administrator, 390 px, dark: every page and dialog
+  ok    theme is dark
+  ok    Initiate Incident draws
+  ok    Initiate Incident: nothing scrolls sideways
+  ok    Pending Cases draws
+  ok    Pending Cases: nothing scrolls sideways
+  ok    Concluded Cases draws
+  ok    Concluded Cases: nothing scrolls sideways
+  ok    Disciplinary Report draws
+  ok    Disciplinary Report: nothing scrolls sideways
+  ok    Initiate suggestions: nothing scrolls sideways
+  ok    on a phone the form is a bottom sheet
+  ok    Discipline tab: nothing scrolls sideways
+  ok    no browser errors
 
-Node.js v22.24.0
-RESULT disciplinary-walkthrough: FAILED (exit 1) in 58 s
+Roles that may not do everything
+  ok    NN/0010 sees the Initiate Incident tab
+  ok    NN/0010 sees the Pending Cases tab
+  ok    NN/0010 sees the Concluded Cases tab
+  ok    NN/0010 sees the Disciplinary Report tab
+  ok    without approve and delete: no Conclude and no Cancel Case
+  ok    but Print Case is there
+  ok    API: conclude answers 403 without approve
+  ok    API: cancel answers 403 without delete
+  ok    API: correct answers 403 without edit
+  ok    without edit: no Correct
+  ok    NN/0010 can open a case
+  ok    it may view Concluded Cases, so the Discipline tab's list is open to it
+  ok    no browser errors
+  ok    the old role "Disciplinary Actions" can conclude and cancel
+  ok    it holds every privilege of the module
+  ok    no browser errors
+  ok    an officer sees no Discipline tab on My Details
+  ok    an officer does not see Disciplinary Action in the sidebar
+  ok    an officer who types the address gets the not-allowed state
+  ok    API: /api/disciplinary/cases/pending answers 403 to an officer
+  ok    API: /api/disciplinary/cases/concluded answers 403 to an officer
+  ok    API: /api/disciplinary/report answers 403 to an officer
+  ok    API: /api/disciplinary/options answers 403 to an officer
+  ok    API: /api/disciplinary/officer/NN%2F0005/cases answers 403 to an officer
+  ok    API: /api/disciplinary/cases/1 answers 403 to an officer
+  ok    API: an officer cannot open a case
+  ok    API: signed out answers 401
+  ok    no browser errors
+  ok    the report-only role lands on the Disciplinary Report
+  ok    it sees only the report tab
+  ok    it may read a concluded case but not change it
+  ok    API: it reads a concluded case
+  ok    API: but not a pending case
+  ok    API: nor the two lists
+  ok    no browser errors
+
+Total time 72 s (limit 300 s).
+208 checks passed, 0 failed.
+RESULT disciplinary-walkthrough: passed in 72 s

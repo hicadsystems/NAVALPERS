@@ -1,25 +1,2 @@
-  officers/officers-view-details  7.3 s  323 KB
-  officers/officers-record  7.7 s  718 KB
-  officers/officers-add-posting  10.4 s  306 KB
-  officers/officers-add-next-of-kin  10.4 s  266 KB
-  officers/officers-my-details-page  8.0 s  721 KB
-  officers/officers-add-promotion  11.8 s  296 KB
-  provisional-appointment/provisional-appointment-dialog  9.1 s  396 KB
-  provisional-appointment/provisional-appointment-list  9.1 s  833 KB
-  provisional-appointment/provisional-appointment-upload-page  8.7 s  692 KB
-  promotion/promotion-due-list  8.7 s  841 KB
-  promotion/promotion-review-page  8.7 s  731 KB
-  promotion/promotion-create-batch  8.7 s  221 KB
-  promotion/promotion-close-box  7.8 s  819 KB
-  promotion/promotion-approval-list  7.6 s  592 KB
-  promotion/promotion-board-list  8.6 s  640 KB
-  promotion/promotion-summary-list  8.6 s  744 KB
-  promotion/promotion-upload-page  8.3 s  673 KB
-  system-administration/admin-add-account-dialog  8.2 s  373 KB
-  system-administration/admin-password-page  6.3 s  500 KB
-  system-administration/admin-roles-list  9.5 s  876 KB
-  system-administration/admin-users-list  10.5 s  838 KB
-  system-administration/admin-settings-page  3.9 s  591 KB
-  system-administration/admin-audit-page  5.6 s  595 KB
-guide:shots: 23 picture(s) taken, 92 captures at most, in 51.2 s
-RESULT guide-shots: passed in 52 s
+guide:shots: nothing to take
+RESULT guide-shots: passed in 1 s
